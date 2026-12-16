@@ -2,27 +2,27 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.325';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate } from './layout.js?v=1.1.325';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.325';
-import { exportDocument } from './exportar.js?v=1.1.325';
-import { splitChapters } from './audiolivro.js?v=1.1.325';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.325';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.326';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks } from './layout.js?v=1.1.326';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.326';
+import { exportDocument } from './exportar.js?v=1.1.326';
+import { splitChapters } from './audiolivro.js?v=1.1.326';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.326';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.325';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.325';
-import { srdSearchLinks } from './srd.js?v=1.1.325';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.325';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.325';
-import { sha256Hex } from './hash.js?v=1.1.325';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.325';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, verifyFixFailed } from './gate.js?v=1.1.325';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.325';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.325';
-import { assertMagicGate } from './magic-gate.js?v=1.1.325';
-import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.325'; // #123/#124 rótulo por causa
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.326';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.326';
+import { srdSearchLinks } from './srd.js?v=1.1.326';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.326';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.326';
+import { sha256Hex } from './hash.js?v=1.1.326';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.326';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, verifyFixFailed } from './gate.js?v=1.1.326';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.326';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.326';
+import { assertMagicGate } from './magic-gate.js?v=1.1.326';
+import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.326'; // #123/#124 rótulo por causa
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.325';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.326';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -2783,6 +2783,43 @@ export function isFatalProviderError(error) {
   // 400 de pedido/modelo inválido repete em todas (#17/#18).
   return error?.status === 400 && /invalid argument|invalid_argument|thinking|model|api key|permission/i.test(error?.message || '');
 }
+// Bibliografia cluster/fila/limite (16/12/2026) LIC-299:
+// jitter explícito — espera sorteada ACIMA da base, nunca abaixo:
+// Retry-After do provedor manda e ninguém volta junto no mesmo ms.
+export function jitteredWaitMs(baseMs, random = Math.random) {
+  const base = Math.max(0, Number(baseMs) || 0);
+  if (!base) return 0;
+  const r = Math.min(0.999999, Math.max(0, Number(random?.()) || 0));
+  return Math.round(base + r * Math.min(2000, base * 0.25));
+}
+// Cabeçalhos de limite restante (OpenAI x-ratelimit-* e genérico):
+// desacelerar ANTES do 429. Ausente = null, número nunca inventado.
+export function parseRateLimitHeaders(response) {
+  const get = h => { try { return response?.headers?.get?.(h); } catch { return null; } };
+  const num = v => { const n = Number(v); return v != null && v !== '' && Number.isFinite(n) ? n : null; };
+  const durMs = v => {
+    if (v == null || v === '') return null;
+    const str = String(v).trim();
+    const m = str.match(/^(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m)?(?:(\d+(?:\.\d+)?)s)?$/);
+    if (m && (m[1] || m[2] || m[3]))
+      return Math.round(((+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0)) * 1000);
+    const n = Number(str); // segundos puros ou epoch
+    if (!Number.isFinite(n)) return null;
+    return n > 1e12 ? Math.max(0, n - Date.now()) : Math.round(n * 1000);
+  };
+  return {
+    remainingRequests: num(get('x-ratelimit-remaining-requests') ?? get('x-ratelimit-remaining')),
+    remainingTokens: num(get('x-ratelimit-remaining-tokens')),
+    resetMs: durMs(get('x-ratelimit-reset-requests') ?? get('x-ratelimit-reset'))
+  };
+}
+// Aging do reparo: cada rodada esperando vale +1 crítico efetivo —
+// parte antiga não espera para sempre atrás de reparo novo.
+export function orderByAging(items = [], waited = new Map()) {
+  const w = i => (waited instanceof Map ? waited.get(i) : waited?.[i]) || 0;
+  return [...items].sort((a, b) =>
+    ((b.crit || 0) + w(b.index)) - ((a.crit || 0) + w(a.index)) || a.index - b.index);
+}
 function retryAfterMs(response) {
   const raw = response?.headers?.get?.('retry-after');
   if (!raw) return 0;
@@ -2840,7 +2877,7 @@ async function responseErrorInfo(response) {
 // Uma chamada com timeout e retry: 429 e 5xx tentam de novo com espera
 // crescente (respeitando Retry-After), rede/timeout também. Erro de
 // chave (401/403) e pedido inválido não repetem — repetir só gasta.
-async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage, onRetry, onAttempt, onFetchResult, fetchBudget }) {
+async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage, onRetry, onAttempt, onFetchResult, fetchBudget, randomImpl, onRateLimit }) {
   let lastError;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
@@ -2863,13 +2900,16 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
       // exceção. Retry interno conta cada tentativa, sem subcontar.
       fetchReported = true;
       onFetchResult?.({ ok: !!response.ok, status: response.status || 0 });
+      const rl = parseRateLimitHeaders(response); // restante/reset p/ desacelerar antes do 429
+      if (rl.remainingRequests != null || rl.remainingTokens != null || rl.resetMs != null)
+        onRateLimit?.(rl, response.status || 0);
       if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
         // Retry-After longo (>30s): não espera na mesma chave —
         // devolve a resposta, fail() vira erro com cooldown e a
         // cadeia gira pra outra chave; chave única para sem loop.
         const info = await responseErrorInfo(response);
         if (info.quotaDaily || info.retryAfterMs > 30000) return response;
-        const wait = Math.min(30000, Math.max(info.retryAfterMs, retryDelayMs * 2 ** attempt, 1000)); // piso: 429 sem Retry-After nunca retry em 0ms
+        const wait = jitteredWaitMs(Math.min(30000, Math.max(info.retryAfterMs, retryDelayMs * 2 ** attempt, 1000)), randomImpl); // piso+jitter: nunca abaixo do Retry-After, nunca todos juntos
         onRetry?.({ waitMs: wait, status: response.status, attempt: attempt + 1 });
         await abortableSleep(wait, signal, sleepImpl);
         continue;
@@ -2883,7 +2923,7 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
         timedOut ? `${networkMessage} (tempo esgotado: ${Math.round(timeoutMs / 1000)}s sem resposta).` : networkMessage,
         { code: timedOut ? 'timeout' : 'network', retryable: true });
       if (attempt >= maxRetries || (timedOut && attempt >= 1)) throw lastError; // timeout: 1 repetição, não 3x120s parado
-      const waitMs = Math.min(30000, Math.max(retryDelayMs * 2 ** attempt, 1000));
+      const waitMs = jitteredWaitMs(Math.min(30000, Math.max(retryDelayMs * 2 ** attempt, 1000)), randomImpl);
       onRetry?.({ waitMs, status: 0, attempt: attempt + 1, code: lastError.code }); // retry de rede/timeout também loga (campo: dormia calado)
       await abortableSleep(waitMs, signal, sleepImpl);
     } finally {
@@ -3196,7 +3236,8 @@ async function translateWithProviderInner(options = {}) {
   const effMax = Number.isFinite(Number(maxOverride)) && Number(maxOverride) > 0
     ? Math.min(maxCap, Math.floor(Number(maxOverride))) : config.maxTokens;
   const egress = egressMeta || { restricted, localOnly };
-  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry, onAttempt: options.onAttempt, onFetchResult: options.onFetchResult, fetchBudget };
+  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry, onAttempt: options.onAttempt, onFetchResult: options.onFetchResult, fetchBudget, randomImpl: options.randomImpl,
+    onRateLimit: options.onRateLimit ? (info, status) => options.onRateLimit(info, { status, poolIndex: options.poolIndex ?? null, provider, endpoint, model, _entryId: options._entryId || null }) : undefined };
   const fail = async (response, rawMessage, data = null) => {
     // Provedor ecoa a chave no erro ("Incorrect API key: sk-..."):
     // redige o valor exato e padrões antes de virar log/tela/ticket.
@@ -3643,6 +3684,7 @@ export async function verifyFixLoop(project, options = {}) {
   const nowMs = () => options._nowMs?.() ?? Date.now();
   const groupCooldownUntil = new Map(); // grupo lotado não despacha no reparo
   const rounds = [];
+  const repairWaited = new Map(); // aging LIC-299: rodadas esperando por parte
   let aiCalls = 0, skippedRepair = 0;
   // A1 observabilidade efêmera (1.1.244): só metadados, decisão intacta.
   const a1 = { filaRestauradaAntes: (project.pendingRepair || []).length,
@@ -3729,9 +3771,8 @@ export async function verifyFixLoop(project, options = {}) {
     // resíduo e concordância já passaram pela correção local grátis
     // (rodada 0) e ficam no relatório — não chamam a IA de novo.
     const swornFix = !!(options.sworn ?? project.sworn);
-    const worthy = failing.filter(item => repairWorthy(item.issues, swornFix))
-      .sort((a, b) => b.issues.filter(i => REPAIR_CRITICAL.test(i)).length
-        - a.issues.filter(i => REPAIR_CRITICAL.test(i)).length || a.index - b.index);
+    const worthy = orderByAging(failing.filter(item => repairWorthy(item.issues, swornFix))
+      .map(item => ({ ...item, crit: critCount(item.issues) })), repairWaited); // aging LIC-299
     worthy.forEach(item => a1.worthyParts.add(item.index + 1));
     if (!a1.worthyPosRodada0) a1.worthyPosRodada0 = worthy.length;
     // LIC-223 (roadmap F5): memória negativa barra regasto em
@@ -3773,6 +3814,9 @@ export async function verifyFixLoop(project, options = {}) {
     const cap = Math.max(0, options.maxRepairCalls ?? MAX_REPAIR_CALLS);
     const toFix = reparavel.slice(0, Math.max(0, cap - aiCalls));
     skippedRepair += reparavel.length - toFix.length;
+    for (const item of worthy) // quem não despachou envelhece p/ próxima rodada
+      if (!toFix.some(t => t.index === item.index))
+        repairWaited.set(item.index, (repairWaited.get(item.index) || 0) + 1);
     if (!toFix.length) { a1.motivoRodada = worthy.length ? 'teto_reparo' : (aiCalls ? a1.motivoRodada : 'sem_correcao'); rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
     a1.rodadasIa = round;
     let improved = 0, abortErr = null, fixCursor = 0;
@@ -4124,7 +4168,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.325');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.326');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4185,6 +4229,21 @@ export async function automateTranslation(project, options = {}) {
     for (const e of noPoolEntries()) if (providerGroupKey(e) === g)
       entryCooldownUntil.set(e._entryId,
         Math.max(entryCooldownUntil.get(e._entryId) || 0, until)); };
+  // LIC-299 cabeçalhos: restante 0 com reset = grupo esfria já,
+  // sem esperar tomar 429 (outra empresa assume). Sem reset
+  // medido não inventa espera: só registra no stats da chave.
+  const userOnRateLimit = options.onRateLimit;
+  options = { ...options, onRateLimit: (info, meta) => {
+    userOnRateLimit?.(info, meta);
+    if (info?.remainingRequests !== 0 || !(info.resetMs > 0)) return;
+    const f = { code: 'rate-limit', status: 429, retryAfterMs: Math.min(300000, info.resetMs) };
+    if (meta?.poolIndex != null && keyPool[meta.poolIndex]) {
+      keyStats[meta.poolIndex].rateLimitRemaining = 0;
+      pauseKeyGroup(meta.poolIndex, f); emitGroupWait(keyPool[meta.poolIndex], f);
+    } else if (meta?.provider) {
+      pauseEntryGroup({ provider: meta.provider, endpoint: meta.endpoint, model: meta.model }, f);
+    }
+  } };
   const markEntryFailure = (entryId, f) => {
     if (!f) return; noteEspera(f);
     if (!entryId) return;
@@ -4522,6 +4581,7 @@ export async function automateTranslation(project, options = {}) {
         options.onProgress?.({ part: index + 1, total: parts.length, status: 'falhou', errorCode: error?.code || '', errorStatus: error?.status || 0 });
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
         else { failures.push({ part: index + 1, error });
+          partFailCount.set(index + 1, (partFailCount.get(index + 1) || 0) + 1);
           // Campo 19:52 v1.1.229: quota diária em todas + NVIDIA CORS
           // despachou as 88 partes falhando instantâneo (0 prontas):
           // 429 PerDay não é isFatal, então fatalFailure nunca ligava.
@@ -4543,6 +4603,14 @@ export async function automateTranslation(project, options = {}) {
   // (20s, 45s). Pronto não regasta; Parar cancela a espera.
   const transient = e => e?.code === 'rate-limit' || e?.code === 'server' || e?.status === 429 || e?.status >= 500 || /high demand/i.test(e?.message || '');
   const finalFailures = []; let waitedWaveMs = 0;
+  // LIC-299 fila de mortos nomeada: parte que falha sempre sai da
+  // fila quente com parte+motivo+tentativas, sem sumir do relatório
+  // e sem travar o resto; Retomar é quem decide tentar de novo.
+  const deadLetters = new Map();
+  const markDead = (f, motivo) => { if (!deadLetters.has(f.part))
+    deadLetters.set(f.part, { part: f.part, motivo,
+      tentativas: partFailCount.get(f.part) || 1 }); };
+  const partFailCount = new Map();
   const waveBudgetMs = options.highDemandBudgetMs ?? 600000; // teto visível: 10 min de ondas
   // Sonda half-open (auditoria cascata 16/12/2026): onda toda
   // transitória com zero parte pronta não repete o livro inteiro
@@ -4572,6 +4640,8 @@ export async function automateTranslation(project, options = {}) {
     const liveKey = !keyPool.length || keyStats.some(st => !st.disabled);
     const retryable = f => transient(f.error) || f.error?.code === 'network' || f.error?.code === 'auth' || f.error?.code === 'timeout';
     const retry = failures.filter(retryable);
+    for (const f of failures.filter(f => !retryable(f)))
+      markDead(f, `erro ${f.error?.status || f.error?.code || 'sem código'} não repetível nesta execução`);
     finalFailures.push(...failures.filter(f => !retryable(f)));
     failures = retry;
     if (probeHeld) { // esta onda foi a sonda
@@ -4596,9 +4666,10 @@ export async function automateTranslation(project, options = {}) {
     const cooldownLeft = live.length ? Math.max(0, Math.min(...live.map(st => st.cooldownUntil)) - nowMs()) : 0;
     // Retry-After já virou cooldown do grupo: esperar o RESTANTE,
     // sem somar o mesmo tempo de novo na onda (2s não vira 30s+2s).
-    const waitMs = failures.some(f => transient(f.error))
-      ? Math.max(cooldownLeft, rateLimitUntil - nowMs(),
-          retryAfter > 0 || cooldownLeft > 0 ? 0 : backoff) : 0;
+    const waitMs = jitteredWaitMs(failures.some(f => transient(f.error))
+      ? Math.max(cooldownLeft, rateLimitUntil - nowMs(), retryAfter,
+          retryAfter > 0 || cooldownLeft > 0 ? 0 : backoff) : 0,
+      options.randomImpl); // LIC-299 jitter acima do Retry-After, sem furar nem dobrar
     if (!waitMs && wave >= 2) break; // rede/auth sem lotada: teto 3 tentativas, sem loop
     if (waitedWaveMs + waitMs > waveBudgetMs) break; // teto de espera, erro honesto abaixo
     waitedWaveMs += waitMs;
@@ -4633,6 +4704,9 @@ export async function automateTranslation(project, options = {}) {
     adaptiveLimit = Math.max(1, Math.min(concurrency, adaptiveLimit, keyCapacity() || 1));
   }
   failures = [...finalFailures, ...failures];
+  for (const f of failures) markDead(f,
+    `tentativas esgotadas nesta execução (${f.error?.status || f.error?.code || 'sem código'})`);
+  project.filaMortos = [...deadLetters.values()].sort((a, b) => a.part - b.part);
   if (failure) throw failure;
   if (failures.length) {
     const first = failures[0];
@@ -4642,6 +4716,8 @@ export async function automateTranslation(project, options = {}) {
       : transient(first.error) ? `A IA continua sem responder (${classificarEsperaIa({ failures }).frase}) mesmo depois de esperar e retomar sozinho: ${sameGcpProjectWarning(failures.map(f=>({provider:keyPool[f.error?.failedPoolIndex]?.provider||options.provider,status:f.error?.status})))} parte(s) ${failures.map(f => f.part).join(', ')} de ${parts.length} ficaram pra depois. O resto traduziu e está guardado — espera um pouco e aperta Retomar, ou cola uma chave de outra empresa (ex.: openrouter:CHAVE) que ela assume. Nada do pronto se perdeu.` : `Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
       { status: first.error?.status || 0, code: first.error?.code || 'part-failed', retryable: true });
     error.failedParts = failures.map(f => f.part);
+    error.filaMortos = project.filaMortos;
+    if (project.filaMortos.length) error.message += ` Fila de mortos nomeada: parte(s) ${project.filaMortos.map(d => `${d.part} (${d.motivo}, ${d.tentativas} tentativa(s))`).join('; ')} — saíram da fila quente sem sumir; o pronto está guardado e Retomar decide tentar de novo.`;
     throw error;
   }
   const loop = await verifyFixLoop(project, { ...options, keyPool, keyStats,
@@ -4779,7 +4855,7 @@ export async function automateTranslation(project, options = {}) {
     liveGlossary: (() => { const s = liveGlossary.snapshot();
       return { version: s.version, count: s.count, conflicts: s.conflicts.length,
         persistAllowed: s.persistAllowed }; })(),
-    criticalParts, narrativeParts, hedges, schedulerMs: scheduler.schedulerMs, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, adaptiveStart: plan.aimdStart, adaptiveFinal: Math.round(adaptiveLimit * 100) / 100, consensus: consensusReport,
+    filaMortos: project.filaMortos || [], criticalParts, narrativeParts, hedges, schedulerMs: scheduler.schedulerMs, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, adaptiveStart: plan.aimdStart, adaptiveFinal: Math.round(adaptiveLimit * 100) / 100, consensus: consensusReport,
     keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,model:keyPool[i]?.model||AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel||'',role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,dispatched:st.calls,responded:st.responded||0,failed:st.failed||0,failures:st.failures,usage:st.usage?.measuredCalls>0?st.usage:null,usageUnknown:st.usageUnknown||0,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   liveGlossary.clear(); // sessão acabou: RAM limpa, nada gravado
   project.metrics = metrics;
@@ -4982,6 +5058,22 @@ export function buildBookDocument(project = {}) {
             : [block]);
         const byLine = expand(rawBlocks, t => t.split(/\n+/));
         if (byLine.length > rawBlocks.length) rawBlocks = byLine;
+        // LIC-300 (ZIP54): segmento guardado fundido (legenda+
+        // coluna num trecho só, retomada fetches=0) parte pelas
+        // frases até um trecho por bloco OCR, na proporção do
+        // original — antes só partia se batesse com nº de linhas
+        // OCR e a legenda fundia com a coluna no PDF.
+        if (rawBlocks.every(b => b.type === 'paragraph'
+          || b.type === 'heading')) {
+          const aligned = alignSegmentsToOcrBlocks(
+            rawBlocks.map(b => b.text), ocrLines);
+          if (aligned) {
+            const firstType = rawBlocks[0]?.type;
+            rawBlocks = aligned.map((text, i) => ({
+              type: i === 0 && firstType === 'heading'
+                ? 'heading' : 'paragraph', text }));
+          }
+        }
         const bodyCount = rawBlocks.filter(b => b.type !== 'footnote'
           && String(b.text || '').trim()).length;
         if (bodyCount < ocrLines.length - 1) {
@@ -5329,7 +5421,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0,
     chosen: 0, rejectedByValidator: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.325');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.326');
     const baseDocument = document;
     const vlmDocument = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
@@ -5549,7 +5641,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.325');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.326');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

@@ -2,17 +2,17 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.325';
-import { createZip } from './zip.js?v=1.1.325';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.325';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.325';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.326';
+import { createZip } from './zip.js?v=1.1.326';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.326';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.326';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.325';
-import { normalizeText } from './memoria.js?v=1.1.325';
-import { queueId, queuePlan } from './fila.js?v=1.1.325';
+import { relevantGlossary } from './pares.js?v=1.1.326';
+import { normalizeText } from './memoria.js?v=1.1.326';
+import { queueId, queuePlan } from './fila.js?v=1.1.326';
 
-import { IMAGE_RE, pickZipInnerDocument, isTranslatorOutputZip } from './tipos.js?v=1.1.325';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.325';
+import { IMAGE_RE, pickZipInnerDocument, isTranslatorOutputZip } from './tipos.js?v=1.1.326';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.326';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -680,9 +680,16 @@ export function sampleOcrLineColors(sample, lines = []) {
     const far = inner.filter(p =>
       Math.hypot(p[0] - bg[0], p[1] - bg[1], p[2] - bg[2]) > 80);
     const lum = (bg[0] + bg[1] + bg[2]) / 3;
+    // LIC-300 (ZIP54): mediana dos pixels longe do fundo acerta a
+    // borda anti-aliased e o preto sai cinza lavado (86 contra 10
+    // do original). Cor do texto é o quartil do núcleo da tinta:
+    // escuro em fundo claro, claro em fundo escuro.
+    const ink = far.length >= 3 ? [0, 1, 2].map(c => {
+      const sorted = far.map(p => p[c]).sort((a, b) => a - b);
+      return sorted[Math.floor(sorted.length * (lum < 128 ? 0.75 : 0.25))];
+    }) : null;
     l.bgColor = hexOf(bg);
-    l.color = hexOf(far.length >= 3 ? medianColor(far)
-      : lum < 128 ? [255, 255, 255] : [17, 17, 17]);
+    l.color = hexOf(ink || (lum < 128 ? [255, 255, 255] : [17, 17, 17]));
   }
   return lines;
 }
