@@ -1,3 +1,15 @@
+## 16/12/2026 — ZIP55/ZIP56 sem PDF: antônimo acusava tradução certa (v1.1.328, LIC-301)
+
+**Problema.** Campo v1.1.327 (ZIP55 e ZIP56, entrada foi o ZIP de teste inteiro de novo): ZIPs com 4 arquivos e nenhum PDF; relatório barrando PDF/EPUB/MOBI/TMX/HTML com "parte(s) suspeita(s): 1", reparo pendente 1, repairCalls=1 (ZIP55 um fetch falho; ZIP56 Retomar gastou o reparo e seguiu barrado), gateComplete=0. Mas a Pedra Roseta mostra a tradução certa: título, rio livre/estrada fechada, legenda azul, Maria abriu a porta azul, aldeia — nada invertido.
+
+**Decisão.** Detector de antônimo só acusa inversão de verdade: polo sumido com oposto sobrando além do que o original tinha. Alternativa recusada: afrouxar o gate ou entregar com suspeita crítica — aberto virando fechada (ZIP36) segue barrando e entrando em reparo.
+
+**Implementação.** `antonymIssues` em `assets/api.js`: (1) polo aberto/fechado inclui forma verbal (abriu/abrir/abre, fechou/fechar/fecha) e equivalente livre/liberado, lista fechada igual à de `qualidade.js`, sem prefixo solto; (2) sai a cláusula de maioria, que acusava quando o original tinha maioria de um polo e a tradução trazia o oposto explicado pelo próprio original. Fica a regra LIC-278: polo sumido E oposto sobrando.
+
+**Testes.** Novo `tests/campo-zip55-sem-pdf-328.test.mjs` vermelho com a acusação exata do campo → verde: caso ZIP55 sem antônimo, QA só com aviso "conferir" de nome traduzido (CHAPTER ONE), sem reparo elegível, evidência de aviso não barra exportação; inversões reais (2 fechados, aberto→fechada, fechado→aberta) seguem acusando. Vizinhos antônimo 303/209/210/211 e google05-262 verdes.
+
+**Limites.** Campo Moto G15 NÃO PROVADO: falta o teste frio provando o PDF do livro com foto saindo na v1.1.328. Nenhum ticket fechado (mais novo #127 na conferência). Rollback v1.1.327 head c98b5b521e365d5a397bc837baf8f4529108c2cd.
+
 ## 16/12/2026 — ZIP54 livro com foto: segmento guardado fundido e cor lavada (v1.1.327, LIC-300)
 
 **Problema.** Campo v1.1.325 (ZIP54, entrada foi o ZIP de teste inteiro de novo, retomada fetches=0): título grande branco na faixa azul, foto e aldeia na posição, gateComplete=1, sem rodapé inventado. Mas o render comparado mediu legenda+Maria num bloco largo sob a foto (y379–428) em vez de legenda de uma linha (y377–391) + coluna esquerda estreita (y435–502), e o texto ao lado da foto cinza lavado (mediana de pixel 86 contra 10 do original).

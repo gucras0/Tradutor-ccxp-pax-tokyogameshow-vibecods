@@ -2,27 +2,27 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.327';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks } from './layout.js?v=1.1.327';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.327';
-import { exportDocument } from './exportar.js?v=1.1.327';
-import { splitChapters } from './audiolivro.js?v=1.1.327';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.327';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.328';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks } from './layout.js?v=1.1.328';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.328';
+import { exportDocument } from './exportar.js?v=1.1.328';
+import { splitChapters } from './audiolivro.js?v=1.1.328';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.328';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.327';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.327';
-import { srdSearchLinks } from './srd.js?v=1.1.327';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.327';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.327';
-import { sha256Hex } from './hash.js?v=1.1.327';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.327';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, verifyFixFailed } from './gate.js?v=1.1.327';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.327';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.327';
-import { assertMagicGate } from './magic-gate.js?v=1.1.327';
-import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.327'; // #123/#124 rótulo por causa
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.328';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.328';
+import { srdSearchLinks } from './srd.js?v=1.1.328';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.328';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.328';
+import { sha256Hex } from './hash.js?v=1.1.328';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.328';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, verifyFixFailed } from './gate.js?v=1.1.328';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.328';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.328';
+import { assertMagicGate } from './magic-gate.js?v=1.1.328';
+import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.328'; // #123/#124 rótulo por causa
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.327';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.328';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -1139,8 +1139,12 @@ export const SWORN_DISCLAIMER = 'Este documento não é certidão. Este site nã
 // Termo guarani vem do campo/i18n (ojepe'a aberto/oñemboty fechado);
 // sem fonte, par não entra. QA acusa -> reparo; persistindo, gate barra.
 const ANTONYM_PAIRS = [
-  [['open','opened','aberto','aberta','abertos','abertas','abierto','abierta','abiertos','abiertas',"ojepe'a",'ojepea'],
-   ['closed','shut','fechado','fechada','fechados','fechadas','cerrado','cerrada','cerrados','cerradas','oñemboty','onemboty']],
+  // LIC-301 (ZIP55): forma verbal e equivalente contam no polo —
+  // "Maria abriu" e "rio livre" são o polo aberto; sem eles o
+  // saco acusava inversão numa tradução certa. Mesma lista
+  // fechada de qualidade.js (OPEN_OK/CLOSED_OK), sem prefixo.
+  [['open','opened','opens','aberto','aberta','abertos','abertas','abrir','abriu','abre','abra','abram','abrindo','livre','livres','liberado','liberada','liberados','liberadas','abierto','abierta','abiertos','abiertas',"ojepe'a",'ojepea'],
+   ['closed','closes','shut','fechado','fechada','fechados','fechadas','fechar','fechou','fecha','feche','fechem','fechando','cerrado','cerrada','cerrados','cerradas','oñemboty','onemboty']],
   [['alive','vivo','viva','vivos','vivas'],
    ['dead','morto','morta','mortos','mortas','muerto','muerta','muertos','muertas']],
   [['before','antes'], ['after','depois','despues','después']],
@@ -1195,11 +1199,14 @@ export function antonymIssues(source = '', translation = '') {
     const s = effectivePoles(src, pair), d = effectivePoles(dst, pair);
     // LIC-278 ZIP36: 1 aberto + 1 fechado virando 2 fechados nao
     // e maioria invertida, e polo sumido + oposto sobrando.
-    if ((s.counts.a > s.counts.b && d.counts.b > d.counts.a) ||
-        (s.counts.a > d.counts.a && d.counts.b > s.counts.b))
+    // LIC-301 ZIP55: a cláusula de maioria sozinha acusava sem
+    // oposto sobrando — original open+opened+closed, tradução
+    // livre+fechada+abriu: o fechada é o closed do original,
+    // explicado, e o livro ficou sem PDF. Inversão exige polo
+    // sumido E oposto sobrando além do que o original tinha.
+    if (s.counts.a > d.counts.a && d.counts.b > s.counts.b)
       issues.push(`Possível inversão de sentido (antônimo): original diz “${s.token.a}”, tradução traz o oposto — conferir e corrigir.`);
-    else if ((s.counts.b > s.counts.a && d.counts.a > d.counts.b) ||
-        (s.counts.b > d.counts.b && d.counts.a > s.counts.a))
+    else if (s.counts.b > d.counts.b && d.counts.a > s.counts.a)
       issues.push(`Possível inversão de sentido (antônimo): original diz “${s.token.b}”, tradução traz o oposto — conferir e corrigir.`);
   }
   return issues;
@@ -4168,7 +4175,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.327');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.328');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -5421,7 +5428,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0,
     chosen: 0, rejectedByValidator: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.327');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.328');
     const baseDocument = document;
     const vlmDocument = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
@@ -5641,7 +5648,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.327');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.328');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
