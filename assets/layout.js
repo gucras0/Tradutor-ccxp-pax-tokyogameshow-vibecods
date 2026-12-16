@@ -1392,6 +1392,67 @@ export function ocrReadingOrderBlocks(lines = []) {
 export function ocrReadingOrderLines(lines = []) {
   return ocrReadingOrderBlocks(lines).flatMap(b => b.lines);
 }
+// LIC-300 (ZIP54): parte guardada de versão antiga traz blocos
+// fundidos num segmento só (legenda+coluna, fetches=0 na retomada).
+// Segmentos a menos que blocos OCR: parte o segmento fundido pelas
+// frases até um trecho por bloco, escolhendo o corte cuja proporção
+// de tamanho bate com a dos blocos originais ("Figura 1." não vira
+// bloco sozinho). Sem alinhamento possível, devolve null e nada muda.
+export function alignSegmentsToOcrBlocks(texts = [], ocrLines = []) {
+  const blocks = ocrReadingOrderBlocks(ocrLines);
+  const segs = (texts || []).map(t => String(t || '').trim()).filter(Boolean);
+  if (!segs.length || segs.length >= blocks.length) return null;
+  const orig = blocks.map(b =>
+    b.lines.map(l => String(l.text).trim()).join(' ').length);
+  const ratio = segs.join(' ').length / Math.max(1, orig.reduce((a, b) => a + b, 0));
+  const sents = segs.map(t =>
+    (t.match(/[^.!?…]+[.!?…]+["')\]]*\s*/g) || [t]).map(s => s.trim()));
+  // Melhor partição das frases de um segmento em k grupos casando
+  // com os blocos originais a partir de j (custo = desvio relativo).
+  const partition = (list, k, j) => {
+    const memo = new Map();
+    const go = (i, g) => {
+      if (g === k) return i === list.length ? { cost: 0, groups: [] } : null;
+      if (list.length - i < k - g) return null;
+      const key = i + ':' + g;
+      if (memo.has(key)) return memo.get(key);
+      let best = null;
+      for (let e = i + 1; e <= list.length - (k - g - 1); e++) {
+        const rest = go(e, g + 1);
+        if (!rest) continue;
+        const text = list.slice(i, e).join(' ');
+        const expected = Math.max(1, orig[j + g] * ratio);
+        const cost = Math.abs(text.length - expected) / expected + rest.cost;
+        if (!best || cost < best.cost)
+          best = { cost, groups: [text, ...rest.groups] };
+      }
+      memo.set(key, best);
+      return best;
+    };
+    return go(0, 0);
+  };
+  const memo = new Map();
+  const solve = (s, j) => {
+    if (s === segs.length)
+      return j === blocks.length ? { cost: 0, groups: [] } : null;
+    const key = s + ':' + j;
+    if (memo.has(key)) return memo.get(key);
+    let best = null;
+    const maxK = Math.min(sents[s].length,
+      blocks.length - j - (segs.length - s - 1));
+    for (let k = 1; k <= maxK; k++) {
+      const part = partition(sents[s], k, j);
+      const rest = part && solve(s + 1, j + k);
+      if (part && rest && (!best || part.cost + rest.cost < best.cost))
+        best = { cost: part.cost + rest.cost,
+          groups: [...part.groups, ...rest.groups] };
+    }
+    memo.set(key, best);
+    return best;
+  };
+  const aligned = solve(0, 0);
+  return aligned?.groups.length === blocks.length ? aligned.groups : null;
+}
 // Texto OCR na ordem de leitura; sem linhas (motor sem caixas),
 // cai p/ o texto cru — nunca inventa ordem sem geometria.
 export function ocrTextFromLines(lines = [], fallback = '') {

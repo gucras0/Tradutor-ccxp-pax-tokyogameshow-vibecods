@@ -1,3 +1,13 @@
+## 16/12/2026 — ZIP54 livro com foto: segmento guardado fundido e cor lavada (v1.1.327, LIC-300)
+
+**Problema.** Campo v1.1.325 (ZIP54, entrada foi o ZIP de teste inteiro de novo, retomada fetches=0): título grande branco na faixa azul, foto e aldeia na posição, gateComplete=1, sem rodapé inventado. Mas o render comparado mediu legenda+Maria num bloco largo sob a foto (y379–428) em vez de legenda de uma linha (y377–391) + coluna esquerda estreita (y435–502), e o texto ao lado da foto cinza lavado (mediana de pixel 86 contra 10 do original).
+
+**Decisão.** Guardado de versão antiga não envenena a diagramação nova: segmento fundido parte na montagem, sem regastar fichinha nem apagar guardado/chaves. Cor do texto é o núcleo da tinta, não a borda anti-aliased. Alternativa recusada: pedir reteste do zero apagando o guardado.
+
+**Implementação.** `alignSegmentsToOcrBlocks` (layout.js) alinha segmentos a blocos OCR por programação dinâmica: segmento a menos que blocos parte pelas frases até um trecho por bloco, corte escolhido pela proporção de tamanho dos blocos originais ("Figura 1." não vira bloco sozinho); sem alinhamento, null e nada muda. `buildBookDocument` aplica na reconstrução. `sampleOcrLineColors` usa o quartil do núcleo da tinta (escuro em fundo claro, claro em fundo escuro).
+
+**Testes/limites.** `tests/campo-zip54-foto-327.test.mjs` vermelho (4 blocos, fusão igual ao campo) → verde (5 blocos, legenda sozinha, Maria estreita alinhada com a aldeia, cor escura); vizinhos ZIP53/ZIP49/306 verdes. Campo Moto G15 NÃO PROVADO até teste frio conferindo rodapé v1.1.327, legenda separada, colunas iguais e texto preto; nenhum ticket fechado. Rollback v1.1.326 3f56cccd0e07f771ffdef47291b9d5d788d3586d.
+
 ## 16/12/2026 — ZIP53 livro com foto: fonte miúda, legenda fundida, carimbo falso (v1.1.325, LIC-298)
 
 **Problema.** Campo v1.1.323 (ZIP53, entrada foi o ZIP de teste inteiro de novo): foto, faixa azul e título branco no lugar, sem rodapé inventado — progresso real. Mas render comparado mediu título 11,5pt e corpo 9,1pt contra ~20/14pt do original, legenda fundida com a coluna esquerda num bloco largo sob a foto, coluna direita alargada até a margem (2 linhas largas em vez de 4 estreitas) e Pedra carimbada PARCIAL/SUSPEITA com gateComplete=0 mesmo com PDF entregue, só por aviso "conferir" (CHAPTER ONE→CAPÍTULO UM).
