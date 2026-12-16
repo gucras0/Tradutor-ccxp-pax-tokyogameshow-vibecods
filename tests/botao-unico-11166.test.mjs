@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const index = read('index.html'), basico = read('assets/basico.js');
-assert.ok(index.includes('<button id="traduzir">▶ Começar a traduzir</button>'));
+assert.ok(index.includes('<button id="traduzir" aria-label="Traduzir - estou com sorte: começar a traduzir o livro">▶ Traduzir - estou com sorte</button>'));
 assert.ok(!index.includes('id="retomar"'), 'sem botão Retomar duplicado');
 assert.ok(!index.includes('id="parar"'), 'sem botão Parar duplicado');
 assert.match(basico, /▶ Retomar a tradução — \$\{info\.pages\} página\(s\) guardadas/);

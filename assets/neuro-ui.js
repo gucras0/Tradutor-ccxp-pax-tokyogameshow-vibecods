@@ -18,7 +18,15 @@ export function mountNeuroUi(container, { lingua, onChange } = {}) {
   const auto = mk('option', 'Detectar automaticamente (IA geral)');
   auto.value = '';
   origem.append(auto);
-  if (lingua) for (const o of lingua.options) origem.append(o.cloneNode(true));
+  // LIC-289: clone da opção selected do destino nascia selecionado
+  // aqui — origem virava português brasileiro e o prompt saía
+  // "de português brasileiro para português brasileiro" em livro
+  // inglês. Origem nasce em Detectar automaticamente (value '').
+  if (lingua) for (const o of lingua.options) {
+    const c = o.cloneNode(true); c.removeAttribute('selected'); c.selected = false;
+    origem.append(c);
+  }
+  origem.value = '';
   const metodoLabel = mk('label', 'Método de tradução');
   metodoLabel.htmlFor = 'metodo-traducao';
   const metodo = mk('select');

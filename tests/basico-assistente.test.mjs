@@ -8,7 +8,7 @@ const index = fs.readFileSync('index.html', 'utf8');
 // Controles visíveis sem JavaScript e sem menu escondido.
 for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="carga"',
   'id="chave"', 'id="lingua"', 'id="varias"', 'Várias línguas (ISO 639-3)',
-  'id="estimativa"', 'id="traduzir"', '>▶ Começar a traduzir</button>',
+  'id="estimativa"', 'id="traduzir"', '>▶ Traduzir - estou com sorte</button>',
   'id="assistente"', 'id="progresso"', 'id="baixar"',
   'id="mais-chave"', '+ chave', 'id="chaves-lista"',
   '386', 'id="busca-lingua"', 'id="marcar-todas"', 'Todas',

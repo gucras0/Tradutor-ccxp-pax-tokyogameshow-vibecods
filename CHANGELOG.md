@@ -1,3 +1,7 @@
+## 1.1.314 — 2026-12-16
+
+- LIC-289 (auditoria botão a botão, mock comportamental clicando handlers reais): língua de origem nascia "português brasileiro" (clone da opção selected do destino em neuro-ui) e o prompt saía "de português brasileiro para português brasileiro" em livro inglês — origem nasce em Detectar automaticamente. Etapa não fica presa em "Corrigindo..." depois de pronto; formato de texto (TMX/auditoria) nomeia gerando/pronto. Botão principal vira "▶ Traduzir - estou com sorte" (mesmo id/handler, aria-label claro; Retomar/Parar seguem nomeados). Nenhum botão montado sem handler no mock (30 botões). Rollback v1.1.313. Campo NÃO PROVADO. Nenhum ticket fechado.
+
 ## 1.1.313 — 2026-12-16
 
 - LIC-288 (Google lendo ZIP): lazyEbook deixava etapa presa em Gerando MOBI após concluir, gerando ticket STATE_CLEAN/gerar-arquivo; agora etapa vira MOBI/EPUB pronto. wireDirect trava de 60s furada por hash com relógio; agora chave estável etapa+erro. reconstructBoxes respeita foto/quadro abaixo ao crescer e validador acusa colisão também em caixa reconstruída. Mock vermelho→verde; rollback v1.1.312. Campo NÃO PROVADO. Nenhum ticket fechado.
