@@ -2,27 +2,27 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.329';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks } from './layout.js?v=1.1.329';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.329';
-import { exportDocument } from './exportar.js?v=1.1.329';
-import { splitChapters } from './audiolivro.js?v=1.1.329';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.329';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.330';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks } from './layout.js?v=1.1.330';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.330';
+import { exportDocument } from './exportar.js?v=1.1.330';
+import { splitChapters } from './audiolivro.js?v=1.1.330';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.330';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.329';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.329';
-import { srdSearchLinks } from './srd.js?v=1.1.329';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.329';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.329';
-import { sha256Hex } from './hash.js?v=1.1.329';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.329';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, verifyFixFailed } from './gate.js?v=1.1.329';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.329';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.329';
-import { assertMagicGate } from './magic-gate.js?v=1.1.329';
-import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.329'; // #123/#124 rótulo por causa
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.330';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.330';
+import { srdSearchLinks } from './srd.js?v=1.1.330';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.330';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.330';
+import { sha256Hex } from './hash.js?v=1.1.330';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.330';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, verifyFixFailed } from './gate.js?v=1.1.330';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.330';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.330';
+import { assertMagicGate } from './magic-gate.js?v=1.1.330';
+import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.330'; // #123/#124 rótulo por causa
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.329';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.330';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3337,6 +3337,11 @@ async function translateWithProviderInner(options = {}) {
     return textFromContent(choice?.message?.content);
   }
   let url = endpoint || config.endpoint;
+  // #129: guardado antigo SambaNova direto vira relay ANTES do
+  // fetch — nenhuma tentativa queimada no host que bloqueia CORS.
+  if (provider === 'sambanova' && config.directEndpoint
+    && String(url).replace(/\/$/, '') === config.directEndpoint)
+    url = config.endpoint;
   if (url && url.includes('{accountId}')) {
     if (!projectId) throw new Error(`Falta o ${config.projectLabel || 'Account ID'}: cole no campo que abriu abaixo da chave.`);
     url = url.replace('{accountId}', encodeURIComponent(projectId));
@@ -4175,7 +4180,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.329');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.330');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -5428,7 +5433,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0,
     chosen: 0, rejectedByValidator: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.329');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.330');
     const baseDocument = document;
     const vlmDocument = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
@@ -5648,7 +5653,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.329');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.330');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

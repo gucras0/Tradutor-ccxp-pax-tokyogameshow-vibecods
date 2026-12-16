@@ -48,7 +48,7 @@ const diagnostic = diagLine({
   version: '1.1.323',
   signals: { tentativasTotais: 8, erros429: 3, erros5xx: 0, quotaExcedida: 1 },
 });
-assert.match(diagnostic, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|code=NO_PROOF$/);
+assert.match(diagnostic, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|cors=0\|code=NO_PROOF$/);
 assert.ok(!diagnostic.includes('apiKey'));
 assert.ok(!diagnostic.includes('=?'), 'sem ? como valor no DIAG');
 assert.match(diagLine({}), /DIAG: v=sem-versao\|/);
@@ -56,7 +56,7 @@ const ticket = buildTicket({
   version: '1.1.323',
   sensores: { sinais: { tentativasTotais: 8, erros429: 3, erros5xx: 0, quotaExcedida: 1 } },
 });
-assert.match(ticket.body, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|code=NO_PROOF/);
+assert.match(ticket.body, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|cors=0\|code=NO_PROOF/);
 
 const page = readFileSync(new URL('../triagem-ml.html', import.meta.url), 'utf8');
 assert.match(page, /connect-src 'none'/);
@@ -73,7 +73,7 @@ assert.equal(sensores.sinais.erros429, 3);
 assert.ok(!JSON.stringify(sensores).includes('secret'));
 assert.ok(!JSON.stringify(sensores).includes('Pessoa'));
 const ticketReal = buildTicket({ version: '1.1.323', sensores });
-assert.match(ticketReal.body, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|code=/);
+assert.match(ticketReal.body, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|cors=0\|code=/);
 // Patch triage-ml 1.1.317 (Copilot): Naive Bayes só com exemplos
 // revisados por pessoa; rótulo do GitHub não vira verdade sozinho;
 // modelo sugere, nunca fecha nem altera ticket.
