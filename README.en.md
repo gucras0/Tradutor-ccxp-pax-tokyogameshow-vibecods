@@ -19,7 +19,7 @@
 
 **Translates RPG books (PDF), manga, comics and subtitles in your browser. PDF goes in, a translated book comes out ready to print.**
 
-**AGPL-3.0 · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.1.324**
+**AGPL-3.0 · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.1.325**
 
 # [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -38,17 +38,17 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | left out: it has no network |
 
-Published version 1.1.324, replacing the previous site version (rollback v1.1.321; Moto G15 field NOT PROVEN, large-book validation remains incomplete). Main button: "Traduzir - estou com sorte". Community: please test it and tell us what broke — the "Not working? Click here" footer button opens GitHub with the ticket ready (no key, no book). Donate on https://www.patreon.com/RubiksCubeHumanRights — the AI costs two pianos a month. Supporting unlocks nothing: no tiers, no perks, the Translator is whole and the same for everyone (AGPL, not for sale). 🎵 Rubik's Cube Human Rights
+Published version 1.1.325, replacing the previous site version (rollback v1.1.324; Moto G15 field NOT PROVEN, large-book validation remains incomplete). Main button: "Traduzir - estou com sorte". Community: please test it and tell us what broke — the "Not working? Click here" footer button opens GitHub with the ticket ready (no key, no book). Donate on https://www.patreon.com/RubiksCubeHumanRights — the AI costs two pianos a month. Supporting unlocks nothing: no tiers, no perks, the Translator is whole and the same for everyone (AGPL, not for sale). 🎵 Rubik's Cube Human Rights
 
 State: **novelty frozen** — only proven basic-path defects (upload → translate → download a good PDF) until it passes on a real Android; open tickets are checked before any new version. Android/real book not yet validated. Ticket #76 remains open; cold-phone field proof, a downloaded and checked PDF, an outside person using it without help, MOBI on a real device, and token savings are not yet proven.
 
 ## Choose your version
 
-The published site is at **version 1.1.324**. Two options, no pretending:
+The published site is at **version 1.1.325**. Two options, no pretending:
 
 | Option | Where | Who it is for |
 |---|---|---|
-| **1.1.324 published** | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
+| **1.1.325 published** | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
 | **1.1.253** | publicada 14/12/2026 | fundamento C1 + DocumentIR/validador/canário; campo frio/G0 pendentes |
 | **1.1.248** | publicada 14/12/2026 | G0: portão de exportação; campo frio/G0 pendentes |
 | **1.1.247** | published 2026-12-13 | G0: Bold missing from SRI map fixed; cold field/G0 pending |

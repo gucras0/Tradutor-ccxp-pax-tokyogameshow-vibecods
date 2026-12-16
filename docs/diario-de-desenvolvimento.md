@@ -1,3 +1,13 @@
+## 16/12/2026 — ZIP53 livro com foto: fonte miúda, legenda fundida, carimbo falso (v1.1.325, LIC-298)
+
+**Problema.** Campo v1.1.323 (ZIP53, entrada foi o ZIP de teste inteiro de novo): foto, faixa azul e título branco no lugar, sem rodapé inventado — progresso real. Mas render comparado mediu título 11,5pt e corpo 9,1pt contra ~20/14pt do original, legenda fundida com a coluna esquerda num bloco largo sob a foto, coluna direita alargada até a margem (2 linhas largas em vez de 4 estreitas) e Pedra carimbada PARCIAL/SUSPEITA com gateComplete=0 mesmo com PDF entregue, só por aviso "conferir" (CHAPTER ONE→CAPÍTULO UM).
+
+**Decisão.** Igual é igual: fonte nasce da geometria real (banda de glifo/passo entre linhas), legenda é bloco próprio, parágrafo mantém a largura da coluna e uma régua só decide carimbo/complete (a do gate, LIC-293). Alternativa recusada: aceitar fonte miúda como "coube" ou carimbo que contradiz a entrega.
+
+**Implementação.** `ocrCoverRects` fontSize = banda (caixa alta /0,72); `reconstructBoxes` fonte pelo passo mediano /1,22 ou maior banda, nunca o mínimo x 0,78, e alargamento até a margem só p/ caixa de uma linha; `ocrReadingOrderBlocks` bloco novo com respiro > max(0,02, 1,6x altura da linha); `verifyFixFailed` exportado do gate e usado em `rosettaStamp` e nas métricas da auditoria junto de `evidenceBlocksExport`.
+
+**Testes/limites.** `tests/campo-zip53-foto-325.test.mjs` vermelho (título 11,49pt = campo; fusão legenda+Maria igual à Pedra) → verde; teste 306 atualizado p/ banda real (13,5pt) com justificativa. Campo Moto G15 NÃO PROVADO até teste frio conferindo rodapé v1.1.325, título grande, legenda separada e colunas na largura original; nenhum ticket fechado. Rollback v1.1.324 e6293800beb529e2e5cc6fedccc09a3bbc9ae5cb.
+
 ## 16/12/2026 — Diagramação exatamente igual automática (v1.1.324, LIC-297)
 
 **Problema.** Gustavo ordenou os dois exatamente iguais e o modelo de visão fazendo automaticamente sozinho, usando feedback de todos os tickets p/ fechar o código funcionando direito. A visão existia opt-in desligada em Avançado e, quando ligada, substituía as caixas OCR sem comparar se ficou melhor ou pior. Tickets #125/#126 ainda mostravam contradição de contagem (2/2 prontas com 1 pendente) e qaProblemas=3 sem separar aviso de crítico.

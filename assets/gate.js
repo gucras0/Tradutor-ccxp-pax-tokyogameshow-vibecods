@@ -134,7 +134,10 @@ export function qaIssueCounts(issues = []) {
     QA_CRITICAL.test(String(i)) || VERIFY_CRITICAL.test(String(i))).length;
   return { total: list.length, criticos, avisos: list.length - criticos };
 }
-const verifyFixFailed = verifyFix => {
+// LIC-298 (ZIP53): exportado p/ Pedra/auditoria usarem a MESMA
+// régua do gate — aviso "conferir" sozinho não carimba PARCIAL
+// nem derruba gateComplete com o PDF já entregue.
+export const verifyFixFailed = verifyFix => {
   if (verifyFix == null) return false;
   if (verifyFix === false) return true;
   if (verifyFix.ok !== false) return false;

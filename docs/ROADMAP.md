@@ -1532,6 +1532,13 @@ Problema: patch completo 1.1.317 do Copilot chegou depois da v1.1.318 publicada;
 - [x] **ZIP48 saída reenviada não retraduz diagnóstico (LIC-294):** Pedra/auditoria/relatório/arca/memória fora da escolha de documento interno; ZIP só com saídas acusa nomeado sem gastar fichinha. Teste `tests/campo-zip48-saida-reentrada-320.test.mjs` vermelho→verde.
 - [ ] **Campo frio Moto G15 da v1.1.320** (livro com foto: PDF baixa, foto/faixa/legenda/colunas no lugar, sem rodapé inventado): campo NÃO PROVADO até lá; nenhum ticket fechado sem campo e palavra do Gustavo.
 
+## ZIP53 livro com foto — 16/12/2026 (LIC-298, v1.1.325; rollback v1.1.324)
+
+- [x] **Fonte igual à do original:** banda de glifo (caixa alta /0,72) e passo entre linhas /1,22; mínimo x 0,78 encolhia título p/ 11,5pt e corpo p/ 9,1pt no campo.
+- [x] **Legenda separada e coluna na largura:** bloco novo com respiro > max(0,02, 1,6x altura); alargar até a margem só caixa de uma linha.
+- [x] **Uma régua só:** Pedra/auditoria usam `verifyFixFailed`/`evidenceBlocksExport`; aviso "conferir" não carimba PARCIAL nem derruba gateComplete com PDF entregue.
+- [ ] **Campo frio Moto G15 da v1.1.325** (só a fixture com foto, conferir título grande/legenda/colunas, ticket depois de usar): campo NÃO PROVADO até lá; nenhum ticket fechado sem campo e palavra do Gustavo.
+
 ## ZIP49 livro com foto — 16/12/2026 (LIC-295, v1.1.323; rollback v1.1.320)
 
 - [x] **Colunas fundidas separadas:** linha OCR da fileira das duas colunas separa pelas palavras no vão da calha (`ocrLineBoxes`); texto nasce coluna inteira antes da vizinha e a reconstrução não funde legenda+colunas.

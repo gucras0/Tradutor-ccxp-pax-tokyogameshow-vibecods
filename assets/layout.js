@@ -1367,7 +1367,11 @@ export function ocrReadingOrderBlocks(lines = []) {
       if (overlap < Math.min(line.width, block.right - block.x) * 0.25)
         continue;
       const gap = line.y - block.bottom;
-      if (gap < -0.01 || gap > Math.max(0.055, line.height * 3)) continue;
+      // LIC-298 (ZIP53): teto 0,055 fundia legenda com a coluna
+      // abaixo (gap ~0,05 = 2,4 passos de linha). Dentro do
+      // parágrafo o gap é passo-altura (~0,5x altura); bloco novo
+      // nasce depois de ~1,6x altura de respiro.
+      if (gap < -0.01 || gap > Math.max(0.02, line.height * 1.6)) continue;
       if (gap < bestGap) { best = block; bestGap = gap; }
     }
     if (best) {
@@ -1412,7 +1416,13 @@ export function ocrCoverRects(ocrLines = [], pageWidth = 595, pageHeight = 842) 
       width: Math.min(pageWidth, l.width * pageWidth + padX * 2),
       height: l.height * pageHeight + padY * 2, text: l.text || '',
       color: l.bgColor || null, textColor: l.color || null,
-      fontSize: Math.max(6, Math.min(28, l.height * pageHeight * 0.78)) };
+      // LIC-298 (ZIP53): altura da linha OCR é a banda dos glifos
+      // (ascendente-descendente ~1,0x fonte; caixa alta ~0,72x).
+      // O fator 0,78 encolhia tudo: título 11,5pt e corpo 9,1pt
+      // contra ~20/14pt do original no render de campo.
+      fontSize: Math.max(6, Math.min(32, l.height * pageHeight *
+        (/^[^a-zà-ÿ]*[A-ZÀ-Þ][^a-zà-ÿ]*$/.test(String(l.text || ''))
+          ? 1 / 0.72 : 1))) };
   });
 }
 // LIC-281: rodapé só existe se o original tinha fólio ou se a
@@ -1497,11 +1507,22 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
   // da altura da linha OCR; excedente reflui, nunca cresce a caixa.
   // LIC-285: cor/fundo da linha original acompanha a caixa (título
   // trazido pela tradução não perde a faixa azul nem o branco).
-  const withFont = clusters.map((c, i) => ({ ...boxes[i],
-    color: c.lines.find(l => l.color)?.color || null,
-    textColor: c.lines.find(l => l.textColor)?.textColor || null,
-    fontSize: Math.max(6, Math.min(28,
-      Math.min(...c.lines.map(l => l.fontSize || 10.5)))) }));
+  const withFont = clusters.map((c, i) => {
+    // LIC-298 (ZIP53): fonte do bloco nasce do passo entre linhas
+    // (passo ~1,22x fonte) ou da maior banda de glifo — nunca do
+    // mínimo x 0,78, que encolhia o bloco pela linha mais baixa.
+    const ys = c.lines.map(l => l.y).sort((a, b) => a - b);
+    const pitches = ys.slice(1).map((y, k) => y - ys[k])
+      .filter(p => p > 4 && p < 60).sort((a, b) => a - b);
+    const pitch = pitches.length
+      ? pitches[Math.floor(pitches.length / 2)] / 1.22 : 0;
+    const band = Math.max(...c.lines.map(l => l.fontSize || 10.5));
+    return { ...boxes[i],
+      color: c.lines.find(l => l.color)?.color || null,
+      textColor: c.lines.find(l => l.textColor)?.textColor || null,
+      singleLine: c.lines.length === 1,
+      fontSize: Math.max(6, Math.min(32, pitch || band)) };
+  });
   // LIC-283 (ZIP43): frase traduzida mais longa que a linha OCR
   // estourava a caixa de uma linha e o gate barrava o PDF inteiro,
   // mesmo com a página vazia embaixo. A caixa cresce só no espaço
@@ -1549,8 +1570,14 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
       if (sameBand && ix > b.x + b.width)
         rightEdge = Math.min(rightEdge, ix - 12);
     }
-    const width = Math.max(b.width, Math.min(rightEdge - b.x,
-      pageWidth - margin - b.x));
+    // LIC-298 (ZIP53): alargar até a margem é p/ caixa de UMA
+    // linha (frase traduzida mais longa); parágrafo de várias
+    // linhas mantém a largura da coluna original, senão a coluna
+    // direita vira bloco largo até a margem e deixa de ser igual.
+    const width = b.singleLine
+      ? Math.max(b.width, Math.min(rightEdge - b.x,
+        pageWidth - margin - b.x))
+      : b.width;
     return { ...b, width: Math.min(pageWidth - b.x, width),
       height: Math.min(pageHeight - b.y, grown) };
   });

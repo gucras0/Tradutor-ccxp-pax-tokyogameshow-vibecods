@@ -31,8 +31,13 @@ assert.equal(covers[0].color, '#1e5aa0', 'cobertura do título na cor da faixa, 
 // Fonte ajustada ao retângulo original: caixa não infla p/ 120x30
 // e o tamanho da fonte nasce da altura da linha OCR.
 for (const b of boxes.slice(1)) {
-  assert.ok(b.height <= 48, `caixa inflada height=${b.height}`); // LIC-283: cresce só no espaço livre abaixo
-  assert.ok(b.fontSize > 0 && b.fontSize <= 11, `fontSize=${b.fontSize}`);
+  // LIC-283: cresce só no espaço livre abaixo; LIC-298 fonte
+  // maior (banda real) cresce proporcional (linha + ~3 de respiro).
+  assert.ok(b.height <= 60, `caixa inflada height=${b.height}`);
+  // LIC-298 (ZIP53): fonte = banda de glifo da linha (0,016x842
+  // = 13,5pt), não banda x 0,78 — o fator velho encolhia o corpo
+  // p/ 9,1pt contra ~14pt do original no render de campo.
+  assert.ok(b.fontSize > 0 && b.fontSize <= 14, `fontSize=${b.fontSize}`);
 }
 
 // Rodapé: sem fólio no original e sem juramentada, nenhum número
@@ -64,7 +69,8 @@ const titleLine = lay.placed.find(l => /G0 NOVO/.test(l.text));
 assert.ok(titleLine, 'título redesenhado na posição');
 assert.ok(titleLine.y < 100, `título y=${titleLine.y}`);
 const bodySizes = lay.placed.filter(l => l.text && !/G0 NOVO/.test(l.text)).map(l => l.size);
-assert.ok(Math.max(...bodySizes) <= 11, `fonte corpo ${bodySizes} maior que original`);
+// LIC-298: corpo na banda real da linha (13,5pt), não encolhido.
+assert.ok(Math.max(...bodySizes) <= 14, `fonte corpo ${bodySizes} maior que original`);
 console.log('diagramacao-igual-306 ok');
 
 // Print: 'fec-hada' e 'ta-manho' — caixa reconstruída não
