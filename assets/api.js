@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.310';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects } from './layout.js?v=1.1.310';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.310';
-import { exportDocument } from './exportar.js?v=1.1.310';
-import { splitChapters } from './audiolivro.js?v=1.1.310';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.310';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.311';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects } from './layout.js?v=1.1.311';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.311';
+import { exportDocument } from './exportar.js?v=1.1.311';
+import { splitChapters } from './audiolivro.js?v=1.1.311';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.311';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.310';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.310';
-import { srdSearchLinks } from './srd.js?v=1.1.310';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.310';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.310';
-import { sha256Hex } from './hash.js?v=1.1.310';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.310';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.310';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.310';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.310';
-import { assertMagicGate } from './magic-gate.js?v=1.1.310';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.311';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.311';
+import { srdSearchLinks } from './srd.js?v=1.1.311';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.311';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.311';
+import { sha256Hex } from './hash.js?v=1.1.311';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.311';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.311';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.311';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.311';
+import { assertMagicGate } from './magic-gate.js?v=1.1.311';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.310';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.311';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -43,13 +43,16 @@ function escapeRegExp(text) {
 const WORD_CHAR = /[\p{L}\p{N}_\uE000-\uF8FF]/u;
 // Grafema de verdade (Intl.Segmenter): marca combinante, clique IPA
 // com diacrítico e ZWJ não partem no meio. Fallback: codepoints.
+let graphemeSegmenter = null;
 export function graphemes(text = '') {
   const s = String(text || '');
   try {
-    return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)]
-      .map(x => x.segment);
+    graphemeSegmenter ??= new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+    return [...graphemeSegmenter.segment(s)].map(x => x.segment);
   } catch { return [...s]; }
 }
+export const graphemeWeight = g =>
+  /[\u0400-\u04FF\u1200-\u137F\u1E00-\u1EFF\u0180-\u02FF\uE000-\uF8FF]/.test(g) ? 2 : 1;
 // Conlang caixa-sensível (Klingon: Q ≠ q, tlhIngan) e PUA (pIqaD):
 // dobrar caixa funde fonema distinto. Termo com maiúscula interna ou
 // PUA casa exato; termo comum segue insensível (início de frase).
@@ -85,6 +88,11 @@ function countTerm(text, term) {
 // aquela ocorrência fica intacta e não vira "Espada Longa Longa".
 function replaceForbidden(text, forbidden, replacement, onReplace) {
   if (!forbidden || forbidden.toLowerCase() === replacement.toLowerCase()) return text;
+  // LIC-286: certo já ao lado do proibido ("Experiente Calejado")
+  // remove o proibido, não duplica o certo ("Experiente Experiente").
+  const esc = t => escapeRegExp(String(t).trim()).replace(/\s+/g, '\\s+');
+  const dup = new RegExp(`(${esc(replacement)})\\s+${esc(forbidden)}(?![\\p{L}\\p{N}_])|${esc(forbidden)}\\s+(${esc(replacement)})(?![\\p{L}\\p{N}_])`, 'giu');
+  text = String(text).replace(dup, (m, a, b) => { onReplace?.(); return a || b; });
   const replaceIn = chunk => chunk.replace(termPattern(forbidden, 'giu'), matched => {
     onReplace?.();
     return matchCase(replacement, matched);
@@ -227,7 +235,7 @@ export const weightedChars = (text = '') => {
   // Por grafema: marca combinante não paga token sozinha; script
   // denso (cirílico/etiópico/tonal/IPA-clique/PUA conlang) pesa 2.
   for (const g of graphemes(String(text || '').normalize('NFC')))
-    n += /[\u0400-\u04FF\u1200-\u137F\u1E00-\u1EFF\u0180-\u02FF\uE000-\uF8FF]/.test(g) ? 2 : 1;
+    n += graphemeWeight(g);
   return n;
 };
 // Transliteração oficial ucraniana (Resolução 55/2010, simplificada
@@ -326,20 +334,24 @@ export function splitOversizeText(text = '', budget = PART_CHAR_BUDGET) {
   let units;
   try { units = [...new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(clean)].map(x => x.segment); }
   catch { units = clean.split(/(?<=\n)/); }
-  const chunks = []; let cur = '';
-  const push = () => { if (cur) chunks.push(cur); cur = ''; };
+  // LIC-286: peso incremental — revarrer o pedaço a cada grafema
+  // era O(n²) e congelava a tela em página gigante (parado).
+  const chunks = []; let cur = '', curW = 0;
+  const push = () => { if (cur) chunks.push(cur); cur = ''; curW = 0; };
   for (const unit of units) {
-    if (weightedChars(unit) > budget) {
+    const unitW = weightedChars(unit);
+    if (unitW > budget) {
       push();
-      let piece = '';
+      let piece = '', pieceW = 0;
       for (const g of graphemes(unit)) {
-        if (piece && weightedChars(piece + g) > budget) { chunks.push(piece); piece = ''; }
-        piece += g;
+        const gw = graphemeWeight(g);
+        if (piece && pieceW + gw > budget) { chunks.push(piece); piece = ''; pieceW = 0; }
+        piece += g; pieceW += gw;
       }
-      cur = piece; continue;
+      cur = piece; curW = pieceW; continue;
     }
-    if (cur && weightedChars(cur + unit) > budget) push();
-    cur += unit;
+    if (cur && curW + unitW > budget) push();
+    cur += unit; curW += unitW;
   }
   push();
   return chunks.length ? chunks : [clean];
@@ -2764,7 +2776,7 @@ export function parseGeminiErrorDetails(data = {}) {
     const type = String(d?.['@type'] || '');
     if (/RetryInfo/i.test(type) || d?.retryDelay != null) {
       const m = String(d?.retryDelay || '').match(/^([0-9]+(?:\.[0-9]+)?)s$/);
-      if (m) retryDelayMs = Math.max(retryDelayMs, Math.round(Number(m[1]) * 1000));
+      if (m) retryDelayMs = Math.max(retryDelayMs, Math.min(300000, Math.round(Number(m[1]) * 1000))); // LIC-286 teto igual ao header: sem espera de horas
     }
     if (/QuotaFailure/i.test(type) || Array.isArray(d?.violations)) {
       for (const v of d?.violations || []) {
@@ -3156,6 +3168,10 @@ async function translateWithProviderInner(options = {}) {
     message = message.replace(/\b(?:sk(?:-proj)?|AIza|AQ\.|nvapi-|gsk_|hf_|xai-|github_pat_)[\w.-]{4,}/g, '[chave]');
     const det = parseGeminiErrorDetails(data || {});
     const retryMs = Math.max(retryAfterMs(response), det.retryDelayMs);
+    const errCode = String(data?.error?.code || data?.code || '');
+    if (response.status === 429 && (/insufficient_quota|billing|payment|credit/i.test(errCode + ' ' + message)))
+      throw providerError(`${config.name} recusou por saldo/billing (429 ${errCode || 'insufficient_quota'}): não é lotação, esperar não resolve. Confira crédito/plano da conta ou troque de IA; seu trabalho está salvo.`,
+        { status: 429, code: 'billing', retryable: false, retryAfterMs: 0, quotaDaily: false });
     if (response.status === 429) throw providerError(det.quotaDaily
       ? `${config.name} bateu na quota diária (429, QuotaFailure PerDay): esta chave fica pausada nesta sessão — a cota diária reseta à meia-noite no horário do Pacífico. Outra chave/projeto ou outra empresa assume; seu trabalho está salvo.`
       : `${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`,
@@ -4025,7 +4041,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.310');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.311');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -5000,7 +5016,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.310');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.311');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -5201,7 +5217,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.310');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.311');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

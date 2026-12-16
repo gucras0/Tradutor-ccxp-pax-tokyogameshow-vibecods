@@ -1,3 +1,7 @@
+## 1.1.311 — 2026-12-15
+
+- LIC-286 (grupos parado/traduzindo/OCR/guardado/IA lotada, auditoria com mock): fatiar página gigante era O(n²) síncrono (26s mock aqui) e congelava a tela — peso incremental, mesmo corte. retryDelay do corpo Gemini sem teto virava espera de horas — teto de 300s igual ao header. 429 de billing/quota (insufficient_quota) não é lotação: nomeado saldo/billing, sem retentar como espera. Uniformização não duplica mais o termo certo ao lado do proibido (Experiente Calejado vira Experiente, não Experiente Experiente). Baixar formato único ganha timeout igual ao ZIP. Cache OCR respeita teto e Parar. Erro do gate resumido em vez de dezenas de milhares de caracteres. Rollback v1.1.310. Campo NÃO PROVADO. Nenhum ticket fechado sem campo e palavra do Gustavo.
+
 ## 1.1.310 — 2026-12-15
 
 - LIC-285 (grupos de tickets + igual foto/mangá): MOBI de livro grande congelava o celular em "gerando MOBI" — compressão PalmDOC era O(n²) por bloco (mock 301 páginas de texto variado: 53s aqui, muito mais no Moto G15). Agora índice hash de trigramas, mesmo formato e roundtrip exato (mock ~1s). Caixa reconstruída alargada não invade foto nem quadro de mangá vizinho na mesma faixa, e cor/fundo da faixa do título acompanha a caixa quando a tradução traz o título. Fixtures livro com foto e mangá seguem para teste frio. Rollback v1.1.309. Campo NÃO PROVADO até ZIP novo. Nenhum ticket fechado sem campo e palavra do Gustavo.
