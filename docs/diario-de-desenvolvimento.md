@@ -5001,3 +5001,7 @@ Auditoria do tutorial colado 18:20: ordem P0 e duas provas sobrevivem; quase tud
 ## Triagem ML local — 16/12/2026 (v1.1.318; rollback v1.1.317)
 
 Problema: DIAG não distinguia espera de capacidade de falha e ticket só com sinais quebrava. Decisão: módulo local completo sem rede, lista branca, limite de entrada, estado do provedor e sinais saneados no DIAG sem `?` como valor; arquivo colado truncado não foi publicado. Testes: `tests/triagem-ml.test.mjs` e suíte inteira. Limites: campo NÃO PROVADO, nenhum ticket fechado, rótulo não é correção.
+
+## Patch triage-ml auditado — 16/12/2026 (v1.1.319; rollback v1.1.318)
+
+Problema: patch completo 1.1.317 do Copilot chegou depois da v1.1.318 publicada; aplicar inteiro regrediria versão e duplicaria o já publicado. Decisão: auditar contra a publicada e aplicar só diferença provada. Já existia: página local sem rede, DIAG com tries/r429/r5xx/quota, estado do provedor, importação de treino. Faltava, provado por teste vermelho (export inexistente): Naive Bayes, mínimo de exemplos e leave-one-out. Implementação: `predictTriage` categórico com Laplace, só exemplos `reviewed: true`, mínimo 3/categoria em 2 categorias; `validateLeaveOneOut` mínimo 4/categoria, sem isso null. Alternativa recusada: treinar com rótulos do GitHub automaticamente — rótulo não é verdade revisada. Limites: sugestão local, não fecha ticket, campo Moto G15 NÃO PROVADO, acurácia só sobre o conjunto revisado entregue.

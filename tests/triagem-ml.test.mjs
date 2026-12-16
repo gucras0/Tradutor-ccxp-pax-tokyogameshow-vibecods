@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseDiag, suggestLabel, importTrainingSet, TRIAGE_LABELS,
+import { parseDiag, suggestLabel, importTrainingSet, predictTriage,
+  validateLeaveOneOut, TRIAGE_LABELS,
   TRIAGE_MAX_INPUT_CHARS } from '../assets/triagem-ml.js';
 
 const diag = (code, pts) =>
-  `DIAG: v=1.1.318|dev=linux|p=12|pts=${pts}|cch=0|hyd=0|mis=0|code=${code}`;
+  `DIAG: v=1.1.319|dev=linux|p=12|pts=${pts}|cch=0|hyd=0|mis=0|code=${code}`;
 
 const partial = parseDiag(diag('ERR_PARTIAL_SESSION', '2/6'));
 assert.deepEqual(partial.features, {
@@ -30,7 +31,7 @@ assert.equal(parseDiag('DIAG: code=ERR_PARTIAL_SESSION|pts=2/6|r429=0|r5xx=2').f
 assert.equal(parseDiag('DIAG: code=ERR_PARTIAL_SESSION|pts=2/6|r429=1|r5xx=1').features.provider, 'mixed');
 // Lista branca: nome/chave colados não entram na saída.
 assert.equal(parseDiag('DIAG: code=NO_PROOF|name=Pessoa|apiKey=secret').counts.pages, 0);
-assert.ok(!JSON.stringify(partial).includes('1.1.318'));
+assert.ok(!JSON.stringify(partial).includes('1.1.319'));
 assert.ok(!JSON.stringify(partial).includes('linux'));
 // Limite de entrada: maior que o teto recusa inteiro.
 assert.equal(parseDiag('x'.repeat(TRIAGE_MAX_INPUT_CHARS + 1)), null);
@@ -44,7 +45,7 @@ assert.equal(importTrainingSet({ schema: 1, examples: [
 
 const { diagLine, buildTicket } = await import('../assets/basico.js');
 const diagnostic = diagLine({
-  version: '1.1.318',
+  version: '1.1.319',
   signals: { tentativasTotais: 8, erros429: 3, erros5xx: 0, quotaExcedida: 1 },
 });
 assert.match(diagnostic, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|code=NO_PROOF$/);
@@ -52,7 +53,7 @@ assert.ok(!diagnostic.includes('apiKey'));
 assert.ok(!diagnostic.includes('=?'), 'sem ? como valor no DIAG');
 assert.match(diagLine({}), /DIAG: v=sem-versao\|/);
 const ticket = buildTicket({
-  version: '1.1.318',
+  version: '1.1.319',
   sensores: { sinais: { tentativasTotais: 8, erros429: 3, erros5xx: 0, quotaExcedida: 1 } },
 });
 assert.match(ticket.body, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|code=NO_PROOF/);
@@ -63,7 +64,7 @@ assert.match(page, /sem chamadas de rede/);
 // coletarSensores: sinais só contadores da lista branca, com teto,
 // sem chave/nome; e o caminho real chega ao DIAG do ticket.
 const { coletarSensores } = await import('../assets/sensores-ticket.js');
-const sensores = await coletarSensores({ versao: '1.1.318',
+const sensores = await coletarSensores({ versao: '1.1.319',
   sinais: { tentativasTotais: 8, erros429: 3, erros5xx: 0, quotaExcedida: 1,
     apiKey: 'secret', name: 'Pessoa', ultimoSinal: 'provedor' },
   nav: {}, win: {}, doc: {} });
@@ -71,6 +72,41 @@ assert.equal(sensores.sinais.tentativasTotais, 8);
 assert.equal(sensores.sinais.erros429, 3);
 assert.ok(!JSON.stringify(sensores).includes('secret'));
 assert.ok(!JSON.stringify(sensores).includes('Pessoa'));
-const ticketReal = buildTicket({ version: '1.1.318', sensores });
+const ticketReal = buildTicket({ version: '1.1.319', sensores });
 assert.match(ticketReal.body, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|code=/);
+// Patch triage-ml 1.1.317 (Copilot): Naive Bayes só com exemplos
+// revisados por pessoa; rótulo do GitHub não vira verdade sozinho;
+// modelo sugere, nunca fecha nem altera ticket.
+const mk = (label, code, extra = '', reviewed = true) => ({
+  label, reviewed,
+  diag: `DIAG: p=12|pts=2/6|cch=0|hyd=0|mis=0${extra}|code=${code}`,
+});
+const treino = importTrainingSet({ schema: 1, examples: [
+  ...Array.from({ length: 4 }, () => mk('waiting-capacity', 'ERR_PARTIAL_SESSION', '|tries=8|r429=3')),
+  ...Array.from({ length: 4 }, () => mk('sudden-death', 'ERR_SUDDEN_DEATH')),
+] });
+const alvo = parseDiag('DIAG: p=12|pts=2/6|tries=8|r429=3|code=ERR_PARTIAL_SESSION');
+const pred = predictTriage(alvo.features, treino);
+assert.equal(pred.label, 'waiting-capacity');
+assert.ok(pred.scores[0].score > pred.scores[1].score);
+assert.ok(Math.abs(pred.scores.reduce((s, x) => s + x.score, 0) - 1) < 1e-9);
+// Sem revisão humana não treina: mesmo conjunto sem reviewed recusa.
+const semRevisao = importTrainingSet({ schema: 1, examples: [
+  ...Array.from({ length: 4 }, () => mk('waiting-capacity', 'ERR_PARTIAL_SESSION', '|r429=3', false)),
+  ...Array.from({ length: 4 }, () => mk('sudden-death', 'ERR_SUDDEN_DEATH', '', false)),
+] });
+assert.equal(predictTriage(alvo.features, semRevisao).label, null);
+// Mínimo: 3 por categoria em 2 categorias; abaixo disso, sem sugestão.
+const pouco = importTrainingSet({ schema: 1, examples: [
+  ...Array.from({ length: 2 }, () => mk('waiting-capacity', 'ERR_PARTIAL_SESSION', '|r429=3')),
+  ...Array.from({ length: 4 }, () => mk('sudden-death', 'ERR_SUDDEN_DEATH')),
+] });
+assert.equal(predictTriage(alvo.features, pouco).label, null);
+// Leave-one-out exige 4 por categoria e mede acerto sem fingir.
+const loo = validateLeaveOneOut(treino);
+assert.equal(loo.total, 8);
+assert.equal(loo.correct, 8);
+assert.equal(loo.accuracy, 1);
+assert.equal(validateLeaveOneOut(pouco), null);
+assert.equal(validateLeaveOneOut(semRevisao), null);
 console.log('triagem-ml ok');

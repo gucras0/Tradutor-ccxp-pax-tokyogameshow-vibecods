@@ -84,6 +84,72 @@ export function importTrainingSet(data) {
     if (!ex || !TRIAGE_LABELS.includes(ex.label)) throw new Error('rótulo inválido');
     const parsed = parseDiag(ex.diag);
     if (!parsed) throw new Error('DIAG inválido no conjunto de treino');
-    return { label: ex.label, ...parsed };
+    // Só exemplo revisado por pessoa vira treino. Rótulo vindo do
+    // GitHub, sem revisão declarada, não é verdade de treino.
+    return { label: ex.label, reviewed: ex.reviewed === true, ...parsed };
   });
+}
+
+// Naive Bayes categórico local (patch triage-ml 1.1.317 auditado):
+// sugere rótulo a partir de exemplos revisados por pessoa; nunca
+// fecha nem altera ticket, nunca sai do aparelho. Sugestão exige
+// pelo menos 3 exemplos revisados em cada uma de 2 categorias.
+export const TRIAGE_MIN_PER_LABEL = 3;
+export const TRIAGE_LOO_MIN_PER_LABEL = 4;
+const FEATURE_KEYS = ['code', 'progress', 'pages', 'saved', 'provider'];
+
+function reviewedExamples(examples) {
+  if (!Array.isArray(examples)) return [];
+  return examples.filter((ex) => ex && ex.reviewed === true
+    && TRIAGE_LABELS.includes(ex.label) && ex.features
+    && FEATURE_KEYS.every((k) => typeof ex.features[k] === 'string'));
+}
+
+function eligibleLabels(examples, min) {
+  const counts = new Map();
+  for (const ex of examples) counts.set(ex.label, (counts.get(ex.label) || 0) + 1);
+  return [...counts.entries()].filter(([, n]) => n >= min).map(([label]) => label);
+}
+
+export function predictTriage(features, rawExamples) {
+  if (!features || FEATURE_KEYS.some((k) => typeof features[k] !== 'string'))
+    return { label: null, reason: 'Dados de diagnóstico inválidos.' };
+  const examples = reviewedExamples(rawExamples);
+  const labels = eligibleLabels(examples, TRIAGE_MIN_PER_LABEL);
+  if (labels.length < 2)
+    return { label: null, reason: 'Treino insuficiente: revise pelo menos 3 exemplos em cada uma de 2 categorias.' };
+  const pool = examples.filter((ex) => labels.includes(ex.label));
+  const vocab = Object.fromEntries(FEATURE_KEYS.map((k) => [
+    k, new Set(pool.map((ex) => ex.features[k])).size + 1,
+  ]));
+  const logScores = labels.map((label) => {
+    const mine = pool.filter((ex) => ex.label === label);
+    let score = Math.log(mine.length / pool.length);
+    for (const k of FEATURE_KEYS) {
+      const seen = mine.filter((ex) => ex.features[k] === features[k]).length;
+      score += Math.log((seen + 1) / (mine.length + vocab[k])); // Laplace
+    }
+    return { label, score };
+  }).sort((a, b) => b.score - a.score);
+  const max = logScores[0].score;
+  const weights = logScores.map((x) => Math.exp(x.score - max));
+  const total = weights.reduce((s, w) => s + w, 0);
+  const scores = logScores.map((x, i) => ({ label: x.label, score: weights[i] / total }));
+  return { label: scores[0].label, scores };
+}
+
+// Validação leave-one-out: exige 4 revisados por categoria (ao tirar
+// um, restam 3, o mínimo de sugestão). Sem isso, null: sem medição
+// fingida. Mede só o conjunto revisado entregue, nada além.
+export function validateLeaveOneOut(rawExamples) {
+  const examples = reviewedExamples(rawExamples);
+  const labels = eligibleLabels(examples, TRIAGE_LOO_MIN_PER_LABEL);
+  if (labels.length < 2) return null;
+  const pool = examples.filter((ex) => labels.includes(ex.label));
+  let correct = 0;
+  for (let i = 0; i < pool.length; i++) {
+    const rest = pool.filter((_, j) => j !== i);
+    if (predictTriage(pool[i].features, rest).label === pool[i].label) correct++;
+  }
+  return { total: pool.length, correct, accuracy: correct / pool.length };
 }

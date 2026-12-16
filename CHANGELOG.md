@@ -1,3 +1,7 @@
+## 1.1.319 — 2026-12-16
+
+- Patch triage-ml 1.1.317 (Copilot) auditado contra a v1.1.318 publicada: página local sem rede/armazenamento, contadores 429/5xx/cota no DIAG e rótulos já estavam na v1.1.318; diferença provada aplicada foi o Naive Bayes local que faltava — `predictTriage` treina só com exemplos revisados por pessoa (`reviewed: true`; rótulo do GitHub não vira verdade de treino sozinho), exige pelo menos 3 exemplos revisados em cada uma de 2 categorias, e `validateLeaveOneOut` exige 4 por categoria sem medição fingida. Página `triagem-ml.html` ganhou treino revisado em JSON, sem guardar nada. Modelo sugere, nunca fecha nem altera ticket. Rollback v1.1.318. Campo NÃO PROVADO, nenhum ticket fechado.
+
 ## 1.1.318 — 2026-12-16
 
 - Triagem ML local (diffs auditados, arquivo colado truncado NÃO publicado; módulo local completo): `assets/triagem-ml.js` + `triagem-ml.html` sem rede (CSP connect-src 'none'), parse de DIAG por lista branca sem chave/nome/conversa, limite de entrada de 20.000 caracteres recusando inteiro, estado do provedor (429/cota sem 5xx = rate-limited/espera, 5xx = server-error, misto nomeado), rótulo waiting-capacity só para espera parcial. DIAG passa a levar sinais saneados `tries/r429/r5xx/quota` antes do code e sem `?` como valor (versão ausente = sem-versao). Defeito achado pelo teste do diff: ticket só com sinais quebrava em sensoresHumano/sensoresLinha — padrões nomeados (desconhecida/nao-medido). Teste `tests/triagem-ml.test.mjs`. Rollback v1.1.317. Campo NÃO PROVADO, nenhum ticket fechado.
