@@ -1450,7 +1450,24 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
     const limit = below ? below.y - 2 : pageHeight - 42;
     const grown = Math.min(b.height + (b.fontSize || 10.5) * 2.6,
       Math.max(b.height, limit - b.y));
-    return { ...b, width: Math.min(pageWidth - b.x, b.width),
+    // LIC-284 (ZIP45): caixa era só a largura da linha OCR em
+    // inglês — frase traduzida quebrava em duas linhas onde o
+    // original tinha uma (caixas da direita estreitas). A caixa
+    // alarga até a margem da coluna dela: direita até a margem
+    // da página, esquerda até o meio (calha), sem invadir a
+    // outra coluna nem a arte vizinha na mesma faixa de y.
+    const margin = Math.max(36, pageWidth * 0.07);
+    let rightEdge = b.x > pageWidth * 0.35
+      ? pageWidth - margin : pageWidth * 0.50;
+    for (const o of withFont) {
+      if (o === b) continue;
+      const sameBand = o.y < b.y + b.height && o.y + o.height > b.y;
+      if (sameBand && o.x > b.x + b.width)
+        rightEdge = Math.min(rightEdge, o.x - 12);
+    }
+    const width = Math.max(b.width, Math.min(rightEdge - b.x,
+      pageWidth - margin - b.x));
+    return { ...b, width: Math.min(pageWidth - b.x, width),
       height: Math.min(pageHeight - b.y, grown) };
   });
   return titleBox ? [titleBox, ...out] : out;

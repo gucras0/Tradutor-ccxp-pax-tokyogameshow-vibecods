@@ -1,3 +1,7 @@
+## 1.1.309 — 2026-12-15
+
+- LIC-284 (ZIP45, v1.1.308): corpo no lugar, arte e texto certos, mas título G0 NOVO pequeno na faixa e caixas da direita estreitas (frase quebrava em duas linhas onde o original tinha uma). Agora a caixa reconstruída alarga até a margem da coluna dela (direita até a margem da página, esquerda até a calha, sem invadir a outra coluna), título coberto na cor da faixa e redesenhado branco na posição. Fixtures de prova de livro com foto e mangá preparadas para teste frio. Rollback v1.1.308. Campo NÃO PROVADO até ZIP novo.
+
 ## 1.1.308 — 2026-12-15
 
 - LIC-283 (ZIP43, v1.1.307): texto português certo, mas só 4 arquivos e nenhum PDF; gate barrou no preflight diagramacao-original sem nomear o motivo no relatório. Causa provada: a última frase traduzida era mais longa que a linha OCR dela e a caixa de uma linha estourava na fonte mínima, mesmo com a página vazia embaixo. Agora a caixa reconstruída cresce só no espaço livre abaixo (até a próxima caixa da mesma coluna ou a margem, no máximo duas linhas), fonte continua a da linha original, e o gate nomeia a divergência no erro. Sem espaço, excedente segue reprovando nomeando. Rollback v1.1.307. Campo NÃO PROVADO até ZIP novo.
