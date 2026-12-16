@@ -2470,3 +2470,6 @@ Golden do plano de diagramação, teste de caos com retomada sem repetir parte p
 ## labs61 — EPUB e MOBI no site básico
 
 Livro e texto traduzidos saem em PDF + EPUB + MOBI, gerados no aparelho sem chamada extra. EPUB com capa, capítulos, metadados e RTL; MOBI com estrutura validada em teste. Kindle/Kobo novo prefere EPUB.
+
+## v1.1.312 — LIC-287 economia de fichinha
+- Prompt sem glossário vazio e fonte compactada só no prompt; cabeçalho repetido, trecho idêntico reaproveitado, parte de 16000 chars e âncora de cache já existiam. Mock mediu prompt 1138→1062 chars na fixture. Campo NÃO PROVADO.

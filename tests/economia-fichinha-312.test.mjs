@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { buildPrompt, compactPromptSource, promptEconomy } from '../assets/api.js';
+const source='Hello   world.  \n\n\n\nNext  line.   ';
+assert.equal(compactPromptSource(source),'Hello world.\n\nNext line.');
+const p=buildPrompt({source},[],{targetLanguage:'português brasileiro'});
+assert.ok(!p.includes('Nenhum termo do glossário'));
+assert.ok(!p.includes('Hello   world'));
+const e=promptEconomy(source,p);
+assert.ok(e.sourceCharsBefore>e.sourceCharsAfter);
+assert.ok(e.savedChars>0);
+console.log('economia-fichinha-312 ok',e);
