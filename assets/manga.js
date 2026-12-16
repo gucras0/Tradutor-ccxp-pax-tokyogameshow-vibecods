@@ -2,17 +2,17 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.320';
-import { createZip } from './zip.js?v=1.1.320';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.320';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.320';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.323';
+import { createZip } from './zip.js?v=1.1.323';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.323';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.323';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.320';
-import { normalizeText } from './memoria.js?v=1.1.320';
-import { queueId, queuePlan } from './fila.js?v=1.1.320';
+import { relevantGlossary } from './pares.js?v=1.1.323';
+import { normalizeText } from './memoria.js?v=1.1.323';
+import { queueId, queuePlan } from './fila.js?v=1.1.323';
 
-import { IMAGE_RE, pickZipInnerDocument, isTranslatorOutputZip } from './tipos.js?v=1.1.320';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.320';
+import { IMAGE_RE, pickZipInnerDocument, isTranslatorOutputZip } from './tipos.js?v=1.1.323';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.323';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -248,6 +248,7 @@ function preprocessCanvas(source, targetWidth = 2600, { inPlace = false } = {}) 
   try {
     const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
     canvas.ocrDensity = densityOfPixels(img.data);
+    canvas.ocrColorSample = downsampleColorSample(img.data, canvas.width, canvas.height); // LIC-295 cor antes do cinza
     enhanceAndSharpenPixels(img.data, canvas.width, canvas.height);
     ctx.putImageData(img, 0, 0);
   } catch { /* canvas contaminado: OCR no escalado mesmo */ }
@@ -268,6 +269,7 @@ async function preprocessCanvasAsync(source, targetWidth = 2600, { signal = null
   try {
     const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
     canvas.ocrDensity = densityOfPixels(img.data);
+    canvas.ocrColorSample = downsampleColorSample(img.data, canvas.width, canvas.height); // LIC-295 cor antes do cinza
     await enhanceAndSharpenPixelsChunked(img.data, canvas.width, canvas.height, { signal });
     ctx.putImageData(img, 0, 0);
   } catch (e) {
@@ -492,7 +494,12 @@ export const OCR_EMPTY_CACHE = '\u0000ocr-sem-texto:v1';
 // cache antigo só-texto e a sentinela de página sem texto seguem
 // legíveis. Quem exige geometria (requireOcrLines) relê uma vez a
 // página de cache antigo e regrava neste formato.
-export const OCR_LINES_CACHE = '\u0000ocr-com-linhas:v2:';
+// LIC-295 (ZIP49): v3 — linhas separadas por coluna + cor amostrada.
+// v2 guardava a fileira das duas colunas fundida numa linha só e sem
+// cor: texto segue legível, geometria v2 não é reaproveitada (quem
+// exige linhas relê uma vez e regrava em v3).
+export const OCR_LINES_CACHE = '\u0000ocr-com-linhas:v3:';
+const OCR_LINES_CACHE_V2 = '\u0000ocr-com-linhas:v2:';
 export function encodeOcrCacheValue(text = '', ocrLines = []) {
   return OCR_LINES_CACHE + JSON.stringify({
     text: String(text || ''), ocrLines: ocrLines || [] });
@@ -503,12 +510,15 @@ export function parseOcrCacheValue(cached) {
     return { text: '', ocrLines: [],
       classificacao: cached.slice(OCR_EMPTY_CACHE.length + 1)
         || 'sem-texto' };
-  if (cached.startsWith(OCR_LINES_CACHE)) {
+  if (cached.startsWith(OCR_LINES_CACHE)
+    || cached.startsWith(OCR_LINES_CACHE_V2)) {
+    const v2 = cached.startsWith(OCR_LINES_CACHE_V2);
     try {
-      const parsed = JSON.parse(cached.slice(OCR_LINES_CACHE.length));
+      const parsed = JSON.parse(cached.slice(
+        (v2 ? OCR_LINES_CACHE_V2 : OCR_LINES_CACHE).length));
       if (parsed && typeof parsed.text === 'string')
         return { text: parsed.text,
-          ocrLines: Array.isArray(parsed.ocrLines)
+          ocrLines: !v2 && Array.isArray(parsed.ocrLines)
             ? parsed.ocrLines : [] };
     } catch { /* JSON quebrado não vira texto do livro */ }
     return null;
@@ -620,20 +630,112 @@ export function watchComputePressure({ onPressure = () => {},
 const autoPauseError = reason => Object.assign(new Error(AUTO_PAUSE_MESSAGE),
   { code: AUTO_PAUSE_CODE, reason });
 
+// LIC-295 (ZIP49): amostra de cor reduzida da página ANTES do
+// preprocesso apagar a cor (cinza). Grade <=180px de largura,
+// transitória por página; só a cor por linha fica guardada.
+export function downsampleColorSample(data, width = 0, height = 0) {
+  if (!data?.length || !width || !height) return null;
+  const step = Math.max(1, Math.ceil(width / 180));
+  const sw = Math.ceil(width / step), sh = Math.ceil(height / step);
+  const out = new Uint8ClampedArray(sw * sh * 4);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const si = (Math.min(height - 1, y * step) * width
+      + Math.min(width - 1, x * step)) * 4;
+    const di = (y * sw + x) * 4;
+    out[di] = data[si]; out[di + 1] = data[si + 1];
+    out[di + 2] = data[si + 2]; out[di + 3] = 255;
+  }
+  return { width: sw, height: sh, data: out };
+}
+const hexOf = ([r, g, b]) => '#' + [r, g, b]
+  .map(v => Math.max(0, Math.min(255, Math.round(v)))
+    .toString(16).padStart(2, '0')).join('');
+// Fundo = mediana da borda ao redor da linha (faixa azul do título);
+// texto = mediana dos pixels internos longe do fundo. Sem amostra,
+// linha segue sem cor (cobertura branca de antes, honesto).
+export function sampleOcrLineColors(sample, lines = []) {
+  if (!sample?.data?.length) return lines;
+  const { width: sw, height: sh, data } = sample;
+  const px = (fx, fy) => {
+    const x = Math.max(0, Math.min(sw - 1, Math.round(fx * sw)));
+    const y = Math.max(0, Math.min(sh - 1, Math.round(fy * sh)));
+    const i = (y * sw + x) * 4;
+    return [data[i], data[i + 1], data[i + 2]];
+  };
+  const medianColor = pts => [0, 1, 2].map(c =>
+    pts.map(p => p[c]).sort((a, b) => a - b)[Math.floor(pts.length / 2)]);
+  for (const l of lines || []) {
+    const padX = Math.max(0.008, l.width * 0.04);
+    const padY = Math.max(0.006, l.height * 0.35);
+    const border = [], inner = [];
+    for (let i = 0; i <= 10; i++) {
+      const fx = l.x + l.width * i / 10;
+      border.push(px(fx, l.y - padY), px(fx, l.y + l.height + padY));
+      const fy = l.y + l.height * i / 10;
+      border.push(px(l.x - padX, fy), px(l.x + l.width + padX, fy));
+    }
+    for (let iy = 0; iy <= 6; iy++) for (let ix = 0; ix <= 16; ix++)
+      inner.push(px(l.x + l.width * ix / 16, l.y + l.height * iy / 6));
+    const bg = medianColor(border);
+    const far = inner.filter(p =>
+      Math.hypot(p[0] - bg[0], p[1] - bg[1], p[2] - bg[2]) > 80);
+    const lum = (bg[0] + bg[1] + bg[2]) / 3;
+    l.bgColor = hexOf(bg);
+    l.color = hexOf(far.length >= 3 ? medianColor(far)
+      : lum < 128 ? [255, 255, 255] : [17, 17, 17]);
+  }
+  return lines;
+}
+
 // LIC-276: caixas de linha do OCR local em fração da página (sem
 // rede, sem imagem guardada) p/ geometria determinística mandar.
+// LIC-295 (ZIP49): fileira das duas colunas vem como UMA linha do
+// Tesseract; separar pelas palavras no vão da calha (gap grande
+// entre palavras vizinhas), senão texto intercala e as colunas
+// fundem num bloco largo na reconstrução.
 export function ocrLineBoxes(data = {}, imageWidth = 0, imageHeight = 0) {
   if (!imageWidth || !imageHeight) return [];
-  return (data.lines || []).filter(l => l?.text?.trim() && l.bbox)
-    .slice(0, 300).map(l => ({
+  const out = [];
+  for (const l of (data.lines || [])
+    .filter(l => l?.text?.trim() && l.bbox).slice(0, 300)) {
+    const words = (l.words || []).filter(w =>
+      w?.text?.trim() && w.bbox && w.bbox.x1 > w.bbox.x0);
+    const lineH = Math.max(1, l.bbox.y1 - l.bbox.y0);
+    const gapMin = Math.max(imageWidth * 0.045, lineH * 2.2);
+    const segments = [];
+    if (words.length > 1) {
+      let cur = [words[0]];
+      for (let i = 1; i < words.length; i++) {
+        if (words[i].bbox.x0 - words[i - 1].bbox.x1 > gapMin) {
+          segments.push(cur); cur = [];
+        }
+        cur.push(words[i]);
+      }
+      segments.push(cur);
+    }
+    if (segments.length > 1) {
+      for (const seg of segments) out.push({
+        text: seg.map(w => String(w.text).trim()).join(' ').slice(0, 600),
+        x: Math.min(...seg.map(w => w.bbox.x0)) / imageWidth,
+        y: Math.min(...seg.map(w => w.bbox.y0)) / imageHeight,
+        width: (Math.max(...seg.map(w => w.bbox.x1))
+          - Math.min(...seg.map(w => w.bbox.x0))) / imageWidth,
+        height: (Math.max(...seg.map(w => w.bbox.y1))
+          - Math.min(...seg.map(w => w.bbox.y0))) / imageHeight,
+        confidence: Number.isFinite(l.confidence) ? l.confidence : null
+      });
+    } else out.push({
       // LIC-292: texto da linha alimenta a ordem de leitura; teto
       // folgado p/ linha larga não perder o rabo ao derivar o texto.
-      text: String(l.text).trim().slice(0, 600),
+      // Espaços de calha preservados viram espaço comum.
+      text: String(l.text).trim().replace(/\s{3,}/g, ' ').slice(0, 600),
       x: l.bbox.x0 / imageWidth, y: l.bbox.y0 / imageHeight,
       width: Math.max(0, (l.bbox.x1 - l.bbox.x0) / imageWidth),
       height: Math.max(0, (l.bbox.y1 - l.bbox.y0) / imageHeight),
       confidence: Number.isFinite(l.confidence) ? l.confidence : null
-    })).filter(l => l.width > 0 && l.height > 0);
+    });
+  }
+  return out.filter(l => l.width > 0 && l.height > 0).slice(0, 400);
 }
 export function columnsFromOcrLines(lines = []) {
   const left = lines.filter(l => l.x < 0.35).length;
@@ -722,8 +824,9 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
           recognizeMs = Math.round(now() - recogT0);
           // LIC-292: texto nasce em ordem de leitura dos blocos
           // (coluna inteira antes da vizinha); sem caixas, texto cru.
-          const ocrLines = ocrLineBoxes(data, image?.width || width,
-            image?.height || 0);
+          const ocrLines = sampleOcrLineColors(image?.ocrColorSample,
+            ocrLineBoxes(data, image?.width || width,
+              image?.height || 0)); // LIC-295 fundo/texto amostrados
           const text = ocrTextFromLines(ocrLines, data?.text || '');
           results[index] = { page, text, confidence: data?.confidence ?? null, density: image?.ocrDensity ?? null, classificacao: classifyOcrResult({ text, density: image?.ocrDensity ?? null }), ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs, ocrLines };
           timeoutsSeguidos = 0;
@@ -897,6 +1000,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
           // 1.1.170: renderMs incluía render+preprocesso juntos; agora
           // o preprocesso tem relógio próprio no log (preprocessoMs).
           pre.canvas.ocrPreprocessMs = performance.now() - preT0; pre.canvas.ocrDensity = pre.canvas.ocrDensity ?? canvas.ocrDensity ?? null;
+          pre.canvas.ocrColorSample = pre.canvas.ocrColorSample ?? canvas.ocrColorSample ?? null;
           if (pre.canvas !== canvas) canvas.width = canvas.height = 0;
           return pre.canvas;
         } catch (error) {

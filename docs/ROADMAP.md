@@ -1527,3 +1527,16 @@ Problema: patch completo 1.1.317 do Copilot chegou depois da v1.1.318 publicada;
 - [x] **Aviso "conferir" não tranca sem caminho:** evidência só com motivos QA não-críticos não barra exportação nem derruba ACEITA (`evidenceBlocksExport`, LIC-293); crítico, procedência e dúvida sem motivo seguem barrando. Teste `tests/campo-zip47-sem-pdf-320.test.mjs` vermelho→verde.
 - [x] **ZIP48 saída reenviada não retraduz diagnóstico (LIC-294):** Pedra/auditoria/relatório/arca/memória fora da escolha de documento interno; ZIP só com saídas acusa nomeado sem gastar fichinha. Teste `tests/campo-zip48-saida-reentrada-320.test.mjs` vermelho→verde.
 - [ ] **Campo frio Moto G15 da v1.1.320** (livro com foto: PDF baixa, foto/faixa/legenda/colunas no lugar, sem rodapé inventado): campo NÃO PROVADO até lá; nenhum ticket fechado sem campo e palavra do Gustavo.
+
+## ZIP49 livro com foto — 16/12/2026 (LIC-295, v1.1.323; rollback v1.1.320)
+
+- [x] **Colunas fundidas separadas:** linha OCR da fileira das duas colunas separa pelas palavras no vão da calha (`ocrLineBoxes`); texto nasce coluna inteira antes da vizinha e a reconstrução não funde legenda+colunas.
+- [x] **Título na faixa:** cor de fundo/texto amostrada da página antes do cinza; cobertura na cor da faixa, título claro e fonte da linha original sem teto de corpo.
+- [x] **Cache/guardado envenenado:** cache OCR v3 (geometria v2 fundida relê uma vez) e guardado com linha fundida volta ao OCR de geometria sem regastar pronta.
+- [ ] **Campo frio Moto G15 da v1.1.323** (só a fixture com foto, conferir título/colunas/legenda, ticket depois de usar): campo NÃO PROVADO até lá; nenhum ticket fechado sem campo e palavra do Gustavo.
+
+## Rodízio equilibrado de chaves — 16/12/2026 (v1.1.321; rollback v1.1.320)
+
+- [x] **Grupo pausado, reserva continua:** 429/5xx pausa provedor+endpoint+modelo inteiro; irmã não despacha no cooldown; reserva de outro grupo assume sem esperar; sem reserva, Retry-After manda (sem piso de 30s nem dobra na onda) e retoma sem refazer pronta — com pool, sem pool, no reparo e na cópia crua.
+- [x] **Tela nomeia a espera:** "chave X em espera; outra chave em uso" × "todas as chaves aguardando"; reparo-esperando visível.
+- [ ] **Campo frio Moto G15 da v1.1.321** (chave lotada com reserva de outra empresa: outra assume, pronta guardada, ticket depois de usar): campo NÃO PROVADO até lá; nenhum ticket fechado sem campo e palavra do Gustavo.
