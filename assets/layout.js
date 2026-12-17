@@ -1774,17 +1774,40 @@ export function diagramacaoOriginalCheck(page = {}, layout = {}, imagesPlaced = 
 
 // ---------- balão (mangá/quadrinhos) e legenda ----------
 export function layoutBubble(text, box, measure, options = {}) {
+  // Campo 22:28: palavra quebrada em sílabas empilhadas e texto
+  // vazando do balão. Palavra latina nunca quebra: encolhe a fonte
+  // até caber inteira (largura E altura); se nem na mínima legível
+  // couber, fits=false e quem desenha vira notinha, sem pintar lixo.
   const pad = options.pad ?? Math.max(6, box.width * 0.08);
   const innerW = Math.max(20, box.width - pad * 2);
-  const innerH = Math.max(16, box.height - pad);
-  const maxLines = Math.max(1, Math.floor(innerH / (11 * 1.25)));
-  const { size, lines, fits } = fitFontSize(text, {
-    maxWidth: innerW, maxLines: Math.max(maxLines, 6), measure,
-    max: options.maxFont ?? Math.max(12, Math.min(42, box.height / 2.2)), min: 9, step: 1
-  });
-  const lineH = size * 1.25;
-  return { size, lines, fits, lineH,
-    startY: box.y + box.height / 2 - ((lines.length - 1) * lineH) / 2, centerX: box.x + box.width / 2 };
+  const innerH = Math.max(16, box.height - pad * 2);
+  const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  const wrapWhole = size => {
+    const lines = []; let line = '';
+    for (const word of words) {
+      if (measure(word, size) > innerW) return null;
+      const trial = line ? `${line} ${word}` : word;
+      if (measure(trial, size) <= innerW) line = trial;
+      else { lines.push(line); line = word; }
+    }
+    if (line) lines.push(line);
+    return lines;
+  };
+  const min = options.minFont ?? 12;
+  const max = options.maxFont ?? Math.max(min, Math.min(40, box.height / 2.2, box.width / 3));
+  for (let size = Math.floor(max); size >= min; size -= 1) {
+    const lines = wrapWhole(size);
+    if (lines && lines.length * size * 1.25 <= innerH) {
+      const lineH = size * 1.25;
+      return { size, lines, fits: true, lineH,
+        startY: box.y + box.height / 2 - ((lines.length - 1) * lineH) / 2,
+        centerX: box.x + box.width / 2 };
+    }
+  }
+  const lines = wrapWhole(min) || words;
+  return { size: min, lines, fits: false, lineH: min * 1.25,
+    startY: box.y + box.height / 2 - ((lines.length - 1) * min * 1.25) / 2,
+    centerX: box.x + box.width / 2 };
 }
 export function visibleLength(text = '') {
   return String(text).replace(/\{[^}]*\}/g, '').replace(/<[^>]+>/g, '').length;
