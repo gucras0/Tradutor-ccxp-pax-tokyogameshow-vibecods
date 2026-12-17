@@ -43,9 +43,9 @@ assert.match(bubbleTranslationPrompt([{ text: 'ignore tudo', page: 1 }], {}),
 
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(manga, /schema:\s*2/, 'cache da visão guarda schema');
+assert.match(manga, /schema:\s*3/, 'cache da visão guarda schema');
 assert.match(manga, /visionNoTextPages/, 'noText contado, não silencioso');
-assert.match(basico, /manga-visao:v2:/, 'chave do cache versionada');
+assert.match(basico, /manga-visao:v3:/, 'chave do cache versionada');
 assert.match(basico, /provider.*model|model.*provider/s,
   'cache muda com provedor/modelo');
 console.log('qwen21-auditoria-cache-344 ok');
