@@ -7,8 +7,9 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.1.354';
-import { AI_PROVIDERS } from './providers.js?v=1.1.354';
+import { assertEgressUrl } from './qualidade.js?v=1.1.355';
+import { AI_PROVIDERS } from './providers.js?v=1.1.355';
+import { recordLlmFeedback } from './llm-feedback.js?v=1.1.355'; // feedback LLM local, fire-and-forget
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'
@@ -228,7 +229,28 @@ async function visionHttpError(res) {
   return error;
 }
 
-async function callVisionModel(pageInput, keyEntry, options, prompt, maxTokens = 1800) {
+// Feedback da LLM sem mexer no caminho rápido da visão: mesmo
+// promise retornado, registro anexado sem await, sem imagem,
+// prompt, chave ou texto — só provedor/modelo/resultado/ms.
+function callVisionModel(pageInput, keyEntry, options, prompt, maxTokens = 1800) {
+  const run = callVisionModelInner(pageInput, keyEntry, options, prompt, maxTokens);
+  if (options?.llmFeedback !== false) {
+    const started = Date.now();
+    const sup = (() => { try { return vlmProviderSupport(keyEntry); } catch { return {}; } })();
+    const base = { provider: keyEntry?.provider, model: sup.model || keyEntry?.model,
+      task: options?.feedbackTask || 'visao',
+      promptChars: String(prompt || '').length };
+    run.then(out => recordLlmFeedback({ ...base, outcome: 'ok',
+        ms: Date.now() - started, outputChars: String(out || '').length }),
+      error => recordLlmFeedback({ ...base, outcome: 'erro',
+        ms: Date.now() - started, code: error?.code || 'error',
+        status: error?.status || 0, quotaDaily: !!error?.quotaDaily }))
+      .catch(() => {});
+  }
+  return run;
+}
+
+async function callVisionModelInner(pageInput, keyEntry, options, prompt, maxTokens = 1800) {
   const proj = options.project || {};
   if (options.restricted || options.localOnly || options.mission || proj.restricted || proj.localOnly) {
     throw new Error('Modo restrito/Missão: envio de página para VLM bloqueado.');

@@ -339,6 +339,18 @@ export function eraseSavedDecision(info={},confirmed=false){
       ?`Apagar guardado destrói ${parts} parte(s) prontas (${pages} página(s)), ${documents} documento(s), ${done} pronto(s)${pendingRepair?` e ${pendingRepair} reparo(s) pendente(s)`:''} neste aparelho. Baixe a Cópia progresso antes se quiser voltar. Apagar mesmo assim e começar do zero?`
       :'Nada guardado para apagar.'};
 }
+// Apagar durante a tradução nunca: rodando, fechando (Parar
+// apertado mas a rodada ainda grava o checkpoint) e apagando
+// (segundo toque) barram — sem depender de Web Lock existir.
+export function eraseSavedRunDecision({running=false,closing=false,erasing=false}={}){
+  if(running)return {allowed:false,reason:'rodando',
+    message:'Para a tradução antes de apagar o guardado — nada foi apagado.'};
+  if(closing)return {allowed:false,reason:'fechando',
+    message:'A rodada anterior ainda está fechando e guardando o pronto — espera um instante e apaga de novo. Nada foi apagado.'};
+  if(erasing)return {allowed:false,reason:'apagando',
+    message:'Já estou apagando o guardado — espera terminar, nada foi apagado duas vezes.'};
+  return {allowed:true,reason:'parado',message:''};
+}
 export function checkpointMetaFields(meta={}){
   const coveragePages=meta.coveragePages==null?null:Math.max(0,Number(meta.coveragePages)||0);
   return {totalParts:Math.max(0,Number(meta.totalParts)||0),

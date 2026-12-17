@@ -76,8 +76,14 @@ export function suggestLabel(parsed) {
   return 'needs-repro';
 }
 
+export const TRIAGE_FEEDBACK_SCHEMA = 2;
+export const TRIAGE_FEEDBACK_SOURCES = ['human', 'field', 'llm', 'mock'];
+const safeToken = (v, max = 80) => (typeof v === 'string'
+  && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(v) && v.length <= max ? v : null);
+
 export function importTrainingSet(data) {
-  if (!data || data.schema !== 1 || !Array.isArray(data.examples)
+  if (!data || ![1, TRIAGE_FEEDBACK_SCHEMA].includes(data.schema)
+      || !Array.isArray(data.examples)
       || data.examples.length > TRIAGE_MAX_EXAMPLES)
     throw new Error('conjunto de treino inválido');
   return data.examples.map((ex) => {
@@ -86,7 +92,16 @@ export function importTrainingSet(data) {
     if (!parsed) throw new Error('DIAG inválido no conjunto de treino');
     // Só exemplo revisado por pessoa vira treino. Rótulo vindo do
     // GitHub, sem revisão declarada, não é verdade de treino.
-    return { label: ex.label, reviewed: ex.reviewed === true, ...parsed };
+    // Procedência/grupo (schema 2) só entram como token saneado:
+    // nome, chave, conversa e texto de livro nunca viram metadado.
+    const source = TRIAGE_FEEDBACK_SOURCES.includes(ex.source) ? ex.source : null;
+    return {
+      label: ex.label, reviewed: ex.reviewed === true, ...parsed,
+      ...(safeToken(ex.id) ? { id: ex.id } : {}),
+      ...(source ? { source } : {}),
+      ...(safeToken(ex.version, 32) ? { version: ex.version } : {}),
+      ...(safeToken(ex.groupId) ? { groupId: ex.groupId } : {}),
+    };
   });
 }
 
@@ -161,8 +176,11 @@ export function validateLeaveOneOut(rawExamples) {
 // suficiente p/ treinar sem o avaliado, null: sem medicao fingida.
 export function validateLeaveOneGroupOut(rawExamples) {
   const examples = reviewedExamples(rawExamples);
-  const keyOf = ex => ex.label + '\0'
-    + FEATURE_KEYS.map(k => ex.features[k]).join('\0');
+  // Grupo declarado (documento/campo) sai inteiro, mesmo com
+  // features diferentes: página do mesmo livro não é teste novo.
+  // Sem grupo declarado, duplicata idêntica continua um grupo só.
+  const keyOf = ex => (ex.groupId ? 'grupo\0' + ex.groupId
+    : ex.label + '\0' + FEATURE_KEYS.map(k => ex.features[k]).join('\0'));
   const groups = new Map();
   for (const ex of examples) {
     const k = keyOf(ex);
@@ -181,4 +199,125 @@ export function validateLeaveOneGroupOut(rawExamples) {
   if (!evaluated) return null;
   return { groups: groups.size, total: evaluated, correct,
     accuracy: correct / evaluated, leakage: 0 };
+}
+
+// Loop ML + feedback (v1.1.355): o menor ciclo fechado seguro.
+// Feedback humano revisado, com consentimento explícito, vira
+// exemplo local com procedência; o ML só sugere quando a validação
+// por grupo passa e não perde para a regra determinística. Sem
+// dado suficiente ou pior que o padrão, desliga (null) e volta à
+// regra. Nunca fecha/altera ticket, nunca gasta chamada, nunca sai
+// do aparelho: quem guarda é a página, só após o clique explícito.
+function canonicalDiag(parsed) {
+  const c = parsed.counts;
+  return 'DIAG: p=' + c.pages + '|pts=' + c.ready + '/' + c.total
+    + '|cch=' + c.cached + '|hyd=' + c.hydrated + '|mis=' + c.missing
+    + '|tries=' + c.attempts + '|r429=' + c.errors429
+    + '|r5xx=' + c.errors5xx + '|quota=' + c.quota
+    + '|code=' + parsed.features.code;
+}
+
+function feedbackId(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'fb-' + h.toString(16).padStart(8, '0');
+}
+
+function emptyFeedbackDataset() {
+  return { schema: TRIAGE_FEEDBACK_SCHEMA, examples: [] };
+}
+
+function checkedFeedbackDataset(dataset) {
+  if (dataset == null) return emptyFeedbackDataset();
+  if (!dataset || dataset.schema !== TRIAGE_FEEDBACK_SCHEMA
+      || !Array.isArray(dataset.examples)
+      || dataset.examples.length > TRIAGE_MAX_EXAMPLES)
+    throw new Error('conjunto de feedback inválido');
+  return { schema: TRIAGE_FEEDBACK_SCHEMA, examples: [...dataset.examples] };
+}
+
+export function registerTriageFeedback(dataset, input = {}) {
+  if (input.consent !== true)
+    throw new Error('feedback exige consentimento explícito da pessoa');
+  if (input.reviewed !== true)
+    throw new Error('feedback de treino exige rótulo revisado por pessoa');
+  const source = TRIAGE_FEEDBACK_SOURCES.includes(input.source)
+    ? input.source : null;
+  if (!source) throw new Error('origem do feedback inválida');
+  if (source === 'llm' || source === 'mock')
+    throw new Error('LLM/mock não vira verdade sem revisão humana declarada');
+  if (!TRIAGE_LABELS.includes(input.label))
+    throw new Error('rótulo inválido');
+  const parsed = parseDiag(input.diag);
+  if (!parsed) throw new Error('DIAG inválido no feedback');
+  const diag = canonicalDiag(parsed);
+  const groupId = safeToken(input.groupId)
+    || ('diag-' + feedbackId(diag + '\0' + input.label).slice(3));
+  const version = safeToken(input.version, 32) || 'sem-versao';
+  const example = {
+    id: feedbackId([diag, input.label, source, version, groupId].join('\0')),
+    label: input.label, reviewed: true, source, version, groupId, diag,
+  };
+  const next = checkedFeedbackDataset(dataset);
+  if (next.examples.some((ex) => ex && ex.id === example.id))
+    return { dataset: next, added: false, example };
+  if (next.examples.length >= TRIAGE_MAX_EXAMPLES)
+    throw new Error('conjunto de feedback cheio');
+  next.examples.push(example);
+  return { dataset: next, added: true, example };
+}
+
+export function removeTriageFeedback(dataset, id) {
+  const next = checkedFeedbackDataset(dataset);
+  next.examples = next.examples.filter((ex) => !ex || ex.id !== id);
+  return next;
+}
+
+function loopExamples(dataset) {
+  if (Array.isArray(dataset)) return reviewedExamples(dataset);
+  try { return reviewedExamples(importTrainingSet(dataset)); }
+  catch { return []; }
+}
+
+export function evaluateTriageLoop(dataset) {
+  const examples = loopExamples(dataset);
+  const groups = new Set(examples.map((ex) => ex.groupId
+    || (ex.label + '\0' + FEATURE_KEYS.map((k) => ex.features[k]).join('\0'))));
+  const leaveOneGroupOut = validateLeaveOneGroupOut(examples);
+  const baselineCorrect = examples.filter(
+    (ex) => suggestLabel({ features: ex.features }) === ex.label).length;
+  const baselineAccuracy = examples.length
+    ? baselineCorrect / examples.length : null;
+  let enabled = false;
+  let reason = 'Treino insuficiente: ML desligado, vale a regra determinística.';
+  if (leaveOneGroupOut && baselineAccuracy != null) {
+    if (leaveOneGroupOut.accuracy >= baselineAccuracy) {
+      enabled = true;
+      reason = 'Validação por grupo passou sem perder para a regra.';
+    } else {
+      reason = 'ML desligado: validação por grupo perdeu para a regra determinística.';
+    }
+  }
+  return {
+    enabled, reason, reviewed: examples.length, groups: groups.size,
+    baselineAccuracy, leaveOneGroupOut,
+    closesTicket: false, spendsCalls: 0,
+  };
+}
+
+export function suggestWithFeedback(features, dataset) {
+  const fallback = suggestLabel(features ? { features } : null);
+  const evaluation = evaluateTriageLoop(dataset);
+  if (!evaluation.enabled)
+    return { label: null, reason: evaluation.reason, fallback,
+      evaluation, closesTicket: false, spendsCalls: 0 };
+  const prediction = predictTriage(features, loopExamples(dataset));
+  if (!prediction.label)
+    return { label: null, reason: prediction.reason, fallback,
+      evaluation, closesTicket: false, spendsCalls: 0 };
+  return { ...prediction, fallback, evaluation,
+    closesTicket: false, spendsCalls: 0 };
 }
