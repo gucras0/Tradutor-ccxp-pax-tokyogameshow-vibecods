@@ -67,7 +67,7 @@ assert.equal(fitted.layout.fits, true);
 // Rejeitados: recuperar o recuperável sem inventar. Caixa levemente
 // fora da página é presa dentro; duplicado com texto diferente é
 // balão vizinho; manuscrito com confiança menor entra nomeado;
-// eco e caixa de painel seguem rejeitados com motivo contado.
+// eco e caixa de painel são recuperados com motivo contado (350).
 const parsed = validateMangaVisionBubbles(JSON.stringify({ bubbles: [
   { text: '待って', translation: 'Espera', type: 'fala',
     x: 930, y: 100, w: 120, h: 180, order: 1, confidence: 0.9 },
@@ -80,11 +80,11 @@ const parsed = validateMangaVisionBubbles(JSON.stringify({ bubbles: [
   { text: '巨大', translation: 'Painel inteiro', type: 'fala',
     x: 0, y: 0, w: 980, h: 700, order: 5, confidence: 0.9 },
 ]}), W, H, { targetLanguage: 'português brasileiro' });
-assert.equal(parsed.bubbles.length, 3, 'recupera borda, vizinho e manuscrito');
+assert.equal(parsed.bubbles.length, 5, 'recupera borda, vizinho, manuscrito, eco e gigante');
 assert.equal(parsed.bubbles[2].type, 'manuscrito');
-assert.equal(parsed.rejected, 2);
-assert.equal(parsed.rejectedReasons.eco, 1);
-assert.equal(parsed.rejectedReasons['caixa-gigante'], 1);
+assert.equal(parsed.rejected, 0);
+assert.equal(parsed.salvagedReasons.eco, 1);
+assert.equal(parsed.salvagedReasons['caixa-gigante'], 1);
 assert.ok(parsed.bubbles.every(b => b.bbox.x1 <= W && b.bbox.y1 <= H),
   'caixa recuperada fica dentro da página');
 
@@ -107,6 +107,9 @@ const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.match(manga, /rejectedReasons/, 'motivo do rejeitado entra no fluxo');
 assert.match(manga, /schema: 3/, 'guardado da visão guarda rejeitados');
-assert.match(basico, /manga-visao:v3:/, 'prompt novo não reusa cache velho');
+// v1.1.350: grava em v3, mas lê/migra o guardado v2 — prompt novo
+// não obriga reler o capítulo inteiro (campo 23:09).
+assert.match(basico, /manga-visao:v3/, 'grava na chave v3');
+assert.match(basico, /manga-visao:v2/, 'migra o guardado v2');
 
 console.log('notinhas-balao-rejeitados-manuscrito-348 ok');
