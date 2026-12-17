@@ -2,21 +2,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.370';
-import { createZip } from './zip.js?v=1.1.370';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.370';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.370';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.371';
+import { createZip } from './zip.js?v=1.1.371';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.371';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.371';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.370';
-import { normalizeText } from './memoria.js?v=1.1.370';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.370';
+import { relevantGlossary } from './pares.js?v=1.1.371';
+import { normalizeText } from './memoria.js?v=1.1.371';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.371';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.370';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.370';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.370';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.370';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.370';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.370';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.371';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.371';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.371';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.371';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.371';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.371';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -292,10 +292,16 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
     // tinta protege borda do balão e arte que encosta na caixa.
     const padX = Math.max(12, Math.min(22, vertical ? lw * 0.45 : lh * 0.3));
     const padY = Math.max(14, Math.min(30, vertical ? lw * 0.7 : lh * 0.28));
+    // ZIP76: as reticências sob a coluna vertical ficavam fora da
+    // caixa da visão e sobravam como pontinhos sob o português.
+    // Respiro maior embaixo; a máscara de tinta protege a borda.
+    const padBottom = vertical
+      ? Math.max(padY, Math.min(46, lh * 0.34)) : padY;
     const rect = {
       x: Math.max(0, box.x0 - padX), y: Math.max(0, box.y0 - padY),
       width: Math.min(pageWidth, box.x1 + padX) - Math.max(0, box.x0 - padX),
-      height: Math.min(pageHeight, box.y1 + padY) - Math.max(0, box.y0 - padY),
+      height: Math.min(pageHeight, box.y1 + padBottom) -
+        Math.max(0, box.y0 - padY),
     };
     // Colunas verticais vizinhas com respiro se encostam: fundir
     // apagaria a arte entre elas. Só funde sobreposição grande.
@@ -1881,6 +1887,65 @@ export function planMangaNoteLayout(label, pageWidth, measure) {
   return best;
 }
 
+// ZIP76 (piloto p.35 na v1.1.369): sem interior refinado, a caixa
+// alargada da visão premiava fonte grande e as linhas cruzaram a
+// borda direita do balão sobre o painel branco — anel branco dos
+// dois lados, nenhuma régua via a parede. Borda de balão/painel é
+// linha escura longa atravessando o retângulo do texto; letreiro
+// japonês dentro da caixa dele não conta (excludeRects). Puro
+// sobre o retrato original, sem chamada nova.
+export function mangaTextRectCrossesBorder(data, W, H, textRect,
+    excludeRects = [], options = {}) {
+  if (!data || !textRect || data.length < W * H * 4) return false;
+  const x0 = Math.max(0, Math.floor(textRect.x));
+  const y0 = Math.max(0, Math.floor(textRect.y));
+  const x1 = Math.min(W, Math.ceil(textRect.x + textRect.width));
+  const y1 = Math.min(H, Math.ceil(textRect.y + textRect.height));
+  if (x1 - x0 < 24 || y1 - y0 < 12) return false;
+  const excluded = (x, y) => (excludeRects || []).some(r => r &&
+    x >= (r.x0 ?? r.x) - 4 && x <= (r.x1 ?? r.x + r.width) + 4 &&
+    y >= (r.y0 ?? r.y) - 4 && y <= (r.y1 ?? r.y + r.height) + 4);
+  const dark = (x, y) => {
+    if (excluded(x, y)) return false;
+    const i = (y * W + x) * 4;
+    return (data[i] + data[i + 1] + data[i + 2]) / 3 < 140;
+  };
+  const longestRun = (length, at) => {
+    let best = 0, run = 0, gap = 0;
+    for (let k = 0; k < length; k++) {
+      if (at(k)) { run += gap + 1; gap = 0; if (run > best) best = run; }
+      else if (run && ++gap > 6) { run = 0; gap = 0; }
+    }
+    return best;
+  };
+  const minCol = options.minCol ?? Math.max(32, (y1 - y0) * 0.42);
+  for (let x = x0 + 1; x < x1 - 1; x++)
+    if (longestRun(y1 - y0, k => dark(x, y0 + k)) >= minCol)
+      return true;
+  const minRow = options.minRow ?? Math.max(32, (x1 - x0) * 0.42);
+  for (let y = y0 + 1; y < y1 - 1; y++)
+    if (longestRun(x1 - x0, k => dark(x0 + k, y)) >= minRow)
+      return true;
+  return false;
+}
+
+// Linha a linha: bloco curto escondia a parede (corrida dentro do
+// bloco inteiro ficava abaixo do limiar, mas cada linha cruzava).
+export function mangaLayoutCrossesBorder(data, W, H, layout, measure,
+    excludeRects = []) {
+  if (!layout?.lines?.length) return false;
+  return layout.lines.some((line, i) => {
+    const width = measure(line, layout.size);
+    const rect = { x: layout.centerX - width / 2,
+      y: layout.startY + i * layout.lineH - layout.lineH / 2,
+      width, height: layout.lineH };
+    return mangaTextRectCrossesBorder(data, W, H, rect, excludeRects, {
+      minCol: Math.max(14, layout.lineH * 0.62),
+      minRow: Math.max(24, width * 0.5),
+    });
+  });
+}
+
 // Ajuste da caixa pintada (campo 22:39: 53 notinhas por sobreposição
 // e 15 por tipografia/fundo). A caixa candidata larga do balão
 // vertical condenava o vizinho mesmo quando o texto real cabia ao
@@ -1915,13 +1980,13 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
   const seen = new Set();
   const widthFactors = strictInside ? [1, 0.85, 0.7, 0.55, 0.42]
     : box.width > pageWidth * 0.62
-      ? [0.62, 0.5, 0.42, 0.34] : [1, 0.85, 0.7, 0.55, 0.42, 1.15];
+      ? [0.62, 0.5, 0.42, 0.34] : [1, 0.85, 0.7, 0.62, 0.55, 0.42, 1.15];
   const heightFactors = strictInside ? [1, 0.82, 0.66]
     : box.height > pageHeight * 0.34
       ? [0.62, 0.5, 0.42, 0.34, 0.26] : [1, 1.18, 1.4, 0.82];
   for (const wf of widthFactors) {
     for (const hf of heightFactors) {
-      for (const xf of [0, -0.15, 0.15, -0.3, 0.3, -0.45, 0.45]) {
+      for (const xf of [0, -0.07, 0.07, -0.15, 0.15, -0.3, 0.3, -0.45, 0.45]) {
         for (const yf of [0, -0.12, 0.12, -0.25, 0.25]) {
           const width = Math.max(70, Math.min(pageWidth - 4,
             (strictInside ? anchor.width : box.width) * wf));
@@ -2001,6 +2066,8 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
             tr.x + tr.width <= anchor.x + anchor.width - 6 &&
             tr.y + tr.height <= anchor.y + anchor.height - 6)) &&
           !(options.avoidRects || []).some(r => mangaRectsOverlap(tr, r)) &&
+          // ZIP76: texto não cruza a borda real do balão (pixels).
+          (!options.textRectOk || options.textRectOk(tr, trial)) &&
           !placed.some(r => mangaRectsOverlap(tr, r))) {
         layout = trial; textRect = tr; break;
       }
@@ -2026,15 +2093,33 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
   const pageWidth = ctx.canvas?.width || plan.pageWidth || 1000;
   const pageHeight = ctx.canvas?.height || plan.pageHeight || 1400;
   const shape = ['fala', 'manuscrito'].includes(bubble.type);
+  // ZIP76: candidata que cruza a borda do balão nos pixels
+  // originais não pinta; a busca segue para fonte menor dentro.
+  const portrait = shape ? sampler?.pixels?.() : null;
+  let borderRejections = 0;
+  const textRectOk = portrait?.data ? (tr, layout) => {
+    const exclude = bubble.lineBoxes?.length ? bubble.lineBoxes
+      : [bubble.bboxOriginal || bubble.bbox];
+    const crosses = mangaTextRectCrossesBorder(portrait.data,
+      portrait.width, portrait.height, tr, exclude) ||
+      mangaLayoutCrossesBorder(portrait.data, portrait.width,
+        portrait.height, layout, measure, exclude);
+    if (crosses) borderRejections++;
+    return !crosses;
+  } : null;
   const fitted = fitMangaPaintBox(plan.box, bubble.translation,
     pageWidth, pageHeight, placed, measure, bubble.refinedBox ? {
-      strictInside: true, shape,
+      strictInside: true, shape, textRectOk,
       anchor: { x: bubble.bbox.x0, y: bubble.bbox.y0,
         width: bubble.bbox.x1 - bubble.bbox.x0,
         height: bubble.bbox.y1 - bubble.bbox.y0 },
       avoidRects: neighbors,
-    } : { avoidRects: neighbors, shape });
-  if (!fitted) return false;
+    } : { avoidRects: neighbors, shape, textRectOk });
+  if (!fitted) {
+    if (borderRejections)
+      bubble.paintRejectReason = 'texto-cruza-borda-balao';
+    return false;
+  }
   // Fundo: anel da caixa do texto pode variar porque ela alargou
   // sobre a arte, mas a máscara do letreiro costuma ser uniforme.
   // Tenta as caixas ajustadas e a cor da máscara antes de desistir
@@ -3038,7 +3123,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.370');
+      const vlm = await import('./vlm-layout.js?v=1.1.371');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
