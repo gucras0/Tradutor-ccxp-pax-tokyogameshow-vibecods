@@ -25,8 +25,12 @@ assert.equal(symptomCode({ pdfPages: 83, ready: 11, parts: 11, pdfRendered: 1380
   pdfPlaced: 138000, pdfCached: 10, pdfHydrated: 0, pdfMissing: 0,
   firstPage: 2 }), 'STATE_CLEAN');
 assert.equal(symptomCode({ pages: 83, ready: 5, parts: 11 }), 'ERR_PARTIAL_SESSION');
+// Varredura 17/12/2026: suspiro antigo + página nova é atualização
+// normal (falso positivo corrigido); stale só com página mais velha.
 assert.equal(symptomCode({}, { version: '1.1.126',
-  lastBreath: { version: '1.1.118' } }), 'ERR_STALE_CACHE');
+  lastBreath: { version: '1.1.118' } }), 'NO_PROOF');
+assert.equal(symptomCode({}, { version: '1.1.118',
+  lastBreath: { version: '1.1.126' } }), 'ERR_STALE_CACHE');
 assert.equal(symptomCode({}), 'NO_PROOF');
 
 // DIAG no topo do ticket, minerável por regex, sem livro/chave

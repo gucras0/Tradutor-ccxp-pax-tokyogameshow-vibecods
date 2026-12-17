@@ -37,7 +37,11 @@ assert.equal(breathStageInfo('Traduzindo…', '288 páginas').step, 'translate')
 assert.equal(partsDoneForTicket({ lastBreath: rec }), 9);
 assert.equal(symptomCode({}, { version: '1.1.160', lastBreath: rec }),
   'ERR_SUDDEN_DEATH');
+// Varredura 17/12/2026: página nova com suspiro antigo não é stale;
+// a morte súbita continua nomeada (falso positivo corrigido).
 assert.equal(symptomCode({}, { version: '1.1.176', lastBreath: rec }),
+  'ERR_SUDDEN_DEATH');
+assert.equal(symptomCode({}, { version: '1.1.150', lastBreath: rec }),
   'ERR_STALE_CACHE');
 assert.equal(symptomCode({}), 'NO_PROOF');
 
