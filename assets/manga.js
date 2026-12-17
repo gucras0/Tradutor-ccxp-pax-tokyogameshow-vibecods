@@ -2,18 +2,19 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.362';
-import { createZip } from './zip.js?v=1.1.362';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.362';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.362';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.363';
+import { createZip } from './zip.js?v=1.1.363';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.363';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.363';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.362';
-import { normalizeText } from './memoria.js?v=1.1.362';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.362';
+import { relevantGlossary } from './pares.js?v=1.1.363';
+import { normalizeText } from './memoria.js?v=1.1.363';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.363';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.362';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.362';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.362';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.363';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.363';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.363';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.363';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -474,6 +475,9 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     rotacoesVisao: stats.visionRotations || 0,
     segundasChancesVisao: stats.visionSecondChances || 0,
     baloesCaixaRefinada: stats.baloesCaixaRefinada || 0,
+    // G1 capa: veredito do produtor editorial, sempre
+    // NAO_PROVADO sem inspeção visual registrada (Qwen F4).
+    capaEditorial: stats.coverEditorial || null,
     baloesLimposInpainting: all.filter(b => b.letteringCleaned).length,
     paginasVisao: stats.visionPages || 0,
     paginasVisaoGuardadas: stats.visionCachedPages || 0,
@@ -2541,7 +2545,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.362');
+      const vlm = await import('./vlm-layout.js?v=1.1.363');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -3258,6 +3262,27 @@ export async function makeManga(files, options = {}) {
       up.getContext('2d').putImageData(new ImageData(resizeLanczosPixels(src.data, src.width, src.height, nw, nh), nw, nh), 0, 0);
       finalCanvas = up;
     }
+    // G1 capa (Qwen F4): página de capa ganha CoverEditorialIR
+    // dos balões já medidos e veredito nomeado no relatório e na
+    // auditoria. Não redesenha nada aqui e não declara PROVADO:
+    // inspeção visual + capa no PDF + outsider continuam sendo a
+    // prova, registrada por pessoa.
+    if (cover && bubbles.length) {
+      try {
+        const produzido = coverEditorialIRFromOcr({
+          width: canvas.width, height: canvas.height,
+          bubbles, artPreserved: true });
+        stats.coverEditorial = { page: index + 1,
+          blocks: produzido.ir.blocks.length,
+          ok: produzido.verdict.ok,
+          errors: produzido.verdict.errors,
+          status: 'NAO_PROVADO' };
+        report.push(`Capa editorial (G1): ${produzido.ir.blocks.length} bloco(s), ` +
+          (produzido.verdict.ok
+            ? 'contrato ok; prova visual ainda NAO_PROVADO.'
+            : `NAO_PROVADO — ${produzido.verdict.errors.join('; ')}`), '');
+      } catch { /* evidência editorial nunca derruba a página */ }
+    }
     const data = await canvasBytes(finalCanvas);
     outPages.push({ name: `pagina-${String(index + 1).padStart(3, '0')}.jpg`, data, width: finalCanvas.width, height: finalCanvas.height });
     finalCanvas.width = finalCanvas.height = 0;
@@ -3294,7 +3319,7 @@ export async function makeManga(files, options = {}) {
   const audit = summarizeMangaAudit({ stats, pageBubbles, ocrFailures });
   if (!audit.complete) report.push('## Auditoria: capítulo incompleto', '',
     ...audit.falhas.map(f => `- ${f}`), '');
-  return { cbzBytes, pdfBytes, reportText: report.join('\n'), pages: outPages.length, direction, kind, stats, audit };
+  return { cbzBytes, pdfBytes, reportText: report.join('\n'), pages: outPages.length, direction, kind, stats, audit, coverEditorial: stats.coverEditorial || null };
 }
 
 // ---- Bulk: fila de capítulos -------------------------------------------

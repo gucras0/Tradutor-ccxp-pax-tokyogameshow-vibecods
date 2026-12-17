@@ -92,11 +92,16 @@ assert.equal(semProva.stages.G2.status, 'NAO_PROVADO');
 assert.equal(semProva.stages.G3.status, 'NAO_PROVADO');
 assert.equal(semProva.editorialReady, false);
 
+// Prova é registro nomeado amarrado ao fingerprint (Qwen F6):
+// booleano nu não compra PROVADO.
+const registro = { por: 'pessoa de fora', quando: '2026-12-17',
+  fingerprint: '12345:aaaa' };
 const comProva = buildEditorialManifest({
-  cover: { ir, visualChecked: true, inPdf: true },
-  interior: { pages: [paginaBoa], visualChecked: true },
-  pdf: { bytes: 12345, pages: 3, reopenedPages: 3, ready: true },
-  outsider: { approved: true },
+  cover: { ir, visualChecked: registro, inPdf: registro },
+  interior: { pages: [paginaBoa], visualChecked: registro },
+  pdf: { bytes: 12345, pages: 3, reopenedPages: 3, ready: true,
+    fingerprint: '12345:aaaa' },
+  outsider: { approved: registro },
 });
 assert.equal(comProva.stages.G1.status, 'PROVADO');
 assert.equal(comProva.stages.G2.status, 'PROVADO');
@@ -105,10 +110,11 @@ assert.equal(comProva.editorialReady, true);
 
 // PDF divergente ou gate não pronto derruba G3 mesmo com outsider.
 const pdfRuim = buildEditorialManifest({
-  cover: { ir, visualChecked: true, inPdf: true },
-  interior: { pages: [paginaBoa], visualChecked: true },
-  pdf: { bytes: 12345, pages: 3, reopenedPages: 2, ready: false },
-  outsider: { approved: true },
+  cover: { ir, visualChecked: registro, inPdf: registro },
+  interior: { pages: [paginaBoa], visualChecked: registro },
+  pdf: { bytes: 12345, pages: 3, reopenedPages: 2, ready: false,
+    fingerprint: '12345:aaaa' },
+  outsider: { approved: registro },
 });
 assert.equal(pdfRuim.editorialReady, false);
 assert.match(pdfRuim.stages.G3.reasons.join(' '), /páginas|gate/);
