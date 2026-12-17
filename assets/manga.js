@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.352';
-import { createZip } from './zip.js?v=1.1.352';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.352';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.352';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.353';
+import { createZip } from './zip.js?v=1.1.353';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.353';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.353';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.352';
-import { normalizeText } from './memoria.js?v=1.1.352';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.352';
+import { relevantGlossary } from './pares.js?v=1.1.353';
+import { normalizeText } from './memoria.js?v=1.1.353';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.353';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.352';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.352';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.352';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.353';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.353';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.353';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -154,6 +154,19 @@ export function isOcrGarbage(bubble = {}) {
 const SOURCE_SCRIPT = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff]/g;
 const LATIN = /[A-Za-zÀ-ÖØ-öø-ÿ]/g;
 
+// Cache legado da visão (campo 00:01 v1.1.353): schema antigo
+// guardou só a contagem de eco/caixa-gigante rejeitados, sem os
+// candidatos. Reusar isso para sempre prende a cobertura no
+// passado; reler só a página afetada uma vez (schema 4 marca a
+// releitura) e, se ela falhar, o guardado antigo continua valendo.
+export function mangaVisionCacheDecision(hit = {}) {
+  const reasons = hit?.rejectedReasons || {};
+  const recoverable = ['eco', 'caixa-gigante', 'traducao-eco-origem']
+    .some(reason => Number(reasons[reason]) > 0);
+  return recoverable && Number(hit?.schema || 0) < 4
+    ? 'reler-recuperavel' : 'usar';
+}
+
 // Plano seguro de redesenho (campo 16/12 21:19/21:32): caixa gigante,
 // reticências, OCR falso na arte e balão sem tradução apagavam ou
 // sujavam painéis — sem tradução, o desenho pintava o próprio OCR
@@ -211,11 +224,14 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
     // manuscrito em papel ou caixa uniforme. Área sozinha não condena:
     // tenta pintar e o fundo amostrado no desenho barra arte variada.
     // Painel inteiro (área/altura/largura além do teto) segue nota.
+    // Campo 00:01: máscara gigante pintava faixa branca sobre
+    // painéis e cortava texto na borda. Área/altura têm teto duro;
+    // acima dele a tradução vira nota e a arte fica intacta.
     const paintableGiant =
-      (['legenda', 'manuscrito'].includes(bubble.type) && areaRatio <= 0.32 &&
-        width <= pageWidth * 0.88 && height <= pageHeight * 0.62) ||
-      (bubble.type === 'fala' && areaRatio <= 0.2 &&
-        width <= pageWidth * 0.8 && height <= pageHeight * 0.55);
+      (['legenda', 'manuscrito'].includes(bubble.type) && areaRatio <= 0.12 &&
+        width <= pageWidth * 0.88 && height <= pageHeight * 0.42) ||
+      (bubble.type === 'fala' && areaRatio <= 0.08 &&
+        width <= pageWidth * 0.62 && height <= pageHeight * 0.34);
     if (!paintableGiant) return note('caixa-gigante-arte-intacta');
   }
   // Título de placa pequeno pinta no lugar; grande preserva a arte.
@@ -902,8 +918,12 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
   };
   const combos = [];
   const seen = new Set();
-  for (const wf of [1, 0.85, 0.7, 0.55, 0.42, 1.15]) {
-    for (const hf of [1, 1.18, 1.4, 0.82]) {
+  const widthFactors = box.width > pageWidth * 0.62
+    ? [0.62, 0.5, 0.42, 0.34] : [1, 0.85, 0.7, 0.55, 0.42, 1.15];
+  const heightFactors = box.height > pageHeight * 0.34
+    ? [0.62, 0.5, 0.42, 0.34, 0.26] : [1, 1.18, 1.4, 0.82];
+  for (const wf of widthFactors) {
+    for (const hf of heightFactors) {
       for (const xf of [0, -0.15, 0.15, -0.3, 0.3, -0.45, 0.45]) {
         for (const yf of [0, -0.12, 0.12, -0.25, 0.25]) {
           const width = Math.max(70, Math.min(pageWidth - 4, box.width * wf));
@@ -915,6 +935,8 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
             y: Math.max(2, Math.min(pageHeight - height - 2, cy - height / 2)),
             width, height,
           };
+          if (width * height > pageWidth * pageHeight * 0.08 ||
+              height > pageHeight * 0.34) continue;
           if (!mangaRectsOverlap(cand, box)) continue;
           const key = [cand.x, cand.y, cand.width, cand.height]
             .map(v => Math.round(v)).join(',');
@@ -951,7 +973,10 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
       const tr = { x: trial.centerX - tw / 2,
         y: trial.startY - trial.lineH / 2,
         width: tw, height: trial.lines.length * trial.lineH };
-      if (!placed.some(r => mangaRectsOverlap(tr, r))) {
+      if (tr.x >= 2 && tr.y >= 2 &&
+          tr.x + tr.width <= pageWidth - 2 &&
+          tr.y + tr.height <= pageHeight - 2 &&
+          !placed.some(r => mangaRectsOverlap(tr, r))) {
         layout = trial; textRect = tr; break;
       }
     }
@@ -990,6 +1015,9 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null) {
     height: Math.max(...plan.maskRects.map(r => r.y + r.height)) -
       Math.min(...plan.maskRects.map(r => r.y)),
   } : null;
+  if (maskUnion && (maskUnion.width * maskUnion.height >
+        pageWidth * pageHeight * 0.08 ||
+      maskUnion.height > pageHeight * 0.42)) return false;
   const maskBg = maskUnion
     ? (sampler || createMangaPageSampler(ctx))(maskUnion.x, maskUnion.y, maskUnion.width, maskUnion.height)
     : null;
@@ -1036,43 +1064,17 @@ export function planMangaSfxFootnotes(notes = [], pageWidth = 1000,
   if (!list.length) return { items: [], footer: {
     x: 0, y: pageHeight, width: pageWidth, height: 0,
     size: 0, lineH: 0, columns: 0, lines: [] } };
-  const markerSize = Math.max(16, Math.min(30, pageWidth * 0.024));
-  const markerRects = [...placed];
-  const items = list.map((bubble, i) => {
-    const marker = list.length > 1 ? `*${i + 1}` : '*';
-    const width = Math.ceil(measure(marker, markerSize)) + 10;
-    const height = Math.ceil(markerSize * 1.25);
-    const b = bubble.bbox;
-    const candidates = [
-      { x: b.x1 + 4, y: b.y0 },
-      { x: b.x0 - width - 4, y: b.y0 },
-      { x: b.x1 + 4, y: b.y1 - height },
-      { x: b.x0 - width - 4, y: b.y1 - height },
-    ].map(r => ({ ...r, width, height }));
-    let rect = candidates.find(r => r.x >= 2 && r.y >= 2 &&
-      r.x + width <= pageWidth - 2 && r.y + height <= pageHeight - 2 &&
-      !markerRects.some(p => mangaRectsOverlap(r, p)));
-    if (!rect) {
-      rect = { x: Math.max(2, Math.min(candidates[0].x, pageWidth - width - 2)),
-        y: Math.max(2, Math.min(candidates[0].y, pageHeight - height - 2)),
-        width, height };
-      while (markerRects.some(p => mangaRectsOverlap(rect, p)) &&
-          rect.y + height + 4 <= pageHeight - 2) rect.y += height + 4;
-    }
-    markerRects.push(rect);
-    return { bubble, marker, markerRect: rect, markerSize };
-  });
   const margin = Math.max(10, pageWidth * 0.018);
   const gap = Math.max(16, pageWidth * 0.03);
   const baseSize = Math.max(14, Math.min(26, Math.round(pageWidth * 0.018)));
   const build = (size, columns) => {
     const lineH = size * 1.3;
     const colWidth = (pageWidth - margin * 2 - gap * (columns - 1)) / columns;
-    const entries = items.map(item => ({
-      marker: item.marker,
-      lines: wrapLines(`${item.marker} ${item.bubble.translation}`,
-        colWidth, text => measure(text, size), { hyphenate: false }),
-    }));
+    const entries = list.map((bubble, i) => {
+      const marker = list.length > 1 ? `*${i + 1}` : '*';
+      return { marker, lines: wrapLines(`${marker} ${bubble.translation}`,
+        colWidth, text => measure(text, size), { hyphenate: false }) };
+    });
     const perColumn = Math.ceil(entries.length / columns);
     const columnLines = Array.from({ length: columns }, (_, col) =>
       entries.slice(col * perColumn, (col + 1) * perColumn)
@@ -1095,14 +1097,50 @@ export function planMangaSfxFootnotes(notes = [], pageWidth = 1000,
     });
     return footer;
   };
+  // Campo 00:01: rodapé sem teto cobria o painel de baixo e o
+  // asterisco podia nascer atrás da faixa. Fonte/colunas encolhem
+  // até caber em 22% da página; nenhuma tradução some.
   let footer = null;
-  for (let size = baseSize; size >= 12 && !footer; size--) {
-    for (const columns of [1, 2]) {
+  for (let size = baseSize; size >= 10 && !footer; size--) {
+    for (const columns of [1, 2, 3]) {
       const trial = build(size, columns);
       if (trial.height <= pageHeight * 0.22) { footer = trial; break; }
     }
   }
-  footer ||= build(12, 2);
+  footer ||= build(10, 3);
+  const markerSize = Math.max(16, Math.min(30, pageWidth * 0.024));
+  const markerRects = [...placed];
+  const maxMarkerY = Math.max(2, footer.y - Math.ceil(markerSize * 1.25) - 2);
+  const items = list.map((bubble, i) => {
+    const marker = list.length > 1 ? `*${i + 1}` : '*';
+    const width = Math.ceil(measure(marker, markerSize)) + 10;
+    const height = Math.ceil(markerSize * 1.25);
+    const b = bubble.bbox;
+    const clampY = y => Math.max(2, Math.min(y, maxMarkerY));
+    const candidates = [
+      { x: b.x1 + 4, y: clampY(b.y0) },
+      { x: b.x0 - width - 4, y: clampY(b.y0) },
+      { x: b.x1 + 4, y: clampY(b.y1 - height) },
+      { x: b.x0 - width - 4, y: clampY(b.y1 - height) },
+    ].map(r => ({ ...r, width, height }));
+    let rect = candidates.find(r => r.x >= 2 && r.y >= 2 &&
+      r.x + width <= pageWidth - 2 && r.y + height <= footer.y - 2 &&
+      !markerRects.some(p => mangaRectsOverlap(r, p)));
+    if (!rect) {
+      rect = { x: Math.max(2, Math.min(candidates[0].x, pageWidth - width - 2)),
+        y: clampY(candidates[0].y), width, height };
+      while (markerRects.some(p => mangaRectsOverlap(rect, p)) &&
+          rect.y + height + 4 <= footer.y - 2) rect.y += height + 4;
+      if (markerRects.some(p => mangaRectsOverlap(rect, p))) {
+        rect.x = Math.max(2, Math.min(b.x0, pageWidth - width - 2));
+        rect.y = 2;
+        while (markerRects.some(p => mangaRectsOverlap(rect, p)) &&
+            rect.y + height + 4 <= footer.y - 2) rect.y += height + 4;
+      }
+    }
+    markerRects.push(rect);
+    return { bubble, marker, markerRect: rect, markerSize };
+  });
   return { items, footer };
 }
 
@@ -1937,7 +1975,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.352');
+      const vlm = await import('./vlm-layout.js?v=1.1.353');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -1986,33 +2024,45 @@ export async function makeManga(files, options = {}) {
           const pageNumber = index + 1;
           if (options.signal?.aborted)
             throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
+          let fallbackHit = null;
+          const applyHit = hit => {
+            const bubbles = hit.bubbles.map((b, i) => ({ ...b,
+              bbox: { ...b.bbox }, lineBoxes: [{ ...b.bbox }],
+              page: pageNumber, order: i + 1, vision: true, source: 'visao-ia' }));
+            pageBubbles[index] = bubbles;
+            stats.pageCoverage[index] = hit.noText
+              ? 'sem-texto-comprovado-visao' : 'visao-guardada';
+            stats.bubbles += bubbles.length;
+            stats.visionRejected += Number(hit.rejected) || 0;
+            for (const [reason, count] of Object.entries(hit.rejectedReasons || {}))
+              stats.visionRejectedReasons[reason] =
+                (stats.visionRejectedReasons[reason] || 0) + (Number(count) || 0);
+            stats.visionSalvaged += Number(hit.salvaged) || 0;
+            for (const [reason, count] of Object.entries(hit.salvagedReasons || {}))
+              stats.visionSalvagedReasons[reason] =
+                (stats.visionSalvagedReasons[reason] || 0) + (Number(count) || 0);
+            stats.visionPages++; stats.visionCachedPages++;
+            if (hit.noText) stats.visionNoTextPages++;
+          };
           if (options.visionCache?.get) {
             const raw = await options.visionCache.get(pageNumber).catch(() => null);
             let hit = null;
             try { hit = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { hit = null; }
-            if (hit && (hit.schema == null || hit.schema === 2 || hit.schema === 3) && Array.isArray(hit.bubbles) && (hit.bubbles.length || hit.noText) &&
+            if (hit && (hit.schema == null || [2, 3, 4].includes(hit.schema)) && Array.isArray(hit.bubbles) && (hit.bubbles.length || hit.noText) &&
                 hit.bubbles.every(b => b && typeof b.text === 'string' &&
                   typeof b.translation === 'string' && b.bbox &&
                   [b.bbox.x0, b.bbox.y0, b.bbox.x1, b.bbox.y1].every(Number.isFinite))) {
-              const bubbles = hit.bubbles.map((b, i) => ({ ...b,
-                bbox: { ...b.bbox }, lineBoxes: [{ ...b.bbox }],
-                page: pageNumber, order: i + 1, vision: true, source: 'visao-ia' }));
-              pageBubbles[index] = bubbles;
-              stats.pageCoverage[index] = hit.noText
-                ? 'sem-texto-comprovado-visao' : 'visao-guardada';
-              stats.bubbles += bubbles.length;
-              stats.visionRejected += Number(hit.rejected) || 0;
-              for (const [reason, count] of Object.entries(hit.rejectedReasons || {}))
-                stats.visionRejectedReasons[reason] =
-                  (stats.visionRejectedReasons[reason] || 0) + (Number(count) || 0);
-              stats.visionSalvaged += Number(hit.salvaged) || 0;
-              for (const [reason, count] of Object.entries(hit.salvagedReasons || {}))
-                stats.visionSalvagedReasons[reason] =
-                  (stats.visionSalvagedReasons[reason] || 0) + (Number(count) || 0);
-              stats.visionPages++; stats.visionCachedPages++; if (hit.noText) stats.visionNoTextPages++;
+              if (mangaVisionCacheDecision(hit) === 'usar') {
+                applyHit(hit);
+                progress('visao', pageNumber, pages.length,
+                  `página ${pageNumber} de ${pages.length} recuperada da visão guardada — sem regastar`);
+                return;
+              }
+              // Eco/caixa gigante do cache antigo: relê só esta
+              // página; o guardado fica de reserva se a IA falhar.
+              fallbackHit = hit;
               progress('visao', pageNumber, pages.length,
-                `página ${pageNumber} de ${pages.length} recuperada da visão guardada — sem regastar`);
-              return;
+                `página ${pageNumber} de ${pages.length} relendo balões recuperáveis do guardado antigo`);
             }
           }
           progress('visao', pageNumber, pages.length,
@@ -2102,15 +2152,22 @@ export async function makeManga(files, options = {}) {
             stats.visionPages++;
             if (options.visionCache?.set)
               await options.visionCache.set(pageNumber,
-                JSON.stringify({ schema: 3, rejected: res.rejected || 0, rejectedReasons: res.rejectedReasons || {}, salvaged: res.salvaged || 0, salvagedReasons: res.salvagedReasons || {}, provider: usedEntry.provider || '', model: usedEntry.model || options.model || '', sourceLanguage: options.sourceLanguage || '', targetLanguage: options.targetLanguage || '', bubbles: res.bubbles, noText: res.noText })).catch(() => {});
+                JSON.stringify({ schema: 4, rejected: res.rejected || 0, rejectedReasons: res.rejectedReasons || {}, salvaged: res.salvaged || 0, salvagedReasons: res.salvagedReasons || {}, provider: usedEntry.provider || '', model: usedEntry.model || options.model || '', sourceLanguage: options.sourceLanguage || '', targetLanguage: options.targetLanguage || '', bubbles: res.bubbles, noText: res.noText })).catch(() => {});
             progress('visao', pageNumber, pages.length,
               `página ${pageNumber} de ${pages.length} lida pela visão · ${res.bubbles.length} balão(ões) traduzido(s)`);
           } catch (e) {
             if (e?.code === 'aborted' || options.signal?.aborted) throw e;
-            stats.visionFailures++;
-            visionNotes.push(`Página ${pageNumber}: visão não leu (${e?.message || e}); OCR local de reserva.`);
-            progress('visao', pageNumber, pages.length,
-              `visão não leu a página ${pageNumber} de ${pages.length} — OCR local de reserva`);
+            if (fallbackHit) {
+              applyHit(fallbackHit);
+              visionNotes.push(`Página ${pageNumber}: releitura dos recuperáveis falhou (${e?.message || e}); guardado antigo preservado.`);
+              progress('visao', pageNumber, pages.length,
+                `página ${pageNumber} de ${pages.length} mantida do guardado antigo — sem perder trabalho`);
+            } else {
+              stats.visionFailures++;
+              visionNotes.push(`Página ${pageNumber}: visão não leu (${e?.message || e}); OCR local de reserva.`);
+              progress('visao', pageNumber, pages.length,
+                `visão não leu a página ${pageNumber} de ${pages.length} — OCR local de reserva`);
+            }
           } finally {
             if (small) small.width = small.height = 0;
             if (canvas) canvas.width = canvas.height = 0;
