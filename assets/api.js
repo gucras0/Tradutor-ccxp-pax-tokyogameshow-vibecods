@@ -2,27 +2,27 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.348';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks, alignMixedBlocksToOcr } from './layout.js?v=1.1.348';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.348';
-import { exportDocument } from './exportar.js?v=1.1.348';
-import { splitChapters } from './audiolivro.js?v=1.1.348';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey, MODEL_OPTIONS } from './providers.js?v=1.1.348';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.349';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks, alignMixedBlocksToOcr } from './layout.js?v=1.1.349';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.349';
+import { exportDocument } from './exportar.js?v=1.1.349';
+import { splitChapters } from './audiolivro.js?v=1.1.349';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey, MODEL_OPTIONS } from './providers.js?v=1.1.349';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.348';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.348';
-import { srdSearchLinks } from './srd.js?v=1.1.348';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.348';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.348';
-import { sha256Hex } from './hash.js?v=1.1.348';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.348';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, verifyFixFailed } from './gate.js?v=1.1.348';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.348';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.348';
-import { assertMagicGate } from './magic-gate.js?v=1.1.348';
-import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.348'; // #123/#124 rótulo por causa
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.349';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.349';
+import { srdSearchLinks } from './srd.js?v=1.1.349';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.349';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.349';
+import { sha256Hex } from './hash.js?v=1.1.349';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.349';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, verifyFixFailed } from './gate.js?v=1.1.349';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.349';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.349';
+import { assertMagicGate } from './magic-gate.js?v=1.1.349';
+import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.349'; // #123/#124 rótulo por causa
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.348';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.349';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -4455,7 +4455,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.348');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.349');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -5705,7 +5705,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0,
     chosen: 0, rejectedByValidator: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.348');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.349');
     const baseDocument = document;
     const vlmDocument = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
@@ -5925,7 +5925,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.348');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.349');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
