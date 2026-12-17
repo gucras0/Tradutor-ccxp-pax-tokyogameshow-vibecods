@@ -76,6 +76,51 @@ export const NLLB_MODEL='Xenova/nllb-200-distilled-600M';
 // não medição; licença CC-BY-NC-4.0 do modelo, nunca escondida.
 export const NLLB_META={model:NLLB_MODEL,
  estimatedBytes:600*1024*1024,license:'CC-BY-NC-4.0'};
+// Ticket #141: NLLB é modelo de FRASE (~512 tokens); parte de até
+// 16.000 caracteres inteira truncava e traduzia mal. Fatia por
+// parágrafo/frase em trechos curtos, marcador de página e quebra
+// de parágrafo fora do modelo, remontagem na ordem.
+export function splitNeuralChunks(text='',maxChars=420){
+ const chunks=[]; const push=(t,translate,sep='')=>{
+  if(t||sep)chunks.push({text:t,translate,sep}); };
+ const packSentences=(para,sepAfter)=>{
+  let units;
+  try{units=[...new Intl.Segmenter(undefined,{granularity:'sentence'})
+   .segment(para)].map(x=>x.segment);}
+  catch{units=para.split(/(?<=[.!?…])\s+/);}
+  let cur='';
+  const flush=sep=>{if(cur.trim())push(cur.trim(),true,sep);cur='';};
+  for(const unit of units){
+   let rest=unit;
+   while(rest.length>maxChars){ // frase gigante: corta em espaço
+    if(cur)flush(' ');
+    let cut=rest.lastIndexOf(' ',maxChars);
+    if(cut<maxChars/2)cut=maxChars;
+    push(rest.slice(0,cut).trim(),true,' ');
+    rest=rest.slice(cut).trimStart(); }
+   if(cur&&(cur+' '+rest).trim().length>maxChars)flush(' ');
+   cur=cur?cur+' '+rest.trim():rest; }
+  flush(sepAfter); };
+ for(const seg of String(text||'').split(/(<!-- página \d+ -->)/g)){
+  if(!seg)continue;
+  if(seg.startsWith('<!--')){push(seg,false,'\n');continue;}
+  const paras=seg.split(/(\n{2,})/);
+  paras.forEach((para,i)=>{
+   if(/^\n{2,}$/.test(para))return;
+   if(!para.trim()){if(para)push('',false,para);return;}
+   packSentences(para.trim(),/^\n{2,}$/.test(paras[i+1]||'')?'\n\n':''); }); }
+ return chunks.length?chunks:[{text:String(text||''),translate:!!String(text||'').trim(),sep:''}];}
+// Ticket #141: download de ~600 MB sem progresso parecia travado.
+// Soma loaded/total por arquivo do progress_callback do
+// Transformers.js e nomeia MB + % medidos (nunca inventados).
+export function nllbDownloadProgressText(files){
+ let loaded=0,total=0;
+ for(const f of (files?.values?.()||[])){
+  loaded+=Number(f?.loaded)||0; total+=Number(f?.total)||0; }
+ const mb=n=>Math.round(n/1048576);
+ if(!total)return `Baixando o modelo local… ${mb(loaded)} MB (só desta vez)`;
+ return `Baixando o modelo local… ${mb(loaded)} MB de ${mb(total)} MB (${Math.min(100,Math.round(loaded/total*100))}%, só desta vez)`;
+}
 let loadedNllb=null,loadedNllbName=null;
 export function clearLocalAiCache(){loadedNllb=null;loadedNllbName=null;}
 const abortErr=()=>Object.assign(
@@ -114,8 +159,16 @@ export async function loadNllb({onProgress,nav=globalThis.navigator,
  const {pipeline,env}=await import(/* @vite-ignore */CDN.transformers);
  if(signal?.aborted)throw abortErr();
  if(env) env.useBrowserCache=true; // pesos no cache/OPFS do navegador
+ const downloadFiles=new Map(); let lastProgressAt=0;
  const pipe=await pipeline('translation',model,
-  {dtype:gpu.available?'q4':'q8',...(gpu.available?{device:'webgpu'}:{})});
+  {dtype:gpu.available?'q4':'q8',...(gpu.available?{device:'webgpu'}:{}),
+   progress_callback:r=>{
+    if(r?.file&&(r.loaded!=null||r.total!=null))
+     downloadFiles.set(r.file,{loaded:r.loaded||0,total:r.total||0});
+    const now=Date.now();
+    if(now-lastProgressAt<500&&r?.status!=='done')return;
+    lastProgressAt=now;
+    onProgress?.(nllbDownloadProgressText(downloadFiles)); }});
  if(signal?.aborted)throw abortErr();
  const fn=async (text,{src='eng_Latn',tgt='por_Latn'}={})=>{
   if(signal?.aborted)throw abortErr();
