@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import {
   createLlmFeedbackRecorder, sanitizeLlmFeedbackEvent,
   llmFeedback, recordLlmFeedback, LLM_FEEDBACK_SCHEMA,
-} from '../assets/llm-feedback.js?v=1.1.358'; // mesma instância do api.js/vlm-layout.js
+} from '../assets/llm-feedback.js?v=1.1.359'; // mesma instância do api.js/vlm-layout.js
 
 // Saneamento por lista branca: prompt/texto/chave/nome somem,
 // só número e enum curto sobrevivem.
@@ -74,11 +74,11 @@ assert.equal(recorder.snapshot().length, 0);
 // Fiação sem mexer no caminho rápido: mesmo promise retornado,
 // registro anexado sem await; texto (api.js) e visão (vlm-layout.js).
 const api = readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8');
-assert.match(api, /from '\.\/llm-feedback\.js\?v=1\.1\.358'/);
+assert.match(api, /from '\.\/llm-feedback\.js\?v=1\.1\.359'/);
 assert.match(api, /recordLlmFeedback\(/);
 assert.ok(!/await recordLlmFeedback/.test(api), 'registro nunca é aguardado');
 const vlm = readFileSync(new URL('../assets/vlm-layout.js', import.meta.url), 'utf8');
-assert.match(vlm, /from '\.\/llm-feedback\.js\?v=1\.1\.358'/);
+assert.match(vlm, /from '\.\/llm-feedback\.js\?v=1\.1\.359'/);
 assert.match(vlm, /recordLlmFeedback\(/);
 assert.ok(!/await recordLlmFeedback/.test(vlm), 'visão: registro nunca é aguardado');
 // Módulo registrado no SW e no LibreJS, como os vizinhos.

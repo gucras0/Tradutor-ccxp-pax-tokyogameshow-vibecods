@@ -1,4 +1,4 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.1.358';
+import { fieldRunRecord } from './campo-frio.js?v=1.1.359';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
@@ -445,11 +445,105 @@ export function estadoTicketGuardado({apagadoParts=0,incompleto=false,reparoGuar
 }
 // LIC-209 ticket #115: etapa transitória restaurada é registro da
 // sessão anterior, não trabalho rodando. Gerar/traduzir vira instrução
-// de Retomar/Baixar; etapa final conferida se mantém.
+// de Retomar/Baixar; etapa final conferida se mantém. Varredura
+// 17/12 (#139): Visão/Lendo balões/Neuro/Detectando e qualquer etapa
+// não final também orientam Retomar — guardado nunca volta cru.
+const ETAPA_FINAL_OK=/pronto|conferid|gerado|baixe|baixar/i;
+const ETAPA_PROBLEMA=/parcial|incomplet|falh|erro|não terminaram|terminei os que deram|sem tradução|não traduziu|idêntic/i;
 export function restoredStageLabel(stage=''){
   const s=String(stage||'').replace(/^Guardado \(não está rodando\): /,'').trim();
-  if(/^Gerando\b/i.test(s)) return 'Guardado (não está rodando): última etapa registrada foi gerar arquivo; aperte Retomar ou Baixar.';
-  if(/^(Traduzindo|Extraindo|Corrigindo|Lendo página|Carregando|A IA está (lotada|instável)|A rede ou o provedor não respondeu|Esperando a IA responder)/i.test(s))
-    return 'Guardado (não está rodando): tradução interrompida; aperte Retomar.';
-  return 'Guardado (não está rodando): '+s;
+  const base='Guardado (não está rodando): ';
+  if(!s) return base+'tradução interrompida; aperte Retomar.';
+  if(/^Gerando\b/i.test(s)) return base+'última etapa registrada foi gerar arquivo; aperte Retomar ou Baixar.';
+  if(ETAPA_FINAL_OK.test(s)&&!ETAPA_PROBLEMA.test(s)) return base+s;
+  if(/^(Traduzindo|Extraindo|Corrigindo|Lendo|Visão|Neuro|Detectando|Diagramando|Conferindo|Preparando|Carregando|Continuando|Chave em espera|Livro escaneado|Arquivo \d|Pausei|Parado|A IA está|Esperando|Guardado)/i.test(s)
+      ||/retomando sozinho|não respondeu/i.test(s))
+    return base+'tradução interrompida; aperte Retomar.';
+  return base+'última etapa registrada foi "'+s+'"; aperte Retomar.';
+}
+// Varredura 17/12: título [problema] só com erro/falha/parcial
+// nomeado. Etapa em curso, concluída ou parada da pessoa/auto-pausa
+// é [relato] — um clique e a prova continuam, só a semântica muda.
+export function ticketEhRelato({stage='',error='',inFlight=0}={}){
+  const e=String(error||''), s=String(stage||'');
+  if(/Você parou|You stopped|pausou.*descansar|Pausei para o aparelho descansar/i.test(e)
+      &&!ETAPA_PROBLEMA.test(s)) return true;
+  if(e) return false;
+  if(ETAPA_PROBLEMA.test(s)&&!/retomando sozinho/i.test(s)) return false;
+  return true;
+}
+// Varredura 17/12: cache velho é página MAIS VELHA que o guardado.
+// Suspiro antigo com página nova é atualização normal, não stale.
+// Comparação numérica por trecho; versão malformada não inventa.
+const versaoPartes=v=>{
+  const m=String(v||'').trim().match(/^v?(\d+)\.(\d+)\.(\d+)$/);
+  return m?m.slice(1).map(Number):null;
+};
+export function paginaMaisVelhaQueGuardado(version='',guardado=''){
+  const a=versaoPartes(version), b=versaoPartes(guardado);
+  if(!a||!b) return false;
+  for(let i=0;i<3;i++){ if(a[i]!==b[i]) return a[i]<b[i]; }
+  return false;
+}
+// Varredura 17/12 (#137-#140): DIAG do mangá conta páginas/balões
+// do log já existente — só números, sem texto do livro nem chave.
+// Resumo da auditoria manda; sem resumo, linhas por página contam
+// total/vistas/balões (última leitura de cada página, sem duplicar).
+export function provaMangaDoLog(log=''){
+  const linhas=String(log||'').split('\n');
+  const resumos=linhas.filter(l=>/ocr-manga-resumo/.test(l));
+  if(resumos.length){
+    const q={paginas:0,baloes:0,traduzidos:0,semTraducao:0,rejeitados:0,completo:1};
+    for(const l of resumos){
+      const g=k=>Number(l.match(new RegExp('\\b'+k+'=(\\d+)'))?.[1])||0;
+      q.paginas+=g('paginas'); q.baloes+=g('baloes');
+      q.traduzidos+=g('traduzidos'); q.semTraducao+=g('semTraducao');
+      q.rejeitados+=g('rejeitados');
+      if(!/\bcompleto=1\b/.test(l)) q.completo=0;
+    }
+    q.paginasVistas=q.paginas;
+    return q.paginas?{manga:q}:{};
+  }
+  const porPagina=new Map(); let total=0;
+  for(const l of linhas){
+    const m=l.match(/ocr-manga-pagina p\.(\d+)\/(\d+) fase=(lida|guardado|falha)(?:.*\bbaloes=(\d+))?/);
+    if(!m) continue;
+    total=Math.max(total,Number(m[2])||0);
+    if(m[3]!=='falha') porPagina.set(Number(m[1]),Number(m[4])||0);
+  }
+  if(!total) return {};
+  return {manga:{paginas:total,paginasVistas:porPagina.size,
+    baloes:[...porPagina.values()].reduce((a,b)=>a+b,0),
+    traduzidos:0,semTraducao:0,rejeitados:0,completo:0}};
+}
+export function codigoManga(proof={},{error='',stage='',inFlight=0,waiting=false}={}){
+  const m=proof?.manga||{}, n=k=>Number(m[k])||0;
+  if(!n('paginas')) return '';
+  if(n('completo')) return 'STATE_CLEAN';
+  const emCurso=!error&&(inFlight>0||waiting
+    ||/Visão|Lendo os balões|retomando sozinho|^Traduzindo…|Detectando|Neuro/i.test(stage||''));
+  if(emCurso&&n('paginasVistas')<n('paginas')) return 'STATE_IN_PROGRESS';
+  if(n('semTraducao')||n('rejeitados')||n('paginasVistas')<n('paginas'))
+    return 'ERR_PARTIAL_SESSION';
+  return 'STATE_CLEAN';
+}
+export function diagManga(proof={}){
+  const m=proof?.manga||{}, n=k=>Number(m[k])||0;
+  if(!n('paginas')) return '';
+  return '|mg='+(n('paginasVistas')<n('paginas')?n('paginasVistas')+'/':'')+n('paginas')
+    +'|bal='+(n('traduzidos')||n('semTraducao')||n('rejeitados')?n('traduzidos')+'/':'')+n('baloes')
+    +'|sem='+n('semTraducao')+'|rej='+n('rejeitados');
+}
+export const resumoMangaLog=a=>({pages:a?.metricas?.paginas||0,
+  baloes:a?.metricas?.baloes||0,traduzidos:a?.metricas?.baloesTraduzidos||0,
+  semTraducao:a?.metricas?.baloesSemTraducao||0,
+  rejeitados:a?.metricas?.baloesRejeitadosVisao||0,completo:a?.complete?1:0});
+export function notaVersaoGuardado(version='',guardado='',en=false){
+  const g=String(guardado||'').replace(/[^\w.-]/g,'').slice(0,30);
+  if(!g||g===version) return '';
+  return paginaMaisVelhaQueGuardado(version,g)
+    ? (en?` (saved data from ${g} — page may be stale cache; hard-reload)`
+      :` (dados guardados da ${g} — página pode ser cache velho; recarrega forçado)`)
+    : (en?` (saved data from ${g} — normal page update)`
+      :` (dados guardados da ${g} — atualização normal da página)`);
 }
