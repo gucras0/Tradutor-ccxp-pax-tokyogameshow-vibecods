@@ -52,12 +52,22 @@ export function detectMangaBubbleCandidates(data, W, H, {
     const fill = area / Math.max(1, (x1 - x0 + 1) * (y1 - y0 + 1));
     if (fill < 0.42) continue;
     // Tinta dentro da caixa (letreiro) e projeções p/ direção.
-    let inkCells = 0; const colInk = new Map(), rowInk = new Map();
+    // A borda do balão e a arte que cruza o retângulo também são
+    // tinta: por isso a força do candidato usa a tinta do MIOLO
+    // (recuo de 10% em cada lado), não só a tinta total da caixa.
+    let inkCells = 0, coreInkCells = 0;
+    const colInk = new Map(), rowInk = new Map();
+    const insetX = Math.max(1, Math.round((x1 - x0 + 1) * 0.1));
+    const insetY = Math.max(1, Math.round((y1 - y0 + 1) * 0.1));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++)
       if (ink[y * gw + x]) { inkCells++;
+        if (x >= x0 + insetX && x <= x1 - insetX &&
+            y >= y0 + insetY && y <= y1 - insetY) coreInkCells++;
         colInk.set(x, (colInk.get(x) || 0) + 1);
         rowInk.set(y, (rowInk.get(y) || 0) + 1); }
-    const inkRatio = inkCells / Math.max(1, (x1 - x0 + 1) * (y1 - y0 + 1));
+    const boxCells = Math.max(1, (x1 - x0 + 1) * (y1 - y0 + 1));
+    const inkRatio = inkCells / boxCells;
+    const coreInkRatio = coreInkCells / boxCells;
     if (inkRatio < 0.004 || inkRatio > 0.42) continue;
     const runs = map => { let n = 0, prev = -9;
       for (const k of [...map.keys()].sort((a, b) => a - b))
@@ -69,7 +79,10 @@ export function detectMangaBubbleCandidates(data, W, H, {
         x1: Math.min(W, (x1 + 1) * step), y1: Math.min(H, (y1 + 1) * step) },
       shape: fill >= 0.9 ? 'retangular' : fill >= 0.6 ? 'oval' : 'irregular',
       orientation, fill: Number(fill.toFixed(3)),
-      inkRatio: Number(inkRatio.toFixed(4)), detector: 'sem-modelo-sombra' });
+      inkRatio: Number(inkRatio.toFixed(4)),
+      coreInkRatio: Number(coreInkRatio.toFixed(4)),
+      pageWidth: W, pageHeight: H,
+      detector: 'sem-modelo-sombra' });
   }
   // Contido em candidato maior = mesmo balão (interior partido pela
   // tinta); fica o maior, sem contar duas vezes.
@@ -90,25 +103,72 @@ const iou = (a, b) => {
   return union > 0 ? inter / union : 0;
 };
 
-// Sombra de cobertura: candidato cercado sem balão correspondente é
-// sinal para revisar/reler a página, nunca prova de fala perdida —
-// janela, placa e painel claro também cercam região com tinta.
-export function compareDetectorCoverage(candidates = [], bubbles = []) {
-  const boxes = (bubbles || []).map(b => b?.bbox).filter(Boolean);
-  const missed = (candidates || []).filter(c =>
-    !boxes.some(b => iou(c.bbox, b) >= 0.12 ||
-      ((c.bbox.x0 + c.bbox.x1) / 2 >= b.x0 && (c.bbox.x0 + c.bbox.x1) / 2 <= b.x1 &&
-       (c.bbox.y0 + c.bbox.y1) / 2 >= b.y0 && (c.bbox.y0 + c.bbox.y1) / 2 <= b.y1)));
-  return { shadow: true, candidates: (candidates || []).length,
-    matched: (candidates || []).length - missed.length, missed };
+const boxArea = b => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
+const overlapArea = (a, b) =>
+  Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) *
+  Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+const centerInside = (a, b) =>
+  (a.x0 + a.x1) / 2 >= b.x0 && (a.x0 + a.x1) / 2 <= b.x1 &&
+  (a.y0 + a.y1) / 2 >= b.y0 && (a.y0 + a.y1) / 2 <= b.y1;
+
+// Força do alerta sombra: região clara gigante, muito irregular ou
+// com tinta só na borda costuma ser painel/vapor/arte, não fala.
+// Ela não some da medição: sai como fraca nomeada, fora do alerta
+// forte que pede revisão. Limiares são de triagem em sombra, nunca
+// prova de que não há texto ali.
+export function shadowCandidateWeakness(candidate = {}) {
+  const b = candidate.bbox || {};
+  const w = Math.max(0, b.x1 - b.x0), h = Math.max(0, b.y1 - b.y0);
+  const reasons = [];
+  const pageArea = candidate.pageWidth > 0 && candidate.pageHeight > 0
+    ? candidate.pageWidth * candidate.pageHeight : 0;
+  if (pageArea && w * h / pageArea > 0.22) reasons.push('regiao-grande-da-pagina');
+  if (h > 0 && (w / h > 7 || w / h < 1 / 7)) reasons.push('proporcao-extrema');
+  if (candidate.fill != null && candidate.fill < 0.52)
+    reasons.push('forma-irregular');
+  if (candidate.coreInkRatio != null && candidate.coreInkRatio < 0.004)
+    reasons.push('tinta-so-na-borda');
+  if (candidate.inkRatio != null &&
+      (candidate.inkRatio < 0.008 || candidate.inkRatio > 0.5))
+    reasons.push('tinta-fora-da-faixa-de-letreiro');
+  return reasons;
 }
 
-// Roteamento por dificuldade (plano, não gasto): quem executa é o
-// caminho real com teto/confirmação da pessoa. Vertical CJK é o
-// ponto fraco do OCR local; horizontal confiante fica local; vazio/
-// incerto pede segunda opinião dentro do teto por página; teto
-// estourado ou restrito vira revisão local nomeada, nunca nuvem
-// silenciosa e nunca sucesso fingido.
+// Sombra de cobertura: candidato cercado sem item correspondente é
+// sinal para revisar/reler a página, nunca prova de fala perdida —
+// janela, placa e painel claro também cercam região com tinta.
+// O casamento vale para TODO item detectado (fala, legenda/placa,
+// manuscrito, título, onomatopeia, invariante): a caixa da visão é
+// só o letreiro, bem menor que o interior claro do candidato, então
+// IoU sozinho não casa — sobreposição sobre a menor caixa e centro
+// do letreiro dentro do candidato também casam.
+export function compareDetectorCoverage(candidates = [], bubbles = []) {
+  const boxes = (bubbles || []).map(b => b?.bbox).filter(Boolean);
+  const matchedCandidate = c => boxes.some(b =>
+    iou(c.bbox, b) >= 0.12 ||
+    overlapArea(c.bbox, b) >= Math.min(boxArea(c.bbox), boxArea(b)) * 0.25 ||
+    centerInside(b, c.bbox) || centerInside(c.bbox, b));
+  const missed = [], weakMissed = [];
+  let matched = 0;
+  for (const c of candidates || []) {
+    if (matchedCandidate(c)) { matched++; continue; }
+    const shadowReasons = shadowCandidateWeakness(c);
+    if (shadowReasons.length) weakMissed.push({ ...c, shadowReasons });
+    else missed.push(c);
+  }
+  return { shadow: true, candidates: (candidates || []).length,
+    matched, missed, weakMissed };
+}
+
+// Roteamento por dificuldade (plano em sombra, não gasto): a
+// auditoria chama isto DEPOIS da leitura, então ele não economizou
+// chamada nenhuma — economia é NÃO MEDIDA até um caminho pré-leitura
+// executar o plano e medir. A origem manda: item que a visão já leu
+// (ou veio guardado) não vira "local" na contagem; vertical CJK é o
+// ponto fraco do OCR local; horizontal com confiança MEDIDA fica
+// local; vazio/incerto/sem confiança pede segunda opinião dentro
+// do teto por página; teto estourado ou restrito vira revisão local
+// nomeada, nunca nuvem silenciosa e nunca sucesso fingido.
 export function planMangaHybridRouting(bubbles = [], {
   restricted = false, localOnly = false, secondOpinionBudget = 4,
   confidentAt = 75,
@@ -117,16 +177,21 @@ export function planMangaHybridRouting(bubbles = [], {
   const usedByPage = new Map(); let secondOpinionsUsed = 0;
   const routes = (bubbles || []).map((b, index) => {
     const page = b?.page || 1;
+    const vertical = b?.orientation === 'vertical';
     const unsure = !String(b?.text || '').trim() ||
-      (b?.confidence != null && b.confidence < confidentAt);
+      b?.confidence == null || b.confidence < confidentAt;
     let route, reason;
-    if (!noCloud && b?.orientation === 'vertical') {
+    if (b?.vision || b?.source === 'visao-ia' || b?.source === 'visao-guardada') {
+      route = 'ja-lido-visao'; reason = 'visao-ja-leu-sem-economia-medida';
+    } else if (vertical && !noCloud) {
       route = 'visao-nuvem'; reason = 'vertical-cjk-ocr-local-fraco';
+    } else if (vertical && noCloud) {
+      route = 'local-revisar'; reason = 'vertical-restrito-ocr-local-fraco';
     } else if (!unsure) {
-      route = 'local'; reason = 'horizontal-confiante-ou-texto-medido';
+      route = 'local'; reason = 'horizontal-confianca-medida';
     } else if (!noCloud &&
         (usedByPage.get(page) || 0) < Math.max(0, secondOpinionBudget)) {
-      route = 'segunda-opiniao'; reason = 'vazio-ou-incerto';
+      route = 'segunda-opiniao'; reason = 'vazio-incerto-ou-sem-confianca';
       usedByPage.set(page, (usedByPage.get(page) || 0) + 1);
       secondOpinionsUsed++;
     } else {
@@ -140,7 +205,8 @@ export function planMangaHybridRouting(bubbles = [], {
   for (const r of routes) counts[r.route] = (counts[r.route] || 0) + 1;
   return { routes, counts, secondOpinionsUsed,
     secondOpinionBudget: Math.max(0, secondOpinionBudget),
-    cloudAllowed: !noCloud };
+    cloudAllowed: !noCloud, executed: false, executado: false,
+    momento: 'pos-leitura-auditoria', economiaChamadas: 'nao-medida' };
 }
 
 // Webtoon/manhwa longo: tira de 14.000+ px num canvas só estoura o
