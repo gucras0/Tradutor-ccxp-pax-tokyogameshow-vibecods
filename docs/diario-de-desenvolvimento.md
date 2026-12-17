@@ -5099,3 +5099,15 @@ Gustavo lembrou a proposta do começo: onomatopeia traduzida com asterisco junto
 ## Mangá: regressão cobertura/cache/caixa gigante/eco — 16/12/2026 noite (v1.1.350)
 
 Campo ZIP v1.1.348: guardado bom ignorado pela troca de chave do cache, capítulo relido, 4 páginas em JSON inválido caindo no OCR e eco/caixa-gigante descartando fala válida. Decisão: guardado antigo migra e continua valendo; candidato recuperável nunca é descartado — eco traduz no lote de texto, caixa gigante vira nota, JSON malformado repara local ou tenta de novo girando chave; cobertura conta tudo que entrou, recuperou ou rejeitou. Limites: campo frio, qualidade visual e calor NÃO PROVADOS; nenhum ticket fechado.
+
+## Cópia progresso do mangá — 16/12/2026 noite (v1.1.351)
+
+Campo: cópia de progresso baixada desenhando a página 13 de 52 veio vazia, porque os balões lidos pela visão moravam só no IndexedDB e a Cópia só levava partes de livro. Decisão: a Cópia leva e restaura os balões guardados de visão/OCR do mangá (saneados, sem chave nem arquivo), existente manda no conflito e apagar guardado apaga esse cache também. Limites: campo frio NÃO PROVADO; nenhum ticket fechado.
+
+## Orquestrador de APIs em lotes — 17/12/2026 (v1.1.356)
+
+ChatGPT desenhou o engenho sem trocar a LLM; conferido no código real, scheduler/pool/cooldown/checkpoint/Retomar já existiam e não foram refeitos. O buraco era plano de lotes ligando orçamento e checkpoint. Decisão: lote de até 12 partes é unidade de orçamento/checkpoint, parte coerente continua unidade da LLM (sem fusão de prompts às cegas), checkpoint aguardado entre lotes e falha de checkpoint para o despacho nomeando, orçamento ausente é `sem-teto-declarado` (nunca zero fingido). Limites: economia real, calor e campo frio NÃO MEDIDOS/NÃO PROVADOS; nenhum ticket fechado.
+
+## Pronto só com artefato retornado conferido — 17/12/2026 (v1.1.356)
+
+ChatGPT auditou os cinco patches e achou a última camada aberta: a tela chamava “Pronto” pelo retorno da exportação sem conferir os artefatos devolvidos. Decisão: `assertDeliveredExportFiles` no gate (reexportado pelo `api.js`) barra lista vazia, contagem divergente, arquivo vazio/sem nome e PDF sem `%PDF-`; ligado em `exportBookFormats` e nas rotas reexportar/já traduzido/`makeBook`, antes de download, fila feita e status. O Export Gate semântico continua mandando; esta é só a prova mínima do artefato. Limites: campo frio no Moto G15 NÃO PROVADO; nenhum ticket fechado.
