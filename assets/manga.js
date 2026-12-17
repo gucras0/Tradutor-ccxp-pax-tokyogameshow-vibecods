@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.341';
-import { createZip } from './zip.js?v=1.1.341';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.341';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.341';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.342';
+import { createZip } from './zip.js?v=1.1.342';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.342';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.342';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.341';
-import { normalizeText } from './memoria.js?v=1.1.341';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.341';
+import { relevantGlossary } from './pares.js?v=1.1.342';
+import { normalizeText } from './memoria.js?v=1.1.342';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.342';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.341';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.341';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.341';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.342';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.342';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.342';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -140,13 +140,26 @@ export const isMangaCoverPage = (name = '') =>
   /(?:^|[\s_\-\[(])(?:back[\s_-]*)?(?:cover|capa|contracapa)(?:$|[\s_\-\])])/i.test(String(name));
 
 const meaningfulText = text => /[\p{L}\p{N}]/u.test(String(text || ''));
+const normEcho = text => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+// OCR lixo (campo 16/12 21:32): letra solta/símbolo lido da arte não
+// é balão, não gasta fichinha e nunca vira caixa sobre o desenho.
+export function isOcrGarbage(bubble = {}) {
+  const text = String(bubble.text || '').trim();
+  const alnum = normEcho(text);
+  if (!alnum) return true;
+  if (bubble.confidence != null && bubble.confidence < 35) return true;
+  if (alnum.length <= 1 && (bubble.confidence == null || bubble.confidence < 85)) return true;
+  return false;
+}
+const SOURCE_SCRIPT = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff]/g;
+const LATIN = /[A-Za-zÀ-ÖØ-öø-ÿ]/g;
 
-// Plano seguro de redesenho (campo 16/12 21:19): caixa gigante,
-// reticências e OCR falso na arte apagavam painéis inteiros com
-// retângulo opaco. Pintar só balão plausível; tradução de verdade em
-// caixa implausível vira notinha com a arte intacta; reticências ou
-// lixo sem texto preservam o original e ficam para conferir.
-export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 1400, cover = false } = {}) {
+// Plano seguro de redesenho (campo 16/12 21:19/21:32): caixa gigante,
+// reticências, OCR falso na arte e balão sem tradução apagavam ou
+// sujavam painéis — sem tradução, o desenho pintava o próprio OCR
+// japonês por cima da arte. Pintar só tradução de verdade em balão
+// plausível; caixa implausível vira notinha; lixo/eco preserva.
+export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 1400, cover = false, targetLanguage = '' } = {}) {
   const bbox = bubble.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
   const width = Math.max(0, bbox.x1 - bbox.x0), height = Math.max(0, bbox.y1 - bbox.y0);
   const areaRatio = (width * height) / Math.max(1, pageWidth * pageHeight);
@@ -155,6 +168,20 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
   const note = reason => ({ action: 'note', reason, maskRects: [], box: null });
   if (!meaningfulText(translation)) return preserve('reticencias-ou-sem-texto');
   if (!meaningfulText(bubble.text)) return preserve('ocr-sem-texto');
+  if (bubble.untranslated) return preserve('sem-traducao-arte-intacta');
+  if (normEcho(translation) && normEcho(translation) === normEcho(bubble.text))
+    return preserve('traducao-eco-do-ocr');
+  if (isOcrGarbage(bubble)) return preserve('ocr-lixo-na-arte');
+  // Destino em alfabeto latino e "tradução" ainda em kana/kanji/
+  // hangul/cirílico: eco da IA ou lixo, nunca legenda sobre a arte.
+  const latinTarget = !/japon|日本|corean|한국|chin|中文|russo|русск|árabe|hebra/i.test(targetLanguage);
+  if (latinTarget) {
+    const sourceChars = (translation.match(SOURCE_SCRIPT) || []).length;
+    const latinChars = (translation.match(LATIN) || []).length;
+    if (sourceChars > latinChars) return preserve('traducao-eco-ocr');
+    if (latinChars < 2 && !/^\d+$/.test(normEcho(translation)))
+      return preserve('traducao-lixo-simbolos');
+  }
   const confidence = bubble.confidence;
   if (confidence != null && confidence < 35) return preserve('ocr-confianca-baixa');
   const lineBoxes = (bubble.lineBoxes?.length ? bubble.lineBoxes : [bbox])
@@ -199,11 +226,21 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
     } else maskRects.push(rect);
   }
   const pad = Math.max(6, Math.min(24, width * 0.06));
-  const box = {
+  let box = {
     x: Math.max(0, bbox.x0 - pad), y: Math.max(0, bbox.y0 - pad),
     width: Math.min(pageWidth, bbox.x1 + pad) - Math.max(0, bbox.x0 - pad),
     height: Math.min(pageHeight, bbox.y1 + pad) - Math.max(0, bbox.y0 - pad),
   };
+  // Fala curta em caixa enorme ("Ora..." cobrindo o rosto): encolhe
+  // centrada no balão em vez de retângulo do tamanho do painel.
+  if (translation.length <= 14 &&
+      (box.width > pageWidth * 0.24 || box.height > pageHeight * 0.09)) {
+    const bw = Math.min(box.width, Math.max(90, pageWidth * 0.24));
+    const bh = Math.min(box.height, Math.max(44, pageHeight * 0.09));
+    box = { x: Math.max(0, Math.min(pageWidth - bw, box.x + (box.width - bw) / 2)),
+      y: Math.max(0, Math.min(pageHeight - bh, box.y + (box.height - bh) / 2)),
+      width: bw, height: bh };
+  }
   return { action: 'paint', reason: 'balao-plausivel', maskRects, box };
 }
 
@@ -698,7 +735,7 @@ function drawBubble(ctx, bubble, font, plan) {
   return true;
 }
 
-function drawSfxNote(ctx, bubble, marker, pageWidth, pageHeight) {
+function drawSfxNote(ctx, bubble, marker, pageWidth, pageHeight, placedNotes = []) {
   // Arte intacta: notinha discreta ao lado, dentro da página e sem
   // mudar a altura original. Texto longo quebra em linhas e encolhe;
   // o relatório guarda a tradução inteira.
@@ -718,7 +755,16 @@ function drawSfxNote(ctx, bubble, marker, pageWidth, pageHeight) {
   let x = bubble.bbox.x1 + 6;
   if (x + w > pageWidth) x = Math.max(2, bubble.bbox.x0 - w - 6);
   x = Math.min(x, Math.max(2, pageWidth - w - 2));
-  const y = Math.max(2, Math.min(bubble.bbox.y0, Math.max(2, pageHeight - h - 2)));
+  let y = Math.max(2, Math.min(bubble.bbox.y0, Math.max(2, pageHeight - h - 2)));
+  // Legenda sobreposta (campo 21:32): desce até achar espaço livre.
+  for (let tries = 0; tries < 24; tries++) {
+    const hit = placedNotes.find(r => x < r.x + r.width && x + w > r.x &&
+      y < r.y + r.height && y + h > r.y);
+    if (!hit) break;
+    y = hit.y + hit.height + 4;
+    if (y + h > pageHeight - 2) { y = Math.max(2, pageHeight - h - 2); break; }
+  }
+  placedNotes.push({ x, y, width: w, height: h });
   ctx.fillStyle = 'rgba(255,255,255,0.88)'; roundRect(ctx, x, y, w, h, 6); ctx.fill();
   ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   lines.forEach((line, i) =>
@@ -1740,6 +1786,7 @@ export async function makeManga(files, options = {}) {
   const all = pageBubbles.flat();
   const unique = [], seenUnique = new Set();
   for (const bubble of all) {
+    if (isOcrGarbage(bubble)) { bubble.translation = bubble.text; bubble.type = 'fala'; bubble.untranslated = true; continue; }
     const key = normalizeText(bubble.text);
     const hit = cache.get(key);
     if (hit && meaningfulText(hit.text)) { bubble.translation = hit.text; bubble.type = hit.type || 'fala'; bubble.cached = true; stats.cached++; }
@@ -1807,7 +1854,7 @@ export async function makeManga(files, options = {}) {
     const cover = isMangaCoverPage(page.name);
     for (const bubble of bubbles) {
       const plan = planMangaRedraw(bubble, {
-        pageWidth: canvas.width, pageHeight: canvas.height, cover });
+        pageWidth: canvas.width, pageHeight: canvas.height, cover, targetLanguage: options.targetLanguage });
       bubble.redraw = plan.action;
       bubble.redrawReason = plan.reason;
       if (plan.action === 'note') sfx.push(bubble);
@@ -1818,7 +1865,7 @@ export async function makeManga(files, options = {}) {
         sfx.push(bubble);
       }
     }
-    sfx.forEach((b, i) => { b.marker = sfx.length > 1 ? `*${i + 1}` : '*'; drawSfxNote(ctx, b, b.marker, canvas.width, canvas.height); });
+    const placedNotes = []; sfx.forEach((b, i) => { b.marker = sfx.length > 1 ? `*${i + 1}` : '*'; drawSfxNote(ctx, b, b.marker, canvas.width, canvas.height, placedNotes); });
     // Altura original preservada: notinha fica dentro da página e a
     // lista completa vai no relatório, sem rodapé somado à imagem.
     let finalCanvas = canvas;
