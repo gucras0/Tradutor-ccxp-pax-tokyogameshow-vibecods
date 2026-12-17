@@ -34,8 +34,12 @@ const parsed = validateMangaVisionBubbles(JSON.stringify({ bubbles: [
   { text: '待ってください', translation: 'Espera, por favor.', type: 'fala',
     x: 605, y: 155, w: 175, h: 255, order: 5, confidence: 0.8 },
 ]}), 1350, 1920, { targetLanguage: 'português brasileiro' });
-assert.equal(parsed.bubbles.length, 2, 'eco, gigante e duplicado rejeitados');
-assert.equal(parsed.rejected, 3);
+// v1.1.350 (campo 23:09): eco e caixa gigante são recuperados
+// (lote de texto / nota), só o duplicado é rejeitado.
+assert.equal(parsed.bubbles.length, 4, 'eco e gigante recuperados');
+assert.equal(parsed.rejected, 1, 'duplicado rejeitado');
+assert.equal(parsed.salvagedReasons.eco, 1);
+assert.equal(parsed.salvagedReasons['caixa-gigante'], 1);
 assert.equal(parsed.bubbles[0].source, 'visao-ia');
 assert.equal(parsed.bubbles[0].translation, 'Espera, por favor.');
 assert.ok(parsed.bubbles[0].bbox.x0 > 800 && parsed.bubbles[0].bbox.y1 < 850);

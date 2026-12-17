@@ -28,6 +28,7 @@ const INVENTARIO = [
   ['basico.js', "idbOp('readwrite', store => store.delete(fileKey(file))).catch(() => {})", 'limpeza-original: falha deixa blob órfão, não perde tradução'],
   ['basico.js', "idbOp('readwrite', store => store.put({ terms:", 'cache-glossario: falha só regasta treino'],
   ['basico.js', "idbOp('readwrite', store => store.put(text, 'ocr-local:'", 'cache-ocr: falha só regasta OCR'],
+  ['basico.js', "idbOp('readwrite',st=>st.put(v,vKey(p))).catch(()=>{})", 'migracao-cache-visao: falha só relê a chave antiga na próxima, não perde página'],
   ['basico.js', "idbOp('readwrite', store => store.delete(checkpointKey(jobKey))).catch(() => {})", 'limpeza-checkpoint-pos-pronto: falha pode ressuscitar Retomar, não perde pronto'],
   ['app.js', '.catch(()=>{})', 'legado-app: memória/biblioteca/fila — DEFEITO conhecido, fora do caminho basico; não fingir salvo'],
   ['acessibilidade.js', 'setItem(A11Y_KEY', 'preferência a11y: falha perde só a preferência'],
