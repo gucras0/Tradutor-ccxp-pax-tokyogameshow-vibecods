@@ -2,21 +2,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.373';
-import { createZip } from './zip.js?v=1.1.373';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.373';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.373';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.374';
+import { createZip } from './zip.js?v=1.1.374';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.374';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.374';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.373';
-import { normalizeText } from './memoria.js?v=1.1.373';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.373';
+import { relevantGlossary } from './pares.js?v=1.1.374';
+import { normalizeText } from './memoria.js?v=1.1.374';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.374';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.373';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.373';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.373';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.373';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.373';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.373';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.374';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.374';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.374';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.374';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.374';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.374';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -3169,7 +3169,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.373');
+      const vlm = await import('./vlm-layout.js?v=1.1.374');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

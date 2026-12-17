@@ -24,7 +24,7 @@ const abertura = ['index.html', 'assets/app.css', 'assets/app.js',
   'assets/providers.js', 'assets/tipos.js', 'assets/biblioteca.js',
   'assets/privacidade.js', 'assets/acessibilidade.js',
   'assets/idioma.js'].reduce((n, f) => n + size(f), 0);
-assert.ok(abertura < 321000, 'abertura ' + abertura); // medido 320639 em 16/12, teto 320→321k (proxy skin, ver abertura-kiss)
+assert.ok(abertura < 322000, 'abertura ' + abertura); // 1.1.374 medido 321236, teto 321→322k p/ review card (proxy skin, ver abertura-kiss)
 const carga = ['index.html', 'assets/basico.js', 'assets/providers.js',
   'assets/terminal.js'].reduce((n, f) => n + size(f), 0);
 assert.ok(carga < 465000, 'carga inicial ' + carga); // LIC-295+rodízio medido 464329 teto 463→465k; antes 462941 tickets #123/#124, teto 462→463k (fiação basico); antes 461386 teto 452→462k (fiações LIC-273..289)

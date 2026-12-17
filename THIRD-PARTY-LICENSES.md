@@ -1,6 +1,6 @@
 # Licenças de terceiros / Third-party licenses
 
-O Tradutor de Livros RPG é software livre sob **GNU AGPL-3.0** (veja
+O Tradutor de Livros RPG é software livre sob **GNU AGPL-3.0-only** (veja
 [LICENSE](LICENSE)). Este arquivo lista tudo que ele carrega de fora,
 com licença e fonte. Nada de terceiro vem embutido no repositório como
 código executável: bibliotecas e fontes livres baixam preguiçosamente
@@ -17,12 +17,13 @@ opt-in e nunca exigidos** — estão marcados como tal.
 | @pdf-lib/fontkit 1.1.1 | embutir fonte no PDF | MIT | https://github.com/Hopding/fontkit |
 | JSZip 3.10.1 | ZIP/EPUB/CBZ | MIT **ou** GPL-3.0 (dual, à escolha) | https://github.com/Stuk/jszip |
 | archive-wasm 2.1.0 (libarchive em WebAssembly) | abrir RAR/CBR, 7z/CB7, TAR/CBT no aparelho, só quando entra um desses | GPL-3.0-or-later (libarchive dentro: BSD) | https://github.com/spacedriveapp/archive-wasm |
-| Tesseract.js 5 + tesseract.js-core 5 | OCR local | Apache-2.0 | https://github.com/naptha/tesseract.js |
+| pako 1.0.11 | compressão usada pelo fontkit | MIT e Zlib | https://github.com/nodeca/pako |
+| Tesseract.js 5.1.1 + tesseract.js-core 5.1.0 | OCR local | Apache-2.0 | https://github.com/naptha/tesseract.js |
 | tessdata 4.0.0 (dados de língua do OCR) | OCR local | Apache-2.0 | https://github.com/tesseract-ocr/tessdata |
 | foliate-js 1.0.1 | leitor EPUB/MOBI/CBZ opcional | MIT | https://github.com/johnfactotum/foliate-js |
 | Transformers.js (`@huggingface/transformers` 3.5.2) | motor de modelo local opt-in | Apache-2.0 | https://github.com/huggingface/transformers.js |
 | kokoro-js 1.2.1 + modelo Kokoro | voz local do audiolivro opt-in | Apache-2.0 | https://github.com/hexgrad/kokoro |
-| WebLLM (`@mlc-ai/web-llm` 0.2.89) | motor local pesado opt-in | Apache-2.0 | https://github.com/mlc-ai/web-llm |
+| WebLLM (`@mlc-ai/web-llm` 0.2.79) | motor local pesado opt-in | Apache-2.0 | https://github.com/mlc-ai/web-llm |
 | Whisper (modelo, via Transformers.js) | transcrição local opt-in | MIT | https://github.com/openai/whisper |
 
 ## Fontes livres (CDN, lazy, só o bloco presente)
@@ -48,10 +49,17 @@ no repositório. Detalhe e prova em
 | mirzemehdi/mangit-web | Apache-2.0 | detector de balão sem modelo, roteamento por dificuldade e segunda opinião com teto — ideia geral reimplementada em `assets/manga-hibrido.js`, nenhum código/prompt copiado; fontes dele (OFL-1.1) não usadas; leitor EPUB de imagens na ordem do spine — ideia geral, parser original em `assets/arquivos.js` |
 | Unheat/Kites | GPL-3.0 | fatiamento 1D de tira webtoon longa — ideia geral reimplementada do zero em `planWebtoonTiles` (`assets/manga-hibrido.js`), nenhum código copiado; modelos ONNX/WebLLM dele não usados |
 
+## Dados e créditos de referência
+
+| Fonte | Licença/termos | Uso |
+|---|---|---|
+| ISO 639-3 (SIL) | termos de uso das tabelas, com crédito | catálogo de línguas |
+| Glottolog 5.4 | CC BY 4.0 | referência genealógica complementar |
+
 ## Arte e mídia do próprio projeto
 
 Ícones, capas, SVGs, vídeos da Moema e tutorial em quadrinhos são do
-projeto (Rubik's Cube Human Rights) e seguem a AGPL-3.0 do repositório,
+projeto (Rubik's Cube Human Rights) e seguem a AGPL-3.0-only do repositório,
 salvo aviso contrário no arquivo. A música de fundo é da banda e toca
 via YouTube (serviço externo, ver abaixo) — a gravação não é
 relicenciada por este arquivo.
@@ -75,7 +83,7 @@ ou Estação Espacial):
 
 ## English summary
 
-The translator itself is free software under GNU AGPL-3.0. Third-party
+The translator itself is free software under GNU AGPL-3.0-only. Third-party
 libraries and fonts above are free software (Apache-2.0/MIT/OFL-1.1,
 JSZip dual MIT/GPL-3.0), loaded lazily from CDN under their own
 licenses. Non-free items (NLLB CC-BY-NC model, Llama community-license

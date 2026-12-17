@@ -23,7 +23,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1.369**
+**AGPL-3.0-only · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1.374**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -42,17 +42,17 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1.369 nesta publicação (rollback v1.1.367 commit `c8b7e1ae503a`; integra a v1.1.368 local do ZIP74 — máscara do letreiro em união — e corrige a diagramação igual: texto traduzido nasce na âncora/caixa/fonte/alinhamento medidos do original, Espelho ONU espelha a posição relativa quando há geometria, e o validador reprova linha fora do lugar; geometria parcial sai nomeada NÃO MEDIDA. Campo no Moto G15 NÃO PROVADO, nenhum ticket fechado). Botão principal: "Traduzir - estou com sorte". Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro) — and just submit the ticket at GitHub by clicking at that button. Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
+Versão 1.1.374 nesta publicação (rollback v1.1.373 commit `3525bdd741b73aa93debe00cc419c531588d8926`; auditoria Google SWARM-30 conferida no código: licenças e versões alinhadas em AGPL-3.0-only, inventário de terceiros visível offline, card de revisão preserva tipo e metadados dos balões, e o `ring` do retângulo inscrito já entrou na v1.1.373. Campo no Moto G15 NÃO PROVADO, nenhum ticket fechado). Botão principal: "Traduzir - estou com sorte". Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro) — and just submit the ticket at GitHub by clicking at that button. Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
 
 Estado: **novidade congelada** — só defeito provado do básico (subir → traduzir → baixar PDF bom) até passar no Android real; tickets abertos vistos antes de versão nova. Android/livro real ainda não validados. Ticket #76 segue aberto; campo frio, PDF baixado e conferido, pessoa de fora, MOBI em aparelho real e economia de token ainda não provados.
 
 ## Escolha sua versão
 
-A versão desta publicação é a **1.1.369** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
+A versão desta publicação é a **1.1.374** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.1.369** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1.374** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 | **1.1.253** | publicada 14/12/2026 | fundamento C1 + DocumentIR/validador/canário; campo frio/G0 pendentes |
 | **1.1.248** | publicada 14/12/2026 | G0: portão de exportação; campo frio/G0 pendentes |
 | **1.1.247** | publicada 13/12/2026 | G0: Bold fora do mapa SRI corrigido; campo frio/G0 pendentes |
@@ -81,7 +81,7 @@ Todo ano, milhares de livros de RPG, mangás e jogos nunca chegam às pessoas qu
 
 Nós construímos a saída. O **Rubik's Cube Human Rights Translator** roda inteiro no seu navegador — sem instalar, sem cadastro, sem servidor lendo o seu livro. Envie o PDF, cole a sua própria chave de IA, escolha qualquer língua da Terra, aperte um botão. Sai o livro na outra língua, diagramado página por página, no tamanho original, com a arte no lugar, pronto para imprimir. O mangá mantém os balões e as onomatopeias. A legenda mantém os tempos. Uma biblioteca inteira traduz em fila enquanto você dorme.
 
-E ele não inventa: o seu glossário e os seus livros de referência mandam em cada termo, auditados da capa ao índice, com correções locais antes de gastar uma única chamada extra de IA. 37 línguas de interface — guarani em segundo, hebraico e árabe da direita para a esquerda, tupi e sumério incluídos. Android, iOS, Linux, Windows, macOS. Código aberto AGPL-3.0.
+E ele não inventa: o seu glossário e os seus livros de referência mandam em cada termo, auditados da capa ao índice, com correções locais antes de gastar uma única chamada extra de IA. 37 línguas de interface — guarani em segundo, hebraico e árabe da direita para a esquerda, tupi e sumério incluídos. Android, iOS, Linux, Windows, macOS. Código aberto AGPL-3.0-only.
 
 Ao lado dele, a **Escola de agentes**: várias IAs numa sala só, a barata fazendo o trabalho simples, a forte treinando a fraca no seu conteúdo — boletim, prova, formatura — até jogando Minecraft ao fundo, construindo mundos que citam o seu livro.
 
@@ -105,7 +105,7 @@ Escola de agentes opcional, desligada por padrão: na primeira página, ligue a 
 
 ---
 
-Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.237 estável, 37 línguas de interface. A intenção é libertar as pessoas.
+Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.374 publicada, 37 línguas de interface. A intenção é libertar as pessoas.
 
 > feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI e DeepSeek.
 > Use sua IA para traduzir RPG e não para fazer esquema de corrupção.
@@ -237,7 +237,7 @@ Se a página cair, o projeto se republica a partir de um backup do repositório:
 
 ## Versões e alterações
 
-O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.237 estável: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.374 publicada: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 
@@ -288,7 +288,7 @@ Leitura honesta: fonte abaixo sustenta desenho, vocabulário ou limite; nenhuma 
 - **OCR e documento escaneado.** OCR clássico aberto tem literatura própria (Smith, 2007, Tesseract); página-foto sem camada de texto precisa ser lida antes de traduzir, e erro de leitura vira erro de tradução se ninguém conferir. A rota automática (visão permitida ou OCR local) é desenho de produto para ninguém caçar opção; restrito/Missão continua local por regra nossa, não por exigência do artigo.
 - **Visão/layout (VLM).** Pesquisa de documento mostra que texto+posição importam juntos (LayoutLM, Xu et al., 2020); isso sustenta procurar caixa/ordem de leitura, não prova que um VLM qualquer acerte coordenada de livro de RPG. Por isso VLM aqui é opt-in desligado, schema fechado 0..1000 validado local, confiança mínima, casamento com bloco e fallback idêntico sem VLM.
 - **Navegador, workers e acessibilidade.** Web Workers são API da plataforma web (WHATWG HTML Standard, seção Web workers) para script em fundo sem travar a tela; worker é pesado em memória, logo teto baixo no Android e fallback sem worker são desenho necessário, ainda em roadmap. Acessibilidade segue como referência as WCAG 2.2 (W3C Recommendation, 2023): referência de desenho/teste, sem alegar conformidade certificada enquanto não houver auditoria completa.
-- **Licença e dados.** Código sob GNU AGPL-3.0 (Free Software Foundation, 2007): quem oferece versão modificada em rede publica o fonte; não vender é decisão do autor, não cláusula da AGPL, e a saída traduzida não vira AGPL só porque a ferramenta é. Dados: desenho busca o caminho mais protetivo entre GDPR (Regulamento (UE) 2016/679), Data Protection Act de Malta Cap. 586 (2018) e LGPD brasileira (Lei nº 13.709/2018), sem isto ser parecer jurídico; livro restrito não sai do aparelho por regra do produto, estatística é agregada e ticket vai saneado. Contador de visitas agregado fica por decisão explícita do autor registrada no diário.
+- **Licença e dados.** Código sob GNU AGPL-3.0-only (Free Software Foundation, 2007): quem oferece versão modificada em rede publica o fonte; não vender é decisão do autor, não cláusula da AGPL, e a saída traduzida não vira AGPL só porque a ferramenta é. Dados: desenho busca o caminho mais protetivo entre GDPR (Regulamento (UE) 2016/679), Data Protection Act de Malta Cap. 586 (2018) e LGPD brasileira (Lei nº 13.709/2018), sem isto ser parecer jurídico; livro restrito não sai do aparelho por regra do produto, estatística é agregada e ticket vai saneado. Contador de visitas agregado fica por decisão explícita do autor registrada no diário.
 
 ### Fontes citadas nesta revisão
 
@@ -309,7 +309,7 @@ Leitura honesta: fonte abaixo sustenta desenho, vocabulário ou limite; nenhuma 
 
 ## Licença
 
-GNU AGPL-3.0 (decisão do autor em 09/12/2026, a partir da 1.1.44). Veja [LICENSE](LICENSE). Quem oferecer uma versão modificada como serviço de rede tem que publicar o código-fonte dela. Versões já lançadas sob MIT (até a 1.1.43) continuam MIT para quem as recebeu.
+GNU AGPL-3.0-only (decisão do autor em 09/12/2026, a partir da 1.1.44). Veja [LICENSE](LICENSE). Quem oferecer uma versão modificada como serviço de rede tem que publicar o código-fonte dela. Versões já lançadas sob MIT (até a 1.1.43) continuam MIT para quem as recebeu.
 
 ---
 
@@ -332,6 +332,7 @@ Banda de jazz que faz música de CARNAVAL e livros de colorir de RPG LET'S PLAY 
 - Muse (Meta)
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
+- Sonnet (Anthropic)
 - ChatGPT (OpenAI)
 - DeepSeek
 - NVIDIA AI (NVIDIA)

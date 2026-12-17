@@ -21,7 +21,7 @@
 
 **Translates RPG books (PDF), manga, comics and subtitles in your browser. PDF goes in, a translated book comes out ready to print.**
 
-**AGPL-3.0 · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.1.328**
+**AGPL-3.0-only · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.1.374**
 
 # [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -40,17 +40,17 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | left out: it has no network |
 
-Published version 1.1.328, replacing the previous site version (rollback v1.1.327; Moto G15 field NOT PROVEN, large-book validation remains incomplete). Main button: "Traduzir - estou com sorte". Community: please test it and tell us what broke — the "Not working? Click here" footer button opens GitHub with the ticket ready (no key, no book). Donate on https://www.patreon.com/RubiksCubeHumanRights — the AI costs two pianos a month. Supporting unlocks nothing: no tiers, no perks, the Translator is whole and the same for everyone (AGPL, not for sale). 🎵 Rubik's Cube Human Rights
+Published version 1.1.374 (rollback v1.1.373 commit `3525bdd741b73aa93debe00cc419c531588d8926`; Google SWARM-30 audit checked against the code: licenses and versions aligned as AGPL-3.0-only, third-party inventory visible offline, the balloon review card preserves bubble type and metadata, and the inscribed-rectangle `ring` check already landed in v1.1.373. Moto G15 field NOT PROVEN, no ticket closed). Main button: "Traduzir - estou com sorte". Community: please test it and tell us what broke — the "Not working? Click here" footer button opens GitHub with the ticket ready (no key, no book). Donate on https://www.patreon.com/RubiksCubeHumanRights — the AI costs two pianos a month. Supporting unlocks nothing: no tiers, no perks, the Translator is whole and the same for everyone (AGPL, not for sale). 🎵 Rubik's Cube Human Rights
 
 State: **novelty frozen** — only proven basic-path defects (upload → translate → download a good PDF) until it passes on a real Android; open tickets are checked before any new version. Android/real book not yet validated. Ticket #76 remains open; cold-phone field proof, a downloaded and checked PDF, an outside person using it without help, MOBI on a real device, and token savings are not yet proven.
 
 ## Choose your version
 
-The published site is at **version 1.1.328**. Two options, no pretending:
+The published site is at **version 1.1.374**. Two options, no pretending:
 
 | Option | Where | Who it is for |
 |---|---|---|
-| **1.1.328 published** | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
+| **1.1.374 published** | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
 | **1.1.253** | publicada 14/12/2026 | fundamento C1 + DocumentIR/validador/canário; campo frio/G0 pendentes |
 | **1.1.248** | publicada 14/12/2026 | G0: portão de exportação; campo frio/G0 pendentes |
 | **1.1.247** | published 2026-12-13 | G0: Bold missing from SRI map fixed; cold field/G0 pending |
@@ -74,7 +74,7 @@ Every year, thousands of RPG books, manga and games never reach the people who w
 
 We built the way out. **Rubik's Cube Human Rights Translator** runs entirely in your browser — no install, no signup, no server reading your book. Upload the PDF, paste your own AI key, pick any language on Earth, press one button. Out comes the book in the other language, laid out page by page, original size, art in place, ready to print. Manga keeps its balloons and onomatopoeia. Subtitles keep their timings. A whole library translates in a queue while you sleep.
 
-And it doesn't invent: your glossary and reference books rule every term, audited from cover to index, with local fixes before a single extra AI call is spent. 37 interface languages — Guarani second, Hebrew and Arabic right-to-left, Tupi and Sumerian included. Android, iOS, Linux, Windows, macOS. AGPL-3.0 open source.
+And it doesn't invent: your glossary and reference books rule every term, audited from cover to index, with local fixes before a single extra AI call is spent. 37 interface languages — Guarani second, Hebrew and Arabic right-to-left, Tupi and Sumerian included. Android, iOS, Linux, Windows, macOS. AGPL-3.0-only open source.
 
 Beside it, the **Agent Classroom**: several AIs in one room, the cheap one doing the simple work, the strong one training the weak one on your content — report card, exam, graduation — even playing Minecraft in the background, building worlds that cite your book.
 
@@ -98,7 +98,7 @@ Optional agent school, off by default: on the first page, turn the school on and
 
 ---
 
-Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; version 1.1.237 stable, 37 interface languages. The intention is to free people.
+Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; version 1.1.374 published, 37 interface languages. The intention is to free people.
 
 > Made by guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI and DeepSeek.
 > Use your AI to translate RPGs, not to run corruption schemes.
@@ -201,7 +201,7 @@ If the page goes down, the project is republished from a repository backup: unzi
 
 ## Versions and changes
 
-The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the product is at version 1.1.237 stable: interface in the 37 languages, this round's new texts in Portuguese and English only, full translation of the new material at product closing; diary in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the product is at version 1.1.374 published: interface in the 37 languages, this round's new texts in Portuguese and English only, full translation of the new material at product closing; diary in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 
@@ -243,7 +243,7 @@ The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API,
 
 ## License
 
-GNU AGPL-3.0 (author's decision on 2026-12-09, from 1.1.44). See [LICENSE](LICENSE). Anyone offering a modified version as a network service must publish its source code. Versions already released under MIT (up to 1.1.43) remain MIT for their recipients.
+GNU AGPL-3.0-only (author's decision on 2026-12-09, from 1.1.44). See [LICENSE](LICENSE). Anyone offering a modified version as a network service must publish its source code. Versions already released under MIT (up to 1.1.43) remain MIT for their recipients.
 
 ---
 
@@ -266,6 +266,7 @@ A jazz band that makes CARNAVAL music and RPG LET'S PLAY coloring books — a ma
 - Muse (Meta)
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
+- Sonnet (Anthropic)
 - ChatGPT (OpenAI)
 - DeepSeek
 - NVIDIA AI (NVIDIA)

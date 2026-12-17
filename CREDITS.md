@@ -14,10 +14,14 @@ decisão, autoria do produto nem responsabilidade de campo a elas.
 - DeepSeek/Madame Dixie, auditorias e scaffold.
 - NVIDIA Nemotron, auditorias e método de inputs.
 - Claude Code, revisão e experimento quântico/clássico.
+- Sonnet, entrou na dança por ordem do Gustavo em 17/12/2026.
 - Grok e Hayaku, auditorias pontuais registradas.
 - OpenBookTranslation, bilingual_book_maker e Dusk Translate:
   projetos lidos para comparação; licenças e limites em
   `docs/comparacao-tradutores-livro-20261216.md`.
+- mirzemehdi/mangit-web (Apache-2.0) e Unheat/Kites (GPL-3.0):
+  ideias gerais de detector/roteamento e fatiamento webtoon
+  reimplementadas com código próprio; nenhum código/prompt copiado.
 - manga-image-translator, BallonsTranslator, comic-translate, Koharu,
   MangaTranslator, manga-ocr e mokuro: projetos de mangá lidos para
   comparação de pipeline e licenças; nenhum código/modelo deles foi
