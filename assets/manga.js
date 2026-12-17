@@ -1,22 +1,27 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Modos Mangá e Quadrinhos — OCR no navegador, tradução em lote, desenho de
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.374';
-import { createZip } from './zip.js?v=1.1.374';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.374';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.374';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.375';
+import { createZip } from './zip.js?v=1.1.375';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.375';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.375';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.374';
-import { normalizeText } from './memoria.js?v=1.1.374';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.374';
+import { relevantGlossary } from './pares.js?v=1.1.375';
+import { normalizeText } from './memoria.js?v=1.1.375';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.375';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.374';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.374';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.374';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.374';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.374';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.374';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.375';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.375';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.375';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.375';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.375';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.375';
+
+// Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
+// chamava aborted() sem declaração e o Parar virava ReferenceError).
+const aborted = () => Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -188,7 +193,61 @@ export function isOcrGarbage(bubble = {}) {
   return false;
 }
 const SOURCE_SCRIPT = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff]/g;
-const LATIN = /[A-Za-zÀ-ÖØ-öø-ÿ]/g;
+const LATIN = /[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]/g;
+// Alfabeto do destino por lista POSITIVA de línguas latinas (Sonnet
+// SWARM-01): inferir por exclusão tratava ucraniano/tailandês/hindi/
+// grego/persa como latino e descartava a tradução em silêncio. Fora
+// da lista, os guardas de alfabeto não rodam; eco exato segue barrado
+// por normEcho. Uma função só, usada no plano e na validação.
+const LATIN_TARGET = /^(pt|es|en|fr|de|it|nl|sv|da|no|nb|nn|fi|pl|cs|sk|hu|ro|tr|id|ms|vi|gn|ca|gl|eu|la|af|sq|hr|sl|et|lv|lt|tl|sw|ha|yo|ig|zu|qu|ay|nah|tup|myn|chr|iu|oj|cr|mic|atj|pot|cho|mus|hni|ykg|ess|ipk|ik|kl|se|smi|smj|sma|smn|sms|vep|vro|fkv|olo|lud|krl|izh|vot|liv|mdf|myv|udm|koi|kpv|mhr|mrj|chm|gag|crh|kdr|nog|kum|krc|ady|kbd|av|lez|dar|lbe|tab|inh|che|nogai)(-|$)|portug|espanhol|español|spanish|ingl|english|franc|français|french|alem|deutsch|german|italian|holand|nederlands|dutch|sueco|svenska|swedish|dinamarqu|dansk|danish|noruegu|norsk|norwegian|finland|suomi|finnish|polon|polski|polish|tcheco|čes|czech|eslovaco|slovenčina|slovak|húngaro|magyar|hungarian|romeno|română|romanian|turco|türkçe|turkish|indonésio|bahasa|vietnam|tiếng việt|guarani|guaraní|catal|galego|basco|euskara|latim|latin|africâner|afrikaans|alban|shqip|croata|hrvatski|esloveno|slovenščina|eston|eesti|letão|latviešu|lituano|lietuvių|tagalo|tagalog|suahíli|kiswahili|hausa|iorub|yorùbá|igbo|zulu|quéchua|quechua|aimará|aymara|náuatle|nahuatl|tupi|maia|maya|cherokee|inuktitut|ojib|cree|mi'kmaq|atikamekw|potawatomi|choctaw|muscogee|seneca|yupik|siberian|inupiaq|kalaallisut|sami|saami|veps|võro|kvän|olonet|ludian|carélio|karelian|izhor|votic|livonian|mordvin|erzya|moksha|udmurt|komi|mari|gagauz|crimean|nogai|kumyk|karachay|adyge|kabard|avar|lezgi|dargin|lak|tabasaran|ingush|chechen/i;
+export function targetUsesLatin(label = '') {
+  return LATIN_TARGET.test(String(label || '').trim());
+}
+// Identidade da página guardada (Sonnet SWARM-01): cache por número de
+// página compartilhado entre capítulos pintava texto de outra imagem.
+// A identidade mora DENTRO do valor; legado sem identidade continua
+// valendo para Retomar não regastar o guardado antigo.
+export function mangaPageCacheIdentity(page = {}, scope = '') {
+  return { name: String(page?.name || ''),
+    size: Number(page?.blob?.size ?? page?.size ?? 0) || 0,
+    scope: String(scope || '') };
+}
+export function mangaCacheHitMatches(hit = {}, identity = null, targetLanguage = '') {
+  if (!hit || typeof hit !== 'object') return false;
+  if (hit.targetLanguage && targetLanguage &&
+      String(hit.targetLanguage) !== String(targetLanguage)) return false;
+  const saved = hit.pageIdentity;
+  if (!saved || !identity) return true;
+  if (saved.scope && identity.scope && saved.scope !== identity.scope) return false;
+  if (saved.name && identity.name && saved.name !== identity.name) return false;
+  if (saved.size && identity.size && saved.size !== identity.size) return false;
+  return true;
+}
+// Normalização única dos balões da visão (Sonnet SWARM-01): fresca e
+// guardada saem iguais; lineBoxes reais são preservadas.
+export function normalizeVisionBubbles(bubbles = [], pageNumber = 1) {
+  return (bubbles || []).map((b, i) => ({ ...b,
+    bbox: { ...b.bbox },
+    lineBoxes: (b.lineBoxes?.length ? b.lineBoxes : [b.bbox])
+      .map(box => ({ ...box })),
+    page: pageNumber, order: i + 1, vision: true, source: 'visao-ia' }));
+}
+// Duplicata é o MESMO lugar (Sonnet SWARM-01): fala repetida legítima
+// em painel vizinho não some; só caixa sobreposta de verdade preserva.
+export function isDuplicateDraw(bbox = {}, drawn = []) {
+  const area = b => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
+  return (drawn || []).some(d => {
+    const o = d?.bbox || d;
+    if (!o) return false;
+    const ix = Math.max(0, Math.min(bbox.x1, o.x1) - Math.max(bbox.x0, o.x0));
+    const iy = Math.max(0, Math.min(bbox.y1, o.y1) - Math.max(bbox.y0, o.y0));
+    const inter = ix * iy;
+    if (!inter) return false;
+    const union = area(bbox) + area(o) - inter;
+    return (union > 0 && inter / union >= 0.25) ||
+      inter >= 0.5 * Math.min(area(bbox), area(o));
+  });
+}
 
 // Cache legado da visão (campo 00:01 v1.1.355): schema antigo
 // guardou só a contagem de eco/caixa-gigante rejeitados, sem os
@@ -226,12 +285,11 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
   if (isOcrGarbage(bubble)) return preserve('ocr-lixo-na-arte');
   // Destino em alfabeto latino e "tradução" ainda em kana/kanji/
   // hangul/cirílico: eco da IA ou lixo, nunca legenda sobre a arte.
-  const latinTarget = !/japon|日本|corean|한국|chin|中文|russo|русск|árabe|hebra/i.test(targetLanguage);
-  if (latinTarget) {
+  if (targetUsesLatin(targetLanguage)) {
     const sourceChars = (translation.match(SOURCE_SCRIPT) || []).length;
     const latinChars = (translation.match(LATIN) || []).length;
     if (sourceChars > latinChars) return preserve('traducao-eco-ocr');
-    if (latinChars < 2 && !/^\d+$/.test(normEcho(translation)))
+    if (latinChars < 1 && !/^\d+$/.test(normEcho(translation)))
       return preserve('traducao-lixo-simbolos');
   }
   const confidence = bubble.confidence;
@@ -490,9 +548,22 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
   // uma pelo seu tipo — legenda não é balão.
   const noteAudit = classifyMangaNoteAudit(all);
   falhas.push(...noteAudit.falhas);
+  // Completo enxerga tradução descartada no desenho (Sonnet SWARM-01):
+  // eco/lixo preservado e duplicado preservado são original no lugar
+  // do português — capítulo não sai completo em silêncio.
+  const traducoesDescartadas = all.filter(b => b.redraw === 'preserve' &&
+    ['traducao-eco-ocr', 'traducao-lixo-simbolos', 'traducao-eco-do-ocr']
+      .includes(b.redrawReason)).length;
+  const duplicadosPreservados = all.filter(b => b.redraw === 'preserve' &&
+    b.redrawReason === 'duplicado-na-pagina').length;
+  if (traducoesDescartadas)
+    falhas.push(`Mangá incompleto: ${traducoesDescartadas} tradução(ões) descartada(s) no desenho (eco/lixo), original preservado no lugar; conferir/retomar.`);
+  if (duplicadosPreservados)
+    falhas.push(`Mangá incompleto: ${duplicadosPreservados} balão(ões) preservado(s) como duplicado na página; conferir se era fala repetida de verdade.`);
   const complete = accountingOk && !untranslated.length && !ocrFailures.length &&
     !stats.ocrFailures && !stats.visionFailures && !pagesForReview.length &&
-    !rejectedVision && !noteAudit.shouldMarkIncomplete;
+    !rejectedVision && !noteAudit.shouldMarkIncomplete &&
+    !traducoesDescartadas && !duplicadosPreservados;
   return { complete, falhas, metricas: {
     paginas: pagesIn,
     paginasEntrada: pagesIn,
@@ -522,6 +593,7 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     // Mangit (Apache-2.0, ideia reimplementada): detector sem
     // modelo em sombra + roteamento por dificuldade. Métrica de
     // cobertura/revisão; não pinta, não gasta, não declara pronto.
+    traducoesDescartadas, duplicadosPreservados,
     notasFala: noteAudit.speechNotes,
     notasLegendaArte: noteAudit.artNotes,
     detectorSemModelo: { paginas: stats.detectorPaginas || 0,
@@ -1082,13 +1154,18 @@ export function buildMangaLetteringMask(data, W, H, rect) {
   for (const e of counts.values()) if (!best || e.n > best.n) best = e;
   if (!best || best.n / total < 0.3) return null;
   const bg = best.s.map(v => Math.round(v / best.n));
-  const ink = new Uint8Array(W * H);
+  // SWARM-31: planos de trabalho do tamanho da CAIXA (rw*rh), nao
+  // da pagina inteira — pagina 1600x2400 alocava ~19 MB por
+  // retangulo de letreiro no Moto G15. A mascara de saida continua
+  // W*H (contrato de inpaintMangaMask/testes); saida identica.
+  const rw = x1 - x0, rh = y1 - y0;
+  const ink = new Uint8Array(rw * rh);
   let inkCount = 0;
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-    const i = (y * W + x) * 4;
+  for (let ly = 0; ly < rh; ly++) for (let lx = 0; lx < rw; lx++) {
+    const i = ((y0 + ly) * W + (x0 + lx)) * 4;
     const dist = Math.abs(data[i] - bg[0]) + Math.abs(data[i + 1] - bg[1]) +
       Math.abs(data[i + 2] - bg[2]);
-    if (dist > 130) { ink[y * W + x] = 1; inkCount++; }
+    if (dist > 130) { ink[ly * rw + lx] = 1; inkCount++; }
   }
   if (!inkCount || inkCount / total > 0.45) return null;
   // ZIP71: tinta qualquer da caixa entrava na máscara — a borda do
@@ -1097,24 +1174,24 @@ export function buildMangaLetteringMask(data, W, H, rect) {
   // que NÃO encosta na borda da caixa é letreiro; componente que
   // encosta é borda/arte entrando na caixa e fica. Componente
   // miúdo (<4px) é tom/ruído, também fica.
-  const kept = new Uint8Array(W * H);
-  const rejected = new Uint8Array(W * H);
-  const seen = new Uint8Array(W * H);
+  const kept = new Uint8Array(rw * rh);
+  const rejected = new Uint8Array(rw * rh);
+  const seen = new Uint8Array(rw * rh);
   const stack = [];
-  for (let sy = y0; sy < y1; sy++) for (let sx = x0; sx < x1; sx++) {
-    if (!ink[sy * W + sx] || seen[sy * W + sx]) continue;
+  for (let sy = 0; sy < rh; sy++) for (let sx = 0; sx < rw; sx++) {
+    if (!ink[sy * rw + sx] || seen[sy * rw + sx]) continue;
     const comp = [];
     let touches = false;
     stack.length = 0;
-    stack.push(sy * W + sx); seen[sy * W + sx] = 1;
+    stack.push(sy * rw + sx); seen[sy * rw + sx] = 1;
     while (stack.length) {
       const p = stack.pop();
       comp.push(p);
-      const px = p % W, py = (p / W) | 0;
-      if (px <= x0 || py <= y0 || px >= x1 - 1 || py >= y1 - 1)
+      const px = p % rw, py = (p / rw) | 0;
+      if (px <= 0 || py <= 0 || px >= rw - 1 || py >= rh - 1)
         touches = true;
-      const nb = [px > x0 ? p - 1 : -1, px < x1 - 1 ? p + 1 : -1,
-        py > y0 ? p - W : -1, py < y1 - 1 ? p + W : -1];
+      const nb = [px > 0 ? p - 1 : -1, px < rw - 1 ? p + 1 : -1,
+        py > 0 ? p - rw : -1, py < rh - 1 ? p + rw : -1];
       for (const q of nb)
         if (q >= 0 && ink[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
     }
@@ -1126,13 +1203,14 @@ export function buildMangaLetteringMask(data, W, H, rect) {
   // (a borda do balão continua desenhada).
   const mask = new Uint8Array(W * H);
   let count = 0;
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-    if (!kept[y * W + x]) continue;
+  for (let ly = 0; ly < rh; ly++) for (let lx = 0; lx < rw; lx++) {
+    if (!kept[ly * rw + lx]) continue;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
-      const px = x + dx, py = y + dy;
-      if (px < x0 || py < y0 || px >= x1 || py >= y1) continue;
-      if (rejected[py * W + px]) continue;
-      if (!mask[py * W + px]) { mask[py * W + px] = 1; count++; }
+      const px = lx + dx, py = ly + dy;
+      if (px < 0 || py < 0 || px >= rw || py >= rh) continue;
+      if (rejected[py * rw + px]) continue;
+      const gi = (y0 + py) * W + (x0 + px);
+      if (!mask[gi]) { mask[gi] = 1; count++; }
     }
   }
   if (!count || count / total > 0.6) return null;
@@ -1213,8 +1291,16 @@ export function cleanMangaLetteringRegions(data, W, H, rects = []) {
   for (const rect of rects) {
     const built = buildMangaLetteringMask(data, W, H, rect);
     if (!built) continue;
-    for (let p = 0; p < W * H; p++)
-      if (built.mask[p] && !mask[p]) { mask[p] = 1; count++; }
+    // SWARM-31: une so dentro da caixa da mascara, sem varrer a
+    // pagina inteira por retangulo.
+    const { x: bx, y: by, width: bw, height: bh } = built.rect;
+    for (let py = 0; py < bh; py++) {
+      const row = (by + py) * W + bx;
+      for (let px = 0; px < bw; px++) {
+        const p = row + px;
+        if (built.mask[p] && !mask[p]) { mask[p] = 1; count++; }
+      }
+    }
   }
   if (!count) return null;
   const x = Math.max(0, Math.floor(Math.min(...rects.map(r => r.x))));
@@ -1602,7 +1688,6 @@ async function retryWeakBubble(session, source, bubble, signal = null,
 // abort cancela a task na hora; RenderingCancelledException vira erro
 // 'aborted' (não falha de página) e o canvas é limpo no finally.
 export async function renderPdfPage(page, canvas, viewport, signal) {
-  const aborted = () => Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
   if (signal?.aborted) throw aborted();
   const task = page.render({ canvasContext: canvas.getContext('2d'), viewport });
   const onAbort = () => { try { task.cancel(); } catch {} };
@@ -2034,9 +2119,13 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
     for (const hf of heightFactors) {
       for (const xf of [0, -0.07, 0.07, -0.15, 0.15, -0.3, 0.3, -0.45, 0.45]) {
         for (const yf of [0, -0.12, 0.12, -0.25, 0.25]) {
-          const width = Math.max(70, Math.min(pageWidth - 4,
+          // Piso não passa do interior refinado (Sonnet SWARM-01):
+          // âncora de 64–69px nunca gerava candidata e virava nota.
+          const width = Math.max(strictInside ? Math.min(70, anchor.width) : 70,
+            Math.min(pageWidth - 4,
             (strictInside ? anchor.width : box.width) * wf));
-          const height = Math.max(40, Math.min(pageHeight - 4,
+          const height = Math.max(strictInside ? Math.min(40, anchor.height) : 40,
+            Math.min(pageHeight - 4,
             (strictInside ? anchor.height : box.height) * hf));
           if (strictInside && (width > anchor.width || height > anchor.height))
             continue;
@@ -3135,6 +3224,39 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   }
 }
 
+// SWARM-31: reconcilia a revisao manual com os baloes da pagina.
+// Falas repetidas (ex.: duas "hai") nao colidem num objeto so:
+// cada item revisado casa com o primeiro balao ainda nao usado de
+// mesmo texto (fallback: mesmo indice livre). Mover o bbox desloca
+// as lineBoxes pelo mesmo dx/dy — senao a mascara limpa o lugar
+// velho. Metadados do balao original (vision, lineBoxes, tipo)
+// ficam; traducao/tipo/bbox revisados mandam.
+export function reconcileReviewedMangaBubbles(bubbles = [], reviewed = []) {
+  const used = new Set();
+  return reviewed.map((r, i) => {
+    const target = r.originalText ?? r.text;
+    const matchIdx = bubbles.findIndex((cand, j) =>
+      !used.has(j) && cand.text === target);
+    const pickIdx = matchIdx >= 0 ? matchIdx
+      : (!used.has(i) && bubbles[i] ? i : -1);
+    if (pickIdx >= 0) used.add(pickIdx);
+    const b = pickIdx >= 0 ? bubbles[pickIdx] : { ...r };
+    if (r.translation != null) b.translation = String(r.translation);
+    if (r.type) b.type = r.type;
+    if (r.bbox) {
+      if (b.bbox && Array.isArray(b.lineBoxes)) {
+        const dx = (r.bbox.x0 ?? 0) - (b.bbox.x0 ?? 0);
+        const dy = (r.bbox.y0 ?? 0) - (b.bbox.y0 ?? 0);
+        if (dx || dy) b.lineBoxes = b.lineBoxes.map(lb => ({
+          x0: lb.x0 + dx, y0: lb.y0 + dy,
+          x1: lb.x1 + dx, y1: lb.y1 + dy }));
+      }
+      b.bbox = r.bbox;
+    }
+    return b;
+  });
+}
+
 export async function makeManga(files, options = {}) {
   const progress = (phase, page, total, detail = '') =>
     options.onProgress?.({ phase, page, total, detail });
@@ -3169,7 +3291,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.374');
+      const vlm = await import('./vlm-layout.js?v=1.1.375');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -3221,9 +3343,7 @@ export async function makeManga(files, options = {}) {
             throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
           let fallbackHit = null;
           const applyHit = hit => {
-            const bubbles = hit.bubbles.map((b, i) => ({ ...b,
-              bbox: { ...b.bbox }, lineBoxes: [{ ...b.bbox }],
-              page: pageNumber, order: i + 1, vision: true, source: 'visao-ia' }));
+            const bubbles = normalizeVisionBubbles(hit.bubbles, pageNumber);
             pageBubbles[index] = bubbles;
             stats.pageCoverage[index] = hit.noText
               ? 'sem-texto-comprovado-visao' : 'visao-guardada';
@@ -3243,7 +3363,10 @@ export async function makeManga(files, options = {}) {
             const raw = await options.visionCache.get(pageNumber).catch(() => null);
             let hit = null;
             try { hit = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { hit = null; }
-            if (hit && (hit.schema == null || [2, 3, 4].includes(hit.schema)) && Array.isArray(hit.bubbles) && (hit.bubbles.length || hit.noText) &&
+            if (hit && mangaCacheHitMatches(hit,
+                  mangaPageCacheIdentity(pages[index], options.cacheScope),
+                  options.targetLanguage) &&
+                (hit.schema == null || [2, 3, 4].includes(hit.schema)) && Array.isArray(hit.bubbles) && (hit.bubbles.length || hit.noText) &&
                 hit.bubbles.every(b => b && typeof b.text === 'string' &&
                   typeof b.translation === 'string' && b.bbox &&
                   [b.bbox.x0, b.bbox.y0, b.bbox.x1, b.bbox.y1].every(Number.isFinite))) {
@@ -3340,14 +3463,14 @@ export async function makeManga(files, options = {}) {
               stats.visionSalvagedReasons[reason] =
                 (stats.visionSalvagedReasons[reason] || 0) + (Number(count) || 0);
             if (res.noText) stats.visionNoTextPages++;
-            pageBubbles[index] = res.bubbles;
+            pageBubbles[index] = normalizeVisionBubbles(res.bubbles, pageNumber);
             stats.pageCoverage[index] = res.noText
               ? 'sem-texto-comprovado-visao' : 'visao';
             stats.bubbles += res.bubbles.length;
             stats.visionPages++;
             if (options.visionCache?.set)
               await options.visionCache.set(pageNumber,
-                JSON.stringify({ schema: 4, rejected: res.rejected || 0, rejectedReasons: res.rejectedReasons || {}, salvaged: res.salvaged || 0, salvagedReasons: res.salvagedReasons || {}, provider: usedEntry.provider || '', model: usedEntry.model || options.model || '', sourceLanguage: options.sourceLanguage || '', targetLanguage: options.targetLanguage || '', bubbles: res.bubbles, noText: res.noText })).catch(() => {});
+                JSON.stringify({ schema: 4, rejected: res.rejected || 0, rejectedReasons: res.rejectedReasons || {}, salvaged: res.salvaged || 0, salvagedReasons: res.salvagedReasons || {}, provider: usedEntry.provider || '', model: usedEntry.model || options.model || '', sourceLanguage: options.sourceLanguage || '', targetLanguage: options.targetLanguage || '', pageIdentity: mangaPageCacheIdentity(pages[index], options.cacheScope), bubbles: res.bubbles, noText: res.noText })).catch(() => {});
             progress('visao', pageNumber, pages.length,
               `página ${pageNumber} de ${pages.length} lida pela visão · ${res.bubbles.length} balão(ões) traduzido(s)`);
           } catch (e) {
@@ -3473,6 +3596,10 @@ export async function makeManga(files, options = {}) {
         let cached = null;
         try { cached = typeof cachedRaw === 'string' ? JSON.parse(cachedRaw) : cachedRaw; }
         catch { cached = null; }
+        // Valor novo traz identidade da página; legado é array puro.
+        if (cached && !Array.isArray(cached) && Array.isArray(cached.bubbles))
+          cached = mangaCacheHitMatches(cached,
+            mangaPageCacheIdentity(page, options.cacheScope)) ? cached.bubbles : null;
         if (Array.isArray(cached) && cached.every(b => b && typeof b.text === 'string' &&
             b.bbox && [b.bbox.x0, b.bbox.y0, b.bbox.x1, b.bbox.y1].every(Number.isFinite))) {
           const bubbles = cached.map((b, i) => ({ ...b, bbox: { ...b.bbox },
@@ -3578,7 +3705,7 @@ export async function makeManga(files, options = {}) {
         bubbles.forEach((b, i) => { b.page = pageNumber; b.order = i + 1; b.region = regions[i].kind; });
         const guardarBaloes = async () => {
           if (!options.ocrPageCache?.set) return;
-          await withOcrTimeout(options.ocrPageCache.set(pageNumber, JSON.stringify(bubbles)),
+          await withOcrTimeout(options.ocrPageCache.set(pageNumber, JSON.stringify({ schema: 1, pageIdentity: mangaPageCacheIdentity(page, options.cacheScope), bubbles })),
             15000, options.signal, 'Guardar o OCR da página').catch(e => {
               if (e?.code === 'aborted') throw e; });
         };
@@ -3664,9 +3791,7 @@ export async function makeManga(files, options = {}) {
     if (isMangaInvariantText(bubble.text) &&
         normEcho(translated) === normEcho(bubble.text)) return true;
     if (normEcho(translated) === normEcho(bubble.text)) return false;
-    const latinTarget = !/japon|日本|corean|한국|chin|中文|russo|русск|árabe|hebra/i
-      .test(options.targetLanguage || '');
-    if (latinTarget) {
+    if (targetUsesLatin(options.targetLanguage || '')) {
       const sourceChars = (String(translated).match(SOURCE_SCRIPT) || []).length;
       const latinChars = (String(translated).match(LATIN) || []).length;
       if (sourceChars > latinChars) return false;
@@ -3712,12 +3837,12 @@ export async function makeManga(files, options = {}) {
     let items = null;
     try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt, part: batch[0]?.page || 1, total: pages.length }), batch.length); } catch (e) { if (e?.code === 'aborted' || options.signal?.aborted) throw e; /* relatório avisa */ }
     batch.forEach((b, i) => {
-      const translated = items?.[i].text || '';
+      const translated = items?.[i]?.text || '';
       // Reticências não são tradução de fala com texto: original fica
       // preservado no desenho e o item entra como sem tradução.
       const valid = validTranslation(b, translated) || !meaningfulText(b.text);
       b.translation = valid && translated ? translated : b.text;
-      if (!b.vision) b.type = items?.[i].type || 'fala';
+      if (!b.vision) b.type = items?.[i]?.type || 'fala';
       b.type = classifyMangaBubbleType(b);
       if (valid && translated) b.needsTranslation = false;
       b.untranslated = !items || !valid;
@@ -3741,10 +3866,10 @@ export async function makeManga(files, options = {}) {
     let items = null;
     try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt, part: batch[0]?.page || 1, total: pages.length }), batch.length); } catch (e) { if (e?.code === 'aborted' || options.signal?.aborted) throw e; }
     batch.forEach((b, i) => {
-      const translated = items?.[i].text || '';
+      const translated = items?.[i]?.text || '';
       if (!validTranslation(b, translated)) return;
       b.translation = translated;
-      if (!b.vision) b.type = items?.[i].type || b.type;
+      if (!b.vision) b.type = items?.[i]?.type || b.type;
       b.type = classifyMangaBubbleType(b);
       b.needsTranslation = false;
       b.untranslated = false;
@@ -3781,14 +3906,7 @@ export async function makeManga(files, options = {}) {
       progress('revisando', index + 1, pages.length, `revisando a página ${index + 1} de ${pages.length}`);
       const reviewed = await options.onReview(bubbles.map(b => ({ ...b, bbox: { ...b.bbox } })), index + 1, pages.length);
       if (Array.isArray(reviewed) && reviewed.length) {
-        const byText = new Map(bubbles.map(b => [b.text, b]));
-        bubbles = reviewed.map((r, i) => {
-          const b = byText.get(r.originalText ?? r.text) || bubbles[i] || { ...r };
-          if (r.translation != null) b.translation = String(r.translation);
-          if (r.type) b.type = r.type;
-          if (r.bbox) b.bbox = r.bbox;
-          return b;
-        });
+        bubbles = reconcileReviewedMangaBubbles(bubbles, reviewed);
         pageBubbles[index] = bubbles;
       }
     }
@@ -3864,13 +3982,12 @@ export async function makeManga(files, options = {}) {
       const cx = (bubble.bbox.x0 + bubble.bbox.x1) / 2;
       const cy = (bubble.bbox.y0 + bubble.bbox.y1) / 2;
       if (norm && plan.action !== 'preserve' && drawnTexts.some(d =>
-          d.norm === norm && Math.abs(d.cx - cx) < canvas.width * 0.4 &&
-          Math.abs(d.cy - cy) < canvas.height * 0.25)) {
+          d.norm === norm && isDuplicateDraw(bubble.bbox, [d]))) {
         bubble.redraw = 'preserve';
         bubble.redrawReason = 'duplicado-na-pagina';
         continue;
       }
-      if (plan.action === 'note') { sfx.push(bubble); drawnTexts.push({ norm, cx, cy }); }
+      if (plan.action === 'note') { sfx.push(bubble); drawnTexts.push({ norm, cx, cy, bbox: { ...bubble.bbox } }); }
       else if (plan.action === 'paint') {
         const painted = drawBubble(ctx, bubble,
           COMIC_FONTS[options.font] || options.font, plan, placedPaint, sampler,
@@ -3886,8 +4003,8 @@ export async function makeManga(files, options = {}) {
           // motivo medido, o nome é o genérico honesto.
           bubble.redrawReason = bubble.paintRejectReason ||
             'tipografia-nao-coube-ou-fundo-variado';
-          sfx.push(bubble); drawnTexts.push({ norm, cx, cy });
-        } else { placedPaint.push(painted); drawnTexts.push({ norm, cx, cy }); }
+          sfx.push(bubble); drawnTexts.push({ norm, cx, cy, bbox: { ...bubble.bbox } });
+        } else { placedPaint.push(painted); drawnTexts.push({ norm, cx, cy, bbox: { ...bubble.bbox } }); }
       }
     }
     const placedNotes = [...placedPaint];
@@ -4067,7 +4184,7 @@ export async function makeMangaBulk(files, options = {}) {
     throwIfAborted();
     try {
       const result = await makeManga(chapter.files || [], {
-        ...options, cache, pages: chapter.pages, title: chapter.title, pdf: options.pdfPerChapter === true,
+        ...options, cache, cacheScope: chapter.id || chapter.fingerprint || `${chapter.title}:${index}`, pages: chapter.pages, title: chapter.title, pdf: options.pdfPerChapter === true,
         onProgress: ({ phase, page, total }) => options.onProgress?.({
           phase, page, total, chapter: skipped.length + index + 1, totalChapters: chapters.length + skipped.length, title: chapter.title,
           overall: Math.round(((skipped.length + index + (total ? page / total : 0)) / (chapters.length + skipped.length)) * 100),

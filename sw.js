@@ -1,5 +1,5 @@
 // Service worker do Tradutor.
-// A versão vem do registro (sw.js?v=<versão> em assets/app.js): trocar
+// A versão vem do registro (sw.js?v=<versão> em assets/basico.js): trocar
 // a versão num lugar só renova cache e pré-cache. Antes era preciso
 // lembrar de trocar V aqui e o ?v= em cada import à mão.
 const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
