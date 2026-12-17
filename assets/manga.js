@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.340';
-import { createZip } from './zip.js?v=1.1.340';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.340';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.340';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.341';
+import { createZip } from './zip.js?v=1.1.341';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.341';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.341';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.340';
-import { normalizeText } from './memoria.js?v=1.1.340';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.340';
+import { relevantGlossary } from './pares.js?v=1.1.341';
+import { normalizeText } from './memoria.js?v=1.1.341';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.341';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.340';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.340';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.340';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.341';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.341';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.341';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -44,17 +44,40 @@ export function scriptDirection(text = '') {
   return jp >= latin ? 'rtl' : 'ltr';
 }
 
-export function groupBubbles(lines = [], pageWidth = 1000, direction = 'rtl') {
+export function groupBubbles(lines = [], pageWidth = 1000, direction = 'rtl', pageHeight = 0) {
   const clean = lines.filter(l => l.text?.trim() && l.bbox)
     .map(l => ({ text: l.text.trim(), bbox: { ...l.bbox }, confidence: l.confidence ?? null }));
   const bubbles = [];
+  const height = pageHeight || pageWidth * 1.42;
   for (const line of clean) {
-    const h = Math.max(10, line.bbox.y1 - line.bbox.y0);
     const near = bubbles.find(b => {
-      const gapY = Math.max(line.bbox.y0 - b.bbox.y1, b.bbox.y0 - line.bbox.y1);
-      const overlapX = Math.min(line.bbox.x1, b.bbox.x1) - Math.max(line.bbox.x0, b.bbox.x0);
-      const gapX = Math.max(line.bbox.x0 - b.bbox.x1, b.bbox.x0 - line.bbox.x1);
-      return (gapY < h * 1.2 && overlapX > -pageWidth * 0.05) || (gapX < h * 1.2 && gapY < h * 0.5);
+      // Proximidade é linha↔linha, nunca contra a caixa já expandida:
+      // comparar com o bbox acumulado encadeava painéis distantes num
+      // balão gigante que depois apagava a arte no redesenho (campo
+      // 16/12 21:19). Resultado também tem teto de tamanho/área.
+      const merged = {
+        x0: Math.min(line.bbox.x0, b.bbox.x0), y0: Math.min(line.bbox.y0, b.bbox.y0),
+        x1: Math.max(line.bbox.x1, b.bbox.x1), y1: Math.max(line.bbox.y1, b.bbox.y1),
+      };
+      const mw = merged.x1 - merged.x0, mh = merged.y1 - merged.y0;
+      if (mw > pageWidth * 0.72 || mh > height * 0.42 || mw * mh > pageWidth * height * 0.16)
+        return false;
+      return b.lines.some(other => {
+        const lw = Math.max(1, line.bbox.x1 - line.bbox.x0);
+        const lh = Math.max(1, line.bbox.y1 - line.bbox.y0);
+        const ow = Math.max(1, other.bbox.x1 - other.bbox.x0);
+        const oh = Math.max(1, other.bbox.y1 - other.bbox.y0);
+        const overlapX = Math.min(line.bbox.x1, other.bbox.x1) - Math.max(line.bbox.x0, other.bbox.x0);
+        const overlapY = Math.min(line.bbox.y1, other.bbox.y1) - Math.max(line.bbox.y0, other.bbox.y0);
+        const gapX = Math.max(line.bbox.x0 - other.bbox.x1, other.bbox.x0 - line.bbox.x1, 0);
+        const gapY = Math.max(line.bbox.y0 - other.bbox.y1, other.bbox.y0 - line.bbox.y1, 0);
+        const vertical = lh > lw * 1.6 || oh > ow * 1.6;
+        if (vertical)
+          return overlapY >= Math.min(lh, oh) * 0.38 &&
+            gapX <= Math.max(14, Math.min(lw, ow) * 0.9);
+        return overlapX >= Math.min(lw, ow) * 0.22 &&
+          gapY <= Math.max(10, Math.min(lh, oh) * 0.72);
+      });
     });
     if (near) {
       near.lines.push(line);
@@ -113,6 +136,77 @@ export function planMangaRegions(bubbles = [], { pageWidth = 1000, pageHeight = 
   });
 }
 
+export const isMangaCoverPage = (name = '') =>
+  /(?:^|[\s_\-\[(])(?:back[\s_-]*)?(?:cover|capa|contracapa)(?:$|[\s_\-\])])/i.test(String(name));
+
+const meaningfulText = text => /[\p{L}\p{N}]/u.test(String(text || ''));
+
+// Plano seguro de redesenho (campo 16/12 21:19): caixa gigante,
+// reticências e OCR falso na arte apagavam painéis inteiros com
+// retângulo opaco. Pintar só balão plausível; tradução de verdade em
+// caixa implausível vira notinha com a arte intacta; reticências ou
+// lixo sem texto preservam o original e ficam para conferir.
+export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 1400, cover = false } = {}) {
+  const bbox = bubble.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
+  const width = Math.max(0, bbox.x1 - bbox.x0), height = Math.max(0, bbox.y1 - bbox.y0);
+  const areaRatio = (width * height) / Math.max(1, pageWidth * pageHeight);
+  const translation = String(bubble.translation || '').trim();
+  const preserve = reason => ({ action: 'preserve', reason, maskRects: [], box: null });
+  const note = reason => ({ action: 'note', reason, maskRects: [], box: null });
+  if (!meaningfulText(translation)) return preserve('reticencias-ou-sem-texto');
+  if (!meaningfulText(bubble.text)) return preserve('ocr-sem-texto');
+  const confidence = bubble.confidence;
+  if (confidence != null && confidence < 35) return preserve('ocr-confianca-baixa');
+  const lineBoxes = (bubble.lineBoxes?.length ? bubble.lineBoxes : [bbox])
+    .filter(box => box && [box.x0, box.y0, box.x1, box.y1].every(Number.isFinite));
+  const giantLine = lineBoxes.some(box => {
+    const lw = box.x1 - box.x0, lh = box.y1 - box.y0;
+    return lw * lh > pageWidth * pageHeight * 0.08 ||
+      (lw > pageWidth * 0.5 && lh > pageHeight * 0.16);
+  });
+  const giant = areaRatio > 0.14 || height > pageHeight * 0.48 ||
+    (width > pageWidth * 0.62 && height > pageHeight * 0.22) || giantLine;
+  if (cover) {
+    const smallConfident = bubble.type !== 'onomatopeia' &&
+      (confidence == null || confidence >= 70) && areaRatio <= 0.05 &&
+      width <= pageWidth * 0.4 && height <= pageHeight * 0.22 && !giantLine;
+    if (!smallConfident) return note('capa-preservada');
+  } else if (giant) return note('caixa-gigante-arte-intacta');
+  if (bubble.type === 'onomatopeia') return note('onomatopeia');
+  // Máscara segue cada linha OCR expandida, não o retângulo entre
+  // colunas: cobre o resíduo da borda sem apagar a arte do meio.
+  const maskRects = [];
+  for (const box of lineBoxes) {
+    const lw = Math.max(1, box.x1 - box.x0), lh = Math.max(1, box.y1 - box.y0);
+    const vertical = lh > lw * 1.6;
+    const padX = Math.max(7, Math.min(20, vertical ? lw * 0.3 : lh * 0.3));
+    const padY = Math.max(7, Math.min(20, vertical ? lw * 0.3 : lh * 0.28));
+    const rect = {
+      x: Math.max(0, box.x0 - padX), y: Math.max(0, box.y0 - padY),
+      width: Math.min(pageWidth, box.x1 + padX) - Math.max(0, box.x0 - padX),
+      height: Math.min(pageHeight, box.y1 + padY) - Math.max(0, box.y0 - padY),
+    };
+    const overlapping = maskRects.find(r =>
+      rect.x < r.x + r.width && rect.x + rect.width > r.x &&
+      rect.y < r.y + r.height && rect.y + rect.height > r.y);
+    if (overlapping) {
+      const x1 = Math.max(overlapping.x + overlapping.width, rect.x + rect.width);
+      const y1 = Math.max(overlapping.y + overlapping.height, rect.y + rect.height);
+      overlapping.x = Math.min(overlapping.x, rect.x);
+      overlapping.y = Math.min(overlapping.y, rect.y);
+      overlapping.width = x1 - overlapping.x;
+      overlapping.height = y1 - overlapping.y;
+    } else maskRects.push(rect);
+  }
+  const pad = Math.max(6, Math.min(24, width * 0.06));
+  const box = {
+    x: Math.max(0, bbox.x0 - pad), y: Math.max(0, bbox.y0 - pad),
+    width: Math.min(pageWidth, bbox.x1 + pad) - Math.max(0, bbox.x0 - pad),
+    height: Math.min(pageHeight, bbox.y1 + pad) - Math.max(0, bbox.y0 - pad),
+  };
+  return { action: 'paint', reason: 'balao-plausivel', maskRects, box };
+}
+
 // Rota OCR por língua, sem baixar modelo novo por padrão: japonês tem
 // manga-ocr especializado opcional já existente; o caminho normal no
 // celular continua Tesseract. Modelo de terceiro tem licença própria,
@@ -149,7 +243,13 @@ export function sampleBubbleColor(pixels = []) {
   const median = i => { const v = pool.map(px => px[i]).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
   const [r, g, b] = [median(0), median(1), median(2)];
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return { r, g, b, css: `rgb(${r},${g},${b})`, dark: luminance < 110 };
+  // Dispersão do anel: fundo de balão é uniforme; anel com arte de
+  // várias cores avisa que a caixa vazou do balão para o desenho.
+  const spread = Math.max(...[0, 1, 2].map(i => {
+    const v = pool.map(px => px[i]).sort((a, c) => a - c);
+    return v[Math.floor(v.length * 0.85)] - v[Math.floor(v.length * 0.15)];
+  }));
+  return { r, g, b, css: `rgb(${r},${g},${b})`, dark: luminance < 110, spread };
 }
 
 function sampleCanvasColor(ctx, x, y, w, h) {
@@ -574,46 +674,55 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
-function drawBubble(ctx, bubble, font) {
-  const pad = Math.max(6, (bubble.bbox.x1 - bubble.bbox.x0) * 0.08);
-  const box = { x: bubble.bbox.x0 - pad, y: bubble.bbox.y0 - pad,
-    width: bubble.bbox.x1 - bubble.bbox.x0 + pad * 2, height: bubble.bbox.y1 - bubble.bbox.y0 + pad * 2 };
+function drawBubble(ctx, bubble, font, plan) {
+  const box = plan.box;
   const bg = sampleCanvasColor(ctx, box.x, box.y, box.width, box.height);
-  ctx.fillStyle = bg.css; roundRect(ctx, box.x, box.y, box.width, box.height, Math.min(24, box.height / 3)); ctx.fill();
+  // Anel muito variado em caixa grande = vazou do balão para a arte:
+  // não pinta retângulo sólido por cima do desenho.
+  if ((bg.spread || 0) > 110 &&
+      box.width * box.height > ctx.canvas.width * ctx.canvas.height * 0.025)
+    return false;
+  ctx.fillStyle = bg.css;
+  for (const rect of plan.maskRects) {
+    roundRect(ctx, rect.x, rect.y, rect.width, rect.height,
+      Math.min(12, rect.width / 4, rect.height / 4));
+    ctx.fill();
+  }
+  const pad = Math.max(6, Math.min(24, box.width * 0.06));
   const layout = layoutBubble(bubble.translation, box,
     (text, size) => { ctx.font = `600 ${size}px ${font||COMIC_FONTS.quadrinhos}`; return ctx.measureText(text).width; },
     { pad });
   ctx.font = `600 ${layout.size}px ${font||COMIC_FONTS.quadrinhos}`;
   ctx.fillStyle = bg.dark ? '#fff' : '#111'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   layout.lines.forEach((line, i) => ctx.fillText(line, layout.centerX, layout.startY + i * layout.lineH));
+  return true;
 }
 
-function drawSfxNote(ctx, bubble, marker, pageWidth) {
-  // Arte intacta: só notinha discreta ao lado da onomatopeia.
-  const label = `${marker}${bubble.translation}`;
-  const size = Math.max(13, Math.min(26, pageWidth * 0.022));
-  ctx.font = `italic 600 ${size}px "Segoe UI",system-ui,sans-serif`;
-  const w = ctx.measureText(label).width + 12, h = size * 1.5;
-  let x = bubble.bbox.x1 + 6; if (x + w > pageWidth) x = Math.max(2, bubble.bbox.x0 - w - 6);
-  const y = Math.max(2, bubble.bbox.y0);
-  ctx.fillStyle = 'rgba(255,255,255,0.82)'; roundRect(ctx, x, y, w, h, 6); ctx.fill();
+function drawSfxNote(ctx, bubble, marker, pageWidth, pageHeight) {
+  // Arte intacta: notinha discreta ao lado, dentro da página e sem
+  // mudar a altura original. Texto longo quebra em linhas e encolhe;
+  // o relatório guarda a tradução inteira.
+  const label = `${marker} ${bubble.translation}`;
+  let size = Math.max(13, Math.min(26, pageWidth * 0.022));
+  const maxWidth = Math.max(120, pageWidth * 0.42);
+  let lines = [];
+  for (; size >= 11; size -= 1) {
+    ctx.font = `italic 600 ${size}px "Segoe UI",system-ui,sans-serif`;
+    lines = wrapLines(label, maxWidth - 12, text => ctx.measureText(text).width);
+    if (lines.length <= 5) break;
+  }
+  lines = lines.slice(0, 5);
+  const w = Math.min(maxWidth,
+    Math.max(...lines.map(line => ctx.measureText(line).width), 24) + 12);
+  const lineH = size * 1.3, h = lineH * lines.length + size * 0.5;
+  let x = bubble.bbox.x1 + 6;
+  if (x + w > pageWidth) x = Math.max(2, bubble.bbox.x0 - w - 6);
+  x = Math.min(x, Math.max(2, pageWidth - w - 2));
+  const y = Math.max(2, Math.min(bubble.bbox.y0, Math.max(2, pageHeight - h - 2)));
+  ctx.fillStyle = 'rgba(255,255,255,0.88)'; roundRect(ctx, x, y, w, h, 6); ctx.fill();
   ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(label, x + 6, y + h / 2);
-}
-
-function addFooter(canvas, sfx) {
-  if (!sfx.length) return canvas;
-  const size = Math.max(15, Math.min(30, canvas.width * 0.026));
-  const lineH = size * 1.45, footerH = Math.ceil(lineH * sfx.length + size * 0.8);
-  const out = document.createElement('canvas');
-  out.width = canvas.width; out.height = canvas.height + footerH;
-  const ctx = out.getContext('2d');
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, out.width, out.height);
-  ctx.drawImage(canvas, 0, 0);
-  ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.font = `italic 600 ${size}px "Segoe UI",system-ui,sans-serif`;
-  sfx.forEach((item, i) => ctx.fillText(`${item.marker} ${item.translation}`, size * 0.7, canvas.height + size * 0.6 + lineH * (i + 0.5)));
-  return out;
+  lines.forEach((line, i) =>
+    ctx.fillText(line, x + 6, y + size * 0.25 + lineH * (i + 0.5)));
 }
 
 const canvasBytes = (canvas, type = 'image/jpeg') => new Promise(resolve =>
@@ -1546,7 +1655,7 @@ export async function makeManga(files, options = {}) {
           if (!old || (line.confidence ?? 0) > (old.confidence ?? 0))
             lineByKey.set(key, line);
         }
-        const bubbles = groupBubbles([...lineByKey.values()], canvas.width, direction);
+        const bubbles = groupBubbles([...lineByKey.values()], canvas.width, direction, canvas.height);
         const weak = bubbles.filter(isWeakBubble)
           .sort((a, b) => (a.confidence ?? 0) - (b.confidence ?? 0));
         const agruparMs = lap();
@@ -1633,7 +1742,7 @@ export async function makeManga(files, options = {}) {
   for (const bubble of all) {
     const key = normalizeText(bubble.text);
     const hit = cache.get(key);
-    if (hit) { bubble.translation = hit.text; bubble.type = hit.type || 'fala'; bubble.cached = true; stats.cached++; }
+    if (hit && meaningfulText(hit.text)) { bubble.translation = hit.text; bubble.type = hit.type || 'fala'; bubble.cached = true; stats.cached++; }
     else if (!seenUnique.has(key)) { seenUnique.add(key); unique.push(bubble); }
   }
   for (const batch of batchBubbles(unique)) {
@@ -1645,19 +1754,25 @@ export async function makeManga(files, options = {}) {
     let items = null;
     try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt, part: batch[0]?.page || 1, total: pages.length }), batch.length); } catch (e) { if (e?.code === 'aborted' || options.signal?.aborted) throw e; /* relatório avisa */ }
     batch.forEach((b, i) => {
-      b.translation = items?.[i].text || b.text;
+      const translated = items?.[i].text || '';
+      // Reticências não são tradução de fala com texto: original fica
+      // preservado no desenho e o item entra como sem tradução.
+      const valid = meaningfulText(translated) || !meaningfulText(b.text);
+      b.translation = valid && translated ? translated : b.text;
       b.type = items?.[i].type || 'fala';
-      b.untranslated = !items;
-      if (items) cache.set(normalizeText(b.text), { text: b.translation, type: b.type });
+      b.untranslated = !items || !valid;
+      if (items && valid && translated)
+        cache.set(normalizeText(b.text), { text: b.translation, type: b.type });
     });
   }
   for (const bubble of all) {
     if (bubble.translation == null) {
       const hit = cache.get(normalizeText(bubble.text));
-      bubble.translation = hit?.text || bubble.text;
-      bubble.type = hit?.type || 'fala';
-      bubble.untranslated = !hit;
-      if (hit) { bubble.cached = true; stats.cached++; }
+      const validHit = hit && meaningfulText(hit.text);
+      bubble.translation = validHit ? hit.text : bubble.text;
+      bubble.type = validHit ? hit.type || 'fala' : 'fala';
+      bubble.untranslated = !validHit;
+      if (validHit) { bubble.cached = true; stats.cached++; }
     }
     if (bubble.untranslated) stats.untranslated++;
   }
@@ -1689,18 +1804,29 @@ export async function makeManga(files, options = {}) {
     const canvas = await pageCanvas(page);
     const ctx = canvas.getContext('2d');
     const sfx = [];
+    const cover = isMangaCoverPage(page.name);
     for (const bubble of bubbles) {
-      if (bubble.type === 'onomatopeia') sfx.push(bubble);
-      else drawBubble(ctx, bubble, COMIC_FONTS[options.font] || options.font);
+      const plan = planMangaRedraw(bubble, {
+        pageWidth: canvas.width, pageHeight: canvas.height, cover });
+      bubble.redraw = plan.action;
+      bubble.redrawReason = plan.reason;
+      if (plan.action === 'note') sfx.push(bubble);
+      else if (plan.action === 'paint' &&
+          !drawBubble(ctx, bubble, COMIC_FONTS[options.font] || options.font, plan)) {
+        bubble.redraw = 'note';
+        bubble.redrawReason = 'fundo-variado-arte-intacta';
+        sfx.push(bubble);
+      }
     }
-    sfx.forEach((b, i) => { b.marker = sfx.length > 1 ? `*${i + 1}` : '*'; drawSfxNote(ctx, b, b.marker, canvas.width); });
-    let finalCanvas = addFooter(canvas, sfx);
+    sfx.forEach((b, i) => { b.marker = sfx.length > 1 ? `*${i + 1}` : '*'; drawSfxNote(ctx, b, b.marker, canvas.width, canvas.height); });
+    // Altura original preservada: notinha fica dentro da página e a
+    // lista completa vai no relatório, sem rodapé somado à imagem.
+    let finalCanvas = canvas;
     if (options.upscale && finalCanvas.width < 1600) {
       const nw = Math.round(finalCanvas.width * 1.5), nh = Math.round(finalCanvas.height * 1.5);
       const src = finalCanvas.getContext('2d').getImageData(0, 0, finalCanvas.width, finalCanvas.height);
       const up = document.createElement('canvas'); up.width = nw; up.height = nh;
       up.getContext('2d').putImageData(new ImageData(resizeLanczosPixels(src.data, src.width, src.height, nw, nh), nw, nh), 0, 0);
-      if (finalCanvas !== canvas) finalCanvas.width = finalCanvas.height = 0;
       finalCanvas = up;
     }
     const data = await canvasBytes(finalCanvas);
@@ -1709,13 +1835,14 @@ export async function makeManga(files, options = {}) {
     if (canvas !== finalCanvas) canvas.width = canvas.height = 0;
     report.push(`## Página ${index + 1} (${page.name})`, '');
     if (!bubbles.length) report.push('- Nenhum texto detectado pelo OCR.', '');
-    bubbles.forEach((b, i) => report.push(`${i + 1}. [${b.type}${b.marker ? ` ${b.marker}` : ''}]${b.confidence != null ? ` (OCR ${Math.round(b.confidence)}%${b.retried ? ', 2ª passada' : ''})` : ''} ${b.text} → ${b.translation}${b.untranslated ? ' (SEM TRADUÇÃO — conferir)' : ''}${b.cached ? ' (memória)' : ''}`));
+    bubbles.forEach((b, i) => report.push(`${i + 1}. [${b.type}${b.marker ? ` ${b.marker}` : ''}]${b.confidence != null ? ` (OCR ${Math.round(b.confidence)}%${b.retried ? ', 2ª passada' : ''})` : ''} ${b.text} → ${b.translation}${b.untranslated ? ' (SEM TRADUÇÃO — conferir)' : ''}${b.cached ? ' (memória)' : ''}${b.redraw && b.redraw !== 'paint' ? ` (arte preservada: ${b.redrawReason})` : ''}`));
     report.push('');
   }
   progress('empacotando', pages.length, pages.length, `empacotando ${pages.length} página(s)`);
   const cbzFiles = outPages.map(p => ({ name: p.name, data: p.data }));
   if (cbzFiles.length) {
-    cbzFiles.unshift({ name: '000-capa.jpg', data: cbzFiles[0].data });
+    // A primeira página já é a capa no leitor de CBZ; duplicá-la
+    // criava uma página a mais com o mesmo resíduo do redesenho.
     cbzFiles.push({ name: 'ComicInfo.xml', data: new TextEncoder().encode(comicInfoXml({ title: options.title || kind, language: options.targetLanguage || 'pt-BR', pages: outPages.length, summary: `Modo ${kind}, direção ${direction}.` })) });
   }
   const cbzBytes = createZip(cbzFiles);
