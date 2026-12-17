@@ -7,8 +7,8 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.1.345';
-import { AI_PROVIDERS } from './providers.js?v=1.1.345';
+import { assertEgressUrl } from './qualidade.js?v=1.1.346';
+import { AI_PROVIDERS } from './providers.js?v=1.1.346';
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'
@@ -191,6 +191,39 @@ export function buildVlmPrompt() {
   return 'Analyze this page image layout. Return ONLY valid JSON with no markdown: {"regions":[{"type":"heading|paragraph|list|table|box|figure","x":0,"y":0,"w":100,"h":100,"order":1,"confidence":0.95,"anchor":"first 6 original words"}]}. Coordinates x,y,w,h MUST be integers 0..1000 relative to page width and height. Do NOT translate.';
 }
 
+// Limite da visão (campo 16/12 22:09: 30 de 52 páginas caíram):
+// 429/503 é congestionamento — espera o Retry-After (header ou
+// retryDelay do corpo Gemini) e gira de chave; cobrança/cota do
+// dia não é congestionamento, só gira. Erro duro não repete.
+export function visionRetryWaitMs(error = {}, attempt = 0) {
+  const status = Number(error?.status) || 0;
+  if (error?.code === 'billing' || error?.quotaDaily) return null;
+  if (status !== 429 && status < 500 && error?.code !== 'network') return null;
+  const base = [5000, 15000, 45000][Math.min(2, Math.max(0, attempt))] || 45000;
+  return Math.min(90000, Math.max(Number(error?.retryAfterMs) || 0, base));
+}
+
+async function visionHttpError(res) {
+  let body = '';
+  try { body = typeof res?.text === 'function' ? await res.text() : ''; } catch { body = ''; }
+  const header = res?.headers?.get?.('retry-after');
+  const headerSec = Number(header);
+  const retryDelay = body.match(/"retryDelay"\s*:\s*"([\d.]+)s"/)?.[1];
+  const retryAfterMs = Math.min(300000, Math.max(
+    Number.isFinite(headerSec) ? headerSec * 1000 : 0,
+    retryDelay ? Number(retryDelay) * 1000 : 0));
+  const status = Number(res?.status) || 0;
+  const quotaDaily = /PerDay|per day|daily/i.test(body);
+  const billing = status === 429 && /billing|payment|insufficient|quota.*exceeded.*billing/i.test(body) && !/RESOURCE_EXHAUSTED|rate/i.test(body);
+  const error = new Error(`VLM respondeu HTTP ${status}${status === 429 ? ' (limite da chave)' : ''}`);
+  error.status = status;
+  error.code = billing ? 'billing' : status === 429 ? 'rate-limit'
+    : status === 401 || status === 403 ? 'auth' : status >= 500 ? 'server' : 'http';
+  error.retryAfterMs = retryAfterMs;
+  error.quotaDaily = quotaDaily;
+  return error;
+}
+
 async function callVisionModel(pageInput, keyEntry, options, prompt, maxTokens = 1800) {
   const proj = options.project || {};
   if (options.restricted || options.localOnly || options.mission || proj.restricted || proj.localOnly) {
@@ -220,8 +253,15 @@ async function callVisionModel(pageInput, keyEntry, options, prompt, maxTokens =
     bodyObj = { model: sup.model, temperature: 0, max_tokens: maxTokens, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: `data:${mimeType};base64,${base64}` } }] }] };
   }
   assertEgressUrl({ restricted: !!options.restricted, localOnly: !!options.localOnly }, url);
-  const res = await callFetch(url, { method: 'POST', signal: options.signal, headers, body: JSON.stringify(bodyObj) });
-  if (!res?.ok) throw new Error(`VLM respondeu HTTP ${res?.status || 0}`);
+  let res;
+  try {
+    res = await callFetch(url, { method: 'POST', signal: options.signal, headers, body: JSON.stringify(bodyObj) });
+  } catch (e) {
+    if (options.signal?.aborted || e?.name === 'AbortError') throw e;
+    throw Object.assign(new Error(`VLM sem rede (${e?.message || e})`),
+      { status: 0, code: 'network', retryAfterMs: 0 });
+  }
+  if (!res?.ok) throw await visionHttpError(res);
   const json = await res.json();
   return sup.api === 'gemini' ? (json?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '')
     : sup.api === 'anthropic' ? (json?.content?.map(p => p.text || '').join('') || '')
@@ -262,7 +302,7 @@ export function planMangaVision({ pages = 0, keyEntry = null, enabled = true,
   const tokLow = count * 1200, tokHigh = count * 3200;
   return { allowed: count > 0, provider: sup.provider, model: sup.model,
     calls: count, pages: count, tokens: { low: tokLow, high: tokHigh },
-    estimatePt: `Visão do mangá (${sup.provider} · ${sup.model}): vai enviar ${count} página(s) em imagem reduzida (até 1080px) para ler, transcrever e traduzir os balões, uma chamada por página ainda não guardada. Estimativa: ${tokLow.toLocaleString('pt-BR')}–${tokHigh.toLocaleString('pt-BR')} tokens. Página pronta fica guardada neste aparelho para Retomar sem regastar; página que a visão não ler cai para o OCR local de reserva. Confirmar envio?` };
+    estimatePt: `Visão do mangá (${sup.provider} · ${sup.model}): vai enviar ${count} página(s) em imagem reduzida (até 1080px) para ler, transcrever e traduzir os balões, uma chamada por página ainda não guardada. Estimativa: ${tokLow.toLocaleString('pt-BR')}–${tokHigh.toLocaleString('pt-BR')} tokens. Página pronta fica guardada neste aparelho para Retomar sem regastar; se der limite (429), espera o tempo do provedor e gira entre suas chaves antes de cair para o OCR local de reserva. Confirmar envio?` };
 }
 
 export const MANGA_VISION_TYPES = Object.freeze(['fala', 'legenda', 'onomatopeia', 'titulo']);
