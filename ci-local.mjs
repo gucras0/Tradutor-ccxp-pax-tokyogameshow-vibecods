@@ -121,8 +121,13 @@ step('workflow presente e executando ci-local (C1-005/006/007)', () => {
   if (!existsSync('.github/workflows/ci.yml')) throw new Error('.github/workflows/ci.yml ausente: erro estrutural é falha, não aviso');
   const wf = readFileSync('.github/workflows/ci.yml', 'utf8');
   for (const need of ["node-version: '22'", 'cache: npm',
-    'npm ci --ignore-scripts --no-audit --no-fund', 'node ci-local.mjs'])
+    'npm ci --ignore-scripts --no-audit --no-fund', 'node ci-local.mjs',
+    'contents: read'])
     if (!wf.includes(need)) throw new Error('workflow sem ' + need);
+  // Grok-02: actions pinadas por SHA completo, não tag móvel.
+  for (const action of ['actions/checkout', 'actions/setup-node'])
+    if (!new RegExp(action.replace('/', '\\/') + '@[0-9a-f]{40}').test(wf))
+      throw new Error('workflow sem pin SHA completo de ' + action);
 });
 step('package-lock alinhado ao package.json', () => {
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
