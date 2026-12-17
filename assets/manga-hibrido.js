@@ -29,21 +29,29 @@ export function detectMangaBubbleCandidates(data, W, H, {
     if (l >= 185) light[k] = 1;
     else if (l <= 115) ink[k] = 1;
   }
-  const seen = new Uint8Array(gw * gh), out = [];
+  // compId por componente + limites por linha/coluna (auditoria
+  // Google SWARM-29): a tinta contada é só a envolvida pelo branco
+  // do componente; canto do retângulo fora do oval (borda/arte)
+  // não é letreiro e inflava inkRatio/orientação.
+  const compId = new Uint32Array(gw * gh), out = [];
+  const rowMinX = new Int32Array(gh), rowMaxX = new Int32Array(gh);
+  const colMinY = new Int32Array(gw), colMaxY = new Int32Array(gw);
+  let cid = 0;
   const stack = [];
   for (let start = 0; start < gw * gh; start++) {
-    if (!light[start] || seen[start]) continue;
+    if (!light[start] || compId[start]) continue;
+    cid++;
     let area = 0, x0 = gw, y0 = gh, x1 = -1, y1 = -1, touches = false;
-    stack.length = 0; stack.push(start); seen[start] = 1;
+    stack.length = 0; stack.push(start); compId[start] = cid;
     while (stack.length) {
       const k = stack.pop(), x = k % gw, y = (k / gw) | 0;
       area++; if (x < x0) x0 = x; if (x > x1) x1 = x;
       if (y < y0) y0 = y; if (y > y1) y1 = y;
       if (x === 0 || y === 0 || x === gw - 1 || y === gh - 1) touches = true;
-      if (x > 0 && light[k - 1] && !seen[k - 1]) { seen[k - 1] = 1; stack.push(k - 1); }
-      if (x < gw - 1 && light[k + 1] && !seen[k + 1]) { seen[k + 1] = 1; stack.push(k + 1); }
-      if (y > 0 && light[k - gw] && !seen[k - gw]) { seen[k - gw] = 1; stack.push(k - gw); }
-      if (y < gh - 1 && light[k + gw] && !seen[k + gw]) { seen[k + gw] = 1; stack.push(k + gw); }
+      if (x > 0 && light[k - 1] && !compId[k - 1]) { compId[k - 1] = cid; stack.push(k - 1); }
+      if (x < gw - 1 && light[k + 1] && !compId[k + 1]) { compId[k + 1] = cid; stack.push(k + 1); }
+      if (y > 0 && light[k - gw] && !compId[k - gw]) { compId[k - gw] = cid; stack.push(k - gw); }
+      if (y < gh - 1 && light[k + gw] && !compId[k + gw]) { compId[k + gw] = cid; stack.push(k + gw); }
     }
     if (touches) continue; // fundo/painel aberto, não balão cercado
     const bw = (x1 - x0 + 1) * step, bh = (y1 - y0 + 1) * step;
@@ -51,23 +59,34 @@ export function detectMangaBubbleCandidates(data, W, H, {
     if (bw * bh > W * H * 0.38) continue;
     const fill = area / Math.max(1, (x1 - x0 + 1) * (y1 - y0 + 1));
     if (fill < 0.42) continue;
-    // Tinta dentro da caixa (letreiro) e projeções p/ direção.
-    // A borda do balão e a arte que cruza o retângulo também são
-    // tinta: por isso a força do candidato usa a tinta do MIOLO
-    // (recuo de 10% em cada lado), não só a tinta total da caixa.
+    for (let y = y0; y <= y1; y++) { rowMinX[y] = gw; rowMaxX[y] = -1; }
+    for (let x = x0; x <= x1; x++) { colMinY[x] = gh; colMaxY[x] = -1; }
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (compId[y * gw + x] !== cid) continue;
+      if (x < rowMinX[y]) rowMinX[y] = x;
+      if (x > rowMaxX[y]) rowMaxX[y] = x;
+      if (y < colMinY[x]) colMinY[x] = y;
+      if (y > colMaxY[x]) colMaxY[x] = y;
+    }
+    // Tinta só dentro do contorno real do componente (letreiro) e
+    // projeções p/ direção; a força usa a tinta do MIOLO (recuo de
+    // 10% em cada lado), não a tinta total da caixa.
     let inkCells = 0, coreInkCells = 0;
     const colInk = new Map(), rowInk = new Map();
     const insetX = Math.max(1, Math.round((x1 - x0 + 1) * 0.1));
     const insetY = Math.max(1, Math.round((y1 - y0 + 1) * 0.1));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++)
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (x <= rowMinX[y] || x >= rowMaxX[y] ||
+          y <= colMinY[x] || y >= colMaxY[x]) continue;
       if (ink[y * gw + x]) { inkCells++;
         if (x >= x0 + insetX && x <= x1 - insetX &&
             y >= y0 + insetY && y <= y1 - insetY) coreInkCells++;
         colInk.set(x, (colInk.get(x) || 0) + 1);
         rowInk.set(y, (rowInk.get(y) || 0) + 1); }
-    const boxCells = Math.max(1, (x1 - x0 + 1) * (y1 - y0 + 1));
-    const inkRatio = inkCells / boxCells;
-    const coreInkRatio = coreInkCells / boxCells;
+    }
+    const interiorArea = Math.max(1, area);
+    const inkRatio = inkCells / interiorArea;
+    const coreInkRatio = coreInkCells / interiorArea;
     if (inkRatio < 0.004 || inkRatio > 0.42) continue;
     const runs = map => { let n = 0, prev = -9;
       for (const k of [...map.keys()].sort((a, b) => a - b))
@@ -129,7 +148,7 @@ export function shadowCandidateWeakness(candidate = {}) {
   if (candidate.coreInkRatio != null && candidate.coreInkRatio < 0.004)
     reasons.push('tinta-so-na-borda');
   if (candidate.inkRatio != null &&
-      (candidate.inkRatio < 0.008 || candidate.inkRatio > 0.5))
+      (candidate.inkRatio < 0.008 || candidate.inkRatio > 0.42))
     reasons.push('tinta-fora-da-faixa-de-letreiro');
   return reasons;
 }

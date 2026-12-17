@@ -2,21 +2,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.372';
-import { createZip } from './zip.js?v=1.1.372';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.372';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.372';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.373';
+import { createZip } from './zip.js?v=1.1.373';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.373';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.373';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.372';
-import { normalizeText } from './memoria.js?v=1.1.372';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.372';
+import { relevantGlossary } from './pares.js?v=1.1.373';
+import { normalizeText } from './memoria.js?v=1.1.373';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.373';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.372';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.372';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.372';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.372';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.372';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.372';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.373';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.373';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.373';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.373';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.373';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.373';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -810,8 +810,21 @@ export function refineMangaBubbleBox(data, W, H, rawBbox) {
           (x1 - x0 + 6) * (y1 - y0 + 6) -
           fill * (x1 - x0) * (y1 - y0)) / ringArea
       : 1;
+    // ring entra na régua (Google SWARM-29): bater no teto com
+    // anel branco ao redor é painel sem borda, não balão. Mas
+    // balão real fundo no interior (estrela ZIP71, vazamento p/
+    // margem) também tem anel imediato branco — o que o salva é
+    // borda/arte PERTO do retângulo, no anel largo de 32 células.
+    const wideRingArea = (x1 - x0 + 64) * (y1 - y0 + 64) -
+      (x1 - x0) * (y1 - y0);
+    const wideRing = wideRingArea > 0
+      ? (ratio(x0 - 32, y0 - 32, x1 + 32, y1 + 32) *
+          (x1 - x0 + 64) * (y1 - y0 + 64) -
+          fill * (x1 - x0) * (y1 - y0)) / wideRingArea
+      : 1;
     const bordered = borderStops >= 3 ||
-      (stopped.size >= 3 && ratio(0, 0, gw, gh) < 0.97);
+      (stopped.size >= 3 && ratio(0, 0, gw, gh) < 0.97 &&
+        (ring < 0.88 || wideRing < 0.95));
     if (!bordered || w < Math.max(64, bw * 1.1) ||
         h < Math.max(48, bh * 0.4) || w * h > W * H * 0.14)
       return null;
@@ -3156,7 +3169,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.372');
+      const vlm = await import('./vlm-layout.js?v=1.1.373');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

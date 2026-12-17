@@ -14,9 +14,9 @@
 // (../, absoluto, unidade) nunca viram arquivo da fila: ficam nomeados
 // em `ignored`. Senha e volume partido (.part2.rar/.r00) não são
 // suportados nesta rota e o erro diz isso, sem gastar fichinha.
-import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.372';
-import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.372';
-import { createZip } from './zip.js?v=1.1.372';
+import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.373';
+import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.373';
+import { createZip } from './zip.js?v=1.1.373';
 
 export const ARCHIVE_RE = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst|epub)$/i;
 export const isArchiveName = (name = '') => ARCHIVE_RE.test(String(name || ''));
@@ -86,11 +86,18 @@ const dirOf = path => String(path || '').split('/').slice(0, -1).join('/');
 // na ordem do spine, quantos itens do spine mostraram imagem e se o
 // pacote se declara fixed-layout (pre-paginated).
 export function epubImageOrder({ containerXml = '', files = new Map() } = {}) {
+  // Caixa diferente (EPUB montado no Windows) não some em silêncio:
+  // busca de arquivo XML/OPF/XHTML cai para minúsculas (SWARM-29).
+  const byLower = new Map([...files.entries()]
+    .map(([k, v]) => [String(k).toLowerCase(), v]));
+  const getFile = p => files.get(p) ??
+    byLower.get(String(p || '').toLowerCase()) ?? '';
   const rootfile = String(containerXml).match(/<rootfile\b[^>]*>/i)?.[0] || '';
   const opfPath = resolveEpubHref('', xmlAttr(rootfile, 'full-path')) ||
     [...files.keys()].find(p => /\.opf$/i.test(p)) || null;
-  const opf = opfPath ? String(files.get(opfPath) || '') : '';
-  if (!opf) return { opfPath, images: [], spineItems: 0, spineWithImage: 0, fixedLayout: false };
+  const opf = opfPath ? String(getFile(opfPath) || '') : '';
+  if (!opf) return { opfPath, images: [], spineItems: 0, spineWithImage: 0,
+    fixedLayout: false, proseChars: 0, hasProseText: false };
   const opfDir = dirOf(opfPath);
   const manifest = new Map();
   for (const tag of opf.match(/<item\b[^>]*>/gi) || []) {
@@ -105,7 +112,7 @@ export function epubImageOrder({ containerXml = '', files = new Map() } = {}) {
   const spineIds = [...opf.matchAll(/<itemref\b[^>]*>/gi)]
     .map(m => xmlAttr(m[0], 'idref')).filter(Boolean);
   const images = [], seen = new Set();
-  let spineWithImage = 0;
+  let spineWithImage = 0, proseChars = 0;
   const pushImage = path => {
     if (path && IMAGE_RE.test(path) && !seen.has(path)) {
       seen.add(path); images.push(path); return true;
@@ -119,14 +126,22 @@ export function epubImageOrder({ containerXml = '', files = new Map() } = {}) {
     if (item.mediaType.startsWith('image/') || IMAGE_RE.test(item.path)) {
       found = pushImage(item.path);
     } else if (/xhtml|html/.test(item.mediaType) || /\.x?html?$/i.test(item.path)) {
-      const page = String(files.get(item.path) || '');
+      const page = String(getFile(item.path) || '');
+      // Prosa visível do spine (sem script/style/title): livro
+      // ilustrado reflowable com ornamento por capítulo não é
+      // mangá — virar CBZ jogaria o texto fora (SWARM-29).
+      proseChars += page
+        .replace(/<(script|style|title)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length;
       for (const tag of page.match(/<(?:img|image)\b[^>]*>/gi) || [])
         found = pushImage(resolveEpubHref(dirOf(item.path),
           xmlAttr(tag, 'src') || xmlAttr(tag, 'href'))) || found;
     }
     if (found) spineWithImage++;
   }
-  return { opfPath, images, spineItems: spineIds.length, spineWithImage, fixedLayout };
+  return { opfPath, images, spineItems: spineIds.length, spineWithImage,
+    fixedLayout, proseChars,
+    hasProseText: !fixedLayout && proseChars > 400 };
 }
 
 function safeEntryPath(path = '') {
@@ -330,12 +345,17 @@ async function expandInto(file, depth, prefix, budget, loaders, out) {
       if (entry.blob && /\.(xml|opf|xhtml|html)$/i.test(entry.path) &&
           entry.blob.size <= 2 * 1024 * 1024)
         texts.set(entry.path, await entry.blob.text());
-    const order = epubImageOrder({
-      containerXml: texts.get('META-INF/container.xml') || '', files: texts });
+    const containerXml = texts.get('META-INF/container.xml') ||
+      [...texts.entries()].find(([k]) =>
+        k.toLowerCase() === 'meta-inf/container.xml')?.[1] || '';
+    const order = epubImageOrder({ containerXml, files: texts });
     const byPath = new Map(entries.map(e => [e.path, e]));
-    const pages = order.images.map(p => byPath.get(p)).filter(e => e?.blob);
+    const byLowerPath = new Map(entries.map(e => [e.path.toLowerCase(), e]));
+    const pages = order.images
+      .map(p => byPath.get(p) || byLowerPath.get(p.toLowerCase()))
+      .filter(e => e?.blob);
     const mangaEpub = pages.length > 0 &&
-      (order.fixedLayout || (order.spineItems > 0 &&
+      (order.fixedLayout || (!order.hasProseText && order.spineItems > 0 &&
         order.spineWithImage === order.spineItems));
     if (!mangaEpub) {
       // Sem rota de livro EPUB ainda: recusar nomeado, nunca traduzir
