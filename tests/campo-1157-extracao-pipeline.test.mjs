@@ -39,5 +39,5 @@ assert.match(api, /finally \{ page\.cleanup\(\); \}/);
 assert.match(api, /return \{ pages, pageSizes, layoutPages, warnings, scannedPages, timings \}/);
 assert.match(basico, /usableCachedExtracted\(/);
 assert.match(basico, /logUnified\('extract-timing'/);
-assert.match(basico, /startsWith\('extraido:'\)/);
+assert.match(basico, /extraido\|carga\|ocr-local\|manga-visao\|manga-ocr/, 'apagar guardado apaga extraido e caches');
 console.log('campo-1157 extracao-pipeline ok');
