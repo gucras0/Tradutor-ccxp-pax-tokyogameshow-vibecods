@@ -4,7 +4,7 @@ import { classificarEsperaIa, coletarSensores, sensoresHumano, sinaisDoLog, merg
 import { automaticOcrRoute, ocrRouteReason, runAutoOcrRoute, wrapOcrCacheWithStats, ocrSummaryStats, mergePartsMonotonic, progressGuardDecision, filterOcrCandidates, ocrCandidatesForResume, resumePlan, resumeStateDecision, eraseSavedDecision, eraseSavedRunDecision, collectCheckpointMeta as collectCheckpointMetaRaw, checkpointMetaFor, checkpointMetaFields, mergeCheckpointMetaFields, normalizePartList, betterPartText, mergeCheckpointRecords, checkpointSaverDecision, sanitizeSnapshotData, estimateGuardDecision, usageUnknownDecision, hashJobKey, timeHistoryDecision, estimateTimeWithHistory, cleanMetaSidecar, restoreCopyDecision, restoreOneFile, estimateReadState as readState, estimateReadWarning as readWarn, settleUncertainAfterPersist, completenessDecision, legitEmptyPartNumbers } from './ocr-rota.js?v=1.1.357';
 import { sha256Hex as sha256HexBlocos } from './hash.js?v=1.1.357';
 import { buildEvidence, evidenceForProject, cleanNegativeMemory, mergeNegativeMemory } from './evidence.js?v=1.1.357';
-import { assertDeliveredExportFiles, evidenceBlocksExport, exportedPdfReady, finalReadyDecision, verifyFixFailed } from './gate.js?v=1.1.357'; // LIC-298 régua única
+import { assertDeliveredExportFiles, assertExportedPdfGate, evidenceBlocksExport, exportedPdfReady, finalReadyDecision, verifyFixFailed } from './gate.js?v=1.1.357'; // LIC-298 régua única
 const LEDGER_OPTIN_KEY='tradutor-ledger-optin';let ledgerP=null;const registrarLedger=(s,ev)=>{ledgerP??=import('./ledger-local.js?v=1.1.357').catch(()=>null);ledgerP.then(m=>m?.registrarLedger(s,ev));};
 export function nucleoV2Ligado(search = '', storage = null) {
   try { if (new URLSearchParams(search).get('nucleo') === '1') return true; } catch {}
@@ -3892,6 +3892,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
       try { api.showPdfPath?.(project.pdfReal, logUnified); } catch {}
       try{const q=api.orderProof?.(project)||{},r=project.pdfReal||{};logProof(q,{what:project.pdfPath==='fluxo'?'PDF saiu pelo fluxo contínuo; prova é da montagem por página':'PDF saiu página por página',pdfPath:project.pdfPath||'nao-gerado',pdfPages:r.pages||0,pdfFirstPage:r.firstPage||0,pdfFirstLicense:r.firstLicense?1:0,pdfLastLicense:r.lastLicense?1:0,pdfPlaced:r.placedChars||0,pdfRendered:r.renderedChars||0,pdfRenderedPages:r.renderedPagesWithText||0,pdfRenderedFirst:r.renderedFirstPage||0,pdfOffBox:r.offBoxChars||0,pdfCached:r.cachedLoaded||0,pdfHydrated:r.hydratedNow||0,pdfMissing:r.missingParts||0,pdfPDist:pageDist(r.pageChars),pdfBytes:r.bytes||0,fbMotivo:r.fb?.motivo||r.fontReport?.motivo||'nao_declarado',fbUnicode:r.fb?.unicode,fbFontkit:r.fb?.fontkit,fbEmbutido:r.fontReport?.embutido?1:0});
       } catch {}
+      assertExportedPdfGate(project, bytes, { enforceExportGate: true }); // G0 patch: última porta física do lazy, sem optional chaining
       assertDeliveredExportFiles([{ name: fileName, data: bytes }], 1);
       $('etapa').textContent = exportedPdfReady(project, bytes)
         ? 'Pronto! PDF validado — abre o arquivo novo (nome com v' + APP_VERSION + ' e a hora)'
@@ -4829,7 +4830,7 @@ const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões'};cons
         ? 'O site pausou para o aparelho descansar. O pronto está guardado; espera esfriar e toca Retomar — continua sem refazer pronto nem regastar.'
         : aborted
         ? error.outs?.length
-          ? 'Você parou. O pronto está pra baixar; Traduzir retoma sem regastar.'
+          ? 'Você parou. O que já está guardado pode ser baixado; Traduzir retoma sem regastar.'
           : 'Você parou. O que ficou guardado continua aqui; Traduzir retoma sem regastar.'
         : 'Não deu: ' + (error?.message || error);
       if (!aborted) logError(error?.message || error);
@@ -4837,7 +4838,7 @@ const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões'};cons
       onStage('Parado.', Number($('barra')?.value) || 0);
       say(autoPausa ? 'Pausei sozinho para o aparelho descansar, sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Espera esfriar e aperta “Retomar a tradução”.')
         : aborted ? 'Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Aperta “Retomar a tradução”.')
-        : 'Deu um problema — olha a mensagem aqui embaixo. O pronto continua guardado.');
+        : 'Deu um problema — olha a mensagem aqui embaixo. O que já foi guardado continua aqui.');
     } finally {
       releaseRunLock?.();
       if(activeRunLockRelease===releaseRunLock)activeRunLockRelease=null;
