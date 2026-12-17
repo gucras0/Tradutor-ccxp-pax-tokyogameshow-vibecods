@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.350';
-import { createZip } from './zip.js?v=1.1.350';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.350';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.350';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.352';
+import { createZip } from './zip.js?v=1.1.352';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.352';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.352';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.350';
-import { normalizeText } from './memoria.js?v=1.1.350';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.350';
+import { relevantGlossary } from './pares.js?v=1.1.352';
+import { normalizeText } from './memoria.js?v=1.1.352';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.352';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.350';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.350';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.350';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.352';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.352';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.352';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -406,32 +406,42 @@ export function sampleBubbleColor(pixels = []) {
   if (!clean.length) return { r: 255, g: 255, b: 255, css: 'rgb(255,255,255)', dark: false };
   const light = clean.filter(px => (px[0] + px[1] + px[2]) / 3 > 60);
   const pool = light.length >= Math.max(3, clean.length * 0.25) ? light : clean;
-  const median = i => { const v = pool.map(px => px[i]).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
-  const [r, g, b] = [median(0), median(1), median(2)];
+  const channels = [0, 1, 2].map(i =>
+    pool.map(px => px[i]).sort((a, b) => a - b));
+  const [r, g, b] = channels.map(v => v[Math.floor(v.length / 2)]);
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   // Dispersão do anel: fundo de balão é uniforme; anel com arte de
   // várias cores avisa que a caixa vazou do balão para o desenho.
-  const spread = Math.max(...[0, 1, 2].map(i => {
-    const v = pool.map(px => px[i]).sort((a, c) => a - c);
-    return v[Math.floor(v.length * 0.85)] - v[Math.floor(v.length * 0.15)];
-  }));
+  const spread = Math.max(...channels.map(v =>
+    v[Math.floor(v.length * 0.85)] - v[Math.floor(v.length * 0.15)]));
   return { r, g, b, css: `rgb(${r},${g},${b})`, dark: luminance < 110, spread };
 }
 
-function sampleCanvasColor(ctx, x, y, w, h) {
-  try {
-    const W = ctx.canvas.width, H = ctx.canvas.height, pixels = [], ring = 4;
-    const x0 = Math.max(0, Math.floor(x - ring)), y0 = Math.max(0, Math.floor(y - ring));
-    const x1 = Math.min(W, Math.ceil(x + w + ring)), y1 = Math.min(H, Math.ceil(y + h + ring));
-    const data = ctx.getImageData(x0, y0, x1 - x0, y1 - y0).data;
-    for (let py = y0; py < y1; py += 2) for (let px = x0; px < x1; px += 2) {
-      const onRing = px < x + ring || px > x + w - ring || py < y + ring || py > y + h - ring;
-      if (!onRing) continue;
-      const i = ((py - y0) * (x1 - x0) + (px - x0)) * 4;
-      pixels.push([data[i], data[i + 1], data[i + 2], data[i + 3]]);
-    }
-    return sampleBubbleColor(pixels);
-  } catch { return sampleBubbleColor([]); }
+// Uma leitura de pixels por página (campo 23:34): antes cada
+// candidato de caixa fazia getImageData próprio — até 25 por balão,
+// cada um forçando sincronização com a GPU no celular. O retrato é
+// da arte original, antes de qualquer pintura da página.
+export function createMangaPageSampler(ctx) {
+  let snapshot = null, failed = false;
+  return (x, y, w, h) => {
+    try {
+      const W = ctx.canvas.width, H = ctx.canvas.height, pixels = [], ring = 4;
+      if (!snapshot && !failed) {
+        try { snapshot = ctx.getImageData(0, 0, W, H).data; }
+        catch { failed = true; }
+      }
+      if (!snapshot) return sampleBubbleColor([]);
+      const x0 = Math.max(0, Math.floor(x - ring)), y0 = Math.max(0, Math.floor(y - ring));
+      const x1 = Math.min(W, Math.ceil(x + w + ring)), y1 = Math.min(H, Math.ceil(y + h + ring));
+      for (let py = y0; py < y1; py += 2) for (let px = x0; px < x1; px += 2) {
+        const onRing = px < x + ring || px > x + w - ring || py < y + ring || py > y + h - ring;
+        if (!onRing) continue;
+        const i = (py * W + px) * 4;
+        pixels.push([snapshot[i], snapshot[i + 1], snapshot[i + 2], snapshot[i + 3]]);
+      }
+      return sampleBubbleColor(pixels);
+    } catch { return sampleBubbleColor([]); }
+  };
 }
 
 export const wrapText = (text, maxWidth, measure) => wrapLines(text, maxWidth, measure);
@@ -878,7 +888,19 @@ export function placeMangaNote(bbox, w, h, pageWidth, pageHeight, placed = []) {
 // retângulo REAL do texto contra a pintura já colocada.
 export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
   placed = [], measure) {
-  const candidates = [];
+  // Campo 23:34: grid cheio = 840 combinações e centenas de
+  // milhares de measureText por balão difícil. Mesma busca, com
+  // cache de medição, combinações da menor penalidade para a maior
+  // e poda pelo teto de nota: combinação que nem com fonte 40
+  // entra nas 24 melhores (as que o desenho tenta) não é avaliada.
+  const cache = new Map();
+  const cachedMeasure = (text, size) => {
+    const key = `${size}|${text}`;
+    let w = cache.get(key);
+    if (w == null) { w = measure(text, size); cache.set(key, w); }
+    return w;
+  };
+  const combos = [];
   const seen = new Set();
   for (const wf of [1, 0.85, 0.7, 0.55, 0.42, 1.15]) {
     for (const hf of [1, 1.18, 1.4, 0.82]) {
@@ -893,53 +915,60 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
             y: Math.max(2, Math.min(pageHeight - height - 2, cy - height / 2)),
             width, height,
           };
-          // Não foge do balão: a caixa ajustada ainda cruza a original.
           if (!mangaRectsOverlap(cand, box)) continue;
           const key = [cand.x, cand.y, cand.width, cand.height]
             .map(v => Math.round(v)).join(',');
           if (seen.has(key)) continue;
           seen.add(key);
-          const pad = Math.max(6, Math.min(24, cand.width * 0.06));
-          // Fonte menor também pinta: sem tetos, o layout escolhia
-          // sempre a maior e o texto real batia no vizinho.
-          let layout = null;
-          for (const maxFont of [40, 32, 26, 20, 16, 12]) {
-            const trial = layoutBubble(translation, cand, measure,
-              { pad, maxFont });
-            if (!trial.fits) continue;
-            const tw = Math.max(...trial.lines.map(line =>
-              measure(line, trial.size)), 1);
-            const tr = { x: trial.centerX - tw / 2,
-              y: trial.startY - trial.lineH / 2,
-              width: tw, height: trial.lines.length * trial.lineH };
-            if (!placed.some(r => mangaRectsOverlap(tr, r))) {
-              layout = trial; break;
-            }
-          }
-          if (!layout) continue;
-          const textWidth = Math.max(...layout.lines.map(line =>
-            measure(line, layout.size)), 1);
-          const textHeight = layout.lines.length * layout.lineH;
-          const textRect = {
-            x: layout.centerX - textWidth / 2,
-            y: layout.startY - layout.lineH / 2,
-            width: textWidth, height: textHeight,
-          };
-          if (placed.some(r => mangaRectsOverlap(textRect, r))) continue;
           const distance = Math.hypot(cx - (box.x + box.width / 2),
             cy - (box.y + box.height / 2));
-          candidates.push({ box: cand, layout, textRect,
-            score: layout.size * 10 - distance * 0.08 -
-              Math.abs(wf - 1) * 20 - Math.abs(hf - 1) * 10 });
+          combos.push({ cand, penalty: distance * 0.08 +
+            Math.abs(wf - 1) * 20 + Math.abs(hf - 1) * 10 });
         }
       }
+    }
+  }
+  combos.sort((a, b) => a.penalty - b.penalty);
+  const candidates = [];
+  let floorScore = -Infinity;
+  for (const { cand, penalty } of combos) {
+    if (candidates.length >= 24 && 400 - penalty <= floorScore) break;
+    // Caixa toda coberta por pintura vizinha: texto real sempre
+    // sobrepõe, nem mede.
+    if (placed.some(r => r.x <= cand.x && r.y <= cand.y &&
+        r.x + r.width >= cand.x + cand.width &&
+        r.y + r.height >= cand.y + cand.height)) continue;
+    const pad = Math.max(6, Math.min(24, cand.width * 0.06));
+    let layout = null, textRect = null;
+    for (const maxFont of [40, 32, 26, 20, 16, 12]) {
+      if (candidates.length >= 24 &&
+          maxFont * 10 - penalty <= floorScore) break;
+      const trial = layoutBubble(translation, cand, cachedMeasure,
+        { pad, maxFont });
+      if (!trial.fits) continue;
+      const tw = Math.max(...trial.lines.map(line =>
+        cachedMeasure(line, trial.size)), 1);
+      const tr = { x: trial.centerX - tw / 2,
+        y: trial.startY - trial.lineH / 2,
+        width: tw, height: trial.lines.length * trial.lineH };
+      if (!placed.some(r => mangaRectsOverlap(tr, r))) {
+        layout = trial; textRect = tr; break;
+      }
+    }
+    if (!layout) continue;
+    candidates.push({ box: cand, layout, textRect,
+      score: layout.size * 10 - penalty });
+    if (candidates.length >= 24) {
+      candidates.sort((a, b) => b.score - a.score);
+      candidates.length = 24;
+      floorScore = candidates[23].score;
     }
   }
   candidates.sort((a, b) => b.score - a.score);
   return candidates.length ? { ...candidates[0], candidates } : null;
 }
 
-function drawBubble(ctx, bubble, font, plan, placed = []) {
+function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null) {
   const measure = (text, size) => {
     ctx.font = `600 ${size}px ${font || COMIC_FONTS.quadrinhos}`;
     return ctx.measureText(text).width;
@@ -962,12 +991,12 @@ function drawBubble(ctx, bubble, font, plan, placed = []) {
       Math.min(...plan.maskRects.map(r => r.y)),
   } : null;
   const maskBg = maskUnion
-    ? sampleCanvasColor(ctx, maskUnion.x, maskUnion.y, maskUnion.width, maskUnion.height)
+    ? (sampler || createMangaPageSampler(ctx))(maskUnion.x, maskUnion.y, maskUnion.width, maskUnion.height)
     : null;
   let chosen = null, bg = null;
   for (const cand of fitted.candidates.slice(0, 24)) {
-    const boxBg = sampleCanvasColor(ctx, cand.box.x, cand.box.y,
-      cand.box.width, cand.box.height);
+    const boxBg = (sampler || createMangaPageSampler(ctx))(cand.box.x,
+      cand.box.y, cand.box.width, cand.box.height);
     const useMask = maskBg && (maskBg.spread || 0) <= 110 &&
       (boxBg.spread || 0) > 110;
     const candBg = useMask ? maskBg : boxBg;
@@ -1908,7 +1937,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.350');
+      const vlm = await import('./vlm-layout.js?v=1.1.352');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -2447,8 +2476,13 @@ export async function makeManga(files, options = {}) {
       }
     }
     progress('desenhando', index + 1, pages.length, `desenhando a página ${index + 1} de ${pages.length}`);
+    // Cede a tela: sem isso o desenho em série congela a página e
+    // o progresso nem pinta (campo 23:34, parado na página 13).
+    await new Promise(r => setTimeout(r, 0));
     const canvas = await pageCanvas(page);
     const ctx = canvas.getContext('2d');
+    const sampler = createMangaPageSampler(ctx);
+    let lastYield = performance.now();
     const sfx = [];
     const cover = isMangaCoverPage(page.name);
     const placedPaint = [];
@@ -2460,6 +2494,10 @@ export async function makeManga(files, options = {}) {
     const drawOrder = [...bubbles].sort((a, b) =>
       (paintRank[a.type] ?? 2) - (paintRank[b.type] ?? 2));
     for (const bubble of drawOrder) {
+      if (performance.now() - lastYield > 50) {
+        await new Promise(r => setTimeout(r, 0));
+        lastYield = performance.now();
+      }
       const plan = planMangaRedraw(bubble, {
         pageWidth: canvas.width, pageHeight: canvas.height, cover, targetLanguage: options.targetLanguage });
       bubble.redraw = plan.action;
@@ -2479,7 +2517,7 @@ export async function makeManga(files, options = {}) {
       if (plan.action === 'note') { sfx.push(bubble); drawnTexts.push({ norm, cx, cy }); }
       else if (plan.action === 'paint') {
         const painted = drawBubble(ctx, bubble,
-          COMIC_FONTS[options.font] || options.font, plan, placedPaint);
+          COMIC_FONTS[options.font] || options.font, plan, placedPaint, sampler);
         if (!painted) {
           bubble.redraw = 'note';
           bubble.redrawReason = placedPaint.length
