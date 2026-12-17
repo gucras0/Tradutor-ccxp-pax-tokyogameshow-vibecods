@@ -2,27 +2,30 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.354';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks, alignMixedBlocksToOcr } from './layout.js?v=1.1.354';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.354';
-import { exportDocument } from './exportar.js?v=1.1.354';
-import { splitChapters } from './audiolivro.js?v=1.1.354';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey, MODEL_OPTIONS } from './providers.js?v=1.1.354';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.355';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks, alignMixedBlocksToOcr, ocrReadingOrderBlocks } from './layout.js?v=1.1.355';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.355';
+import { exportDocument } from './exportar.js?v=1.1.355';
+import { splitChapters } from './audiolivro.js?v=1.1.355';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey, MODEL_OPTIONS } from './providers.js?v=1.1.355';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.354';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.354';
-import { srdSearchLinks } from './srd.js?v=1.1.354';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.354';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.354';
-import { sha256Hex } from './hash.js?v=1.1.354';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.354';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, verifyFixFailed } from './gate.js?v=1.1.354';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.354';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.354';
-import { assertMagicGate } from './magic-gate.js?v=1.1.354';
-import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.354'; // #123/#124 rótulo por causa
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.355';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.355';
+import { srdSearchLinks } from './srd.js?v=1.1.355';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.355';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.355';
+import { sha256Hex } from './hash.js?v=1.1.355';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.355';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, pdfArtifactFingerprint, verifyFixFailed } from './gate.js?v=1.1.355';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.355';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.355';
+import { assertMagicGate } from './magic-gate.js?v=1.1.355';
+import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.355'; // #123/#124 rótulo por causa
+import { recordLlmFeedback } from './llm-feedback.js?v=1.1.355'; // feedback LLM local, fire-and-forget
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.355';
+export { translationQualityGate };
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.354';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.355';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -1520,6 +1523,17 @@ export function qaTranslation(part, glossary = [], options = {}) {
   if (translation.trim().length < floor) {
     issues.push('Tradução vazia ou curta demais para o trecho.');
   }
+  // Portão de qualidade: mistura/cópia/truncamento entra no QA p/ o
+  // loop de reparo corrigir antes da diagramação (não só barrar no fim).
+  const quality = translationQualityGate({ source, translation,
+    sourceLanguage: typeof options === 'object' ? options.sourceLanguage || part.sourceLanguage || '' : '',
+    targetLanguage, glossary: terms });
+  for (const issue of quality.issues)
+    // Fuzzy já nomeia o termo quase certo; o obrigatório duplicado
+    // do portão não vira segundo problema (nem gasto de reparo).
+    if (!issues.some(i => i.includes(issue.slice(0, 40))) &&
+        !(/^Termo obrigatório não usado:/.test(issue) &&
+          issues.some(i => /^Termo quase certo/.test(i)))) issues.push(issue);
   const warnings = scriptIdenticalWarnings(source, translation, targetLanguage);
   return {
     ok: issues.length === 0,
@@ -3306,6 +3320,23 @@ export function translateWithProvider(options = {}) {
   if (options.jobId && !options._chain && !options._apiLogged && apiJobsInFlight.has(jobId))
     return apiJobsInFlight.get(jobId);
   const run = translateWithProviderLogged({ ...options, jobId });
+  // Feedback da LLM sem mexer no caminho rápido: mesmo promise
+  // retornado, registro anexado sem await, um por job externo
+  // (reserva _chain não duplica), sem prompt/chave/texto.
+  if (!options._chain && !options._apiLogged && options.llmFeedback !== false) {
+    const started = Date.now();
+    const base = { provider: options.provider,
+      model: options.model || AI_PROVIDERS[options.provider]?.defaultModel,
+      task: options.feedbackTask || 'texto',
+      promptChars: String(options.prompt || '').length,
+      reserves: (options.alternates || []).length + (options.alternate ? 1 : 0) };
+    run.then(out => recordLlmFeedback({ ...base, outcome: 'ok',
+        ms: Date.now() - started, outputChars: String(out || '').length }),
+      error => recordLlmFeedback({ ...base, outcome: 'erro',
+        ms: Date.now() - started, code: error?.code || 'error',
+        status: error?.status || 0, quotaDaily: !!error?.quotaDaily }))
+      .catch(() => {});
+  }
   if (options.jobId && !options._chain && !options._apiLogged) {
     apiJobsInFlight.set(jobId, run);
     run.finally(() => { if (apiJobsInFlight.get(jobId) === run) apiJobsInFlight.delete(jobId); }).catch(() => {});
@@ -4455,7 +4486,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.354');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.355');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -5375,15 +5406,70 @@ export function buildBookDocument(project = {}) {
           y: (img.y || 0) / (size.height || pageH),
           width: (img.width || 0) / (size.width || pageW),
           height: (img.height || 0) / (size.height || pageH) }));
+      // Caixa pelo texto medido: a tradução de cada bloco dimensiona
+      // a caixa de renderização (medição aproximada aqui, com folga;
+      // a fonte real mede de novo no layout). Cobertura segue a
+      // área original em page.covers, separada da renderização.
       const recBoxes = reconstruct
-        ? reconstructBoxes(ocrLines, pageW, pageH, textBlocks.length, obstacles) : [];
+        ? reconstructBoxes(ocrLines, pageW, pageH, textBlocks.length, obstacles,
+          { texts: textBlocks.map(b => b.text),
+            measure: (t, s) => String(t).length * s * 0.54,
+            language: project.targetLanguage || '' }) : [];
       // LIC-281: título da arte vira heading coberto e redesenhado
       // na posição (texto original do título quando a tradução não
       // o trouxe como bloco — nome/código não se inventa tradução).
       const titleBox = recBoxes[0]?.title ? recBoxes[0] : null;
       const bodyBoxes = titleBox ? recBoxes.slice(1) : recBoxes;
+      // Texto digital com itens posicionados (PDF 01): a tradução
+      // herda caixa/fonte/linhas do original em vez de cair no
+      // fluxo com margem/fonte padrão. Só com alinhamento
+      // determinístico bloco↔cluster; sem alinhar, fluxo de sempre.
+      let digitalBlocks = null;
+      const digitalItems = (geometry.items || []).filter(it =>
+        String(it?.text || '').trim() && it.width > 0
+        && (it.height > 0 || it.fontSize > 0));
+      if (!reconstruct && digitalItems.length
+          && digitalItems.length <= 400) {
+        const itemLines = digitalItems.map(it => ({
+          text: String(it.text).trim(),
+          x: (it.x || 0) / pageW, y: (it.y || 0) / pageH,
+          width: (it.width || 0) / pageW,
+          height: (it.height || it.fontSize || 10) / pageH,
+          fontSize: it.fontSize || it.height || null }));
+        const clusters = ocrReadingOrderBlocks(itemLines);
+        const textOnly = rawBlocks.filter(b => b.type !== 'footnote'
+          && String(b.text || '').trim());
+        const aligned = textOnly.length === clusters.length
+          ? textOnly
+          : alignMixedBlocksToOcr(textOnly, itemLines);
+        if (aligned && aligned.length === clusters.length
+            && clusters.length <= 60) {
+          let ai = 0;
+          digitalBlocks = rawBlocks.map(block => {
+            if (block.type === 'footnote'
+                || !String(block.text || '').trim()) return block;
+            const cluster = clusters[ai];
+            const text = aligned[ai++]?.text ?? block.text;
+            const ys = cluster.lines.map(l => l.y * pageH).sort((a, b) => a - b);
+            const pitches = ys.slice(1).map((y, k) => y - ys[k])
+              .filter(v => v > 4 && v < 80).sort((a, b) => a - b);
+            const fonts = cluster.lines.map(l => l.fontSize)
+              .filter(Boolean).sort((a, b) => a - b);
+            return { ...block, text, box: {
+              x: cluster.x * pageW, y: cluster.y * pageH,
+              width: (cluster.right - cluster.x) * pageW,
+              height: (cluster.bottom - cluster.y) * pageH,
+              originalLines: cluster.lines.length,
+              linePitch: pitches.length
+                ? pitches[Math.floor(pitches.length / 2)] : null,
+              digital: true,
+              fontSize: fonts.length
+                ? fonts[Math.floor(fonts.length / 2)] : null } };
+          });
+        }
+      }
       let recIdx = 0;
-      const blocks = [
+      const blocks = digitalBlocks || [
         ...(titleBox ? [{ type: 'heading', text: titleBox.originalText, box: titleBox }] : []),
         ...rawBlocks.map(block =>
           reconstruct && block.type !== 'footnote' && String(block.text || '').trim()
@@ -5442,7 +5528,15 @@ export function buildBookDocument(project = {}) {
         originalColumns: geometry.columns ? saneColumns : 0,
         figures: geometry.figures || [],
         fonts: geometry.fonts || [], fontFiles: geometry.fontFiles || [],
-        language: project.targetLanguage || '', originalItems: geometry.items || [],
+        language: project.targetLanguage || '',
+        // 17/12/2026 (texto digital): itens da camada de texto
+        // escalam com a página normalizada, igual a caixas/arte/
+        // margens — sem isso posição e fonte do fólio/cabeçalho
+        // dessincronizavam da folha redesenhada.
+        originalItems: (geometry.items || []).map(it => ({
+          ...it, x: (it.x || 0) * sx, y: (it.y || 0) * sy,
+          width: (it.width || 0) * sx, height: (it.height || 0) * sy,
+          ...(it.fontSize ? { fontSize: it.fontSize * sy } : {}) })),
         originalText: String(project.pages?.[index] || '').replace(/<!--[^>]*-->/g, '').trim(),
         marginX: geometry.margins?.marginX ? geometry.margins.marginX * sx : undefined,
         marginY: geometry.margins?.marginY ? geometry.margins.marginY * sy : undefined,
@@ -5588,17 +5682,25 @@ export function pixelEyeCheck(pixelCheck = {}) {
 // sem retraduzir. Diagnóstico (original) não hidrata tradução.
 function hydratePersistedTranslations(project = {}, options = {}) {
   if (options.diagnostic) return { cachedLoaded: 0, hydratedNow: 0 };
-  const cachedTexts = options?.preTranslations || options?.savedTranslations ||
-    project.savedTranslations || project.cachedTranslations || [];
   const cleanPart = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
+  // Array vazio é truthy em JS: o `||` antigo podia escolher
+  // preTranslations=[] e ignorar savedTranslations/cachedTranslations.
+  // Em Retomar isso deixava a tradução já guardada fora das partes,
+  // embora existisse no aparelho.
+  const candidates = [
+    options?.preTranslations,
+    options?.savedTranslations,
+    project.savedTranslations,
+    project.cachedTranslations,
+  ];
+  const cachedTexts = candidates.find(list =>
+    Array.isArray(list) && list.some(t => cleanPart(t))) || [];
   const realParts = () => (project.parts || [])
     .filter(part => cleanPart(part.translation)).length;
   const beforeReal = realParts();
-  if (Array.isArray(cachedTexts) && cachedTexts.some(t => cleanPart(t)))
-    applyPreTranslations(project, cachedTexts);
+  if (cachedTexts.length) applyPreTranslations(project, cachedTexts);
   const afterReal = realParts();
-  const cachedReal = Array.isArray(cachedTexts)
-    ? cachedTexts.filter(t => cleanPart(t)).length : 0;
+  const cachedReal = cachedTexts.filter(t => cleanPart(t)).length;
   return { cachedLoaded: Math.min(cachedReal, afterReal),
     hydratedNow: Math.max(0, afterReal - beforeReal) };
 }
@@ -5695,7 +5797,10 @@ export async function exportPdfBook(project = {}, options = {}) {
       figures: [...(pg.figures || []), ...marked],
       boxes: isScan ? [] : (pg.boxes || []).filter(b => b && b.width > 0 && b.height > 0
         && b.width * b.height <= w * h * 0.85),
-      fontFiles: [], fonts: [], originalItems: [],
+      fontFiles: [], fonts: [],
+      // Itens digitais não são desenhados: são geometria/mobília
+      // p/ fólio igual e conferência. Scan/OCR segue zerado.
+      originalItems: isScan ? [] : (pg.originalItems || []),
       headingColor: isScan ? null : (pg.headingColor || null)
     };
   }) });
@@ -5705,7 +5810,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0,
     chosen: 0, rejectedByValidator: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.354');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.355');
     const baseDocument = document;
     const vlmDocument = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
@@ -5925,7 +6030,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.354');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.355');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -5944,6 +6049,22 @@ export async function exportPdfBook(project = {}, options = {}) {
     // keepOriginalArt/restricted/creditFooter nunca por esta via.
     for (const k of ['minFontSize','reflow','mirroredMargins','spineGutter','bleedMm','cropMarks','pureBlack','columns','headerText'])
       if (opts[k] != null) rOpts[k] = opts[k];
+    // ML de diagramação experimental (opt-in): previsão fora do
+    // render em dado serializável; arbitragem/validador dentro do
+    // plano. Falha do ML nunca derruba a exportação.
+    if ((opts.layoutMlMode === 'shadow' || opts.layoutMlMode === 'apply')
+        && !opts.diplomatic && !a4Pure) {
+      try {
+        const ml = await import('./diagramacao-ml.js?v=1.1.355');
+        rOpts.layoutMl = ml.planLayoutMlPages(doc,
+          opts.layoutMlExamples || [], { mode: opts.layoutMlMode,
+            collectPages: opts.layoutMlCollectPages || 0,
+            budgetMs: opts.layoutMlBudgetMs ?? 4000,
+            baseOptions: Object.fromEntries(
+              ['minFontSize','margin','gutter','maxFont','columns']
+                .filter(k => opts[k] != null).map(k => [k, opts[k]])) });
+      } catch (e) { project.layoutMlError = String(e?.message || e); }
+    }
     if (renderPool) {
       try {
         const wRes = await renderPool.run('render-pdf',
@@ -6037,12 +6158,24 @@ export async function exportPdfBook(project = {}, options = {}) {
       && pixelCheck.blankPages.length > 0)
     throw new Error(`Olho visual reprovou o PDF: ${pixelCheck.blankPages.length} ${pixelCheck.blankPages.length===1?'página saiu':'páginas saíram'} em branco na renderização real (${pixelCheck.blankPages.slice(0, 6).join(', ')}). Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.`);
   if (pixelCheck.status === 'ok') {
-    const { message: msg, level, warn } = pixelEyeCheck(pixelCheck);
-    report.push((warn ? '⚠ ' : '') + msg);
+    const { message: msg, warn } = pixelEyeCheck(pixelCheck);
+    const defects = pixelCheck.blankPages.length
+      + pixelCheck.artCollisionPages.length; // borda pode ser full-bleed: aviso
+    const level = defects ? 'erro' : warn ? 'aviso' : 'ok';
+    report.push((level === 'ok' ? '' : '⚠ ') + msg);
     preflight?.checks?.push({ id: 'olho-canvas', level, message: msg });
-    if (warn && preflight?.summary) preflight.summary.warnings = (preflight.summary.warnings || 0) + 1;
-    preflight?.report?.push(`Preflight ${warn ? '⚠' : '✓'} [olho-canvas] ${msg}`);
-  } else report.push(`Olho canvas: ${pixelCheck.status} (sem DOM/canvas aqui; não fingiu olhar).`);
+    if (preflight?.summary) {
+      if (level === 'erro') { preflight.summary.errors = (preflight.summary.errors || 0) + 1; preflight.ok = false; }
+      else if (level === 'aviso') preflight.summary.warnings = (preflight.summary.warnings || 0) + 1;
+    }
+    preflight?.report?.push(`Preflight ${level === 'ok' ? '✓' : '⚠'} [olho-canvas] ${msg}`);
+  } else {
+    const msg = `Olho canvas NÃO MEDIDO: ${pixelCheck.status} (sem DOM/canvas aqui; não fingiu olhar).`;
+    report.push(msg);
+    preflight?.checks?.push({ id: 'olho-canvas', level: 'aviso', message: msg });
+    if (preflight?.summary) preflight.summary.warnings = (preflight.summary.warnings || 0) + 1;
+    preflight?.report?.push(`Preflight ⚠ [olho-canvas] ${msg}`);
+  }
   const vlmMsg = options?.vlmRegionsByPage
     ? (project.restricted || project.localOnly ? 'VLM bloqueado por modo restrito/só-local.'
       : `VLM automática: ${vlmStats.pages} pág(s), ${vlmStats.matched} caixa(s) casadas, ${vlmStats.unmatchedRegions} não casadas; validador determinístico ${vlmStats.chosen ? 'aceitou a visão' : 'manteve OCR'} (score OCR ${vlmStats.baseScore ?? 'nao-medido'} × visão ${vlmStats.vlmScore ?? 'nao-medido'}; exata=${vlmStats.exact ? 'sim' : 'nao'}).`)
@@ -6097,7 +6230,9 @@ export async function exportPdfBook(project = {}, options = {}) {
     documentIgnored: (options?.document || options?.doc || options?.pages) ? 1 : 0,
     reopened: true, reopenedPages,
     pages: (document.pages || []).length,
+    physicalPages: rendered.print?.totalPages || reopenedPages,
     placedChars: rendered.placedChars || 0, bytes: pdfBytes?.length || 0,
+    fingerprint: pdfArtifactFingerprint(pdfBytes),
     renderedChars: rendered.renderedChars || 0,
     renderedPagesWithText: rendered.renderedPagesWithText || 0,
     renderedFirstPage: rendered.renderedFirstPage || 0,
@@ -6116,6 +6251,13 @@ export async function exportPdfBook(project = {}, options = {}) {
     firstLicense: firstIdx >= 0 && hasLicense(pageText(document.pages[firstIdx])),
     lastLicense: !!lastPg && hasLicense(pageText(lastPg)),
     pixelCheck: { ...pixelCheck, recoveries: pixelRecoveries } };
+  project.layoutMl = rendered.layoutMl || null;
+  if (project.layoutMlError) {
+    report.push(`ML de diagramação não entrou (${project.layoutMlError}); padrão usado.`);
+    delete project.layoutMlError;
+  }
+  if (project.layoutMl?.records?.length && opts.onLayoutMlRecords)
+    try { opts.onLayoutMlRecords(project.layoutMl.records); } catch {}
   if (opts.onPdfPath) try { opts.onPdfPath(pdfPath); } catch {}
   project.layoutReport = report;
   project.preflight = preflight;
