@@ -2,19 +2,19 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.365';
-import { createZip } from './zip.js?v=1.1.365';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.365';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.365';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.366';
+import { createZip } from './zip.js?v=1.1.366';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.366';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.366';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.365';
-import { normalizeText } from './memoria.js?v=1.1.365';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.365';
+import { relevantGlossary } from './pares.js?v=1.1.366';
+import { normalizeText } from './memoria.js?v=1.1.366';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.366';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.365';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.365';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.365';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.365';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.366';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.366';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.366';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.366';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -285,16 +285,26 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
   for (const box of lineBoxes) {
     const lw = Math.max(1, box.x1 - box.x0), lh = Math.max(1, box.y1 - box.y0);
     const vertical = lh > lw * 1.6;
-    const padX = Math.max(7, Math.min(20, vertical ? lw * 0.3 : lh * 0.3));
-    const padY = Math.max(7, Math.min(20, vertical ? lw * 0.3 : lh * 0.28));
+    // ZIP72: resíduo do letreiro (pontos sob a coluna vertical)
+    // ficava fora da máscara estreita. Respiro maior; a máscara de
+    // tinta protege borda do balão e arte que encosta na caixa.
+    const padX = Math.max(12, Math.min(22, vertical ? lw * 0.45 : lh * 0.3));
+    const padY = Math.max(14, Math.min(30, vertical ? lw * 0.7 : lh * 0.28));
     const rect = {
       x: Math.max(0, box.x0 - padX), y: Math.max(0, box.y0 - padY),
       width: Math.min(pageWidth, box.x1 + padX) - Math.max(0, box.x0 - padX),
       height: Math.min(pageHeight, box.y1 + padY) - Math.max(0, box.y0 - padY),
     };
-    const overlapping = maskRects.find(r =>
-      rect.x < r.x + r.width && rect.x + rect.width > r.x &&
-      rect.y < r.y + r.height && rect.y + rect.height > r.y);
+    // Colunas verticais vizinhas com respiro se encostam: fundir
+    // apagaria a arte entre elas. Só funde sobreposição grande.
+    const overlapping = maskRects.find(r => {
+      const ox = Math.min(rect.x + rect.width, r.x + r.width) -
+        Math.max(rect.x, r.x);
+      const oy = Math.min(rect.y + rect.height, r.y + r.height) -
+        Math.max(rect.y, r.y);
+      return ox > 0 && oy > 0 && ox * oy >
+        Math.min(rect.width * rect.height, r.width * r.height) * 0.5;
+    });
     if (overlapping) {
       const x1 = Math.max(overlapping.x + overlapping.width, rect.x + rect.width);
       const y1 = Math.max(overlapping.y + overlapping.height, rect.y + rect.height);
@@ -1097,6 +1107,71 @@ export function mangaOvalLineWidths(boxWidth, boxHeight, lines) {
   return widths;
 }
 
+// ZIP72: a quebra retangular punha a mesma largura em toda linha
+// e o português encostava/vazava da forma real (topo do oval,
+// esquerda da estrela, direita do "Uau"). Layout ciente da forma:
+// largura útil de cada linha segue a elipse do balão; palavra
+// latina nunca quebra; sem caber na mínima, fits=false e quem
+// desenha vira nota, sem pintar sobre a arte.
+export function layoutMangaShapeText(text, box, measure, options = {}) {
+  const pad = options.pad ?? Math.max(8, box.width * 0.07);
+  const innerW = Math.max(20, box.width - pad * 2);
+  const innerH = Math.max(16, box.height - pad * 2);
+  const words = String(text || '').replace(/\s+/g, ' ').trim()
+    .split(' ').filter(Boolean);
+  const wrapShape = size => {
+    // Número de linhas muda a largura de cada uma: tenta n=1,2,3…
+    // até a quebra produzir exatamente n linhas dentro da forma.
+    for (let n = 1; n <= 12; n++) {
+      const widths = mangaOvalLineWidths(innerW, innerH, n);
+      const out = []; let line = '', ok = true;
+      for (const word of words) {
+        if (measure(word, size) > Math.max(...widths)) return null;
+        const wMax = widths[Math.min(out.length, n - 1)];
+        const trial = line ? `${line} ${word}` : word;
+        if (measure(trial, size) <= wMax) line = trial;
+        else {
+          if (line) out.push(line);
+          if (out.length >= n || measure(word, size) >
+              widths[Math.min(out.length, n - 1)]) { ok = false; break; }
+          line = word;
+        }
+      }
+      if (!ok) continue;
+      if (line) out.push(line);
+      const realWidths = mangaOvalLineWidths(innerW, innerH, out.length);
+      if (out.length <= n && out.every((l, i) =>
+          measure(l, size) <= realWidths[i] + 1)) return out;
+    }
+    return null;
+  };
+  const min = options.minFont ?? 12;
+  const max = options.maxFont ??
+    Math.max(min, Math.min(40, box.height / 2.2, box.width / 3));
+  const fitsAt = size => {
+    const lines = wrapShape(size);
+    return lines && lines.length * size * 1.25 <= innerH ? lines : null;
+  };
+  let lo = min, hi = Math.floor(max), best = null;
+  while (lo <= hi) {
+    const size = (lo + hi) >> 1;
+    const lines = fitsAt(size);
+    if (lines) { best = { size, lines }; lo = size + 1; }
+    else hi = size - 1;
+  }
+  if (best) {
+    const lineH = best.size * 1.25;
+    return { size: best.size, lines: best.lines, fits: true, lineH,
+      startY: box.y + box.height / 2 -
+        ((best.lines.length - 1) * lineH) / 2,
+      centerX: box.x + box.width / 2 };
+  }
+  return { size: min, lines: words, fits: false, reason: 'nao-coube',
+    lineH: min * 1.25,
+    startY: box.y + box.height / 2 - ((words.length - 1) * min * 1.25) / 2,
+    centerX: box.x + box.width / 2 };
+}
+
 export const wrapText = (text, maxWidth, measure) => wrapLines(text, maxWidth, measure);
 
 export function parseBubbleTranslation(raw, count) {
@@ -1601,7 +1676,9 @@ export function planMangaNoteLayout(label, pageWidth, measure) {
   const baseSize = Math.max(13, Math.min(26, Math.round(pageWidth * 0.022)));
   let best = null;
   for (let size = baseSize; size >= 10; size--) {
-    for (const fraction of [0.52, 0.64, 0.76, 0.88, 0.94]) {
+    // ZIP72: nota da placa virava barra larga de uma linha sobre
+    // a arte. Estreita primeiro (2-3 linhas), larga só se precisar.
+    for (const fraction of [0.34, 0.42, 0.52, 0.64, 0.76, 0.88, 0.94]) {
       const maxWidth = Math.min(pageWidth - 4,
         Math.max(160, Math.floor(pageWidth * fraction)));
       const lines = wrapMangaMeasuredLines(label, maxWidth - 12,
@@ -1611,7 +1688,9 @@ export function planMangaNoteLayout(label, pageWidth, measure) {
       const lineH = size * 1.3;
       const candidate = { size, lines, width, lineH,
         height: Math.ceil(lineH * lines.length + size * 0.5) };
-      if (lines.length <= 8 && fraction <= 0.76) return candidate;
+      if (lines.length <= 4 && fraction <= 0.52) return candidate;
+      if (lines.length <= 8 && fraction <= 0.76 && size <= 12)
+        return candidate;
       const score = candidate.height + candidate.width * 0.08;
       if (!best || score < best.score) best = { ...candidate, score };
     }
@@ -1715,13 +1794,18 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
     if (placed.some(r => r.x <= cand.x && r.y <= cand.y &&
         r.x + r.width >= cand.x + cand.width &&
         r.y + r.height >= cand.y + cand.height)) continue;
-    const pad = Math.max(6, Math.min(24, cand.width * 0.06));
+    const pad = Math.max(10, Math.min(28, cand.width * 0.09));
     let layout = null, textRect = null;
     for (const maxFont of fontSteps) {
       if (candidates.length >= 24 &&
           Math.min(maxFont, 26) * 10 - penalty <= floorScore) break;
-      const trial = layoutBubble(translation, cand, cachedMeasure,
-        { pad, maxFont });
+      // ZIP72: fala mora na forma do balão (oval/estrela), não no
+      // retângulo; legenda/caixa continua retangular.
+      const trial = options.shape
+        ? layoutMangaShapeText(translation, cand, cachedMeasure,
+            { pad, maxFont })
+        : layoutBubble(translation, cand, cachedMeasure,
+            { pad, maxFont });
       if (!trial.fits) continue;
       const tw = Math.max(...trial.lines.map(line =>
         cachedMeasure(line, trial.size)), 1);
@@ -1731,9 +1815,9 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
       if (tr.x >= 6 && tr.y >= 6 &&
           tr.x + tr.width <= pageWidth - 6 &&
           tr.y + tr.height <= pageHeight - 6 &&
-          (!strictInside || (tr.x >= anchor.x && tr.y >= anchor.y &&
-            tr.x + tr.width <= anchor.x + anchor.width &&
-            tr.y + tr.height <= anchor.y + anchor.height)) &&
+          (!strictInside || (tr.x >= anchor.x + 6 && tr.y >= anchor.y + 6 &&
+            tr.x + tr.width <= anchor.x + anchor.width - 6 &&
+            tr.y + tr.height <= anchor.y + anchor.height - 6)) &&
           !(options.avoidRects || []).some(r => mangaRectsOverlap(tr, r)) &&
           !placed.some(r => mangaRectsOverlap(tr, r))) {
         layout = trial; textRect = tr; break;
@@ -1759,14 +1843,15 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
   };
   const pageWidth = ctx.canvas?.width || plan.pageWidth || 1000;
   const pageHeight = ctx.canvas?.height || plan.pageHeight || 1400;
+  const shape = ['fala', 'manuscrito'].includes(bubble.type);
   const fitted = fitMangaPaintBox(plan.box, bubble.translation,
     pageWidth, pageHeight, placed, measure, bubble.refinedBox ? {
-      strictInside: true,
+      strictInside: true, shape,
       anchor: { x: bubble.bbox.x0, y: bubble.bbox.y0,
         width: bubble.bbox.x1 - bubble.bbox.x0,
         height: bubble.bbox.y1 - bubble.bbox.y0 },
       avoidRects: neighbors,
-    } : { avoidRects: neighbors });
+    } : { avoidRects: neighbors, shape });
   if (!fitted) return false;
   // Fundo: anel da caixa do texto pode variar porque ela alargou
   // sobre a arte, mas a máscara do letreiro costuma ser uniforme.
@@ -2767,7 +2852,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.365');
+      const vlm = await import('./vlm-layout.js?v=1.1.366');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

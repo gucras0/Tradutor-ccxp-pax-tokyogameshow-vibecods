@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import {
   createLlmFeedbackRecorder, sanitizeLlmFeedbackEvent,
   llmFeedback, recordLlmFeedback, LLM_FEEDBACK_SCHEMA,
-} from '../assets/llm-feedback.js?v=1.1.365'; // mesma instância do api.js/vlm-layout.js
+} from '../assets/llm-feedback.js?v=1.1.366'; // mesma instância do api.js/vlm-layout.js
 
 // Saneamento por lista branca: prompt/texto/chave/nome somem,
 // só número e enum curto sobrevivem.
