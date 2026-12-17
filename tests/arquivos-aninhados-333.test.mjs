@@ -51,7 +51,7 @@ assert.equal(sniffArchiveFormat(RAR_IMAGES), 'rar');
 assert.equal(sniffArchiveFormat(SEVEN_IMAGES), '7z');
 assert.equal(sniffArchiveFormat(tarFile([['001.jpg', Buffer.from('x')]])), 'tar');
 assert.ok(isArchiveName('cap.cbr') && isArchiveName('cap.cb7') && isArchiveName('cap.cbt')
-  && isArchiveName('pacote.tar.gz') && !isArchiveName('livro.epub'));
+  && isArchiveName('pacote.tar.gz') && isArchiveName('livro.epub')); // 370: EPUB de imagens vira CBZ, de texto segue livro
 
 // CBR/RAR e CB7/7z de imagens viram capítulo CBZ nosso.
 for (const [fileName, bytes] of [['cap1.cbr', RAR_IMAGES], ['cap2.cb7', SEVEN_IMAGES],

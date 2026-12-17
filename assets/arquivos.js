@@ -14,13 +14,13 @@
 // (../, absoluto, unidade) nunca viram arquivo da fila: ficam nomeados
 // em `ignored`. Senha e volume partido (.part2.rar/.r00) não são
 // suportados nesta rota e o erro diz isso, sem gastar fichinha.
-import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.369';
-import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.369';
-import { createZip } from './zip.js?v=1.1.369';
+import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.370';
+import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.370';
+import { createZip } from './zip.js?v=1.1.370';
 
-export const ARCHIVE_RE = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst)$/i;
+export const ARCHIVE_RE = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst|epub)$/i;
 export const isArchiveName = (name = '') => ARCHIVE_RE.test(String(name || ''));
-export const ARCHIVE_ACCEPT = '.zip,.cbz,.rar,.cbr,.7z,.cb7,.tar,.cbt,.tgz,.tar.gz,.tar.bz2,.tar.xz,.tar.zst';
+export const ARCHIVE_ACCEPT = '.zip,.cbz,.rar,.cbr,.7z,.cb7,.tar,.cbt,.tgz,.tar.gz,.tar.bz2,.tar.xz,.tar.zst,.epub';
 export const ARCHIVE_LIMITS = Object.freeze({
   maxDepth: 5,          // arquivo dentro de arquivo, 5 níveis
   maxArchives: 200,     // quantos arquivos compactados abrir no total
@@ -53,6 +53,81 @@ export function sniffArchiveFormat(bytes) {
 const FORMAT_LABEL = { zip: 'ZIP/CBZ', rar: 'RAR/CBR', '7z': '7z/CB7', tar: 'TAR/CBT',
   gzip: 'gzip', bzip2: 'bzip2', xz: 'xz', zstd: 'zstd' };
 export const archiveFormatLabel = format => FORMAT_LABEL[format] || 'arquivo compactado';
+
+// EPUB de mangá (fixed-layout ou spine só de páginas-imagem): a ordem
+// das páginas é a do spine do OPF, não a alfabética dos arquivos.
+// Ideia conferida no Mangit (Apache-2.0, lido 17/12/2026); parser
+// original, sem dependência nova: container.xml -> OPF -> manifest +
+// spine; página XHTML contribui a(s) imagem(ns) que ela mostra.
+// EPUB de texto não é mangá: quem chama recusa nomeado, sem fingir
+// que traduzir a capa é traduzir o livro.
+const xmlAttr = (tag, name) => {
+  const m = String(tag).match(new RegExp(
+    `(?:^|\\s)(?:[\\w-]+:)?${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'));
+  return m ? (m[1] ?? m[2] ?? '') : '';
+};
+function resolveEpubHref(baseDir, href) {
+  let clean = String(href || '').split('#')[0].split('?')[0].trim();
+  if (!clean || /^(?:https?:|data:|blob:)/i.test(clean)) return null;
+  try { clean = decodeURIComponent(clean); } catch { /* mantém cru */ }
+  const parts = (clean.startsWith('/') ? [] : baseDir.split('/').filter(Boolean))
+    .concat(clean.replace(/^\//, '').split('/'));
+  const out = [];
+  for (const part of parts) {
+    if (!part || part === '.') continue;
+    if (part === '..') { if (!out.length) return null; out.pop(); continue; }
+    out.push(part);
+  }
+  return out.length ? out.join('/') : null;
+}
+const dirOf = path => String(path || '').split('/').slice(0, -1).join('/');
+
+// files: Map caminho -> texto (só XML/XHTML/OPF). Devolve as imagens
+// na ordem do spine, quantos itens do spine mostraram imagem e se o
+// pacote se declara fixed-layout (pre-paginated).
+export function epubImageOrder({ containerXml = '', files = new Map() } = {}) {
+  const rootfile = String(containerXml).match(/<rootfile\b[^>]*>/i)?.[0] || '';
+  const opfPath = resolveEpubHref('', xmlAttr(rootfile, 'full-path')) ||
+    [...files.keys()].find(p => /\.opf$/i.test(p)) || null;
+  const opf = opfPath ? String(files.get(opfPath) || '') : '';
+  if (!opf) return { opfPath, images: [], spineItems: 0, spineWithImage: 0, fixedLayout: false };
+  const opfDir = dirOf(opfPath);
+  const manifest = new Map();
+  for (const tag of opf.match(/<item\b[^>]*>/gi) || []) {
+    const id = xmlAttr(tag, 'id'), href = xmlAttr(tag, 'href');
+    if (id && href) manifest.set(id, {
+      path: resolveEpubHref(opfDir, href),
+      mediaType: xmlAttr(tag, 'media-type').toLowerCase(),
+    });
+  }
+  const fixedLayout = /rendition:layout[^<]*pre-paginated/i.test(opf) ||
+    /name\s*=\s*["']fixed-layout["'][^>]*content\s*=\s*["']true["']/i.test(opf);
+  const spineIds = [...opf.matchAll(/<itemref\b[^>]*>/gi)]
+    .map(m => xmlAttr(m[0], 'idref')).filter(Boolean);
+  const images = [], seen = new Set();
+  let spineWithImage = 0;
+  const pushImage = path => {
+    if (path && IMAGE_RE.test(path) && !seen.has(path)) {
+      seen.add(path); images.push(path); return true;
+    }
+    return false;
+  };
+  for (const id of spineIds) {
+    const item = manifest.get(id);
+    if (!item?.path) continue;
+    let found = false;
+    if (item.mediaType.startsWith('image/') || IMAGE_RE.test(item.path)) {
+      found = pushImage(item.path);
+    } else if (/xhtml|html/.test(item.mediaType) || /\.x?html?$/i.test(item.path)) {
+      const page = String(files.get(item.path) || '');
+      for (const tag of page.match(/<(?:img|image)\b[^>]*>/gi) || [])
+        found = pushImage(resolveEpubHref(dirOf(item.path),
+          xmlAttr(tag, 'src') || xmlAttr(tag, 'href'))) || found;
+    }
+    if (found) spineWithImage++;
+  }
+  return { opfPath, images, spineItems: spineIds.length, spineWithImage, fixedLayout };
+}
 
 function safeEntryPath(path = '') {
   const raw = String(path || '').replace(/\\/g, '/');
@@ -243,6 +318,62 @@ async function expandInto(file, depth, prefix, budget, loaders, out) {
     return;
   }
 
+  // EPUB: mangá fixed-layout (ou spine só de páginas-imagem) vira
+  // capítulo CBZ na ordem do spine; EPUB de texto segue inteiro como
+  // livro (capa não transforma romance em mangá).
+  const mimetype = entries.find(e => e.path === 'mimetype');
+  const isEpub = /\.epub$/i.test(file.name) ||
+    (mimetype?.blob && (await mimetype.blob.text()).trim() === 'application/epub+zip');
+  if (isEpub) {
+    const texts = new Map();
+    for (const entry of entries)
+      if (entry.blob && /\.(xml|opf|xhtml|html)$/i.test(entry.path) &&
+          entry.blob.size <= 2 * 1024 * 1024)
+        texts.set(entry.path, await entry.blob.text());
+    const order = epubImageOrder({
+      containerXml: texts.get('META-INF/container.xml') || '', files: texts });
+    const byPath = new Map(entries.map(e => [e.path, e]));
+    const pages = order.images.map(p => byPath.get(p)).filter(e => e?.blob);
+    const mangaEpub = pages.length > 0 &&
+      (order.fixedLayout || (order.spineItems > 0 &&
+        order.spineWithImage === order.spineItems));
+    if (!mangaEpub) {
+      // Sem rota de livro EPUB ainda: recusar nomeado, nunca traduzir
+      // só a capa fingindo que é o livro. Aninhado fica fora nomeado
+      // sem derrubar o pacote; solto, o erro diz o que entra.
+      if (prefix) {
+        out.ignored.push(`${prefix} (EPUB de texto, ainda não traduzo como livro)`);
+        return;
+      }
+      throw Object.assign(new Error(
+        `“${file.name}” é EPUB de texto: ainda não traduzo EPUB como livro. ` +
+        'EPUB de mangá/imagens entra e vira capítulo; para livro, mande PDF ou texto.'),
+        { code: 'epub-texto' });
+    }
+    const stem = flatName(prefix || file.name).replace(/\.epub$/i, '') || 'capitulo';
+    const chunks = [];
+    let chunk = [], chunkBytes = 0;
+    for (let i = 0; i < pages.length; i++) {
+      const data = new Uint8Array(await pages[i].blob.arrayBuffer());
+      if (chunk.length && chunkBytes + data.length > 95 * 1024 * 1024) {
+        chunks.push(chunk); chunk = []; chunkBytes = 0;
+      }
+      const ext = pages[i].path.match(/\.[^.]+$/)?.[0].toLowerCase() || '.jpg';
+      chunk.push({ name: `p${String(i).padStart(3, '0')}${ext}`, data });
+      chunkBytes += data.length;
+    }
+    if (chunk.length) chunks.push(chunk);
+    chunks.forEach((chunkPages, i) => {
+      const suffix = chunks.length > 1 ? `-parte-${i + 1}` : '';
+      out.files.push(new File([createZip(chunkPages)],
+        uniqueName(`${stem}${suffix}.cbz`, budget),
+        { type: 'application/vnd.comicbook+zip' }));
+    });
+    out.ignored.push(`${prefix || file.name} (EPUB de imagens: ${pages.length} página(s) ` +
+      'na ordem do spine viraram capítulo CBZ)');
+    return;
+  }
+
   const images = [], docs = [], nested = [], others = [];
   let comicInfo = null;
   for (const entry of entries) {
@@ -251,7 +382,9 @@ async function expandInto(file, depth, prefix, budget, loaders, out) {
     if (IMAGE_RE.test(entry.path)) { images.push({ ...entry, full }); continue; }
     const group = DOC_GROUPS.find(([re]) => re.test(entry.path))?.[1];
     if (group) { docs.push({ ...entry, full, group }); continue; }
-    if (isArchiveName(entry.path) ||
+    // EPUB aninhado só entra se for ZIP de verdade; .epub falso vira
+    // item nomeado fora, sem derrubar o pacote inteiro.
+    if ((isArchiveName(entry.path) && !/\.epub$/i.test(entry.path)) ||
         sniffArchiveFormat(await headBytes(entry.blob))) {
       nested.push({ ...entry, full }); continue;
     }

@@ -35,17 +35,17 @@ assert.match(sw, /v\('assets\/boot\.js'\)/, 'boot no precache essencial');
 
 const accept = index.match(/id="livro"[^>]*accept="([^"]+)"/)[1]
   .split(',').map(s => s.trim().replace(/^\./, '')).sort();
-const supported = ['pdf', 'cbz', 'zip', 'cbr', 'rar', 'cb7', '7z', 'cbt', 'tar',
+const supported = ['pdf', 'epub', 'cbz', 'zip', 'cbr', 'rar', 'cb7', '7z', 'cbt', 'tar',
   'tgz', 'tar.gz', 'tar.bz2', 'tar.xz', 'tar.zst', 'png', 'jpg', 'jpeg', 'webp',
   'gif', 'bmp', 'srt', 'vtt', 'ass', 'ssa', 'txt', 'md', 'markdown'].sort();
 assert.deepEqual(accept, supported,
   'seletor oferece exatamente o que detectKind sabe traduzir');
 for (const ext of supported)
   assert.ok(detectKind('arquivo.' + ext), `detectKind reconhece .${ext}`);
-for (const ext of ['epub', 'mobi', 'docx'])
+for (const ext of ['mobi', 'docx']) // epub de mangá entra desde a 370
   assert.equal(detectKind('arquivo.' + ext), null,
     `.${ext} é saída, não entrada prometida`);
-assert.match(index, /Entra PDF\/mangá\/legenda\/texto · Sai PDF\+EPUB\+MOBI/,
+assert.match(index, /Entra PDF\/mangá\/EPUB\/legenda\/texto · Sai PDF\+EPUB\+MOBI/,
   'tela separa entrada de saída sem prometer EPUB/MOBI/DOCX de entrada');
 
 assert.doesNotMatch(gate, /NÃO publicado/, 'gate publicado não se diz não publicado');

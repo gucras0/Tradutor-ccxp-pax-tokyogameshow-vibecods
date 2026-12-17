@@ -2,21 +2,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.369';
-import { createZip } from './zip.js?v=1.1.369';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.369';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.369';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.370';
+import { createZip } from './zip.js?v=1.1.370';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.370';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.370';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.369';
-import { normalizeText } from './memoria.js?v=1.1.369';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.369';
+import { relevantGlossary } from './pares.js?v=1.1.370';
+import { normalizeText } from './memoria.js?v=1.1.370';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.370';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.369';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.369';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.369';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting } from './manga-hibrido.js?v=1.1.369';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting } from './manga-hibrido.js?v=1.1.369';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.369';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.370';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.370';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.370';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.370';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.370';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.370';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -1577,6 +1577,7 @@ export async function innerDocumentsFromZip(file, loaders) {
   // Só capítulo de imagens (o próprio arquivo ou CBZ convertido):
   // não é documento, a rota mangá segue. Com documento dentro, ou
   // vários capítulos, devolve as unidades p/ processar uma por uma.
+  if (found.files.length === 1 && found.files[0] === file) return null;
   if (found.files.length === 1 && /\.(cbz|zip)$/i.test(found.files[0].name) &&
       !found.ignored.length) return null;
   if (!found.files.length) return null;
@@ -1645,11 +1646,67 @@ export async function runZipDocuments(found, { bookName, language, jobKey, runOn
       () => 'Unidades do arquivo que não terminaram:\n' + failures.join('\n'))] : [])] };
 }
 
+// Tira webtoon alta: fatia em faixas de até 4096px com sobreposição
+// e corte em linha de pouca tinta, antes de qualquer canvas da página
+// inteira (teto de textura/memória do celular fraco). Página normal
+// segue intacta, sem decodificar: dimensão vem do cabeçalho.
+async function pushMangaPage(pages, name, blob, signal) {
+  let dims = null;
+  try {
+    dims = imageDimensionsFromHeader(
+      new Uint8Array(await blob.slice(0, 262144).arrayBuffer()));
+  } catch { dims = null; }
+  if (!dims || dims.height <= 4096 || dims.height <= dims.width * 2.2 ||
+      typeof createImageBitmap !== 'function') {
+    pages.push({ name, blob });
+    return;
+  }
+  const bitmap = await createImageBitmap(blob);
+  try {
+    const W = bitmap.width, H = bitmap.height;
+    // tinta por linha amostrada em bandas estreitas (sem canvas alto)
+    const rowInk = new Float32Array(H);
+    const band = document.createElement('canvas');
+    band.width = 48;
+    const bctx = band.getContext('2d', { willReadFrequently: true });
+    for (let y = 0; y < H; y += 1024) {
+      const bh = Math.min(1024, H - y);
+      band.height = bh;
+      bctx.drawImage(bitmap, 0, y, W, bh, 0, 0, 48, bh);
+      const data = bctx.getImageData(0, 0, 48, bh).data;
+      for (let r = 0; r < bh; r++) {
+        let ink = 0;
+        for (let x = 0; x < 48; x++) {
+          const i = (r * 48 + x) * 4;
+          if (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2] < 140) ink++;
+        }
+        rowInk[y + r] = ink / 48;
+      }
+      if (signal?.aborted) throw aborted();
+    }
+    band.width = band.height = 0;
+    const tiles = planWebtoonTiles(W, H, { rowInk });
+    const stem = name.replace(/\.[^.]+$/, '');
+    for (let i = 0; i < tiles.length; i++) {
+      const { y0, y1 } = tiles[i];
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = y1 - y0;
+      canvas.getContext('2d').drawImage(bitmap, 0, y0, W, y1 - y0, 0, 0, W, y1 - y0);
+      const tileBlob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92));
+      canvas.width = canvas.height = 0;
+      if (!tileBlob) throw new Error(`Não consegui fatiar a tira longa “${name}” na faixa ${i + 1}.`);
+      pages.push({ name: `${stem}-t${String(i + 1).padStart(2, '0')}.jpg`,
+        blob: tileBlob, webtoonTile: { index: i, count: tiles.length, source: name, y0, y1 } });
+      if (signal?.aborted) throw aborted();
+    }
+  } finally { bitmap.close?.(); }
+}
+
 async function loadPages(files, signal) {
   const pages = [];
   for (const file of files) {
     if (IMAGE_RE.test(file.name) || file.type?.startsWith('image/')) {
-      pages.push({ name: file.name, blob: file });
+      await pushMangaPage(pages, file.name, file, signal);
     } else if (isArchiveName(file.name)) {
       // ZIP/CBZ, RAR/CBR, 7z/CB7, TAR/CBT e aninhados: expande nas
       // unidades (capítulo vira CBZ) e lê as páginas de cada uma.
@@ -1658,7 +1715,8 @@ async function loadPages(files, signal) {
         const JSZip = await loadJsZip();
         const zip = await JSZip.loadAsync(file);
         const names = Object.keys(zip.files).filter(n => IMAGE_RE.test(n) && !zip.files[n].dir).sort(naturalCompare);
-        for (const name of names) pages.push({ name, blob: await zip.files[name].async('blob') });
+        for (const name of names)
+          await pushMangaPage(pages, name, await zip.files[name].async('blob'), signal);
       } else {
         pages.push(...await loadPages(found.files.filter(f =>
           IMAGE_RE.test(f.name) || isArchiveName(f.name) || /\.pdf$/i.test(f.name)), signal));
@@ -1669,7 +1727,7 @@ async function loadPages(files, signal) {
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
         const base = page.getViewport({ scale: 1 });
-        const viewport = page.getViewport({ scale: Math.min(2, 1600 / base.width) });
+        const viewport = page.getViewport({ scale: Math.min(2, 1600 / base.width, 4096 / base.height) });
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
         await renderPdfPage(page, canvas, viewport, signal);
@@ -2980,7 +3038,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.369');
+      const vlm = await import('./vlm-layout.js?v=1.1.370');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
