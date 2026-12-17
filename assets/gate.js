@@ -30,8 +30,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.355';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.355';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.356';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.356';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -412,6 +412,44 @@ export function exportedPdfReady(project = {}, bytes) {
     project.pdfReal?.bytes === bytes?.length &&
     !!project.pdfReal?.fingerprint &&
     project.pdfReal.fingerprint === pdfArtifactFingerprint(bytes);
+}
+
+// Última porta da tela: o Export Gate prova a entrega semântica;
+// esta prova mínima confere o artefato que realmente voltou para a
+// UI. Lista vazia, contagem divergente, arquivo vazio/sem nome ou
+// PDF sem assinatura física não baixam e não viram "Pronto".
+export function assertDeliveredExportFiles(files = [], expectedCount = 0) {
+  if (!Array.isArray(files) || !files.length)
+    throw new Error('Exportação não produziu nenhum arquivo validado.');
+  const expected = Math.floor(Number(expectedCount) || 0);
+  if (expected > 0 && files.length !== expected)
+    throw new Error(`Exportação incompleta: ${files.length} de ${expected} arquivo(s) retornado(s).`);
+  const bytesOf = data => {
+    if (data instanceof Uint8Array) return data;
+    if (data instanceof ArrayBuffer) return new Uint8Array(data);
+    if (ArrayBuffer.isView(data))
+      return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    if (typeof data === 'string') return new TextEncoder().encode(data);
+    if (Array.isArray(data) && data.every(n => Number.isInteger(n) && n >= 0 && n <= 255))
+      return Uint8Array.from(data);
+    return null;
+  };
+  for (const file of files) {
+    const name = String(file?.name || '').trim();
+    const bytes = bytesOf(file?.data);
+    const size = bytes?.length ??
+      (typeof Blob !== 'undefined' && file?.data instanceof Blob ? file.data.size : 0);
+    if (!name)
+      throw new Error('Artefato de exportação vazio ou sem nome: sem nome.');
+    if (/\.pdf$/i.test(name)) {
+      const head = bytes ? new TextDecoder().decode(bytes.slice(0, 5)) : '';
+      if (head !== '%PDF-')
+        throw new Error(`PDF retornado inválido: ${name}.`);
+    }
+    if (size <= 0)
+      throw new Error(`Artefato de exportação vazio ou sem nome: ${name}.`);
+  }
+  return files;
 }
 
 // LIC-122/144 segunda porta: artefato físico, obrigatória na

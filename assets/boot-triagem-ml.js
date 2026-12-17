@@ -4,11 +4,11 @@
 // explícito e fica só neste aparelho (localStorage), sem rede.
 import { parseDiag, suggestLabel, importTrainingSet,
   registerTriageFeedback, evaluateTriageLoop, suggestWithFeedback,
-  TRIAGE_FEEDBACK_SCHEMA } from './triagem-ml.js?v=1.1.355';
+  TRIAGE_FEEDBACK_SCHEMA } from './triagem-ml.js?v=1.1.356';
 const saida = document.getElementById('saida');
 const estado = document.getElementById('feedback-estado');
 const FEEDBACK_KEY = 'tradutor-triagem-feedback-v1';
-const FEEDBACK_VERSION = '1.1.355';
+const FEEDBACK_VERSION = '1.1.356';
 
 function loadFeedback() {
   try {
