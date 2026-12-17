@@ -1,4 +1,6 @@
 <!-- contribuir-inicio -->
+> **Not Ready Yet. Please try it for us.**
+
 ## Help us — start here
 
 1. Broken or an idea? Click [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues), then **New issue**. Say what happened, your phone/computer, footer version and page. Write in your language.

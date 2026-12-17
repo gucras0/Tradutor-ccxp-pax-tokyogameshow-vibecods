@@ -1,4 +1,8 @@
 <!-- contribuir-inicio -->
+> **Not Ready Yet. Please try it for us.**
+>
+> **Ainda não está pronto. Por favor, testem para a gente.**
+
 ## Ajude a gente — comece aqui
 
 1. Quebrou ou teve ideia? Clique em [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues), depois **New issue**. Escreva o que aconteceu, seu celular/computador, a versão no rodapé e a página. Pode escrever na sua língua.
