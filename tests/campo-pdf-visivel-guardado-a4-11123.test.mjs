@@ -81,9 +81,11 @@ const makeProject = () => {
         text: 'Introdução heróis corajosos. ' + 'Olá mundo novo. '.repeat(80) }] }] });
   const r = await renderPdfDocument(doc, pdfLib,
     { language: 'português brasileiro' });
-  assert.ok(r.offBoxChars > 100, 'fora da caixa contado: ' + r.offBoxChars);
-  assert.ok(r.renderedChars < r.offBoxChars,
-    'visível não infla com texto cortado: ' + r.renderedChars);
+  // 17/12/2026: geometria fora da folha reflui p/ dentro (P0 capa/
+  // overlay) — nada cortado, visível de verdade, offBox honesto 0.
+  assert.equal(r.offBoxChars, 0, 'nada fora da caixa: ' + r.offBoxChars);
+  assert.ok(r.renderedChars > 100,
+    'texto refluiu visível dentro da folha: ' + r.renderedChars);
   assert.deepEqual(r.cropBox, [0, 0, 612, 792], 'CropBox declarado');
 }
 

@@ -40,6 +40,6 @@ assert.equal(folioForPage({ originalItems: [], background: { bytes: new Uint8Arr
 assert.equal(folioForPage({ originalItems: [], originalFolio: true, background: { bytes: new Uint8Array([1]) } }, {}, 2, 22),
   'Página 3 de 22', 'fólio original preservado');
 const layout = readFileSync(new URL('../assets/layout.js', import.meta.url), 'utf8');
-assert.ok(layout.includes('physicalIndex, plan.length)'), 'render passa índice físico e total do plano ao fólio');
+assert.ok(layout.includes('folioPlan(page, { ...options, imposition: print.imposition },\n          physicalIndex, plan.length,'), 'render passa índice físico e total do plano ao fólio');
 assert.ok(layout.includes('justifyExtra <= line.size * 0.45'), 'justificação sem buraco');
 console.log('diagrama-campo-2d20-11132 ok');

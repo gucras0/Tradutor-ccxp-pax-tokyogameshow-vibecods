@@ -293,7 +293,9 @@ $('mais-chave').click(); await settle(60);
 assert.equal($('chaves-lista').children.length, 1);
 document.querySelectorAll('button').find(b => b.textContent === 'tirar')?.click(); await settle(60);
 assert.equal($('chaves-lista').children.length, 0);
-// copiar log
+// copiar log (monta async via import do terminal: espera existir)
+for (let i = 0; i < 40 && !$('copiar-log'); i++) await settle(50);
+assert.ok($('copiar-log'), 'copiar-log montou');
 $('copiar-log').click(); await settle(80);
 assert.ok(calls.clipboard.length >= 1, 'copiar-log não copiou');
 // ticket direto pronto no rodapé
@@ -323,7 +325,7 @@ assert.ok(saidas.some(t => /\.pdf/.test(t)) && saidas.some(t => /\.epub/.test(t)
   saidas.some(t => /\.mobi/.test(t)), 'saídas PDF/EPUB/MOBI ausentes: ' + saidas.join(', '));
 assert.match($('baixar').textContent, /ZIP/);
 // LIC-289 defeito 2: etapa final não fica presa em Corrigindo
-assert.match($('etapa').textContent, /Pronto|Terminei/, 'etapa presa: ' + $('etapa').textContent);
+assert.match($('etapa').textContent, /Pronto|Terminei|Parcial pronto/, 'etapa presa: ' + $('etapa').textContent); // 17/12: parcial dito, nunca Pronto falso
 // clicar formato: baixa ou gate nomeia o motivo (handler vivo, sem silêncio)
 for (const btn of [...$('saidas').querySelectorAll('button')]) {
   const antes = calls.downloads.length; btn.click(); await settle(500);

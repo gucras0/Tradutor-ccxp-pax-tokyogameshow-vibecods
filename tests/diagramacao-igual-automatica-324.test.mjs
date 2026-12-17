@@ -26,7 +26,9 @@ const page = (box) => ({ width: 595, height: 842, columns: 2,
   ] });
 const exactDoc = { pages: [page({ x: 40, y: 300, width: 235, height: 90 })] };
 const badDoc = { pages: [page({ x: 40, y: 130, width: 515, height: 42 })] };
-const exact = exactLayoutDocumentScore(exactDoc, measureOpts);
+const exact = exactLayoutDocumentScore(exactDoc, measureOpts, exactDoc.pages);
+// Sem expectedPages: NÃO MEDIDO, nunca exact comparando consigo.
+assert.equal(exactLayoutDocumentScore(exactDoc, measureOpts).measured, false);
 const bad = exactLayoutDocumentScore(badDoc, measureOpts,
   exactDoc.pages);
 assert.equal(exact.exact, true, JSON.stringify(exact));
