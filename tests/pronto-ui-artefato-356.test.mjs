@@ -82,8 +82,10 @@ assert.ok(reexport.indexOf('download(f.name,f.data,f.mime)') <
 const resumed = app.slice(app.indexOf('Exportando o livro já traduzido'));
 assert.ok(resumed.indexOf('assertDeliveredExportFiles') <
   resumed.indexOf('download(f.name,f.data,f.mime)'));
+assert.ok(resumed.indexOf('deliveredExportReady(state.project, files, wanted)') <
+  resumed.indexOf('download(f.name,f.data,f.mime)'));
 assert.ok(resumed.indexOf('download(f.name,f.data,f.mime)') <
-  resumed.indexOf('Pronto: baixei'));
+  resumed.indexOf("ready?'Pronto':'Exportado para conferir'"));
 
 const main = app.slice(app.indexOf('const result=await makeBook(project'));
 assert.ok(main.indexOf('assertDeliveredExportFiles(result.exports') >= 0);
@@ -91,7 +93,9 @@ assert.ok(main.indexOf('assertDeliveredExportFiles(result.exports') <
   main.indexOf('download(file.name,file.data,file.mime)'));
 assert.ok(main.indexOf('assertDeliveredExportFiles(result.exports') <
   main.indexOf('queueStore.markDone'));
+assert.ok(main.indexOf('deliveredExportReady(project, deliveredExports, wantedFormats)') <
+  main.indexOf('download(file.name,file.data,file.mime)'));
 assert.ok(main.indexOf('download(file.name,file.data,file.mime)') <
-  main.indexOf('Livro pronto: baixei'));
+  main.indexOf("deliveredReady?'Livro pronto':'Livro exportado para conferir'"));
 
 console.log('pronto-ui-artefato-356 OK');

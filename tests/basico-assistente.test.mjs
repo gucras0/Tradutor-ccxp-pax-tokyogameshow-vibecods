@@ -41,7 +41,8 @@ const basico = await import('../assets/basico.js');
 assert.match(basico.nextStep({}), /coloca o livro/);
 assert.match(basico.nextStep({ hasBook: true }), /cola sua chave/);
 assert.match(basico.nextStep({ hasBook: true, hasKey: true }), /aperta Traduzir/);
-assert.match(basico.nextStep({ done: true }), /Pronto/);
+assert.doesNotMatch(basico.nextStep({ done: true }), /Pronto/); // done sozinho não prova entrega
+assert.match(basico.nextStep({ done: true, ready: true }), /Pronto/);
 assert.match(basico.validateBasic({}), /Adicionar o arquivo/);
 assert.equal(basico.detectKind('a.pdf'),'livro');assert.equal(basico.detectKind('a.cbz'),'manga');assert.equal(basico.detectKind('a.srt'),'legenda');assert.equal(basico.detectKind('a.md'),'texto');assert.equal(basico.detectKind('a.exe'),null);
 assert.match(basico.validateBasic({bookName:'a.exe',key:'AIza'+'x'.repeat(30)}),/não traduzo em 1 clique/);

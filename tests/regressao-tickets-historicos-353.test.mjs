@@ -60,9 +60,15 @@ function project(extra = {}) {
 {
   const app = await readFile(new URL('../assets/app.js', import.meta.url), 'utf8');
   assert.match(app, /exportBookFormats\(state\.project,[\s\S]*enforceExportGate:true/);
+  const rota = app.slice(app.indexOf('Exportando o livro já traduzido'));
   assert.ok(
-    app.indexOf('download(f.name,f.data,f.mime)') <
-      app.indexOf('Pronto: baixei'),
+    rota.indexOf('deliveredExportReady') <
+      rota.indexOf('download(f.name,f.data,f.mime)'),
+    'decisão final do Pronto antes do download'
+  );
+  assert.ok(
+    rota.indexOf('download(f.name,f.data,f.mime)') <
+      rota.indexOf("'Pronto'"),
     'Pronto não pode ser anunciado antes do download'
   );
 }

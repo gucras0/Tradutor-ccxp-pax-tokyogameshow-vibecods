@@ -23,6 +23,6 @@ assert.deepEqual(reports, [{ kind: 'diagramado-sempre', accepted: false }]);
 
 const src = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.ok(src.includes('diagramado-sempre'), 'regra nova no log/código');
-assert.ok(src.includes('name: stampedPdfName(name)'), 'baixar PDF usa nome carimbado');
+assert.ok(src.includes('const fileName = stampedPdfName(name)'), 'baixar PDF usa nome carimbado');
 assert.ok(src.includes('abre o arquivo novo'), 'etapa final nomeia arquivo novo');
 console.log('ticket29: nome carimbado + relatório overlay no log ok');

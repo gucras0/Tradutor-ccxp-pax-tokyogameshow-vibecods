@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { reconstructBoxes, diagramacaoOriginalCheck } from '../assets/layout.js';
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(basico, /pronto — abre o arquivo novo/, 'lazyEbook atualiza etapa');
+assert.match(basico, /gerado — abre o arquivo novo/, 'lazyEbook atualiza etapa');
 assert.doesNotMatch(basico, /prev\.h===h/, 'wireDirect sem hash com relógio');
 assert.match(basico, /stageKey/, 'wireDirect chave estável etapa+erro');
 // caixa cresce mas para antes da foto abaixo

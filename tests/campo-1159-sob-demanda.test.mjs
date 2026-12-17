@@ -31,7 +31,7 @@ assert.equal(events.at(-1), 'revoke:blob:fake', 'URL revogada depois');
 const order = [];
 const files = await materializeSequentially(
   ['pdf', 'epub', 'mobi'].map(f => ({ name: 'x.' + f, format: f,
-    make: async () => { order.push('make:' + f); return new Uint8Array([f.length]); } })),
+    make: async () => { order.push('make:' + f); return f === 'pdf' ? new TextEncoder().encode('%PDF-1.7 x') : new Uint8Array([f.length]); } })),
   { yieldFn: async () => order.push('yield'),
     onFormat: o => order.push('on:' + o.format) });
 assert.deepEqual(files.map(f => f.name), ['x.pdf', 'x.epub', 'x.mobi']);

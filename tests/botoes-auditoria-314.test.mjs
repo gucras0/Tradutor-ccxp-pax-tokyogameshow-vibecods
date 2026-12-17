@@ -325,7 +325,7 @@ assert.ok(saidas.some(t => /\.pdf/.test(t)) && saidas.some(t => /\.epub/.test(t)
   saidas.some(t => /\.mobi/.test(t)), 'saídas PDF/EPUB/MOBI ausentes: ' + saidas.join(', '));
 assert.match($('baixar').textContent, /ZIP/);
 // LIC-289 defeito 2: etapa final não fica presa em Corrigindo
-assert.match($('etapa').textContent, /Pronto|Terminei|Parcial pronto/, 'etapa presa: ' + $('etapa').textContent); // 17/12: parcial dito, nunca Pronto falso
+assert.match($('etapa').textContent, /Pronto|Terminei|Parcial pronto|Tradução conferida/, 'etapa presa: ' + $('etapa').textContent); // 17/12: conferida/parcial dito, nunca Pronto falso
 // clicar formato: baixa ou gate nomeia o motivo (handler vivo, sem silêncio)
 for (const btn of [...$('saidas').querySelectorAll('button')]) {
   const antes = calls.downloads.length; btn.click(); await settle(500);
