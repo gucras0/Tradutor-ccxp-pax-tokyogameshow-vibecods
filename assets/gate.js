@@ -30,8 +30,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.356';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.356';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.357';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.357';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -406,12 +406,29 @@ export function pixelCheckDefects(pixelCheck = {}) {
   return out;
 }
 export function exportedPdfReady(project = {}, bytes) {
-  return project.pdfGate?.allowed === true && !project.pdfGate?.diagnostic &&
-    !pixelCheckDefects(project.pdfReal?.pixelCheck).length &&
-    project.pdfReal?.complete === true && project.pdfReal?.reopened === true &&
-    project.pdfReal?.bytes === bytes?.length &&
-    !!project.pdfReal?.fingerprint &&
-    project.pdfReal.fingerprint === pdfArtifactFingerprint(bytes);
+  // Última porta antes de dizer "Pronto!": carimbo pdfGate antigo
+  // não manda. O estado pode ter mudado depois do primeiro gate
+  // (verifyFix, suspeita, pendência, preflight, tradução), então
+  // revalida AGORA os dois portões, local, sem rede nem IA.
+  // Exceção nunca vira Pronto.
+  try {
+    if (!(bytes instanceof Uint8Array) || !bytes.length) return false;
+    if (project.pdfGate?.allowed !== true || project.pdfGate?.diagnostic)
+      return false;
+    // Exportar com aviso é uma coisa; dizer Pronto é outra:
+    // verifyFix reprovado (mesmo aviso não-crítico, LIC-117) ou
+    // gateComplete falso nunca vira Pronto na última porta.
+    if (project.verifyFix === false || project.verifyFix?.ok === false ||
+        project.verifyFixOk === false || project.verifyFixOk === 0 ||
+        project.gateComplete === false ||
+        project.gateComplete?.complete === false) return false;
+    const semantic = assertProjectExportAllowed(project,
+      { enforceExportGate: true });
+    if (semantic?.allowed !== true) return false;
+    const physical = assertExportedPdfGate(project, bytes,
+      { enforceExportGate: true });
+    return physical?.allowed === true && !physical?.diagnostic;
+  } catch { return false; }
 }
 
 // Última porta da tela: o Export Gate prova a entrega semântica;
@@ -506,4 +523,50 @@ export function assertExportedPdfGate(project = {}, bytes, options = {}) {
       : '; olho de pixel NÃO MEDIDO'),
     pixelMeasured, pixelSampled,
     pixelStatus: px?.status || 'ausente' };
+}
+
+// Autoridade única do "Pronto": done, fila terminada, 100% ou
+// ausência de failure não provam entrega. A palavra só sai com
+// completude provada E artefato já gerado e conferido agora.
+export function deliveredExportReady(project = {}, files = [], formats = []) {
+  try {
+    if (project?.completion && project.completion.complete !== true)
+      return false;
+    assertDeliveredExportFiles(files,
+      formats?.length ? formats.length : files.length);
+    if (assertProjectExportAllowed(project,
+      { enforceExportGate: true })?.allowed !== true) return false;
+    const pdfs = files.filter(f => /\.pdf$/i.test(f?.name || ''));
+    if ((formats || []).includes('pdf') && !pdfs.length) return false;
+    return pdfs.every(f => exportedPdfReady(project, f.data));
+  } catch { return false; }
+}
+
+export function finalReadyDecision({ outs = [], failures = [] } = {}) {
+  const reasons = [];
+  if (failures?.length) reasons.push('falha na fila');
+  if (!outs?.length) reasons.push('nenhuma saída');
+  const units = [];
+  const collect = out => {
+    if (!out) return;
+    units.push(out);
+    for (const extra of out.extras || [])
+      if (extra?.project || extra?.mangaAudit || extra?.failed ||
+          extra?.failures?.length) collect(extra);
+  };
+  for (const out of outs || []) collect(out);
+  for (const out of units) {
+    if (out.failures?.length) reasons.push('unidade do arquivo falhou');
+    if (out.failed) reasons.push('lote sem tradução');
+    if (out.mangaAudit && out.mangaAudit.complete !== true)
+      reasons.push('mangá incompleto');
+    if (!out.data) { reasons.push('artefato ainda não gerado'); continue; }
+    try { assertDeliveredExportFiles([out], 1); }
+    catch { reasons.push('artefato inválido'); continue; }
+    if (out.project && !deliveredExportReady(out.project, [out], []))
+      reasons.push('projeto/PDF não conferido na última porta');
+  }
+  const unique = [...new Set(reasons)];
+  return { ready: unique.length === 0, partial: unique.length > 0,
+    reasons: unique };
 }
