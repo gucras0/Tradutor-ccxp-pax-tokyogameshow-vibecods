@@ -13,7 +13,8 @@ assert.ok(sw.includes('(versioned ? null : await caches.match(e.request, { ignor
 assert.ok(sw.includes('catch { return cached || Response.error(); }'), 'fallback é match exato guardado');
 // rede continua mandando no versionado (ticket #31: nada de servir
 // velho na corrida quando a rede responde)
-assert.ok(sw.includes("fetch(e.request, versioned ? { cache: 'no-store' } : undefined)"), 'versionado no-store');
+assert.ok(sw.includes("const fresh = versioned || e.request.mode === 'navigate'"), 'navegação também é fresca (rodapé 338 na 339)');
+assert.ok(sw.includes("fetch(e.request, fresh ? { cache: 'no-store' } : undefined)"), 'fresco no-store');
 assert.ok(sw.includes('try { return await network; } catch { return cached'), 'rede primeiro, cache só na falha');
 // 2) activate guarda a versão anterior, apaga só as mais antigas
 assert.ok(sw.includes(".at(-1)"), 'guarda cache anterior');

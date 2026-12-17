@@ -16,8 +16,8 @@ import { sanitizeLogEntry, logEvent } from '../assets/terminal.js';
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
 
 // Aparelho fraco: 1350px nativos não viram 1600px (+40% de pixels).
-assert.equal(mangaOcrTargetWidth('Mozilla/5.0 (Linux; Android 14)', 4), 1440);
-assert.equal(mangaOcrTargetWidth('Mozilla/5.0 (X11; Linux x86_64)', 4), 1440);
+assert.equal(mangaOcrTargetWidth('Mozilla/5.0 (Linux; Android 14)', 4), 1280);
+assert.equal(mangaOcrTargetWidth('Mozilla/5.0 (X11; Linux x86_64)', 4), 1280);
 assert.ok(mangaOcrTargetWidth('Mozilla/5.0 (X11; Linux x86_64)', 8) <= 2200);
 
 // Perfil medido da página 3: tinta contínua em 0–640, 655–1375 e

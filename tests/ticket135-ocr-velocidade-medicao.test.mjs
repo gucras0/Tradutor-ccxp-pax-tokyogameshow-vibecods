@@ -14,13 +14,13 @@ import { buildTicket, ticketIssueUrl } from '../assets/basico.js';
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 
-// Largura adaptativa: página rápida mantém 1440; página lenta reduz de
-// verdade nas próximas (1280, depois 1152), sem subir de novo no meio
-// do capítulo por uma página em branco.
-assert.equal(mangaOcrAdaptiveWidth(1440, 0), 1440);
-assert.equal(mangaOcrAdaptiveWidth(1440, 9000), 1440);
-assert.equal(mangaOcrAdaptiveWidth(1440, 15000), 1280);
-assert.equal(mangaOcrAdaptiveWidth(1280, 30000), 1152);
+// Largura adaptativa (ticket #136 baixou a base fraca para 1280):
+// página rápida mantém; página lenta reduz de verdade nas próximas
+// (1152, depois 1024), sem subir de novo por página em branco.
+assert.equal(mangaOcrAdaptiveWidth(1280, 0), 1280);
+assert.equal(mangaOcrAdaptiveWidth(1280, 9000), 1280);
+assert.equal(mangaOcrAdaptiveWidth(1280, 15000), 1152);
+assert.equal(mangaOcrAdaptiveWidth(1280, 30000), 1024);
 assert.equal(mangaOcrAdaptiveWidth(1152, 1000), 1152, 'não oscila de volta');
 assert.equal(mangaOcrAdaptiveWidth(2200, 30000), 2200, 'desktop forte não é punido');
 

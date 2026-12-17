@@ -11,7 +11,7 @@ import { exportPdfBook, exportBookFormats, layoutOnlyBook } from '../assets/api.
 const sw = fs.readFileSync('sw.js', 'utf8');
 assert.ok(sw.includes("versioned ? null"), 'SW: ?v= nunca casa cache via ignoreSearch');
 assert.ok(sw.includes("cache: 'no-store'"), 'SW: pedido versionado fura HTTP cache');
-assert.ok(sw.includes('if (versioned)'), 'SW: módulo versionado sem corrida de 3,5s');
+assert.ok(sw.includes("const fresh = versioned || e.request.mode === 'navigate'") && sw.includes('if (fresh)'), 'SW: módulo versionado e navegação sem corrida de 3,5s');
 const basico = fs.readFileSync('assets/basico.js', 'utf8');
 assert.ok(basico.includes('caches.delete(k)') && basico.includes('r.unregister()'),
   'mismatch de versão limpa cache e desregistra SW velho');
