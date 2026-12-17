@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.339';
-import { createZip } from './zip.js?v=1.1.339';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.339';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.339';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.340';
+import { createZip } from './zip.js?v=1.1.340';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.340';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.340';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.339';
-import { normalizeText } from './memoria.js?v=1.1.339';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.339';
+import { relevantGlossary } from './pares.js?v=1.1.340';
+import { normalizeText } from './memoria.js?v=1.1.340';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.340';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.339';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.339';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.339';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.340';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.340';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.340';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -347,13 +347,20 @@ export const OCR_PAGE_SOFT_BUDGET_MS = 75000;
 export const OCR_SECOND_PASS_BUDGET_MS = 20000;
 export function planWeakBubbleRetries({ weakCount = 0, elapsedMs = 0,
   pageBudgetMs = OCR_PAGE_SOFT_BUDGET_MS,
-  secondPassBudgetMs = OCR_SECOND_PASS_BUDGET_MS } = {}) {
+  secondPassBudgetMs = OCR_SECOND_PASS_BUDGET_MS,
+  chapterPages = 0, weakDevice = false } = {}) {
   const weak = Math.max(0, Math.floor(Number(weakCount) || 0));
   const elapsed = Math.max(0, Number(elapsedMs) || 0);
-  const budgetMs = Math.max(0, Math.min(secondPassBudgetMs, pageBudgetMs - elapsed));
+  // Ticket #136: capítulo grande em aparelho fraco precisa terminar
+  // numa sentada. A segunda passada vira curta por página (2 balões,
+  // 8s); o resto fica marcado para conferir, sem prender o capítulo.
+  const chapter = weakDevice && Number(chapterPages) >= 12;
+  const capMs = chapter ? Math.min(secondPassBudgetMs, 8000) : secondPassBudgetMs;
+  const budgetMs = Math.max(0, Math.min(capMs, pageBudgetMs - elapsed));
   const maxByElapsed = elapsed >= 40000 ? 0
     : elapsed >= 25000 ? 1
     : elapsed >= 15000 ? 3
+    : chapter ? 2
     : MAX_WEAK_BUBBLE_RETRIES;
   const count = Math.min(weak, maxByElapsed, Math.floor(budgetMs / 4000));
   return { count, budgetMs, skipped: weak - count };
@@ -1108,7 +1115,11 @@ export function makeOcrSlotRecognizer({ workers, makeWorker, signal = null,
       }
     }
     try {
-      return (await withOcrTimeout(workers[slot].recognize(canvas),
+      // Ticket #136: só blocos (linhas) e texto. O padrão do
+      // Tesseract.js também gera hOCR+TSV que ninguém lê aqui;
+      // medido no CBZ padrão, isso custava ~26% do reconhecer.
+      return (await withOcrTimeout(workers[slot].recognize(canvas, {},
+        { blocks: true, text: true, hocr: false, tsv: false }),
         timeoutOverrideMs || timeoutMs, signal, 'Reconhecer a página escaneada')).data;
     } catch (error) {
       if (error?.code === 'ocr-timeout') {
@@ -1124,25 +1135,27 @@ export function makeOcrSlotRecognizer({ workers, makeWorker, signal = null,
     }
   };
 }
-// Ticket #131 + campo CBZ página 3: mangá usa a mesma proteção do OCR
-// de PDF. Celular fraco não amplia 1350px nativos para 1600px (+40% de
-// pixels para o Tesseract varrer); 1440px mantém leve ampliação sem o
-// custo inteiro. Progresso emite sinal de vida; timeout encerra o
+// Ticket #131/#136: mangá usa a mesma proteção do OCR de PDF.
+// Celular fraco começa já em 1280px (a página nativa do CBZ padrão
+// tem 1350px; ampliar para 1440px custava tempo sem ganho medido de
+// caracteres/kana). Progresso emite sinal de vida; timeout encerra o
 // worker travado e recria outro para a próxima página.
 export function mangaOcrTargetWidth(ua = globalThis.navigator?.userAgent || '',
   deviceMem = globalThis.navigator?.deviceMemory || 4) {
-  return (/android/i.test(String(ua)) || Number(deviceMem || 4) <= 4) ? 1440 : 2200;
+  return (/android/i.test(String(ua)) || Number(deviceMem || 4) <= 4) ? 1280 : 2200;
 }
-// Ticket #135: página densa levou 10-30s no aparelho fraco mesmo a
-// 1440px. Depois de página lenta, as próximas leem menores de verdade
-// (1280, depois 1152) e não oscilam de volta por página em branco.
-// Desktop forte (base >1440) mantém a largura dele.
-export function mangaOcrAdaptiveWidth(currentWidth = 1440, lastPageMs = 0) {
-  const current = Number(currentWidth) || 1440;
-  if (current > 1440) return current;
+export const mangaOcrWeakDevice = (ua = globalThis.navigator?.userAgent || '',
+  deviceMem = globalThis.navigator?.deviceMemory || 4) =>
+  /android/i.test(String(ua)) || Number(deviceMem || 4) <= 4;
+// Ticket #135/#136: página lenta reduz as próximas de verdade
+// (1280→1152→1024) e nunca oscila de volta por página em branco.
+// Desktop forte (base >1280) mantém a largura dele.
+export function mangaOcrAdaptiveWidth(currentWidth = 1280, lastPageMs = 0) {
+  const current = Number(currentWidth) || 1280;
+  if (current > 1280) return current;
   const ms = Number(lastPageMs) || 0;
-  if (ms >= 25000) return Math.min(current, 1152);
-  if (ms >= 15000) return Math.min(current, 1280);
+  if (ms >= 20000) return Math.min(current, 1024);
+  if (ms >= 12000) return Math.min(current, 1152);
   return current;
 }
 // Página de painéis empilhados (perfil da página 3 do CBZ padrão:
@@ -1226,7 +1239,11 @@ export const OCR_TERMINATE_TIMEOUT_MS = 5000;
 export function createMangaOcrSession({ createWorker, signal = null,
   timeoutMs = OCR_PAGE_TIMEOUT_MS, retryTimeoutMs = 20000, workerTimeoutMs = 45000,
   terminateTimeoutMs = OCR_TERMINATE_TIMEOUT_MS,
-  parameters = { tessedit_pageseg_mode: '11', preserve_interword_spaces: '1' } } = {}) {
+  parameters = { tessedit_pageseg_mode: '11', preserve_interword_spaces: '1',
+    // Ticket #136, medido no CBZ padrão: não tentar inverter a página
+    // inteira (balão escuro tem variante invertida manual na segunda
+    // passada) e dpi nomeado em vez de estimado varrendo a arte.
+    tessedit_do_invert: '0', user_defined_dpi: '300' } } = {}) {
   const workers = [null];
   const makeWorker = async () => {
     const worker = await makeOcrWorker(createWorker, signal, workerTimeoutMs);
@@ -1545,7 +1562,8 @@ export async function makeManga(files, options = {}) {
         // travar num balão fraco não faz Retomar reler a página inteira.
         await guardarBaloes(bubbles);
         const retryPlan = planWeakBubbleRetries({ weakCount: weak.length,
-          elapsedMs: Date.now() - tPagina });
+          elapsedMs: Date.now() - tPagina, chapterPages: pages.length,
+          weakDevice: mangaOcrWeakDevice() });
         const retries = weak.slice(0, retryPlan.count);
         if (weak.length) progress('ocr', pageNumber, pages.length,
           `segunda passada em ${retries.length} balão(ões) fraco(s) da página ${pageNumber} de ${pages.length}${retryPlan.skipped ? ` (${retryPlan.skipped} ficam para conferir, sem prender o capítulo)` : ''}`);
