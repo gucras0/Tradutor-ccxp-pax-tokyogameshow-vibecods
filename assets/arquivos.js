@@ -14,9 +14,9 @@
 // (../, absoluto, unidade) nunca viram arquivo da fila: ficam nomeados
 // em `ignored`. Senha e volume partido (.part2.rar/.r00) não são
 // suportados nesta rota e o erro diz isso, sem gastar fichinha.
-import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.349';
-import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.349';
-import { createZip } from './zip.js?v=1.1.349';
+import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.350';
+import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.350';
+import { createZip } from './zip.js?v=1.1.350';
 
 export const ARCHIVE_RE = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst)$/i;
 export const isArchiveName = (name = '') => ARCHIVE_RE.test(String(name || ''));
