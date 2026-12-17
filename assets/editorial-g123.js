@@ -93,6 +93,11 @@ export function validateCoverEditorial(ir = {}) {
     if (!String(b.text || '').trim() &&
         !String(b.translation || '').trim())
       errors.push(`${b.id} (${b.role}) bloco sem texto medido`);
+    // Tradução sem fonte medida é texto inventado na capa
+    // (Qwen E5): invariante preserva o original, não cria texto.
+    if (!String(b.text || '').trim() &&
+        String(b.translation || '').trim())
+      errors.push(`${b.id} (${b.role}) tradução sem texto medido`);
   }
   for (let i = 0; i < blocks.length; i++)
     for (let j = i + 1; j < blocks.length; j++) {
@@ -179,7 +184,12 @@ export function validateInteriorPages(pages = [],
     const boxes = Array.isArray(p?.boxes) ? p.boxes : [];
     const conteudoMedido = num(p?.chars) > 0 ||
       boxes.some(b => String(b?.text || '').trim());
-    if (!conteudoMedido && p?.blankConfirmed !== true)
+    // Branco confirmado é registro nomeado {por, quando} (olho
+    // canvas ou pessoa), nunca booleano nu (Qwen E5).
+    const brancoRegistrado = p?.blankConfirmed &&
+      String(p.blankConfirmed.por || '').trim() &&
+      String(p.blankConfirmed.quando || '').trim();
+    if (!conteudoMedido && !brancoRegistrado)
       errors.push('página sem conteúdo medido (vazia não provada)');
     if (ow > 0 && Math.abs(w - ow) > ow * 0.01)
       errors.push(`dimensão diverge do original (${w}×${h} ≠ ${ow}×${oh})`);
@@ -238,7 +248,11 @@ function evidenceReason(value, fingerprint, label) {
   const quando = String(value?.quando || '').trim();
   if (!por || !quando)
     return `${label} sem registro de evidência (por/quando)`;
-  if (fingerprint && String(value?.fingerprint || '') !== fingerprint)
+  // Fingerprint ausente nunca prova: sem amarra ao artefato
+  // entregue, o registro pode ser de outro PDF (Qwen E3).
+  if (!fingerprint)
+    return `${label} sem fingerprint do PDF entregue (prova sem amarra)`;
+  if (String(value?.fingerprint || '') !== fingerprint)
     return `${label} com fingerprint de outro PDF ` +
       `(${value?.fingerprint || 'ausente'} ≠ ${fingerprint})`;
   return '';
@@ -278,6 +292,8 @@ export function buildEditorialManifest({ cover = {}, interior = {},
     g3CodeReasons.push(`páginas do PDF divergem (render ${num(pdf.pages) || 'não medido'} × reaberto ${num(pdf.reopenedPages) || 'não medido'})`);
   if (pdf.ready !== true)
     g3CodeReasons.push('PDF não pronto pela autoridade do Export Gate (G0)');
+  if (!fingerprint)
+    g3CodeReasons.push('PDF sem fingerprint do artefato entregue');
   const outsiderReason = evidenceReason(outsider.approved, fingerprint,
     'sem leitura/aprovação de pessoa de fora (outsider)');
   const g3Reasons = [...g3CodeReasons,
@@ -317,7 +333,7 @@ export function editorialManifestFromProject(project = {},
   // medidas pelo produtor (project.interiorPages), cobrindo todas
   // as páginas físicas. Ausência é NAO_PROVADO nomeado — uma
   // página 1×1 sem caixas já fez livro de 521 páginas sair com
-  // G2 PROVADO (corrigido na v1.1.363).
+  // G2 PROVADO (corrigido na v1.1.364).
   const interiorPages = Array.isArray(project.interiorPages)
     ? project.interiorPages : [];
   return buildEditorialManifest({
@@ -384,4 +400,55 @@ export function coverEditorialIRFromOcr({ width = 0, height = 0,
     blocks: measured });
   return { ir, verdict: validateCoverEditorial(ir),
     plan: planCoverComposition(ir) };
+}
+
+// Produtor puro do miolo (Qwen E1): as medições que a reabertura
+// do Export Gate já faz — tamanho físico de cada página reaberta,
+// caracteres colocados por página, branco medido pelo olho canvas
+// e Unicode conferido — viram project.interiorPages sem medição
+// nova e sem página inventada. Limite nomeado: prova dimensão,
+// cobertura e conteúdo; overflow/texto-sobre-arte (boxes/artRects)
+// ficam para fatia posterior de geometria.
+export function interiorPagesFromMeasurements({ sizes = [],
+  originalSizes = [], pageChars = [], blankPages = [],
+  unicodeOk = false, quando = '' } = {}) {
+  const brancos = new Set((blankPages || []).map(Number));
+  return (sizes || []).map((size, i) => {
+    const original = originalSizes[i] || {};
+    const page = { page: i + 1,
+      width: num(size?.width), height: num(size?.height),
+      originalWidth: num(original.width),
+      originalHeight: num(original.height),
+      chars: num(pageChars[i]), unicodeOk: unicodeOk === true,
+      boxes: [], artRects: [] };
+    if (brancos.has(i + 1) && !(page.chars > 0))
+      page.blankConfirmed = { por: 'olho-canvas',
+        quando: String(quando || 'medido-na-exportacao') };
+    return page;
+  });
+}
+
+// Registrador de evidência nomeada (Qwen E4): a pessoa inspeciona
+// e registra {por, quando} amarrado ao fingerprint do PDF que o
+// gate entregou. Sem fingerprint, recusa nomeando — prova solta
+// não entra. Outsider é registro separado, nunca automático:
+// quem chama decide o tipo; aqui só grava com amarra.
+const EVIDENCE_FIELDS = { 'capa-visual': 'coverVisualEvidence',
+  'capa-pdf': 'coverInPdfEvidence',
+  'miolo-visual': 'interiorVisualEvidence',
+  outsider: 'outsiderEvidence' };
+export function registrarEvidenciaEditorial(project = {}, tipo,
+  { por = '', quando = '' } = {}) {
+  const field = EVIDENCE_FIELDS[tipo];
+  if (!field) throw new Error(`tipo de evidência desconhecido: ${tipo}`);
+  const fingerprint = String(project.pdfReal?.fingerprint || '');
+  if (!fingerprint)
+    throw new Error('sem fingerprint do PDF entregue: exporte e ' +
+      'valide o PDF antes de registrar a inspeção');
+  const quem = String(por || '').trim();
+  if (!quem) throw new Error('evidência sem nome de quem inspecionou');
+  project[field] = { por: quem,
+    quando: String(quando || new Date().toISOString()),
+    fingerprint };
+  return project[field];
 }

@@ -22,9 +22,13 @@ const vazia = validateInteriorPages([{ ...paginaReal, boxes: [] }]);
 assert.equal(vazia.ok, false);
 assert.match(vazia.pages[0].errors.join(' '), /sem conteúdo medido|vazia/);
 
-// Página em branco só passa com confirmação explícita registrada.
+// Página em branco só passa com confirmação explícita registrada
+// {por, quando}; booleano nu não prova (Qwen E5, v1.1.365).
 assert.equal(validateInteriorPages(
-  [{ ...paginaReal, boxes: [], blankConfirmed: true }]).ok, true);
+  [{ ...paginaReal, boxes: [], blankConfirmed: true }]).ok, false);
+assert.equal(validateInteriorPages([{ ...paginaReal, boxes: [],
+  blankConfirmed: { por: 'olho-canvas', quando: '2026-12-17' } }]).ok,
+  true);
 
 // Caixa sem texto e sem caracteres medidos também é vazia.
 assert.equal(validateInteriorPages([{ ...paginaReal,

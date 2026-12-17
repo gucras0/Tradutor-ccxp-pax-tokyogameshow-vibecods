@@ -2,19 +2,19 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.363';
-import { createZip } from './zip.js?v=1.1.363';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.363';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.363';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.365';
+import { createZip } from './zip.js?v=1.1.365';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.365';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.365';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.363';
-import { normalizeText } from './memoria.js?v=1.1.363';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.363';
+import { relevantGlossary } from './pares.js?v=1.1.365';
+import { normalizeText } from './memoria.js?v=1.1.365';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.365';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.363';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.363';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.363';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.363';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.365';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.365';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.365';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.365';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -609,6 +609,166 @@ export function refineMangaBubbleBox(data, W, H, rawBbox) {
     for (let gx = 0; gx < gw; gx++)
       if (distAt(sx0 + gx * step, sy0 + gy * step, bg) <= 110)
         match[gy * gw + gx] = 1;
+  // ZIP71: balão estrelado (fill baixo), oval (cantos da caixa fora
+  // da forma) e balão com borda aberta para a margem (flood vaza)
+  // ficavam sem refinamento e o português pintava sobre a arte.
+  // Retângulo inscrito: expande do centro do letreiro enquanto a
+  // faixa nova é majoritariamente fundo do balão; para na borda/
+  // arte. Só vale se parar por borda em pelo menos 3 lados — painel
+  // branco sem borda expande até o teto e continua recusado.
+  const inscribed = () => {
+    const integral = new Int32Array((gw + 1) * (gh + 1));
+    for (let gy = 0; gy < gh; gy++) {
+      let rowSum = 0;
+      for (let gx = 0; gx < gw; gx++) {
+        rowSum += match[gy * gw + gx];
+        integral[(gy + 1) * (gw + 1) + gx + 1] =
+          integral[gy * (gw + 1) + gx + 1] + rowSum;
+      }
+    }
+    const ratio = (x0, y0, x1, y1) => {
+      x0 = Math.max(0, x0); y0 = Math.max(0, y0);
+      x1 = Math.min(gw, x1); y1 = Math.min(gh, y1);
+      if (x1 <= x0 || y1 <= y0) return 0;
+      const s = integral[y1 * (gw + 1) + x1] - integral[y0 * (gw + 1) + x1] -
+        integral[y1 * (gw + 1) + x0] + integral[y0 * (gw + 1) + x0];
+      return s / ((x1 - x0) * (y1 - y0));
+    };
+    const ccy = Math.floor(((bbox.y0 + bbox.y1) / 2 - sy0) / step);
+    // Começa com a largura do letreiro: retângulo miúdo no centro
+    // nasce dentro da coluna de tinta e nenhuma faixa passa.
+    let x0 = Math.floor((bbox.x0 - sx0) / step);
+    let x1 = Math.ceil((bbox.x1 - sx0) / step);
+    const halfH = Math.max(9, Math.round(bh * 0.18 / step));
+    let y0 = ccy - halfH, y1 = ccy + halfH;
+    if (ratio(x0, y0, x1, y1) < 0.35) return null;
+    const maxW = (bw * 2.6 + 100) / step, maxH = (bh * 1.9 + 100) / step;
+    const boundX0 = Math.floor((bbox.x0 - (bw * 0.9 + 55) - sx0) / step);
+    const boundX1 = Math.ceil((bbox.x1 + (bw * 0.9 + 55) - sx0) / step);
+    const boundY0 = Math.floor((bbox.y0 - (bh * 0.2 + 25) - sy0) / step);
+    const boundY1 = Math.ceil((bbox.y1 + (bh * 0.2 + 25) - sy0) / step);
+    const stopped = new Set();
+    // Crescimento um lado por vez, priorizando a dimensão mais
+    // curta em relação ao letreiro: expandir tudo junto alargava
+    // até os spikes e a altura travava nos cantos de arte (ZIP71).
+    for (let iter = 0; iter < 400; iter++) {
+      const cand = [
+        ['l', () => [x0 - 2, y0, x0, y1]],
+        ['r', () => [x1, y0, x1 + 2, y1]],
+        ['t', () => [x0, y0 - 2, x1, y0]],
+        ['b', () => [x0, y1, x1, y1 + 2]],
+      ];
+      const options = [];
+      for (const [side, make] of cand) {
+        if (stopped.has(side) || stopped.has(side + '!')) continue;
+        const [ax0, ay0, ax1, ay1] = make();
+        const nw = (side === 'l' || side === 'r') ? (x1 - x0) + 2 : x1 - x0;
+        const nh = (side === 't' || side === 'b') ? (y1 - y0) + 2 : y1 - y0;
+        if (nw > maxW || nh > maxH) { stopped.add(side + '!'); continue; }
+        if (ax0 < Math.max(0, boundX0) || ay0 < Math.max(0, boundY0) ||
+            ax1 > Math.min(gw, boundX1) || ay1 > Math.min(gh, boundY1)) {
+          stopped.add(side + '!'); continue;
+        }
+        // Faixa nova pode cruzar a tinta do próprio letreiro (a
+        // coluna vertical trava a expansão para cima/baixo): pixel
+        // escuro alinhado com a caixa do letreiro não é borda.
+        let good = 0, stripTotal = 0;
+        for (let gy = ay0; gy < ay1; gy++) for (let gx = ax0; gx < ax1; gx++) {
+          stripTotal++;
+          const px = sx0 + gx * step, py = sy0 + gy * step;
+          const aligned = (side === 't' || side === 'b')
+            ? px >= bbox.x0 - 8 && px <= bbox.x1 + 8 &&
+              py >= bbox.y0 - 8 && py <= bbox.y1 + 8
+            : py >= bbox.y0 - 8 && py <= bbox.y1 + 8 &&
+              px >= bbox.x0 - 8 && px <= bbox.x1 + 8;
+          if (match[gy * gw + gx] || aligned) good++;
+        }
+        if (!stripTotal || good / stripTotal < 0.62) {
+          stopped.add(side); continue;
+        }
+        const nx0 = Math.min(x0, ax0), ny0 = Math.min(y0, ay0);
+        const nx1 = Math.max(x1, ax1), ny1 = Math.max(y1, ay1);
+        if (ratio(nx0, ny0, nx1, ny1) < 0.55) {
+          stopped.add(side); continue;
+        }
+        const priority = (side === 'l' || side === 'r')
+          ? (x1 - x0) * step / (bw * 2.2 + 80)
+          : (y1 - y0) * step / (bh * 0.95 + 40);
+        options.push({ priority, nx0, ny0, nx1, ny1 });
+      }
+      if (!options.length) break;
+      options.sort((a, b) => a.priority - b.priority);
+      ({ nx0: x0, ny0: y0, nx1: x1, ny1: y1 } = options[0]);
+    }
+    const borderStops = [...stopped].filter(s => s.length === 1).length;
+    // Teto em relação ao letreiro: expansão que vazou para margem/
+    // arte clara vizinha encolhe ao redor do centro do letreiro,
+    // nunca vira caixa de painel (ZIP71, balões de baixo).
+    const capW = Math.floor((bw * 1.9 + 50) / step);
+    const capH = Math.floor((bh * 1.35 + 40) / step);
+    const bcx = Math.floor(((bbox.x0 + bbox.x1) / 2 - sx0) / step);
+    const bcy = Math.floor(((bbox.y0 + bbox.y1) / 2 - sy0) / step);
+    if (x1 - x0 > capW) {
+      x0 = Math.max(x0, Math.min(bcx - Math.floor(capW / 2), x1 - capW));
+      x1 = x0 + capW;
+    }
+    if (y1 - y0 > capH) {
+      y0 = Math.max(y0, Math.min(bcy - Math.floor(capH / 2), y1 - capH));
+      y1 = y0 + capH;
+    }
+    // Apara os cantos de arte: encolhe o lado cuja faixa de borda
+    // tem menos fundo, até o retângulo ser majoritariamente balão.
+    const cornerBad = () => [[x0 + 1, y0 + 1], [x1 - 2, y0 + 1],
+      [x0 + 1, y1 - 2], [x1 - 2, y1 - 2]]
+      .some(([gx, gy]) => !match[gy * gw + gx]);
+    for (let iter = 0; iter < 120 &&
+        (ratio(x0, y0, x1, y1) < 0.85 || cornerBad()); iter++) {
+      const edges = [
+        ['l', ratio(x0, y0, x0 + 2, y1)], ['r', ratio(x1 - 2, y0, x1, y1)],
+        ['t', ratio(x0, y0, x1, y0 + 2)], ['b', ratio(x0, y1 - 2, x1, y1)],
+      ].sort((a, b) => a[1] - b[1]);
+      const side = edges.map(e => e[0]).find(s =>
+        ((s === 'l' || s === 'r') && (x1 - x0) * step > 104) ||
+        ((s === 't' || s === 'b') && (y1 - y0) * step > 100));
+      if (!side) break;
+      if (side === 'l') x0 += 2; else if (side === 'r') x1 -= 2;
+      else if (side === 't') y0 += 2; else y1 -= 2;
+    }
+    const rect = {
+      x0: sx0 + x0 * step, y0: sy0 + y0 * step,
+      x1: sx0 + x1 * step, y1: sy0 + y1 * step,
+    };
+    const w = rect.x1 - rect.x0, h = rect.y1 - rect.y0;
+    const fill = ratio(x0, y0, x1, y1);
+    // Bateu no teto de expansão mas há borda/arte ao redor e o
+    // retângulo não é branco puro: interior real grande (estrela).
+    // Painel branco sem borda tem fill ~1 e anel branco: recusado.
+    const ringArea = (x1 - x0 + 6) * (y1 - y0 + 6) -
+      (x1 - x0) * (y1 - y0);
+    const ring = ringArea > 0
+      ? (ratio(x0 - 3, y0 - 3, x1 + 3, y1 + 3) *
+          (x1 - x0 + 6) * (y1 - y0 + 6) -
+          fill * (x1 - x0) * (y1 - y0)) / ringArea
+      : 1;
+    const bordered = borderStops >= 3 ||
+      (stopped.size >= 3 && ratio(0, 0, gw, gh) < 0.97);
+    if (!bordered || w < Math.max(64, bw * 1.1) ||
+        h < Math.max(48, bh * 0.4) || w * h > W * H * 0.14)
+      return null;
+    return { ...rect, fill };
+  };
+  const inscribedResult = () => {
+    const ins = inscribed();
+    if (!ins) return null;
+    const inset = 4;
+    return {
+      interior: { x0: ins.x0, y0: ins.y0, x1: ins.x1, y1: ins.y1 },
+      safe: { x0: ins.x0 + inset, y0: ins.y0 + inset,
+        x1: ins.x1 - inset, y1: ins.y1 - inset },
+      lettering: { ...bbox },
+      bg, fill: ins.fill, inscribed: true,
+    };
+  };
   const region = new Uint8Array(gw * gh);
   const stack = new Int32Array(gw * gh);
   let top = 0;
@@ -629,7 +789,7 @@ export function refineMangaBubbleBox(data, W, H, rawBbox) {
     const i = stack[--top];
     const gx = i % gw, gy = (i / gw) | 0;
     cells++;
-    if (cells > maxCells) return null;
+    if (cells > maxCells) return inscribedResult();
     if (gx < minGx) minGx = gx;
     if (gy < minGy) minGy = gy;
     if (gx > maxGx) maxGx = gx;
@@ -642,14 +802,14 @@ export function refineMangaBubbleBox(data, W, H, rawBbox) {
     if (gy > 0) seed(gx, gy - 1);
     if (gy < gh - 1) seed(gx, gy + 1);
   }
-  if (touch) return null;
+  if (touch) return inscribedResult();
   const minX = sx0 + minGx * step, minY = sy0 + minGy * step;
   const maxX = sx0 + maxGx * step, maxY = sy0 + maxGy * step;
   const rw = maxX - minX + step, rh = maxY - minY + step;
   const fill = cells * step * step / (rw * rh);
-  if (fill < 0.42) return null;
-  if (rw > bw * 2.8 + 90 || rh > bh * 2.2 + 90) return null;
-  if (rw * rh > bw * bh * 6.5 || rw * rh > W * H * 0.14) return null;
+  if (fill < 0.42) return inscribedResult();
+  if (rw > bw * 2.8 + 90 || rh > bh * 2.2 + 90) return inscribedResult();
+  if (rw * rh > bw * bh * 6.5 || rw * rh > W * H * 0.14) return inscribedResult();
   const cx = (bbox.x0 + bbox.x1) / 2, cy = (bbox.y0 + bbox.y1) / 2;
   if (cx < minX || cx > maxX || cy < minY || cy > maxY) return null;
   // Letreiro real: componentes de tinta perto da caixa original.
@@ -712,10 +872,21 @@ export function refineMangaBubbleBox(data, W, H, rawBbox) {
     ix1 = Math.min(maxX, bbox.x1); iy1 = Math.min(maxY, bbox.y1);
   }
   const insetX = Math.max(6, rw * 0.10), insetY = Math.max(6, rh * 0.08);
+  let safe = { x0: minX + insetX, y0: minY + insetY,
+    x1: maxX + step - insetX, y1: maxY + step - insetY };
+  // Forma oval/estrela (fill baixo): os cantos da caixa segura
+  // retangular ficam fora do balão (ZIP71). Retângulo inscrito
+  // provado por pixels vira a caixa segura quando é útil.
+  if (fill < 0.72) {
+    const ins = inscribed();
+    if (ins && (ins.x1 - ins.x0) * (ins.y1 - ins.y0) >=
+        (safe.x1 - safe.x0) * (safe.y1 - safe.y0) * 0.65)
+      safe = { x0: ins.x0 + 4, y0: ins.y0 + 4,
+        x1: ins.x1 - 4, y1: ins.y1 - 4 };
+  }
   return {
     interior: { x0: minX, y0: minY, x1: maxX + step, y1: maxY + step },
-    safe: { x0: minX + insetX, y0: minY + insetY,
-      x1: maxX + step - insetX, y1: maxY + step - insetY },
+    safe,
     lettering: { x0: ix0, y0: iy0, x1: ix1 + step, y1: iy1 + step },
     bg, fill,
   };
@@ -747,8 +918,11 @@ export function refineMangaPageBubbles(bubbles = [], pixels = null,
   };
   let applied = 0;
   for (const { bubble, refined } of candidates) {
+    // ZIP71: interiores vizinhos sobrepostos (balões ligados) —
+    // a máscara de um apagaria o letreiro do outro. Acima de 0,35
+    // nenhum dos dois refina; pintura antiga + nota honesta.
     if (candidates.some(other => other.bubble !== bubble &&
-        iou(refined.interior, other.refined.interior) > 0.55)) continue;
+        iou(refined.interior, other.refined.interior) > 0.35)) continue;
     bubble.bboxOriginal = { ...bubble.bbox };
     bubble.bbox = { ...refined.safe };
     bubble.lineBoxes = [{ ...refined.lettering }];
@@ -799,15 +973,47 @@ export function buildMangaLetteringMask(data, W, H, rect) {
     if (dist > 130) { ink[y * W + x] = 1; inkCount++; }
   }
   if (!inkCount || inkCount / total > 0.45) return null;
+  // ZIP71: tinta qualquer da caixa entrava na máscara — a borda do
+  // balão oval/estrelado e a arte que cruza a caixa eram apagadas
+  // junto do letreiro, destruindo a forma. Só componente de tinta
+  // que NÃO encosta na borda da caixa é letreiro; componente que
+  // encosta é borda/arte entrando na caixa e fica. Componente
+  // miúdo (<4px) é tom/ruído, também fica.
+  const kept = new Uint8Array(W * H);
+  const rejected = new Uint8Array(W * H);
+  const seen = new Uint8Array(W * H);
+  const stack = [];
+  for (let sy = y0; sy < y1; sy++) for (let sx = x0; sx < x1; sx++) {
+    if (!ink[sy * W + sx] || seen[sy * W + sx]) continue;
+    const comp = [];
+    let touches = false;
+    stack.length = 0;
+    stack.push(sy * W + sx); seen[sy * W + sx] = 1;
+    while (stack.length) {
+      const p = stack.pop();
+      comp.push(p);
+      const px = p % W, py = (p / W) | 0;
+      if (px <= x0 || py <= y0 || px >= x1 - 1 || py >= y1 - 1)
+        touches = true;
+      const nb = [px > x0 ? p - 1 : -1, px < x1 - 1 ? p + 1 : -1,
+        py > y0 ? p - W : -1, py < y1 - 1 ? p + W : -1];
+      for (const q of nb)
+        if (q >= 0 && ink[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
+    }
+    const target = (!touches && comp.length >= 4) ? kept : rejected;
+    for (const p of comp) target[p] = 1;
+  }
   // Dilata 2px: cobre a franja antialiasada do traço sem comer a
-  // arte vizinha.
+  // arte vizinha — e nunca mascara pixel de componente rejeitado
+  // (a borda do balão continua desenhada).
   const mask = new Uint8Array(W * H);
   let count = 0;
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-    if (!ink[y * W + x]) continue;
+    if (!kept[y * W + x]) continue;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
       const px = x + dx, py = y + dy;
       if (px < x0 || py < y0 || px >= x1 || py >= y1) continue;
+      if (rejected[py * W + px]) continue;
       if (!mask[py * W + px]) { mask[py * W + px] = 1; count++; }
     }
   }
@@ -1341,12 +1547,18 @@ export function placeMangaNote(bbox, w, h, pageWidth, pageHeight, placed = [],
       Math.max(rect.y, r.y);
     return sum + (ox > 0 && oy > 0 ? ox * oy : 0);
   }, 0);
+  // ZIP71: a varredura começava no topo da página e o primeiro
+  // lugar livre vencia — nota da placa nasceu colada no topo, longe
+  // do original. Lugar livre mais PERTO do balão vence; sobrepor
+  // continua custando caro (área × 4) antes da distância.
+  const bcx = (bbox.x0 + bbox.x1) / 2, bcy = (bbox.y0 + bbox.y1) / 2;
   for (let y = margin; y + h <= bottom - margin; y += 12) {
     for (const x of xs) {
       const rect = { x, y, width: w, height: h };
       const area = overlapArea(rect);
-      if (!area) return rect;
-      if (!best || area < best.area) best = { rect, area };
+      const dist = Math.hypot(x + w / 2 - bcx, y + h / 2 - bcy);
+      const cost = area * 4 + dist;
+      if (!best || cost < best.cost) best = { rect, area, cost };
     }
   }
   return best?.rect ||
@@ -1583,6 +1795,16 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     const candBg = useMask ? maskBg : boxBg;
     const large = cand.box.width * cand.box.height >
       pageWidth * pageHeight * 0.025;
+    // ZIP71: fala sem interior refinado cuja caixa alargou sobre a
+    // arte (anel variado) pintava por cima do desenho porque a
+    // caixa era "pequena" e a máscara uniforme emprestava a cor.
+    // Anel variado = caixa fora do balão: candidata barrada em
+    // qualquer tamanho; sem candidata limpa, vira nota nomeada.
+    if (!bubble.refinedBox && bubble.type === 'fala' &&
+        (boxBg.spread || 0) > 110) {
+      bubble.paintRejectReason = 'fundo-variado-vira-nota';
+      continue;
+    }
     if ((candBg.spread || 0) > 110 && large) continue;
     // Máscara não pode apagar texto já pintado do vizinho.
     if (plan.maskRects.some(r => placed.some(p => mangaRectsOverlap(r, p))))
@@ -1751,7 +1973,7 @@ function drawMangaSfxFootnotes(ctx, notes, pageWidth, pageHeight, placed = []) {
 }
 
 function drawSfxNote(ctx, bubble, marker, pageWidth, pageHeight, placedNotes = [],
-    reservedBottom = 0) {
+    reservedBottom = 0, avoidRects = []) {
   // Arte intacta: notinha discreta ao lado, dentro da página e sem
   // mudar a altura original. Texto longo quebra medido e encolhe até
   // caber inteiro, sem linha cortada na borda nem sob o rodapé.
@@ -1763,7 +1985,7 @@ function drawSfxNote(ctx, bubble, marker, pageWidth, pageHeight, placedNotes = [
   const { size, lines, width: w, height: h, lineH } = layout;
   ctx.font = `italic 600 ${size}px "Segoe UI",system-ui,sans-serif`;
   const { x, y } = placeMangaNote(bubble.bbox, w, h, pageWidth, pageHeight,
-    placedNotes, reservedBottom);
+    [...placedNotes, ...avoidRects], reservedBottom);
   placedNotes.push({ x, y, width: w, height: h });
   ctx.fillStyle = 'rgba(255,255,255,0.88)'; roundRect(ctx, x, y, w, h, 6); ctx.fill();
   ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -2545,7 +2767,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.363');
+      const vlm = await import('./vlm-layout.js?v=1.1.365');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -3238,8 +3460,10 @@ export async function makeManga(files, options = {}) {
             width: b.bbox.x1 - b.bbox.x0, height: b.bbox.y1 - b.bbox.y0 })));
         if (!painted) {
           bubble.redraw = 'note';
-          bubble.redrawReason = placedPaint.length
-            ? 'caixa-sobreposta-vira-nota' : 'tipografia-nao-coube-ou-fundo-variado';
+          bubble.redrawReason = bubble.paintRejectReason ||
+            (placedPaint.length
+              ? 'caixa-sobreposta-vira-nota'
+              : 'tipografia-nao-coube-ou-fundo-variado');
           sfx.push(bubble); drawnTexts.push({ norm, cx, cy });
         } else { placedPaint.push(painted); drawnTexts.push({ norm, cx, cy }); }
       }
@@ -3248,8 +3472,13 @@ export async function makeManga(files, options = {}) {
     const onomatopoeias = sfx.filter(b => b.type === 'onomatopeia');
     sfx.filter(b => b.type !== 'onomatopeia').forEach(b => {
       b.marker = '';
+      // Nota não cobre o balão vizinho nem o próprio original
+      // (ZIP71: nota longe/cobrindo arte) — bboxes são obstáculo.
       drawSfxNote(ctx, b, '', canvas.width, canvas.height, placedNotes,
-        footerReserve.height);
+        footerReserve.height,
+        bubbles.filter(o => o.bbox).map(o => ({
+          x: o.bbox.x0, y: o.bbox.y0,
+          width: o.bbox.x1 - o.bbox.x0, height: o.bbox.y1 - o.bbox.y0 })));
     });
     drawMangaSfxFootnotes(ctx, onomatopoeias, canvas.width, canvas.height, placedNotes);
     // Altura original preservada: asterisco e rodapé ficam dentro da
@@ -3269,19 +3498,52 @@ export async function makeManga(files, options = {}) {
     // prova, registrada por pessoa.
     if (cover && bubbles.length) {
       try {
+        // Arte preservada é medição, não declaração (Qwen E5):
+        // retrato original do sampler × página desenhada, fora
+        // das caixas dos balões e do rodapé reservado.
+        const original = sampler.pixels?.();
+        let outsideChanged = null;
+        if (original?.data) {
+          const final = ctx.getImageData(0, 0,
+            canvas.width, canvas.height).data;
+          const zones = bubbles.filter(b => b.bbox).map(b => ({
+            x0: b.bbox.x0 - 8, y0: b.bbox.y0 - 8,
+            x1: b.bbox.x1 + 8, y1: b.bbox.y1 + 8 }));
+          if (footerReserve.height) zones.push({ x0: 0,
+            y0: canvas.height - footerReserve.height - 8,
+            x1: canvas.width, y1: canvas.height });
+          outsideChanged = 0;
+          for (let y = 0; y < canvas.height; y += 2)
+            for (let x = 0; x < canvas.width; x += 2) {
+              if (zones.some(z => x >= z.x0 && x <= z.x1 &&
+                  y >= z.y0 && y <= z.y1)) continue;
+              const i = (y * canvas.width + x) * 4;
+              if (Math.abs(final[i] - original.data[i]) > 12 ||
+                  Math.abs(final[i + 1] - original.data[i + 1]) > 12 ||
+                  Math.abs(final[i + 2] - original.data[i + 2]) > 12)
+                outsideChanged++;
+            }
+        }
         const produzido = coverEditorialIRFromOcr({
-          width: canvas.width, height: canvas.height,
-          bubbles, artPreserved: true });
+          width: canvas.width, height: canvas.height, bubbles,
+          artPreserved: outsideChanged === 0 });
+        stats.coverEditorialIR = produzido.ir;
         stats.coverEditorial = { page: index + 1,
           blocks: produzido.ir.blocks.length,
           ok: produzido.verdict.ok,
           errors: produzido.verdict.errors,
+          outsideMaskChanged: outsideChanged,
           status: 'NAO_PROVADO' };
         report.push(`Capa editorial (G1): ${produzido.ir.blocks.length} bloco(s), ` +
           (produzido.verdict.ok
             ? 'contrato ok; prova visual ainda NAO_PROVADO.'
             : `NAO_PROVADO — ${produzido.verdict.errors.join('; ')}`), '');
-      } catch { /* evidência editorial nunca derruba a página */ }
+      } catch (e) {
+        // Evidência editorial nunca derruba a página, mas o erro
+        // tem nome no relatório e na auditoria (Qwen E5).
+        stats.coverEditorialError = String(e?.message || e).slice(0, 160);
+        report.push(`Capa editorial (G1): produtor falhou — ${stats.coverEditorialError}`, '');
+      }
     }
     const data = await canvasBytes(finalCanvas);
     outPages.push({ name: `pagina-${String(index + 1).padStart(3, '0')}.jpg`, data, width: finalCanvas.width, height: finalCanvas.height });
@@ -3319,7 +3581,7 @@ export async function makeManga(files, options = {}) {
   const audit = summarizeMangaAudit({ stats, pageBubbles, ocrFailures });
   if (!audit.complete) report.push('## Auditoria: capítulo incompleto', '',
     ...audit.falhas.map(f => `- ${f}`), '');
-  return { cbzBytes, pdfBytes, reportText: report.join('\n'), pages: outPages.length, direction, kind, stats, audit, coverEditorial: stats.coverEditorial || null };
+  return { cbzBytes, pdfBytes, reportText: report.join('\n'), pages: outPages.length, direction, kind, stats, audit, coverEditorial: stats.coverEditorial || null, coverEditorialIR: stats.coverEditorialIR || null, coverEditorialError: stats.coverEditorialError || null };
 }
 
 // ---- Bulk: fila de capítulos -------------------------------------------
