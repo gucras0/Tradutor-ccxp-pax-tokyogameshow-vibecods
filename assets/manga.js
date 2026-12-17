@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.346';
-import { createZip } from './zip.js?v=1.1.346';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.346';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.346';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.347';
+import { createZip } from './zip.js?v=1.1.347';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.347';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.347';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.346';
-import { normalizeText } from './memoria.js?v=1.1.346';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.346';
+import { relevantGlossary } from './pares.js?v=1.1.347';
+import { normalizeText } from './memoria.js?v=1.1.347';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.347';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.346';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.346';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.346';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.347';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.347';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.347';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -235,8 +235,13 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
   // Balão vertical da visão: caixa apertada no letreiro japonês
   // estrangula o português horizontal. Alarga só a caixa do texto
   // (centrada, teto de 36% da página); a máscara segue no letreiro.
-  if (bubble.vision && translation.length > 14 && height > width * 1.4) {
-    const bw = Math.min(pageWidth * 0.36, Math.max(box.width, width * 2.4));
+  const longestWord = Math.max(...translation.split(/\s+/).map(w => w.length), 0);
+  if (bubble.vision && height > width * 1.25 &&
+      (translation.length > 14 || longestWord >= 7)) {
+    // Largura p/ a maior palavra inteira em fonte legível (~22px),
+    // sem passar de 36% da página; máscara segue no letreiro.
+    const bw = Math.min(pageWidth * 0.36,
+      Math.max(box.width, width * 2.4, longestWord * 17 + 24));
     box = { ...box, width: bw,
       x: Math.max(0, Math.min(pageWidth - bw, box.x + (box.width - bw) / 2)) };
   }
@@ -801,6 +806,37 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
+export const mangaRectsOverlap = (a, b) =>
+  a.x < b.x + b.width && a.x + a.width > b.x &&
+  a.y < b.y + b.height && a.y + a.height > b.y;
+
+// Nota procura lugar livre: direita, esquerda, abaixo, acima do
+// balão; depois varre descendo. Nunca sobre pintura/nota já posta
+// se houver espaço na página (campo 22:28: nota sobre o rosto e
+// duplicando a pintura vizinha).
+export function placeMangaNote(bbox, w, h, pageWidth, pageHeight, placed = []) {
+  const clampX = x => Math.max(2, Math.min(x, Math.max(2, pageWidth - w - 2)));
+  const clampY = y => Math.max(2, Math.min(y, Math.max(2, pageHeight - h - 2)));
+  const candidates = [
+    { x: clampX(bbox.x1 + 6), y: clampY(bbox.y0) },
+    { x: clampX(bbox.x0 - w - 6), y: clampY(bbox.y0) },
+    { x: clampX(bbox.x0), y: clampY(bbox.y1 + 6) },
+    { x: clampX(bbox.x0), y: clampY(bbox.y0 - h - 6) },
+  ];
+  for (const c of candidates) {
+    const rect = { ...c, width: w, height: h };
+    if (!placed.some(r => mangaRectsOverlap(rect, r))) return rect;
+  }
+  for (let y = clampY(bbox.y0); y + h <= pageHeight - 2; y += 24) {
+    for (const x of [clampX(bbox.x1 + 6), clampX(bbox.x0 - w - 6), 2,
+        Math.max(2, pageWidth - w - 2)]) {
+      const rect = { x, y, width: w, height: h };
+      if (!placed.some(r => mangaRectsOverlap(rect, r))) return rect;
+    }
+  }
+  return { x: candidates[0].x, y: clampY(pageHeight - h - 2), width: w, height: h };
+}
+
 function drawBubble(ctx, bubble, font, plan) {
   const box = plan.box;
   const bg = sampleCanvasColor(ctx, box.x, box.y, box.width, box.height);
@@ -809,16 +845,17 @@ function drawBubble(ctx, bubble, font, plan) {
   if ((bg.spread || 0) > 110 &&
       box.width * box.height > ctx.canvas.width * ctx.canvas.height * 0.025)
     return false;
+  const pad = Math.max(6, Math.min(24, box.width * 0.06));
+  const layout = layoutBubble(bubble.translation, box,
+    (text, size) => { ctx.font = `600 ${size}px ${font||COMIC_FONTS.quadrinhos}`; return ctx.measureText(text).width; },
+    { pad });
+  if (!layout.fits) return false;
   ctx.fillStyle = bg.css;
   for (const rect of plan.maskRects) {
     roundRect(ctx, rect.x, rect.y, rect.width, rect.height,
       Math.min(12, rect.width / 4, rect.height / 4));
     ctx.fill();
   }
-  const pad = Math.max(6, Math.min(24, box.width * 0.06));
-  const layout = layoutBubble(bubble.translation, box,
-    (text, size) => { ctx.font = `600 ${size}px ${font||COMIC_FONTS.quadrinhos}`; return ctx.measureText(text).width; },
-    { pad });
   ctx.font = `600 ${layout.size}px ${font||COMIC_FONTS.quadrinhos}`;
   ctx.fillStyle = bg.dark ? '#fff' : '#111'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   layout.lines.forEach((line, i) => ctx.fillText(line, layout.centerX, layout.startY + i * layout.lineH));
@@ -831,29 +868,20 @@ function drawSfxNote(ctx, bubble, marker, pageWidth, pageHeight, placedNotes = [
   // o relatório guarda a tradução inteira.
   const label = `${marker} ${bubble.translation}`;
   let size = Math.max(13, Math.min(26, pageWidth * 0.022));
-  const maxWidth = Math.max(120, pageWidth * 0.42);
+  const maxWidth = Math.max(160, pageWidth * 0.52);
   let lines = [];
-  for (; size >= 11; size -= 1) {
+  for (; size >= 12; size -= 1) {
     ctx.font = `italic 600 ${size}px "Segoe UI",system-ui,sans-serif`;
     lines = wrapLines(label, maxWidth - 12, text => ctx.measureText(text).width);
-    if (lines.length <= 5) break;
+    if (lines.length <= 6) break;
   }
-  lines = lines.slice(0, 5);
+  if (lines.length > 6) lines = [...lines.slice(0, 5),
+    `${lines.slice(5).join(' ')} (inteira no relatório)`];
+  ctx.font = `italic 600 ${size}px "Segoe UI",system-ui,sans-serif`;
   const w = Math.min(maxWidth,
     Math.max(...lines.map(line => ctx.measureText(line).width), 24) + 12);
   const lineH = size * 1.3, h = lineH * lines.length + size * 0.5;
-  let x = bubble.bbox.x1 + 6;
-  if (x + w > pageWidth) x = Math.max(2, bubble.bbox.x0 - w - 6);
-  x = Math.min(x, Math.max(2, pageWidth - w - 2));
-  let y = Math.max(2, Math.min(bubble.bbox.y0, Math.max(2, pageHeight - h - 2)));
-  // Legenda sobreposta (campo 21:32): desce até achar espaço livre.
-  for (let tries = 0; tries < 24; tries++) {
-    const hit = placedNotes.find(r => x < r.x + r.width && x + w > r.x &&
-      y < r.y + r.height && y + h > r.y);
-    if (!hit) break;
-    y = hit.y + hit.height + 4;
-    if (y + h > pageHeight - 2) { y = Math.max(2, pageHeight - h - 2); break; }
-  }
+  const { x, y } = placeMangaNote(bubble.bbox, w, h, pageWidth, pageHeight, placedNotes);
   placedNotes.push({ x, y, width: w, height: h });
   ctx.fillStyle = 'rgba(255,255,255,0.88)'; roundRect(ctx, x, y, w, h, 6); ctx.fill();
   ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -1634,7 +1662,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.346');
+      const vlm = await import('./vlm-layout.js?v=1.1.347');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -2160,20 +2188,39 @@ export async function makeManga(files, options = {}) {
     const ctx = canvas.getContext('2d');
     const sfx = [];
     const cover = isMangaCoverPage(page.name);
+    const placedPaint = [];
+    const drawnTexts = [];
     for (const bubble of bubbles) {
       const plan = planMangaRedraw(bubble, {
         pageWidth: canvas.width, pageHeight: canvas.height, cover, targetLanguage: options.targetLanguage });
       bubble.redraw = plan.action;
       bubble.redrawReason = plan.reason;
-      if (plan.action === 'note') sfx.push(bubble);
-      else if (plan.action === 'paint' &&
-          !drawBubble(ctx, bubble, COMIC_FONTS[options.font] || options.font, plan)) {
-        bubble.redraw = 'note';
-        bubble.redrawReason = 'fundo-variado-arte-intacta';
-        sfx.push(bubble);
+      // Mesma tradução já desenhada perto (visão duplicou o balão):
+      // não pinta nem anota de novo sobre a arte (campo 22:28).
+      const norm = normEcho(bubble.translation);
+      const cx = (bubble.bbox.x0 + bubble.bbox.x1) / 2;
+      const cy = (bubble.bbox.y0 + bubble.bbox.y1) / 2;
+      if (norm && plan.action !== 'preserve' && drawnTexts.some(d =>
+          d.norm === norm && Math.abs(d.cx - cx) < canvas.width * 0.4 &&
+          Math.abs(d.cy - cy) < canvas.height * 0.25)) {
+        bubble.redraw = 'preserve';
+        bubble.redrawReason = 'duplicado-na-pagina';
+        continue;
+      }
+      if (plan.action === 'note') { sfx.push(bubble); drawnTexts.push({ norm, cx, cy }); }
+      else if (plan.action === 'paint') {
+        if (placedPaint.some(r => mangaRectsOverlap(plan.box, r))) {
+          bubble.redraw = 'note';
+          bubble.redrawReason = 'caixa-sobreposta-vira-nota';
+          sfx.push(bubble); drawnTexts.push({ norm, cx, cy });
+        } else if (!drawBubble(ctx, bubble, COMIC_FONTS[options.font] || options.font, plan)) {
+          bubble.redraw = 'note';
+          bubble.redrawReason = 'tipografia-nao-coube-ou-fundo-variado';
+          sfx.push(bubble); drawnTexts.push({ norm, cx, cy });
+        } else { placedPaint.push(plan.box); drawnTexts.push({ norm, cx, cy }); }
       }
     }
-    const placedNotes = []; sfx.forEach((b, i) => { b.marker = sfx.length > 1 ? `*${i + 1}` : '*'; drawSfxNote(ctx, b, b.marker, canvas.width, canvas.height, placedNotes); });
+    const placedNotes = [...placedPaint]; sfx.forEach((b, i) => { b.marker = sfx.length > 1 ? `*${i + 1}` : '*'; drawSfxNote(ctx, b, b.marker, canvas.width, canvas.height, placedNotes); });
     // Altura original preservada: notinha fica dentro da página e a
     // lista completa vai no relatório, sem rodapé somado à imagem.
     let finalCanvas = canvas;
