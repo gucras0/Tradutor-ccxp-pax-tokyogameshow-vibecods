@@ -12,9 +12,10 @@ const project={pdfName:'teste.pdf',targetLanguage:'português brasileiro',scanne
   images:[{name:'fig-corrompida',format:'png',bytes:new Uint8Array([1,2,3,4]),x:350,y:300,width:120,height:120}],
   boxes:[]}]};
 project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
-await exportPdfBook(project,{pdfLib,keepOriginalArt:true});
-assert.ok(project.layoutReport.some(l=>/arte não embutível/.test(l)),'falha de embutimento relatada');
-assert.ok(project.layoutReport.some(l=>/arte 0\/1 recolocadas/.test(l)),'arte que falhou não conta como recolocada: '+project.layoutReport.join(' | '));
+// 17/12/2026 (diagramação igual): arte não embutível não sai
+// conferida — o gate barra nomeando, nada é entregue como pronto.
+await assert.rejects(exportPdfBook(project,{pdfLib,keepOriginalArt:true}),
+  /arte não embutível/, 'arte corrompida barra a exportação nomeando');
 console.log('auditoria-nemotron-parte2-11227 ok');
 import { readFileSync } from 'node:fs';
 const layoutSrc = readFileSync(new URL('../assets/layout.js', import.meta.url), 'utf8');

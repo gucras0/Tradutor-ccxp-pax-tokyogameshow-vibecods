@@ -23,7 +23,7 @@ assert.ok(/urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a
 assert.ok(text.includes('lang="gn"'), 'língua no EPUB');
 
 const layout = readFileSync(new URL('../assets/layout.js', import.meta.url), 'utf8');
-assert.ok(/const ny = oy \+ 36/.test(layout), 'rodapé a 36pt (12,7mm) da borda');
+assert.ok(/height - 36/.test(layout), 'rodapé padrão a 36pt da base sem mobília (folioPlan)');
 assert.ok(/unicodeBold \|\| bold/.test(layout), 'rodapé na fonte Unicode embutida quando houver');
 // Mock do site inteiro, sem rede/fichinha: renderiza o PDF da
 // fixture e confere bytes + rodapé presente.
