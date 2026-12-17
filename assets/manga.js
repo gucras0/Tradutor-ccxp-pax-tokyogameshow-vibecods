@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.344';
-import { createZip } from './zip.js?v=1.1.344';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.344';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.344';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.345';
+import { createZip } from './zip.js?v=1.1.345';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.345';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.345';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.344';
-import { normalizeText } from './memoria.js?v=1.1.344';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.344';
+import { relevantGlossary } from './pares.js?v=1.1.345';
+import { normalizeText } from './memoria.js?v=1.1.345';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.345';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.344';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.344';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.344';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.345';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.345';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.345';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -293,6 +293,17 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
   const accountingOk = detected === translated + untranslated.length + rejectedVision &&
     (stats.bubbles == null || stats.bubbles === all.length) &&
     pagesIn === pageBubbles.length && pagesOut === pagesIn;
+  // Cobertura (auditoria ChatGPT 16/12): o que o OCR encontrou não
+  // prova o que ele deixou de encontrar. Página OCR com zero balões
+  // é "para revisar", nunca "sem texto"; sem texto só é comprovado
+  // pelo noText da visão ou por página branca medida (densidade).
+  const coverage = Array.isArray(stats.pageCoverage) ? stats.pageCoverage : [];
+  const estadosPagina = {};
+  for (const st of coverage) if (st) estadosPagina[st] = (estadosPagina[st] || 0) + 1;
+  const pagesForReview = coverage
+    .map((st, i) => st === 'ocr-nao-encontrou-texto' ? i + 1 : 0).filter(Boolean);
+  const provenNoText = coverage.filter(st =>
+    st === 'sem-texto-comprovado-visao' || st === 'sem-texto-comprovado-branco').length;
   const falhas = [...ocrFailures];
   if (!accountingOk)
     falhas.push(`Auditoria do mangá não fecha a contabilidade: detectados=${detected}, traduzidos=${translated}, sem tradução=${untranslated.length}, rejeitados da visão=${rejectedVision}, páginas entrada=${pagesIn}, páginas saída=${pagesOut}.`);
@@ -300,7 +311,12 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     falhas.push(`Mangá incompleto: ${untranslated.length} balão(ões) sem tradução em ${pagesWithUntranslated.length} página(s) (${pagesWithUntranslated.join(', ')}); arte preservada para conferir/retomar.`);
   if (stats.visionFailures)
     falhas.push(`Visão da IA não leu ${stats.visionFailures} página(s); essas caíram para o OCR local de reserva.`);
-  const complete = accountingOk && !untranslated.length && !ocrFailures.length && !stats.ocrFailures;
+  if (pagesForReview.length)
+    falhas.push(`Cobertura não provada: o OCR não encontrou texto em ${pagesForReview.length} página(s) (${pagesForReview.join(', ')}) — isso não é página sem texto comprovada; conferir/retomar essas páginas.`);
+  if (rejectedVision)
+    falhas.push(`Cobertura não provada: a visão rejeitou ${rejectedVision} balão(ões) candidato(s) (eco/caixa gigante/duplicado/confiança baixa); conferir se algum era fala de verdade.`);
+  const complete = accountingOk && !untranslated.length && !ocrFailures.length &&
+    !stats.ocrFailures && !pagesForReview.length && !rejectedVision;
   return { complete, falhas, metricas: {
     paginas: pagesIn,
     paginasEntrada: pagesIn,
@@ -312,6 +328,9 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     contabilidadeFecha: accountingOk,
     chamadasSaida: (stats.aiCalls || 0) + (stats.visionCalls || 0),
     paginasSemTextoVisao: stats.visionNoTextPages || 0,
+    paginasSemTextoComprovado: provenNoText,
+    paginasParaRevisao: pagesForReview,
+    estadosPagina,
     baloesSemTraducao: untranslated.length,
     paginasComSemTraducao: pagesWithUntranslated.length,
     motivosSemTraducao: reasons,
@@ -1591,7 +1610,8 @@ export async function makeManga(files, options = {}) {
   const stats = { pages: pages.length, bubbles: 0, aiCalls: 0, cached: 0,
     untranslated: 0, ocrFailures: 0, ocrTimeouts: 0, ocrCachedPages: 0,
     visionCalls: 0, visionPages: 0, visionCachedPages: 0,
-    visionFailures: 0, visionRejected: 0, visionDeclined: 0, visionNoTextPages: 0 };
+    visionFailures: 0, visionRejected: 0, visionDeclined: 0, visionNoTextPages: 0,
+    pageCoverage: Array(pages.length).fill(null) };
   const ocrFailures = [];
   const visionNotes = [];
   const pageBubbles = Array(pages.length).fill(null);
@@ -1602,7 +1622,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.344');
+      const vlm = await import('./vlm-layout.js?v=1.1.345');
       const keyEntry = vision.keyEntry || { provider: options.provider,
         apiKey: options.apiKey, model: options.model,
         endpoint: options.endpoint, projectId: options.projectId };
@@ -1635,6 +1655,8 @@ export async function makeManga(files, options = {}) {
                 bbox: { ...b.bbox }, lineBoxes: [{ ...b.bbox }],
                 page: pageNumber, order: i + 1, vision: true, source: 'visao-ia' }));
               pageBubbles[index] = bubbles;
+              stats.pageCoverage[index] = hit.noText
+                ? 'sem-texto-comprovado-visao' : 'visao-guardada';
               stats.bubbles += bubbles.length;
               stats.visionPages++; stats.visionCachedPages++; if (hit.noText) stats.visionNoTextPages++;
               progress('visao', pageNumber, pages.length,
@@ -1670,6 +1692,8 @@ export async function makeManga(files, options = {}) {
             if (!res.bubbles.length && !res.noText)
               throw new Error(res.error || 'visão não achou balão válido');
             pageBubbles[index] = res.bubbles;
+            stats.pageCoverage[index] = res.noText
+              ? 'sem-texto-comprovado-visao' : 'visao';
             stats.bubbles += res.bubbles.length;
             stats.visionPages++;
             if (options.visionCache?.set)
@@ -1689,7 +1713,7 @@ export async function makeManga(files, options = {}) {
           }
         };
         const queue = pages.map((_, i) => i);
-        const lanes = Math.max(1, Math.min(2, Number(vision.concurrency) || 2));
+        const lanes = Math.max(1, Math.min(2, Number(vision.concurrency) || (mangaOcrWeakDevice() ? 1 : 2))); // aparelho fraco: uma página por vez (calor)
         await Promise.all(Array.from({ length: lanes }, async () => {
           while (queue.length) await readVisionPage(queue.shift());
         }));
@@ -1769,7 +1793,7 @@ export async function makeManga(files, options = {}) {
       if (options.signal?.aborted) throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
       const pageNumber = index + 1;
       if (pageBubbles[index] !== null) continue;
-      if (ocrStopped) { pageBubbles[index] = []; continue; }
+      if (ocrStopped) { pageBubbles[index] = []; stats.pageCoverage[index] = 'ocr-falha'; continue; }
       if (options.ocrPageCache?.get) {
         const cachedRaw = await withOcrTimeout(options.ocrPageCache.get(pageNumber),
           15000, options.signal, 'Ler o OCR guardado').catch(e => {
@@ -1782,6 +1806,7 @@ export async function makeManga(files, options = {}) {
           const bubbles = cached.map((b, i) => ({ ...b, bbox: { ...b.bbox },
             page: pageNumber, order: i + 1 }));
           pageBubbles[index] = bubbles;
+          stats.pageCoverage[index] = bubbles.length ? 'ocr-guardado' : 'ocr-nao-encontrou-texto';
           stats.bubbles += bubbles.length;
           stats.ocrCachedPages++;
           pageEvent(pageNumber, 'guardado', { baloes: bubbles.length });
@@ -1917,6 +1942,9 @@ export async function makeManga(files, options = {}) {
         }
         const segundaMs = lap();
         pageBubbles[index] = bubbles;
+        stats.pageCoverage[index] = bubbles.length ? 'ocr'
+          : (pre?.canvas?.ocrDensity != null && pre.canvas.ocrDensity < 0.001
+            ? 'sem-texto-comprovado-branco' : 'ocr-nao-encontrou-texto');
         stats.bubbles += bubbles.length;
         consecutiveTimeouts = 0;
         progress('ocr', pageNumber, pages.length,
@@ -1937,6 +1965,7 @@ export async function makeManga(files, options = {}) {
           { code: e?.code || 'erro', totalMs: Date.now() - tPagina });
         ocrFailures.push(`Página ${pageNumber}: ${reason}`);
         pageBubbles[index] = [];
+        stats.pageCoverage[index] = 'ocr-falha';
         progress('ocr', pageNumber, pages.length,
           `página ${pageNumber} de ${pages.length} não leu (${reason}) — arte preservada e sigo nas próximas`);
         if (consecutiveTimeouts >= 3) {
@@ -2075,7 +2104,9 @@ export async function makeManga(files, options = {}) {
     finalCanvas.width = finalCanvas.height = 0;
     if (canvas !== finalCanvas) canvas.width = canvas.height = 0;
     report.push(`## Página ${index + 1} (${page.name})`, '');
-    if (!bubbles.length) report.push('- Nenhum texto detectado pelo OCR.', '');
+    if (!bubbles.length) report.push(stats.pageCoverage[index]?.startsWith('sem-texto-comprovado')
+      ? '- Página sem texto comprovada (visão/branco medido).'
+      : '- OCR não encontrou texto nesta página — cobertura NÃO provada, conferir (não é página sem texto comprovada).', '');
     bubbles.forEach((b, i) => report.push(`${i + 1}. [${b.type}${b.marker ? ` ${b.marker}` : ''}]${b.confidence != null ? ` (OCR ${Math.round(b.confidence)}%${b.retried ? ', 2ª passada' : ''})` : ''} ${b.text} → ${b.translation}${b.untranslated ? ' (SEM TRADUÇÃO — conferir)' : ''}${b.cached ? ' (memória)' : ''}${b.redraw && b.redraw !== 'paint' ? ` (arte preservada: ${b.redrawReason})` : ''}`));
     report.push('');
   }
@@ -2217,8 +2248,10 @@ export function enforceGlossaryNames(text,glossary=[]){
  return out;
 }
 const xmlEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+const LANGUAGE_ISO={'português brasileiro':'pt-BR','português':'pt','inglês':'en','japonês':'ja','espanhol':'es','francês':'fr','alemão':'de','italiano':'it','coreano':'ko','chinês':'zh','russo':'ru','árabe':'ar','hebraico':'he','guarani':'gn'};
 export function comicInfoXml({title='Traduzido',series='',language='pt-BR',pages=0,summary=''}={}){
- return `<?xml version="1.0" encoding="UTF-8"?>\n<ComicInfo><Title>${xmlEsc(title)}</Title><Series>${xmlEsc(series||title)}</Series><LanguageISO>${xmlEsc(language)}</LanguageISO><PageCount>${pages}</PageCount><Summary>${xmlEsc(summary)}</Summary><Notes>Traduzido no Tradutor de Livros RPG, no aparelho da pessoa. Glossário do livro oficial manda.</Notes></ComicInfo>\n`;
+ const iso=LANGUAGE_ISO[String(language||'').trim().toLowerCase()]||(/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(String(language||'').trim())?String(language).trim():'und');
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<ComicInfo><Title>${xmlEsc(title)}</Title><Series>${xmlEsc(series||title)}</Series><LanguageISO>${xmlEsc(iso)}</LanguageISO><PageCount>${pages}</PageCount><Summary>${xmlEsc(summary)}</Summary><Notes>Traduzido no Tradutor de Livros RPG, no aparelho da pessoa. Glossário do livro oficial manda.</Notes></ComicInfo>\n`;
 }
 // Upscale leve Lanczos-3 separável para página pequena de mangá/comic.
 export function lanczosKernel(x,a=3){
