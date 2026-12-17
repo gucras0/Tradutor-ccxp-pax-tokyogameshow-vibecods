@@ -5095,3 +5095,7 @@ Campo ZIP v1.1.347: 308/308 aceitos traduzidos, 158 pintados, 146 notinhas, 3 re
 ## Mangá: onomatopeia com asterisco e rodapé — 16/12/2026 noite (v1.1.349)
 
 Gustavo lembrou a proposta do começo: onomatopeia traduzida com asterisco junto do som e asterisco na parte de baixo da página falando a tradução. Decisão restaurada: onomatopeia não pinta sobre a arte nem vira notinha solta; `*` ou `*1`, `*2`... ao lado do desenho e faixa de rodapé dentro da página, altura original preservada. Limites: campo frio e qualidade visual NÃO PROVADOS; nenhum ticket fechado.
+
+## Mangá: regressão cobertura/cache/caixa gigante/eco — 16/12/2026 noite (v1.1.350)
+
+Campo ZIP v1.1.348: guardado bom ignorado pela troca de chave do cache, capítulo relido, 4 páginas em JSON inválido caindo no OCR e eco/caixa-gigante descartando fala válida. Decisão: guardado antigo migra e continua valendo; candidato recuperável nunca é descartado — eco traduz no lote de texto, caixa gigante vira nota, JSON malformado repara local ou tenta de novo girando chave; cobertura conta tudo que entrou, recuperou ou rejeitou. Limites: campo frio, qualidade visual e calor NÃO PROVADOS; nenhum ticket fechado.
