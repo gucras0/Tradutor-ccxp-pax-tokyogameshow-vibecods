@@ -37,12 +37,14 @@ for (const [text, box] of [
   assert.equal(got.fits, want != null);
 }
 
-// Balão livre: fonte máxima sem varrer o grid inteiro.
+// Balão livre: fonte máxima proporcional à página (ZIP70: 40px em
+// página de 959px vazava do balão; teto = 2,8% da largura) sem
+// varrer o grid inteiro.
 let calls = 0;
 const counting = (t, s) => { calls++; return t.length * s * 0.55; };
 const free = fitMangaPaintBox({ x: 600, y: 240, width: 180, height: 420 },
   'Espera um pouco, por favor', 1350, 1920, [], counting);
-assert.equal(free.layout.size, 40);
+assert.equal(free.layout.size, 38);
 assert.ok(calls < 3000, `balão livre mede pouco (${calls})`);
 
 // Balão difícil (vizinho cobrindo a caixa): busca continua achando
