@@ -70,7 +70,7 @@ function precache(full = false) {
     let failed = 0;
     for (let i = 0; i < missing.length; i += 6)
       await Promise.allSettled(missing.slice(i, i + 6).map(async url => {
-        try { const res = await fetch(url, url.includes('?v=') ? { cache: 'no-store' } : undefined); // pré-cache versionado fura HTTP cache velho/404 de propagação
+        try { const res = await fetch(url, url.includes('://') ? undefined : { cache: 'no-store' }); // pré-cache do site fura HTTP cache velho: '.'/index sem ?v= já guardaram HTML da versão anterior no cache novo (rodapé 338 na 339)
           if (res.ok) { await cache.put(url, res); cached++; } else failed++;
         } catch { failed++; } // quota cheia/rede: conta, não finge
       }));
@@ -141,6 +141,12 @@ self.addEventListener('fetch', e => {
     // offline — senão, com duas versões no cache, a busca devolve a
     // primeira que achar, que pode ser a velha.
     const versioned = u.searchParams.has('v');
+    // Navegação é a porta da versão: rodapé/boot vêm do index.
+    // Campo 20:37: 339 publicada e a tela seguiu 338 — a corrida
+    // de 3,5s entregava o index guardado e o fetch sem ?v= podia
+    // ser respondido pelo cache HTTP velho. Navegação busca fresca
+    // (no-store) e espera a rede; cache só se a rede falhar.
+    const fresh = versioned || e.request.mode === 'navigate';
     // Pedido versionado (?v=N) NUNCA casa cache de outra versão
     // via ignoreSearch — ticket #31: misturar versões já fez PDF
     // sair em inglês. Campo 22:08 (tela morta) se resolve guardando
@@ -153,7 +159,7 @@ self.addEventListener('fetch', e => {
       (versioned ? null : await currentCache.match(e.request, { ignoreSearch: true })) ||
       (await caches.match(e.request)) ||
       (versioned ? null : await caches.match(e.request, { ignoreSearch: true }));
-    const network = (async () => { try { return await fetch(e.request, versioned ? { cache: 'no-store' } : undefined); } catch (err) { if (!versioned) throw err; return fetch(e.request, { cache: 'reload' }); } })().then(res => { // versionado: 1 retry de rede antes de cair no cache/erro (campo 13/12 19:44 módulo não carregou)
+    const network = (async () => { try { return await fetch(e.request, fresh ? { cache: 'no-store' } : undefined); } catch (err) { if (!fresh) throw err; return fetch(e.request, { cache: 'reload' }); } })().then(res => { // fresco: 1 retry de rede antes de cair no cache/erro (campo 13/12 19:44 módulo não carregou)
       if (res.ok && res.status === 200) {
         const c = res.clone();
         e.waitUntil?.(caches.open(CACHE).then(x => x.put(e.request, c)).catch(() => {}));
@@ -170,10 +176,10 @@ self.addEventListener('fetch', e => {
       try { return await network; }
       catch { return e.request.mode === 'navigate' ? (await currentCache.match('index.html').then(x=>x||caches.match('index.html'))) || Response.error() : Response.error(); }
     }
-    // Ticket #26: navegação com ?v= explícito é pedido de versão
-    // nova — nunca serve o cache velho pela corrida dos 3,5s; rede
-    // manda, cache só se a rede falhar de verdade.
-    if (versioned) { // navegação OU módulo versionado: rede manda
+    // Ticket #26 + campo rodapé 338/339: navegação (com ou sem
+    // ?v=) e módulo versionado nunca servem o cache velho pela
+    // corrida dos 3,5s; rede manda, cache só se ela falhar.
+    if (fresh) {
       try { return await network; } catch { return cached || Response.error(); }
     }
     e.waitUntil?.(network.catch(() => {}));

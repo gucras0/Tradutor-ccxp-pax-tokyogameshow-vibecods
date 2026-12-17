@@ -21,7 +21,7 @@ assert.ok(!index.includes('unregister') && !index.includes('caches.delete'), 'lo
 assert.ok(index.includes('imp(0).catch(() => imp(1))'), 'tentativa + retry antes da cura');
 assert.ok(index.includes('return imp(2)'), 'nova tentativa depois da cura SW');
 assert.ok(index.includes("sessionStorage.removeItem('tradutor-reload-once')"), 'sucesso limpa reload-once');
-assert.ok(sw.includes("url.includes('?v=') ? { cache: 'no-store' }"), 'pré-cache versionado no-store');
+assert.ok(sw.includes("url.includes('://') ? undefined : { cache: 'no-store' }"), 'pré-cache do site (versionado e index) no-store');
 assert.ok(sw.includes("fetch(e.request, { cache: 'reload' })"), 'retry de rede no versionado');
 assert.ok(sw.includes('(versioned ? null : await caches.match(e.request, { ignoreSearch: true }))'), 'ticket #31 intacto: sem misturar versão');
 console.log('modulo-loader-cura-sw-11245 ok');
