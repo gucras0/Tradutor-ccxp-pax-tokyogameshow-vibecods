@@ -2,7 +2,7 @@
 // Aprendizagem aplicada: Swarm propõe, adversária ataca, gate
 // decide, campo prova, dono fecha. Nenhuma comparação com
 // fornecedor vira superioridade sem benchmark comparável.
-import { runParallel, economyReport } from './parallel-executor.js?v=1.1.352';
+import { runParallel, economyReport } from './parallel-executor.js?v=1.1.353';
 
 export function closureDecision(e={}) {
   const checks={
