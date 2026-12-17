@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { assertExportedPdfGate, deliveredExportReady,
-  finalReadyDecision, gateParts, pdfArtifactFingerprint } from '../assets/gate.js';
+  finalReadyDecision, gateParts, pdfArtifactFingerprint,
+  stampDeliveredArtifacts } from '../assets/gate.js';
 import { nextStep } from '../assets/basico.js';
 
 const pdf = new TextEncoder().encode('%PDF-1.7 autoridade unica');
@@ -24,6 +25,10 @@ function bookProject() {
   project.gateRecords = gateParts(project.parts,
     { targetLanguage: 'guarani', sourceLanguage: 'english' });
   project.pdfGate = assertExportedPdfGate(project, pdf);
+  stampDeliveredArtifacts(project, [
+    { name: 'livro.pdf', data: pdf },
+    { name: 'livro-traduzido.pdf', data: pdf },
+    { name: 'livro.epub', data: new Uint8Array([80, 75, 3, 4]) }]);
   return project;
 }
 

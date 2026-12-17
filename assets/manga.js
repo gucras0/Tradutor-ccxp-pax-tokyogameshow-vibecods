@@ -3,21 +3,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.378';
-import { createZip } from './zip.js?v=1.1.378';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.378';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.378';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.380';
+import { createZip } from './zip.js?v=1.1.380';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.380';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.380';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.378';
-import { normalizeText } from './memoria.js?v=1.1.378';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.378';
+import { relevantGlossary } from './pares.js?v=1.1.380';
+import { normalizeText } from './memoria.js?v=1.1.380';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.380';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.378';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.378';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.378';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.378';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.378';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.378';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.380';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.380';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.380';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.380';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.380';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.380';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1738,7 +1738,14 @@ export async function innerDocumentsFromZip(file, loaders) {
   if (found.files.length === 1 && found.files[0] === file) return null;
   if (found.files.length === 1 && /\.(cbz|zip)$/i.test(found.files[0].name) &&
       !found.ignored.length) return null;
-  if (!found.files.length) return null;
+  // GROK-04: zero unidade traduzível não é capítulo puro — erro
+  // nomeado com o ignored, senão o pacote voltava para a fila
+  // fingindo capítulo e o aviso do que ficou fora se perdia.
+  if (!found.files.length) throw Object.assign(new Error(
+    `“${file.name}” não tinha nenhuma unidade para traduzir. Ficou fora: ` +
+    `${found.ignored.join(', ') || 'nada reconhecido'}. ` +
+    'Ele não entrou na fila e o guardado não foi apagado.'),
+    { code: 'pacote-sem-unidade' });
   return { files: found.files, documents: found.files.map(f => f.name),
     ignored: found.ignored, archives: found.archives };
 }
@@ -1749,8 +1756,10 @@ export async function innerDocumentFromZip(file, loaders) {
 // Campo 16/12/2026: aviso único do ZIP com vários documentos — quantos
 // entraram, quais são e quais ficaram fora. Nada some em silêncio.
 export const zipDocumentsWarning = (zipName, found) =>
-  `Arquivo “${zipName}” tinha ${found.files.length} unidade(s) para traduzir: todas entraram na fila, uma por uma — ` +
-  found.files.map(f => f.name).join(', ') + '.' +
+  (found.files.length
+    ? `Arquivo “${zipName}” tinha ${found.files.length} unidade(s) para traduzir: todas entraram na fila, uma por uma — ` +
+      found.files.map(f => f.name).join(', ') + '.'
+    : `Arquivo “${zipName}” não tinha nenhuma unidade para traduzir; ele não entrou na fila.`) +
   (found.archives?.length > 1
     ? ` Abri ${found.archives.length} arquivos compactados, um dentro do outro.` : '') +
   (found.ignored.length
@@ -3346,7 +3355,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.378');
+      const vlm = await import('./vlm-layout.js?v=1.1.380');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

@@ -3,7 +3,8 @@
 // grande tem progresso/abort e fila não fica pendurada se worker quebra.
 import assert from 'node:assert/strict';
 import { apiOrchestratorSnapshot } from '../assets/api-orquestrador.js';
-import { assertProjectExportAllowed, deliveredExportReady, gateParts }
+import { assertProjectExportAllowed, deliveredExportReady, gateParts,
+  stampDeliveredArtifacts }
   from '../assets/gate.js';
 import { createZip, createZipAsync } from '../assets/zip.js';
 
@@ -43,6 +44,8 @@ const complete = {
 complete.gateRecords = gateParts(complete.parts,
   { targetLanguage: complete.targetLanguage,
     sourceLanguage: complete.sourceLanguage });
+stampDeliveredArtifacts(complete,
+  [{ name: 'livro.epub', data: new Uint8Array([80, 75, 3, 4]) }]);
 assert.equal(deliveredExportReady(complete,
   [{ name: 'livro.epub', data: new Uint8Array([80, 75, 3, 4]) }],
   ['epub']), true, 'sem orçamento declarado não nasce teto novo');

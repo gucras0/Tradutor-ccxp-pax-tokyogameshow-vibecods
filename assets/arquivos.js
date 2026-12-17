@@ -14,9 +14,9 @@
 // (../, absoluto, unidade) nunca viram arquivo da fila: ficam nomeados
 // em `ignored`. Senha e volume partido (.part2.rar/.r00) não são
 // suportados nesta rota e o erro diz isso, sem gastar fichinha.
-import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.378';
-import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.378';
-import { createZip } from './zip.js?v=1.1.378';
+import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.380';
+import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.380';
+import { createZip } from './zip.js?v=1.1.380';
 
 export const ARCHIVE_RE = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst|epub)$/i;
 export const isArchiveName = (name = '') => ARCHIVE_RE.test(String(name || ''));
@@ -28,6 +28,10 @@ export const ARCHIVE_LIMITS = Object.freeze({
   maxEntryBytes: 100 * 1024 * 1024, // limite duro de 100 MB/arquivo
   maxTotalBytes: 300 * 1024 * 1024, // expansão total na memória
 });
+// Capítulo de imagens vira unidade da fila em pedaços de até ~95 MB,
+// abaixo do limite duro de 100 MB/arquivo (GROK-04: CBZ STORE puro
+// acima disso seguia inteiro e a fila recusava o capítulo todo).
+const CHAPTER_CHUNK_BYTES = 95 * 1024 * 1024;
 
 const natural = (a, b) => String(a).localeCompare(String(b), undefined,
   { numeric: true, sensitivity: 'base' });
@@ -213,8 +217,13 @@ async function readZipEntries(file, budget, loaders) {
     const path = safeEntryPath(name);
     if (!path) { ignored.push(`${name} (caminho inseguro)`); continue; }
     const declared = Number(entry._data?.uncompressedSize);
-    if (Number.isFinite(declared) && declared > ARCHIVE_LIMITS.maxEntryBytes)
-      throw budgetError(`um arquivo de mais de 100 MB dentro: ${path}`);
+    // GROK-05: arquivo acima do limite duro fica fora nomeado e o
+    // resto do pacote do cliente resolve; derrubar tudo perdia os
+    // outros documentos sem necessidade (não extrai, não gasta).
+    if (Number.isFinite(declared) && declared > ARCHIVE_LIMITS.maxEntryBytes) {
+      ignored.push(`${path} (mais de 100 MB, acima do limite por arquivo; ficou fora)`);
+      continue;
+    }
     metadata.push({ entry, path, declared,
       stored: declared === Number(entry._data?.compressedSize) &&
         entry._data?.compression?.magic === '\0\0' });
@@ -226,7 +235,8 @@ async function readZipEntries(file, budget, loaders) {
   // Pastas que viram capítulos separados ainda extraem para dividir.
   const folders = new Set(metadata.filter(({ path }) => IMAGE_RE.test(path))
     .map(({ path }) => path.includes('/') ? path.split('/')[0] : ''));
-  const pureImageChapter = !ignored.length && metadata.length > 0 &&
+  const pureImageChapter = file.size <= CHAPTER_CHUNK_BYTES &&
+    !ignored.length && metadata.length > 0 &&
     metadata.some(({ path }) => IMAGE_RE.test(path)) &&
     metadata.every(({ path, declared, stored }) => Number.isFinite(declared) && stored &&
       (IMAGE_RE.test(path) || /(^|\/)comicinfo\.xml$/i.test(path))) &&
@@ -246,8 +256,10 @@ async function readZipEntries(file, budget, loaders) {
         { code: 'arquivo-invalido' });
     }
     if (!Number.isFinite(declared)) charge(budget, 1, blob.size);
-    if (blob.size > ARCHIVE_LIMITS.maxEntryBytes)
-      throw budgetError(`um arquivo de mais de 100 MB dentro: ${path}`);
+    if (blob.size > ARCHIVE_LIMITS.maxEntryBytes) {
+      ignored.push(`${path} (mais de 100 MB, acima do limite por arquivo; ficou fora)`);
+      continue;
+    }
     entries.push({ path, blob });
   }
   return { entries, ignored, pureImageChapter };
@@ -285,8 +297,10 @@ async function readLibarchiveEntries(file, format, budget, loaders) {
       continue;
     }
     const size = Number(entry.size ?? entry.data?.byteLength ?? 0);
-    if (size > ARCHIVE_LIMITS.maxEntryBytes)
-      throw budgetError(`um arquivo de mais de 100 MB dentro: ${path}`);
+    if (size > ARCHIVE_LIMITS.maxEntryBytes) {
+      ignored.push(`${path} (mais de 100 MB, acima do limite por arquivo; ficou fora)`);
+      continue;
+    }
     charge(budget, 1, size);
     entries.push({ path, blob: new Blob([entry.data]) });
   }
@@ -364,9 +378,27 @@ async function expandInto(file, depth, prefix, budget, loaders, out) {
     const pages = order.images
       .map(p => byPath.get(p) || byLowerPath.get(p.toLowerCase()))
       .filter(e => e?.blob);
+    // GROK-04: página do spine sem arquivo no ZIP não some em
+    // silêncio — fica nomeada; sem nenhuma página, é EPUB de imagens
+    // incompleto, não "EPUB de texto".
+    const missingSpine = order.images.filter(p =>
+      !byPath.get(p)?.blob && !byLowerPath.get(p.toLowerCase())?.blob);
     const mangaEpub = pages.length > 0 &&
       (order.fixedLayout || (!order.hasProseText && order.spineItems > 0 &&
         order.spineWithImage === order.spineItems));
+    if (!mangaEpub && !pages.length && missingSpine.length &&
+        (order.fixedLayout || order.spineWithImage === order.spineItems)) {
+      const falta = missingSpine.join(', ');
+      if (prefix) {
+        out.ignored.push(`${prefix} (EPUB de imagens incompleto: ` +
+          `página do spine sem arquivo: ${falta})`);
+        return;
+      }
+      throw Object.assign(new Error(
+        `“${file.name}” é EPUB de imagens incompleto: página do spine ` +
+        `sem arquivo no pacote (${falta}). Mande o EPUB completo, ` +
+        'sem apagar o guardado.'), { code: 'epub-incompleto' });
+    }
     if (!mangaEpub) {
       // Sem rota de livro EPUB ainda: recusar nomeado, nunca traduzir
       // só a capa fingindo que é o livro. Aninhado fica fora nomeado
@@ -385,7 +417,7 @@ async function expandInto(file, depth, prefix, budget, loaders, out) {
     let chunk = [], chunkBytes = 0;
     for (let i = 0; i < pages.length; i++) {
       const data = new Uint8Array(await pages[i].blob.arrayBuffer());
-      if (chunk.length && chunkBytes + data.length > 95 * 1024 * 1024) {
+      if (chunk.length && chunkBytes + data.length > CHAPTER_CHUNK_BYTES) {
         chunks.push(chunk); chunk = []; chunkBytes = 0;
       }
       const ext = pages[i].path.match(/\.[^.]+$/)?.[0].toLowerCase() || '.jpg';
@@ -401,6 +433,13 @@ async function expandInto(file, depth, prefix, budget, loaders, out) {
     });
     out.ignored.push(`${prefix || file.name} (EPUB de imagens: ${pages.length} página(s) ` +
       'na ordem do spine viraram capítulo CBZ)');
+    for (const p of missingSpine)
+      out.ignored.push(`${prefix || file.name} (página do spine sem arquivo: ${p}; ` +
+        'capítulo pode estar incompleto)');
+    if (order.spineItems > order.spineWithImage)
+      out.ignored.push(`${prefix || file.name} (EPUB: ` +
+        `${order.spineItems - order.spineWithImage} item(ns) do spine sem imagem ` +
+        'encontrada; capítulo pode estar incompleto)');
     return;
   }
 
@@ -468,7 +507,8 @@ async function expandInto(file, depth, prefix, budget, loaders, out) {
     // Imagens deste nível = um capítulo. ZIP/CBZ puro segue o arquivo
     // original; RAR/7z/TAR (ou pacote misto) vira CBZ nosso, em pedaços
     // de até ~95 MB para respeitar o limite duro por arquivo da fila.
-    const pureZipChapter = format === 'zip' && !chosenDocs.length && !nested.length && imageGroups.length === 1;
+    const pureZipChapter = format === 'zip' && file.size <= CHAPTER_CHUNK_BYTES &&
+      !chosenDocs.length && !nested.length && imageGroups.length === 1;
     if (pureZipChapter) {
       const name = uniqueName(flatName(prefix || file.name), budget);
       out.files.push(name === file.name ? file : new File([file], name, { type: file.type || '' }));
@@ -481,7 +521,7 @@ async function expandInto(file, depth, prefix, budget, loaders, out) {
     const pageEntries = comicInfo && imageGroups.length === 1 ? [...event.group, { ...comicInfo, full: comicInfo.path }] : event.group;
     for (const page of pageEntries) {
       const data = new Uint8Array(await page.blob.arrayBuffer());
-      if (chunk.length && chunkBytes + data.length > 95 * 1024 * 1024) {
+      if (chunk.length && chunkBytes + data.length > CHAPTER_CHUNK_BYTES) {
         chunks.push(chunk); chunk = []; chunkBytes = 0;
       }
       chunk.push({ name: page.path, data }); chunkBytes += data.length;

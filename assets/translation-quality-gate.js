@@ -128,8 +128,9 @@ export function translationQualityGate({ source = '', translation = '',
     }
     // Mistura: inglês comum repetido/distinto no destino que não é
     // inglês. Um token só pode ser nome/termo; dois já é mistura.
-    if (base.targetLanguage !== 'en' &&
-        (base.sourceLanguage === 'en' || !base.sourceLanguage)) {
+    // Grok-06: vale também com origem não-inglesa (japonês→português
+    // misturado aprovava porque o teste só rodava com origem en).
+    if (base.targetLanguage !== 'en') {
       // Nome próprio capitalizado (D6 System, Wizards of the Coast)
       // não é mistura: token Capitalizado fora de início de frase e
       // conector curto entre nomes próprios ficam fora da conta.

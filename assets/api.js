@@ -2,35 +2,35 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.378';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks, alignMixedBlocksToOcr, ocrReadingOrderBlocks, detectTextAlignment } from './layout.js?v=1.1.378';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.378';
-import { exportDocument } from './exportar.js?v=1.1.378';
-import { splitChapters } from './audiolivro.js?v=1.1.378';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey, MODEL_OPTIONS } from './providers.js?v=1.1.378';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.380';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks, alignMixedBlocksToOcr, ocrReadingOrderBlocks, detectTextAlignment } from './layout.js?v=1.1.380';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.380';
+import { exportDocument } from './exportar.js?v=1.1.380';
+import { splitChapters } from './audiolivro.js?v=1.1.380';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey, MODEL_OPTIONS } from './providers.js?v=1.1.380';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.378';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.378';
-import { srdSearchLinks } from './srd.js?v=1.1.378';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.378';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.378';
-import { sha256Hex } from './hash.js?v=1.1.378';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.378';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, assertDeliveredExportFiles, exportedPdfReady, pdfArtifactFingerprint, verifyFixFailed } from './gate.js?v=1.1.378';
-import { editorialManifestFromProject, interiorPagesFromMeasurements } from './editorial-g123.js?v=1.1.378';
-export { buildCoverEditorialIR, validateCoverEditorial, planCoverComposition, validateInteriorPages, buildEditorialManifest, editorialManifestFromProject, coverEditorialIRFromOcr, interiorPagesFromMeasurements, registrarEvidenciaEditorial } from './editorial-g123.js?v=1.1.378';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.378';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.378';
-import { assertMagicGate } from './magic-gate.js?v=1.1.378';
-import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.378'; // #123/#124 rótulo por causa
-import { recordLlmFeedback, llmFeedback } from './llm-feedback.js?v=1.1.378'; // feedback LLM local, fire-and-forget
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.378';
-import { planApiBatches, apiOrchestratorSnapshot } from './api-orquestrador.js?v=1.1.378';
-import { randomFloatSync } from './aleatorio-random-org.js?v=1.1.378';
-export { planApiBatches, apiBudgetSnapshot, resumeMissingParts, suggestProviderRoute } from './api-orquestrador.js?v=1.1.378';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.380';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.380';
+import { srdSearchLinks } from './srd.js?v=1.1.380';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.380';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.380';
+import { sha256Hex } from './hash.js?v=1.1.380';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.380';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, assertDeliveredExportFiles, exportedPdfReady, pdfArtifactFingerprint, stampDeliveredArtifacts, verifyFixFailed } from './gate.js?v=1.1.380';
+import { editorialManifestFromProject, interiorPagesFromMeasurements } from './editorial-g123.js?v=1.1.380';
+export { buildCoverEditorialIR, validateCoverEditorial, planCoverComposition, validateInteriorPages, buildEditorialManifest, editorialManifestFromProject, coverEditorialIRFromOcr, interiorPagesFromMeasurements, registrarEvidenciaEditorial } from './editorial-g123.js?v=1.1.380';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.380';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.380';
+import { assertMagicGate } from './magic-gate.js?v=1.1.380';
+import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.380'; // #123/#124 rótulo por causa
+import { recordLlmFeedback, llmFeedback } from './llm-feedback.js?v=1.1.380'; // feedback LLM local, fire-and-forget
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.380';
+import { planApiBatches, apiOrchestratorSnapshot } from './api-orquestrador.js?v=1.1.380';
+import { randomFloatSync } from './aleatorio-random-org.js?v=1.1.380';
+export { planApiBatches, apiBudgetSnapshot, resumeMissingParts, suggestProviderRoute } from './api-orquestrador.js?v=1.1.380';
 export { translationQualityGate };
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision, assertProjectExportAllowed, assertExportedPdfGate, exportedPdfReady, assertDeliveredExportFiles, deliveredExportReady, finalReadyDecision } from './gate.js?v=1.1.378';
+export { gatePart, gateParts, completeByVerdict, exportDecision, assertProjectExportAllowed, assertExportedPdfGate, exportedPdfReady, assertDeliveredExportFiles, deliveredExportReady, finalReadyDecision, stampDeliveredArtifacts, deliveredArtifactStamped } from './gate.js?v=1.1.380';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -4524,7 +4524,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.378');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.380');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -5871,7 +5871,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0,
     chosen: 0, rejectedByValidator: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.378');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.380');
     const baseDocument = document;
     const vlmDocument = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
@@ -6091,7 +6091,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.378');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.380');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -6116,7 +6116,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     if ((opts.layoutMlMode === 'shadow' || opts.layoutMlMode === 'apply')
         && !opts.diplomatic && !a4Pure) {
       try {
-        const ml = await import('./diagramacao-ml.js?v=1.1.378');
+        const ml = await import('./diagramacao-ml.js?v=1.1.380');
         rOpts.layoutMl = ml.planLayoutMlPages(doc,
           opts.layoutMlExamples || [], { mode: opts.layoutMlMode,
             collectPages: opts.layoutMlCollectPages || 0,
@@ -6388,6 +6388,7 @@ export async function exportBookFormats(project = {}, formats = ['pdf', 'markdow
   // Nem a API devolve lista vazia/artefato quebrado para a UI
   // transformar em download ou "Pronto".
   const delivered = assertDeliveredExportFiles(files, formats.length);
+  stampDeliveredArtifacts(project, delivered); // Grok-06: carimbo de toda saída
   // G1/G2/G3: manifesto editorial do que foi medido nesta entrega
   // (capa/miolo/PDF/outsider), código separado de prova. Não barra
   // a entrega do G0 nem declara pronto editorial sem evidência.
@@ -6571,10 +6572,12 @@ export function exportEbooks(project = {}, { baseName = 'livro-traduzido', langu
   assertProjectExportAllowed(project);
   const doc = buildBookDocument(project);
   const code = languageCode(language);
-  return ['epub', 'mobi'].map(format => {
+  const outs = ['epub', 'mobi'].map(format => {
     const f = exportDocument(doc, format, { language: code, baseName });
     return { name: f.name, data: f.data, type: f.mime };
   });
+  stampDeliveredArtifacts(project, outs);
+  return outs;
 }
 // 1.1.60 (veredito da IA convidada): UM formato por vez, só no
 // clique de baixar — EPUB e MOBI (mantido: aparelho do Gustavo)
@@ -6586,7 +6589,9 @@ export function exportEbookFormat(project = {}, format,
   if (!['epub', 'mobi'].includes(format)) throw new Error('formato de ebook desconhecido: ' + format);
   const f = exportDocument(buildBookDocument(project), format,
     { language: languageCode(language), baseName });
-  return { name: f.name, data: f.data, type: f.mime };
+  const out = { name: f.name, data: f.data, type: f.mime };
+  stampDeliveredArtifacts(project, [out]);
+  return out;
 }
 // 1.1.58 (IA convidada): formatos SERIALIZADOS — EPUB termina (e o
 // checkpoint de último suspiro nomeia build-epub) antes do MOBI
@@ -6606,6 +6611,7 @@ export async function exportEbooksSerialized(project = {},
     outs.push({ name: f.name, data: f.data, type: f.mime });
     await yieldFn();
   }
+  stampDeliveredArtifacts(project, outs);
   return outs;
 }
 

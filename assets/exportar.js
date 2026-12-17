@@ -1,9 +1,9 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.1.378';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.378';
-import { assertProjectExportAllowed } from './gate.js?v=1.1.378';
+import { createZip } from './zip.js?v=1.1.380';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.380';
+import { assertProjectExportAllowed } from './gate.js?v=1.1.380';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -801,8 +801,11 @@ export function exportDocument(doc, format, options = {}) {
     : format === 'mobi' ? exportMobi(doc, options)
     : format === 'html' ? encoder.encode(exportHtml(doc, options))
     : format === 'txt' ? encoder.encode(exportTxt(doc))
-    : format === 'markdown' ? encoder.encode(exportMarkdownDoc(doc))
+    // Grok-06: catálogo promete Markdown ZIP; aqui sai ZIP de
+    // verdade (antes saía .md solto com mime de ZIP).
+    : format === 'markdown' ? createZip([{ name: `${base}.md`,
+        data: exportMarkdownDoc(doc) }])
     : null;
   if (!data) throw new Error(`Formato ${format} não sai daqui: PDF é renderizado pelo api.js (exportPdfBook/exportBookFormats), com diagramação página por página.`);
-  return { name: `${base}.${format === 'markdown' ? 'md' : meta.ext}`, data, mime: meta.mime };
+  return { name: `${base}.${meta.ext}`, data, mime: meta.mime };
 }

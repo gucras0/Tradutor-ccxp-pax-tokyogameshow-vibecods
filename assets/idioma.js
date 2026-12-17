@@ -43,7 +43,7 @@ export const LANGUAGES=[
  {code:'pl',name:'Polski',label:'Wybierz swój język'},
  {code:'nl',name:'Nederlands',label:'Kies je taal'},
  {code:'he',name:'עברית',label:'בחירת השפה שלך'},
- {code:'tup',name:'Tupi (tupinambá)',label:'Eiporavo nde ñe\'ẽ'},
+ {code:'tup',name:'Tupi (tupinambá)',label:'Tupi (tupinambá)'},
  {code:'sux',name:'Eme-ĝir15 (sumério)',label:'eme-zu šu-ti'},
  {code:'ms',name:'Bahasa Melayu',label:'Pilih bahasa anda'},
 ];

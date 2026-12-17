@@ -30,8 +30,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.378';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.378';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.380';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.380';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -431,6 +431,47 @@ export function exportedPdfReady(project = {}, bytes) {
   } catch { return false; }
 }
 
+const deliveredBytesOf = data => {
+  if (data instanceof Uint8Array) return data;
+  if (data instanceof ArrayBuffer) return new Uint8Array(data);
+  if (ArrayBuffer.isView(data))
+    return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  if (typeof data === 'string') return new TextEncoder().encode(data);
+  if (Array.isArray(data) && data.every(n => Number.isInteger(n) && n >= 0 && n <= 255))
+    return Uint8Array.from(data);
+  return null;
+};
+
+// Grok-06: carimbo da geração para TODA saída, não só PDF. Quem gera
+// (exportBookFormats/exportEbookFormat) carimba nome+tamanho+
+// fingerprint no projeto; a última porta confere os bytes entregues
+// contra esse carimbo. Sem carimbo, não é Pronto — arquivo trocado
+// depois da geração não herda a palavra.
+export function stampDeliveredArtifacts(project = {}, files = []) {
+  const stamps = (files || []).map(file => {
+    const bytes = deliveredBytesOf(file?.data);
+    return { name: String(file?.name || ''), bytes: bytes?.length || 0,
+      fingerprint: bytes ? pdfArtifactFingerprint(bytes) : '' };
+  }).filter(s => s.name && s.bytes > 0 && s.fingerprint);
+  try {
+    const prior = Array.isArray(project.deliveredArtifacts)
+      ? project.deliveredArtifacts : [];
+    const byName = new Map(prior.map(s => [s.name, s]));
+    for (const s of stamps) byName.set(s.name, s);
+    project.deliveredArtifacts = [...byName.values()];
+  } catch { /* projeto congelado: sem carimbo, sem Pronto */ }
+  return stamps;
+}
+export function deliveredArtifactStamped(project = {}, file = {}) {
+  const bytes = deliveredBytesOf(file?.data);
+  if (!bytes?.length) return false;
+  const name = String(file?.name || '');
+  const stamp = (project.deliveredArtifacts || [])
+    .find(s => s?.name === name);
+  return !!stamp && stamp.bytes === bytes.length &&
+    stamp.fingerprint === pdfArtifactFingerprint(bytes);
+}
+
 // Última porta da tela: o Export Gate prova a entrega semântica;
 // esta prova mínima confere o artefato que realmente voltou para a
 // UI. Lista vazia, contagem divergente, arquivo vazio/sem nome ou
@@ -441,16 +482,7 @@ export function assertDeliveredExportFiles(files = [], expectedCount = 0) {
   const expected = Math.floor(Number(expectedCount) || 0);
   if (expected > 0 && files.length !== expected)
     throw new Error(`Exportação incompleta: ${files.length} de ${expected} arquivo(s) retornado(s).`);
-  const bytesOf = data => {
-    if (data instanceof Uint8Array) return data;
-    if (data instanceof ArrayBuffer) return new Uint8Array(data);
-    if (ArrayBuffer.isView(data))
-      return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-    if (typeof data === 'string') return new TextEncoder().encode(data);
-    if (Array.isArray(data) && data.every(n => Number.isInteger(n) && n >= 0 && n <= 255))
-      return Uint8Array.from(data);
-    return null;
-  };
+  const bytesOf = deliveredBytesOf;
   for (const file of files) {
     const name = String(file?.name || '').trim();
     const bytes = bytesOf(file?.data);
@@ -540,6 +572,11 @@ export function deliveredExportReady(project = {}, files = [], formats = []) {
       { enforceExportGate: true })?.allowed !== true) return false;
     const pdfs = files.filter(f => /\.pdf$/i.test(f?.name || ''));
     if ((formats || []).includes('pdf') && !pdfs.length) return false;
+    // Grok-06: toda saída (EPUB/DOCX/MOBI/ZIP/TXT...) precisa do
+    // carimbo da geração conferindo com os bytes de agora; PDF
+    // passa também pela porta física reaberta.
+    if (!files.every(f => deliveredArtifactStamped(project, f)))
+      return false;
     return pdfs.every(f => exportedPdfReady(project, f.data));
   } catch { return false; }
 }
