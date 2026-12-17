@@ -1795,14 +1795,26 @@ export function layoutBubble(text, box, measure, options = {}) {
   };
   const min = options.minFont ?? 12;
   const max = options.maxFont ?? Math.max(min, Math.min(40, box.height / 2.2, box.width / 3));
-  for (let size = Math.floor(max); size >= min; size -= 1) {
+  // "Cabe" é monótono no tamanho (fonte menor nunca piora largura
+  // nem altura): busca binária acha o mesmo maior tamanho da
+  // varredura 40→12 com ~5 quebras em vez de até 29 (campo 23:34,
+  // desenhando lento no celular).
+  const fitsAt = size => {
     const lines = wrapWhole(size);
-    if (lines && lines.length * size * 1.25 <= innerH) {
-      const lineH = size * 1.25;
-      return { size, lines, fits: true, lineH,
-        startY: box.y + box.height / 2 - ((lines.length - 1) * lineH) / 2,
-        centerX: box.x + box.width / 2 };
-    }
+    return lines && lines.length * size * 1.25 <= innerH ? lines : null;
+  };
+  let lo = min, hi = Math.floor(max), best = null;
+  while (lo <= hi) {
+    const size = (lo + hi) >> 1;
+    const lines = fitsAt(size);
+    if (lines) { best = { size, lines }; lo = size + 1; }
+    else hi = size - 1;
+  }
+  if (best) {
+    const lineH = best.size * 1.25;
+    return { size: best.size, lines: best.lines, fits: true, lineH,
+      startY: box.y + box.height / 2 - ((best.lines.length - 1) * lineH) / 2,
+      centerX: box.x + box.width / 2 };
   }
   const lines = wrapWhole(min) || words;
   return { size: min, lines, fits: false, lineH: min * 1.25,
