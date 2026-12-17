@@ -5091,3 +5091,7 @@ Problema: patch completo 1.1.317 do Copilot chegou depois da v1.1.318 publicada;
 ## Mangá: menos notinha, rejeitados e manuscrito — 16/12/2026 noite (v1.1.348)
 
 Campo ZIP v1.1.347: 308/308 aceitos traduzidos, 158 pintados, 146 notinhas, 3 rejeitados sem motivo. Decisão: pintar balão de verdade sempre que caixa/fonte/fundo permitirem sem apagar arte variada nem sobrepor texto vizinho; manuscrito é tipo próprio; rejeitado recuperável entra, o resto é contado por motivo e guardado na retomada. Limites: campo frio, qualidade visual e calor NÃO PROVADOS; nenhum ticket fechado.
+
+## Mangá: onomatopeia com asterisco e rodapé — 16/12/2026 noite (v1.1.349)
+
+Gustavo lembrou a proposta do começo: onomatopeia traduzida com asterisco junto do som e asterisco na parte de baixo da página falando a tradução. Decisão restaurada: onomatopeia não pinta sobre a arte nem vira notinha solta; `*` ou `*1`, `*2`... ao lado do desenho e faixa de rodapé dentro da página, altura original preservada. Limites: campo frio e qualidade visual NÃO PROVADOS; nenhum ticket fechado.
