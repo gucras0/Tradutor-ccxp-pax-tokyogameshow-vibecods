@@ -33,7 +33,7 @@ assert.match(ticket.body, /prev=ERR_SUDDEN_DEATH/);
 assert.doesNotMatch(ticket.body, /\|code=ERR_SUDDEN_DEATH/);
 
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(basico, /error\.outs\?\.\length[\s\S]{0,180}O pronto está pra baixar/,
+assert.match(basico, /error\.outs\?\.\length[\s\S]{0,180}O que já está guardado pode ser baixado/,
   'só promete download quando há saída pronta');
 assert.match(basico, /Você parou\. O que ficou guardado continua aqui/,
   'sem saída pronta, mensagem não inventa download');
