@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.349';
-import { createZip } from './zip.js?v=1.1.349';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.349';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.349';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.350';
+import { createZip } from './zip.js?v=1.1.350';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.350';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.350';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.349';
-import { normalizeText } from './memoria.js?v=1.1.349';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.349';
+import { relevantGlossary } from './pares.js?v=1.1.350';
+import { normalizeText } from './memoria.js?v=1.1.350';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.350';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.349';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.349';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.349';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.350';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.350';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.350';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -189,6 +189,9 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
   // e tradução na faixa de rodapé da própria página.
   if (bubble.type === 'onomatopeia')
     return note('onomatopeia-asterisco-rodape');
+  // Caixa gigante recuperada da visão (campo 23:09): tradução de
+  // verdade não some nem pinta painel inteiro — vira nota.
+  if (bubble.giantBox) return note('caixa-gigante-arte-intacta');
   const lineBoxes = (bubble.lineBoxes?.length ? bubble.lineBoxes : [bbox])
     .filter(box => box && [box.x0, box.y0, box.x1, box.y1].every(Number.isFinite));
   const giantLine = lineBoxes.some(box => {
@@ -331,8 +334,13 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
   const coverage = Array.isArray(stats.pageCoverage) ? stats.pageCoverage : [];
   const estadosPagina = {};
   for (const st of coverage) if (st) estadosPagina[st] = (estadosPagina[st] || 0) + 1;
+  // Página que a visão não leu e caiu no OCR de reserva também é
+  // para revisar (campo 23:09: 4 páginas OCR-guardado ficaram fora
+  // de paginasParaRevisao). OCR-only sem visão tentada não entra.
   const pagesForReview = coverage
-    .map((st, i) => st === 'ocr-nao-encontrou-texto' ? i + 1 : 0).filter(Boolean);
+    .map((st, i) => st === 'ocr-nao-encontrou-texto' ||
+      (stats.visionFailures && st && st.startsWith('ocr')) ? i + 1 : 0)
+    .filter(Boolean);
   const provenNoText = coverage.filter(st =>
     st === 'sem-texto-comprovado-visao' || st === 'sem-texto-comprovado-branco').length;
   const falhas = [...ocrFailures];
@@ -351,7 +359,8 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     falhas.push(`Cobertura não provada: a visão rejeitou ${rejectedVision} balão(ões) candidato(s)${detail ? ` (${detail})` : ''}; conferir se algum era fala de verdade.`);
   }
   const complete = accountingOk && !untranslated.length && !ocrFailures.length &&
-    !stats.ocrFailures && !pagesForReview.length && !rejectedVision;
+    !stats.ocrFailures && !stats.visionFailures && !pagesForReview.length &&
+    !rejectedVision;
   return { complete, falhas, metricas: {
     paginas: pagesIn,
     paginasEntrada: pagesIn,
@@ -379,6 +388,8 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     falhasVisao: stats.visionFailures || 0,
     rejeitadosVisao: stats.visionRejected || 0,
     motivosRejeitadosVisao: rejectedReasons,
+    recuperadosVisao: stats.visionSalvaged || 0,
+    motivosRecuperadosVisao: stats.visionSalvagedReasons || {},
     falhasOcr: stats.ocrFailures || 0,
     timeoutsOcr: stats.ocrTimeouts || 0,
     paginasOcrGuardadas: stats.ocrCachedPages || 0,
@@ -1884,7 +1895,7 @@ export async function makeManga(files, options = {}) {
   const stats = { pages: pages.length, bubbles: 0, aiCalls: 0, cached: 0,
     untranslated: 0, ocrFailures: 0, ocrTimeouts: 0, ocrCachedPages: 0,
     visionCalls: 0, visionPages: 0, visionCachedPages: 0,
-    visionFailures: 0, visionRejected: 0, visionRejectedReasons: {}, visionDeclined: 0, visionNoTextPages: 0,
+    visionFailures: 0, visionRejected: 0, visionRejectedReasons: {}, visionSalvaged: 0, visionSalvagedReasons: {}, visionDeclined: 0, visionNoTextPages: 0,
     visionRetries: 0, visionRateLimited: 0, visionRotations: 0,
     pageCoverage: Array(pages.length).fill(null) };
   const ocrFailures = [];
@@ -1897,7 +1908,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.349');
+      const vlm = await import('./vlm-layout.js?v=1.1.350');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -1965,6 +1976,10 @@ export async function makeManga(files, options = {}) {
               for (const [reason, count] of Object.entries(hit.rejectedReasons || {}))
                 stats.visionRejectedReasons[reason] =
                   (stats.visionRejectedReasons[reason] || 0) + (Number(count) || 0);
+              stats.visionSalvaged += Number(hit.salvaged) || 0;
+              for (const [reason, count] of Object.entries(hit.salvagedReasons || {}))
+                stats.visionSalvagedReasons[reason] =
+                  (stats.visionSalvagedReasons[reason] || 0) + (Number(count) || 0);
               stats.visionPages++; stats.visionCachedPages++; if (hit.noText) stats.visionNoTextPages++;
               progress('visao', pageNumber, pages.length,
                 `página ${pageNumber} de ${pages.length} recuperada da visão guardada — sem regastar`);
@@ -2024,7 +2039,7 @@ export async function makeManga(files, options = {}) {
                       targetLanguage: options.targetLanguage,
                       glossaryText, sworn: options.sworn }));
                 if (!res.bubbles.length && !res.noText)
-                  throw new Error(res.error || 'visão não achou balão válido');
+                  throw Object.assign(new Error(res.error || 'visão não achou balão válido'), { code: res.error || 'sem-balao-valido' });
               } catch (e) {
                 if (e?.code === 'aborted' || options.signal?.aborted) throw e;
                 res = null; lastVisionError = e;
@@ -2046,6 +2061,10 @@ export async function makeManga(files, options = {}) {
             for (const [reason, count] of Object.entries(res.rejectedReasons || {}))
               stats.visionRejectedReasons[reason] =
                 (stats.visionRejectedReasons[reason] || 0) + (Number(count) || 0);
+            stats.visionSalvaged += res.salvaged || 0;
+            for (const [reason, count] of Object.entries(res.salvagedReasons || {}))
+              stats.visionSalvagedReasons[reason] =
+                (stats.visionSalvagedReasons[reason] || 0) + (Number(count) || 0);
             if (res.noText) stats.visionNoTextPages++;
             pageBubbles[index] = res.bubbles;
             stats.pageCoverage[index] = res.noText
@@ -2054,7 +2073,7 @@ export async function makeManga(files, options = {}) {
             stats.visionPages++;
             if (options.visionCache?.set)
               await options.visionCache.set(pageNumber,
-                JSON.stringify({ schema: 3, rejected: res.rejected || 0, rejectedReasons: res.rejectedReasons || {}, provider: usedEntry.provider || '', model: usedEntry.model || options.model || '', sourceLanguage: options.sourceLanguage || '', targetLanguage: options.targetLanguage || '', bubbles: res.bubbles, noText: res.noText })).catch(() => {});
+                JSON.stringify({ schema: 3, rejected: res.rejected || 0, rejectedReasons: res.rejectedReasons || {}, salvaged: res.salvaged || 0, salvagedReasons: res.salvagedReasons || {}, provider: usedEntry.provider || '', model: usedEntry.model || options.model || '', sourceLanguage: options.sourceLanguage || '', targetLanguage: options.targetLanguage || '', bubbles: res.bubbles, noText: res.noText })).catch(() => {});
             progress('visao', pageNumber, pages.length,
               `página ${pageNumber} de ${pages.length} lida pela visão · ${res.bubbles.length} balão(ões) traduzido(s)`);
           } catch (e) {
@@ -2365,7 +2384,7 @@ export async function makeManga(files, options = {}) {
     if (isOcrGarbage(bubble)) { bubble.translation = bubble.text; bubble.type = 'fala'; bubble.untranslated = true; bubble.untranslatedReason = 'ocr-lixo-ou-confianca-baixa'; continue; }
     const key = normalizeText(bubble.text);
     const hit = cache.get(key);
-    if (hit && meaningfulText(hit.text)) { bubble.translation = hit.text; bubble.type = hit.type || 'fala'; bubble.cached = true; stats.cached++; }
+    if (hit && meaningfulText(hit.text)) { bubble.translation = hit.text; if (!bubble.vision) bubble.type = hit.type || 'fala'; bubble.needsTranslation = false; bubble.cached = true; stats.cached++; }
     else if (!seenUnique.has(key)) { seenUnique.add(key); unique.push(bubble); }
   }
   for (const batch of batchBubbles(unique)) {
@@ -2382,7 +2401,8 @@ export async function makeManga(files, options = {}) {
       // preservado no desenho e o item entra como sem tradução.
       const valid = validTranslation(b, translated) || !meaningfulText(b.text);
       b.translation = valid && translated ? translated : b.text;
-      b.type = items?.[i].type || 'fala';
+      if (!b.vision) b.type = items?.[i].type || 'fala';
+      if (valid && translated) b.needsTranslation = false;
       b.untranslated = !items || !valid;
       if (b.untranslated) b.untranslatedReason = !items ? 'ia-sem-resposta-valida'
         : normEcho(translated) === normEcho(b.text) ? 'eco-ia' : 'traducao-invalida';
