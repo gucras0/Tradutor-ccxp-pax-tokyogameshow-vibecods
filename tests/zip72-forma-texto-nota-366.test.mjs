@@ -22,8 +22,10 @@ const measure = (text, size) => text.length * size * 0.52;
     'Mas o aluguel grátis só vale se você conseguir exorcizar o espírito.',
     box, measure, { pad: 12, maxFont: 26 });
   assert.ok(layout.fits, 'texto cabe no oval');
+  // ZIP73: a régua mede na altura real de cada linha do bloco
+  // centrado (lineH), não como se o bloco ocupasse o balão todo.
   const widths = mangaOvalLineWidths(box.width - 24, box.height - 24,
-    layout.lines.length);
+    layout.lines.length, layout.lineH);
   layout.lines.forEach((line, i) => {
     assert.ok(measure(line, layout.size) <= widths[i] + 1,
       `linha ${i} "${line}" dentro da forma (${Math.round(measure(line, layout.size))} <= ${Math.round(widths[i])})`);
@@ -47,7 +49,7 @@ const measure = (text, size) => text.length * size * 0.52;
     box.x + box.width - 4, 'texto não encosta na direita');
   const widths = mangaOvalLineWidths(
     fitted.box.width - 20, fitted.box.height - 20,
-    fitted.layout.lines.length);
+    fitted.layout.lines.length, fitted.layout.lineH);
   fitted.layout.lines.forEach((line, i) => {
     assert.ok(measure(line, fitted.layout.size) <= widths[i] + 14,
       `linha ${i} dentro da forma do balão`);

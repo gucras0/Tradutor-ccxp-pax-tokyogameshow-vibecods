@@ -2,19 +2,19 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.366';
-import { createZip } from './zip.js?v=1.1.366';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.366';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.366';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.367';
+import { createZip } from './zip.js?v=1.1.367';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.367';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.367';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.366';
-import { normalizeText } from './memoria.js?v=1.1.366';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.366';
+import { relevantGlossary } from './pares.js?v=1.1.367';
+import { normalizeText } from './memoria.js?v=1.1.367';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.367';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.366';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.366';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.366';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.366';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.367';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.367';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.367';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.367';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -926,17 +926,62 @@ export function refineMangaPageBubbles(bubbles = [], pixels = null,
     return inter / ((a.x1 - a.x0) * (a.y1 - a.y0) +
       (b.x1 - b.x0) * (b.y1 - b.y0) - inter);
   };
+  const centerOf = refined => ({
+    x: (refined.lettering.x0 + refined.lettering.x1) / 2,
+    y: (refined.lettering.y0 + refined.lettering.y1) / 2,
+  });
+  const overlaps = (a, b) =>
+    Math.min(a.x1, b.x1) > Math.max(a.x0, b.x0) &&
+    Math.min(a.y1, b.y1) > Math.max(a.y0, b.y0);
   let applied = 0;
   for (const { bubble, refined } of candidates) {
-    // ZIP71: interiores vizinhos sobrepostos (balões ligados) —
-    // a máscara de um apagaria o letreiro do outro. Acima de 0,35
-    // nenhum dos dois refina; pintura antiga + nota honesta.
-    if (candidates.some(other => other.bubble !== bubble &&
-        iou(refined.interior, other.refined.interior) > 0.35)) continue;
+    // ZIP73: balões ligados (par de baixo do piloto p.35) têm um
+    // interior só — descartar os dois refinamentos (regra ZIP71)
+    // fazia um virar nota larga sobre a arte e o outro pintar em
+    // coluna estreita, instável entre rodadas. Agora o interior
+    // ligado é dividido pelo meio entre os centros dos letreiros:
+    // cada um pinta na sua metade, caixas seguras disjuntas e a
+    // máscara segue só no próprio letreiro (lineBoxes). Duplicata
+    // (centros colados = mesmo balão lido duas vezes) continua
+    // sem refinar nenhum dos dois.
+    const safe = { ...refined.safe };
+    const interior = { ...refined.interior };
+    const c = centerOf(refined);
+    let duplicate = false;
+    for (const other of candidates) {
+      if (other.bubble === bubble) continue;
+      if (iou(refined.interior, other.refined.interior) <= 0.05 &&
+          !overlaps(safe, other.refined.safe)) continue;
+      const oc = centerOf(other.refined);
+      const dx = oc.x - c.x, dy = oc.y - c.y;
+      if (Math.hypot(dx, dy) < 40) { duplicate = true; break; }
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        const split = (c.x + oc.x) / 2;
+        if (dx > 0) {
+          safe.x1 = Math.min(safe.x1, split - 3);
+          interior.x1 = Math.min(interior.x1, split - 3);
+        } else {
+          safe.x0 = Math.max(safe.x0, split + 3);
+          interior.x0 = Math.max(interior.x0, split + 3);
+        }
+      } else {
+        const split = (c.y + oc.y) / 2;
+        if (dy > 0) {
+          safe.y1 = Math.min(safe.y1, split - 3);
+          interior.y1 = Math.min(interior.y1, split - 3);
+        } else {
+          safe.y0 = Math.max(safe.y0, split + 3);
+          interior.y0 = Math.max(interior.y0, split + 3);
+        }
+      }
+    }
+    if (duplicate || safe.x1 - safe.x0 < 64 || safe.y1 - safe.y0 < 48 ||
+        c.x < safe.x0 || c.x > safe.x1 || c.y < safe.y0 || c.y > safe.y1)
+      continue;
     bubble.bboxOriginal = { ...bubble.bbox };
-    bubble.bbox = { ...refined.safe };
+    bubble.bbox = safe;
     bubble.lineBoxes = [{ ...refined.lettering }];
-    bubble.interiorBox = { ...refined.interior };
+    bubble.interiorBox = interior;
     bubble.refinedBox = true;
     delete bubble.giantBox;
     applied++;
@@ -1096,11 +1141,19 @@ export function cleanMangaLetteringRegion(data, W, H, rect) {
 // Lettering ciente da forma: balão oval é largo no meio e estreito
 // nas pontas. Largura útil de cada linha segue a elipse inscrita,
 // para a quebra de linha acompanhar o balão em vez do retângulo.
-export function mangaOvalLineWidths(boxWidth, boxHeight, lines) {
+export function mangaOvalLineWidths(boxWidth, boxHeight, lines,
+    lineH = null) {
   const n = Math.max(1, Math.floor(lines) || 1);
   const widths = [];
   for (let i = 0; i < n; i++) {
-    const t = n === 1 ? 0 : (i / (n - 1)) * 2 - 1; // -1..1
+    // ZIP73: sem lineH, o bloco ocupava a altura inteira da caixa
+    // e balão alto/estreito estrangulava as linhas das pontas. O
+    // bloco mora no centro: t é a distância real do centro da
+    // linha ao centro do balão, em fração da meia-altura.
+    const t = n === 1 ? 0 : lineH
+      ? Math.max(-1, Math.min(1,
+          (i - (n - 1) / 2) * lineH / Math.max(1, boxHeight / 2)))
+      : (i / (n - 1)) * 2 - 1; // -1..1
     const factor = Math.sqrt(Math.max(0.12, 1 - t * t * 0.72));
     widths.push(Math.max(40, Math.min(boxWidth, boxWidth * factor)));
   }
@@ -1123,7 +1176,8 @@ export function layoutMangaShapeText(text, box, measure, options = {}) {
     // Número de linhas muda a largura de cada uma: tenta n=1,2,3…
     // até a quebra produzir exatamente n linhas dentro da forma.
     for (let n = 1; n <= 12; n++) {
-      const widths = mangaOvalLineWidths(innerW, innerH, n);
+      const widths = mangaOvalLineWidths(innerW, innerH, n,
+        size * 1.25);
       const out = []; let line = '', ok = true;
       for (const word of words) {
         if (measure(word, size) > Math.max(...widths)) return null;
@@ -1139,7 +1193,8 @@ export function layoutMangaShapeText(text, box, measure, options = {}) {
       }
       if (!ok) continue;
       if (line) out.push(line);
-      const realWidths = mangaOvalLineWidths(innerW, innerH, out.length);
+      const realWidths = mangaOvalLineWidths(innerW, innerH,
+        out.length, size * 1.25);
       if (out.length <= n && out.every((l, i) =>
           measure(l, size) <= realWidths[i] + 1)) return out;
     }
@@ -2852,7 +2907,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.366');
+      const vlm = await import('./vlm-layout.js?v=1.1.367');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -3545,10 +3600,11 @@ export async function makeManga(files, options = {}) {
             width: b.bbox.x1 - b.bbox.x0, height: b.bbox.y1 - b.bbox.y0 })));
         if (!painted) {
           bubble.redraw = 'note';
+          // ZIP73: o motivo dizia "caixa-sobreposta" só porque já
+          // havia pintura na página — atribuição sem prova. Sem
+          // motivo medido, o nome é o genérico honesto.
           bubble.redrawReason = bubble.paintRejectReason ||
-            (placedPaint.length
-              ? 'caixa-sobreposta-vira-nota'
-              : 'tipografia-nao-coube-ou-fundo-variado');
+            'tipografia-nao-coube-ou-fundo-variado';
           sfx.push(bubble); drawnTexts.push({ norm, cx, cy });
         } else { placedPaint.push(painted); drawnTexts.push({ norm, cx, cy }); }
       }
