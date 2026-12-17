@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.354';
-import { createZip } from './zip.js?v=1.1.354';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.354';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.354';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.355';
+import { createZip } from './zip.js?v=1.1.355';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.355';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.355';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.354';
-import { normalizeText } from './memoria.js?v=1.1.354';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.354';
+import { relevantGlossary } from './pares.js?v=1.1.355';
+import { normalizeText } from './memoria.js?v=1.1.355';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.355';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.354';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.354';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.354';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.355';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.355';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.355';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -142,7 +142,7 @@ export const isMangaCoverPage = (name = '') =>
 const meaningfulText = text => /[\p{L}\p{N}]/u.test(String(text || ''));
 const normEcho = text => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
-// Campo 17/12 06:04 (v1.1.354): os 22 "eco-ia" eram número de página,
+// Campo 17/12 06:04 (v1.1.355): os 22 "eco-ia" eram número de página,
 // ano, "(45)" e copyright repetidos pela IA. Isso é invariante: já está
 // certo na página, não é falta de tradução e não gasta outra chamada.
 // Rótulo estrangeiro com palavra (SINGLE/COMICS) NÃO é invariante.
@@ -187,7 +187,7 @@ export function isOcrGarbage(bubble = {}) {
 const SOURCE_SCRIPT = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff]/g;
 const LATIN = /[A-Za-zÀ-ÖØ-öø-ÿ]/g;
 
-// Cache legado da visão (campo 00:01 v1.1.354): schema antigo
+// Cache legado da visão (campo 00:01 v1.1.355): schema antigo
 // guardou só a contagem de eco/caixa-gigante rejeitados, sem os
 // candidatos. Reusar isso para sempre prende a cobertura no
 // passado; reler só a página afetada uma vez (schema 4 marca a
@@ -2064,7 +2064,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.354');
+      const vlm = await import('./vlm-layout.js?v=1.1.355');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

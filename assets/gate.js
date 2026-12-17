@@ -30,7 +30,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.354';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.355';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.355';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -69,6 +70,12 @@ export function gatePart({ source = '', translation = '', targetLanguage = '',
     if (residue.length >= 2)
       reasons.push(`resíduo em inglês no destino: ${residue.slice(0, 8).join(', ')}`);
   }
+
+  // Portão de qualidade: mistura/cópia/truncamento barra antes da
+  // diagramação/exportação, mesmo fora da lista fechada de resíduo.
+  const quality = translationQualityGate({ source, translation,
+    sourceLanguage, targetLanguage, neutralTerms });
+  if (!quality.ok) reasons.push(...quality.issues);
 
   for (const issue of qaIssues || [])
     if (QA_CRITICAL.test(String(issue))) reasons.push(`QA crítico: ${issue}`);
@@ -381,6 +388,32 @@ export function assertProjectExportAllowed(project = {}, options = {}) {
   return null;
 }
 
+// Identidade leve do artefato físico (FNV-1a + tamanho): o gate
+// vale para ESTES bytes, não para qualquer PDF com o mesmo header.
+// Não é assinatura criptográfica; é amarra contra troca de artefato
+// entre render, gate e tela de Pronto.
+export function pdfArtifactFingerprint(bytes) {
+  if (!(bytes instanceof Uint8Array)) return '';
+  let h = 0x811c9dc5;
+  for (const b of bytes) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return `${bytes.length}:${h.toString(16).padStart(8, '0')}`;
+}
+export function pixelCheckDefects(pixelCheck = {}) {
+  if (pixelCheck?.status !== 'ok') return [];
+  const out = [];
+  if (pixelCheck.blankPages?.length) out.push(`páginas em branco ${pixelCheck.blankPages.join(',')}`);
+  if (pixelCheck.artCollisionPages?.length) out.push(`colisão com arte ${pixelCheck.artCollisionPages.join(',')}`);
+  return out;
+}
+export function exportedPdfReady(project = {}, bytes) {
+  return project.pdfGate?.allowed === true && !project.pdfGate?.diagnostic &&
+    !pixelCheckDefects(project.pdfReal?.pixelCheck).length &&
+    project.pdfReal?.complete === true && project.pdfReal?.reopened === true &&
+    project.pdfReal?.bytes === bytes?.length &&
+    !!project.pdfReal?.fingerprint &&
+    project.pdfReal.fingerprint === pdfArtifactFingerprint(bytes);
+}
+
 // LIC-122/144 segunda porta: artefato físico, obrigatória na
 // entrega; diagnóstico passa marcado, nunca pronto.
 export function assertExportedPdfGate(project = {}, bytes, options = {}) {
@@ -399,16 +432,40 @@ export function assertExportedPdfGate(project = {}, bytes, options = {}) {
     barra(`preflight do PDF reprovado${pf.length ? ': ' + pf.map(c => c.id).join(', ') : ''}`);
   if (project.pdfReal?.complete !== true)
     barra('PDF incompleto (pdfReal.complete !== true)');
-  if ((project.pdfReal?.offBoxChars || 0) !== 0)
+  if (!Number.isFinite(project.pdfReal?.offBoxChars))
+    barra('caracteres fora da área NÃO MEDIDOS (offBoxChars ausente)');
+  if (project.pdfReal.offBoxChars !== 0)
     barra(`caracteres fora da área (offBoxChars=${project.pdfReal.offBoxChars})`);
   // LIC-180: gerar não basta — os bytes têm que ter sido
   // reabertos e contados antes da entrega.
   if (project.pdfReal?.reopened !== true ||
       !(project.pdfReal?.reopenedPages > 0))
     barra('PDF não foi reaberto e conferido (reabertura ausente)');
-  const declaredPages = Number(project.pdfReal?.pages ||
+  // Páginas FÍSICAS do render (booklet/continuação mudam a conta);
+  // pages é página-fonte e não serve de régua da reabertura.
+  const declaredPages = Number(project.pdfReal?.physicalPages ||
     project.pdfReal?.renderedPages || 0);
-  if (declaredPages > 0 && project.pdfReal.reopenedPages !== declaredPages)
+  if (!declaredPages)
+    barra('páginas físicas do render NÃO MEDIDAS (physicalPages ausente)');
+  if (project.pdfReal.reopenedPages !== declaredPages)
     barra(`páginas reabertas (${project.pdfReal.reopenedPages}) divergem do render (${declaredPages})`);
-  return { allowed: true, code: 'OK', reason: 'PDF reaberto e pós-validado' };
+  if (!project.pdfReal?.fingerprint ||
+      project.pdfReal.bytes !== bytes.length ||
+      project.pdfReal.fingerprint !== pdfArtifactFingerprint(bytes))
+    barra('identidade dos bytes diverge do PDF reaberto (fingerprint/tamanho)');
+  // Olho de pixel é evidência do gate: defeito MEDIDO barra.
+  // Ausente/erro/amostra não vira "olhado": sai nomeado NÃO MEDIDO
+  // ou parcial no resultado (sem canvas o PDF não fica refém,
+  // mas ninguém declara conferência visual que não houve).
+  const px = project.pdfReal?.pixelCheck || null;
+  const defects = pixelCheckDefects(px || {});
+  if (defects.length) barra(`olho de pixel reprovou: ${defects.join('; ')}`);
+  const pixelMeasured = px?.status === 'ok' && px.inspected > 0;
+  const pixelSampled = !!(px?.sampled || (pixelMeasured && px.totalPages > px.inspected));
+  return { allowed: true, code: 'OK',
+    reason: 'PDF reaberto e pós-validado' + (pixelMeasured
+      ? (pixelSampled ? `; olho de pixel parcial ${px.inspected}/${px.totalPages} (amostra)` : `; olho de pixel ${px.inspected}/${px.totalPages}`)
+      : '; olho de pixel NÃO MEDIDO'),
+    pixelMeasured, pixelSampled,
+    pixelStatus: px?.status || 'ausente' };
 }
