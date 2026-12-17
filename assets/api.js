@@ -2,30 +2,32 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.355';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks, alignMixedBlocksToOcr, ocrReadingOrderBlocks } from './layout.js?v=1.1.355';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.355';
-import { exportDocument } from './exportar.js?v=1.1.355';
-import { splitChapters } from './audiolivro.js?v=1.1.355';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey, MODEL_OPTIONS } from './providers.js?v=1.1.355';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.356';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks, alignMixedBlocksToOcr, ocrReadingOrderBlocks } from './layout.js?v=1.1.356';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.356';
+import { exportDocument } from './exportar.js?v=1.1.356';
+import { splitChapters } from './audiolivro.js?v=1.1.356';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey, MODEL_OPTIONS } from './providers.js?v=1.1.356';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.355';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.355';
-import { srdSearchLinks } from './srd.js?v=1.1.355';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.355';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.355';
-import { sha256Hex } from './hash.js?v=1.1.355';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.355';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, pdfArtifactFingerprint, verifyFixFailed } from './gate.js?v=1.1.355';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.355';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.355';
-import { assertMagicGate } from './magic-gate.js?v=1.1.355';
-import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.355'; // #123/#124 rótulo por causa
-import { recordLlmFeedback } from './llm-feedback.js?v=1.1.355'; // feedback LLM local, fire-and-forget
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.355';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.356';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.356';
+import { srdSearchLinks } from './srd.js?v=1.1.356';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.356';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.356';
+import { sha256Hex } from './hash.js?v=1.1.356';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.356';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, assertDeliveredExportFiles, pdfArtifactFingerprint, verifyFixFailed } from './gate.js?v=1.1.356';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.356';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.356';
+import { assertMagicGate } from './magic-gate.js?v=1.1.356';
+import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.356'; // #123/#124 rótulo por causa
+import { recordLlmFeedback } from './llm-feedback.js?v=1.1.356'; // feedback LLM local, fire-and-forget
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.356';
+import { planApiBatches, apiOrchestratorSnapshot } from './api-orquestrador.js?v=1.1.356';
+export { planApiBatches, apiBudgetSnapshot, resumeMissingParts } from './api-orquestrador.js?v=1.1.356';
 export { translationQualityGate };
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.355';
+export { gatePart, gateParts, completeByVerdict, exportDecision, assertDeliveredExportFiles } from './gate.js?v=1.1.356';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -4466,6 +4468,38 @@ export async function automateTranslation(project, options = {}) {
   // vez só: reaproveita a promessa, sem gastar chamada nem tempo.
   // options.translationCache (Map) estende a memória entre arquivos
   // e línguas da mesma sessão, chaveado por língua+trecho.
+  // Orquestrador de APIs: lote = orçamento+checkpoint, parte
+  // coerente = unidade da LLM. Sem orçamento declarado, nenhum
+  // teto novo nasce; com fetchBudget, o teto duro segue no fetch.
+  const apiBatches = planApiBatches(pending, parts,
+    { maxPartsPerBatch: options.apiBatchSize });
+  let apiCheckpoints = 0;
+  const apiSnapshot = () => apiOrchestratorSnapshot({
+    batches: apiBatches, checkpoints: apiCheckpoints, parts,
+    fetchBudget: options.fetchBudget || null,
+    fetches: fetchStats.fetches });
+  project.apiOrchestrator = apiSnapshot();
+  if (pending.length) options.onProgress?.({ phase: 'api-plano',
+    batches: apiBatches.length, pendingParts: pending.length,
+    budget: project.apiOrchestrator.budget,
+    status: `plano de lotes: ${pending.length} parte(s) em ${apiBatches.length} lote(s), checkpoint entre lotes; Retomar só chama o que falta` });
+  const runApiCheckpoint = async batch => {
+    apiCheckpoints++;
+    const snap = { ...apiSnapshot(), batch,
+      batches: apiBatches.length,
+      checkpointConfirmed: !!options.onCheckpoint };
+    project.apiOrchestrator = snap;
+    try { await options.onCheckpoint?.(snap); }
+    catch (e) {
+      const err = providerError(
+        `Checkpoint do lote ${batch} não guardou (${e?.message || e}): parei antes do próximo lote, sem gastar mais fichinha. O pronto em memória não foi declarado guardado; libera espaço/fecha a outra aba e aperta Retomar — só o que falta chama a IA.`,
+        { code: 'checkpoint' });
+      err.apiOrchestrator = snap; throw err;
+    }
+    options.onProgress?.({ phase: 'api-lote', ...snap,
+      status: `lote ${batch} de ${apiBatches.length} guardado no checkpoint; faltam ${snap.missingParts.length} parte(s)` });
+    return snap;
+  };
   const repeated = options.translationCache || new Map();
   // Q-035: cache de sessão chaveado também por modo+glossário —
   // marcar juramentada/pivô ou trocar a carga não reaproveita a
@@ -4486,7 +4520,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.355');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.356');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4941,7 +4975,22 @@ export async function automateTranslation(project, options = {}) {
     : noPoolEntries().filter(e => !entryDead.has(e._entryId))).map(e => e.provider)).size);
   for (let wave = 0; ; wave++) {
     const attemptedBeforeWave = attempted;
-    await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, (_, w) => worker(w)));
+    if (wave === 0 && apiBatches.length) {
+      const allPending = pending; let dispatched = 0;
+      for (const batch of apiBatches) {
+        if (failure || fatalFailure || options.signal?.aborted) break;
+        pending = batch.indices; cursor = 0;
+        await Promise.all(Array.from(
+          { length: Math.min(concurrency, pending.length) },
+          (_, w) => worker(w)));
+        dispatched += cursor; // cursor real: fatal no meio do lote não conta não-despachada como despachada
+        await runApiCheckpoint(batch.batch);
+      }
+      pending = allPending; cursor = dispatched;
+    } else {
+      await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, (_, w) => worker(w)));
+      if (pending.length) await runApiCheckpoint(null);
+    }
     const succeededThisWave = attempted - attemptedBeforeWave;
     if (failure || fatalFailure || options.signal?.aborted) {
       if (probeHeld) { failures = [...failures, ...probeHeld]; probeHeld = null; }
@@ -5025,7 +5074,8 @@ export async function automateTranslation(project, options = {}) {
   for (const f of failures) markDead(f,
     `tentativas esgotadas nesta execução (${f.error?.status || f.error?.code || 'sem código'})`);
   project.filaMortos = [...deadLetters.values()].sort((a, b) => a.part - b.part);
-  if (failure) throw failure;
+  project.apiOrchestrator = apiSnapshot();
+  if (failure) { failure.apiOrchestrator = project.apiOrchestrator; throw failure; }
   if (failures.length) {
     const first = failures[0];
     const naoDespachadas = Math.max(0, pending.length - cursor);
@@ -5034,6 +5084,7 @@ export async function automateTranslation(project, options = {}) {
       : transient(first.error) ? `A IA continua sem responder (${classificarEsperaIa({ failures }).frase}) mesmo depois de esperar e retomar sozinho: ${sameGcpProjectWarning(failures.map(f=>({provider:keyPool[f.error?.failedPoolIndex]?.provider||options.provider,status:f.error?.status})))} parte(s) ${failures.map(f => f.part).join(', ')} de ${parts.length} ficaram pra depois. O resto traduziu e está guardado — espera um pouco e aperta Retomar, ou cola uma chave de outra empresa (ex.: openrouter:CHAVE) que ela assume. Nada do pronto se perdeu.` : `Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
       { status: first.error?.status || 0, code: first.error?.code || 'part-failed', retryable: true });
     error.failedParts = failures.map(f => f.part);
+    error.apiOrchestrator = apiSnapshot(); project.apiOrchestrator = error.apiOrchestrator;
     error.filaMortos = project.filaMortos;
     if (project.filaMortos.length) error.message += ` Fila de mortos nomeada: parte(s) ${project.filaMortos.map(d => `${d.part} (${d.motivo}, ${d.tentativas} tentativa(s))`).join('; ')} — saíram da fila quente sem sumir; o pronto está guardado e Retomar decide tentar de novo.`;
     throw error;
@@ -5173,7 +5224,7 @@ export async function automateTranslation(project, options = {}) {
     liveGlossary: (() => { const s = liveGlossary.snapshot();
       return { version: s.version, count: s.count, conflicts: s.conflicts.length,
         persistAllowed: s.persistAllowed }; })(),
-    filaMortos: project.filaMortos || [], criticalParts, narrativeParts, hedges, schedulerMs: scheduler.schedulerMs, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, adaptiveStart: plan.aimdStart, adaptiveFinal: Math.round(adaptiveLimit * 100) / 100, consensus: consensusReport,
+    filaMortos: project.filaMortos || [], apiOrchestrator: apiSnapshot(), criticalParts, narrativeParts, hedges, schedulerMs: scheduler.schedulerMs, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, adaptiveStart: plan.aimdStart, adaptiveFinal: Math.round(adaptiveLimit * 100) / 100, consensus: consensusReport,
     keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,model:keyPool[i]?.model||AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel||'',role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,dispatched:st.calls,responded:st.responded||0,failed:st.failed||0,failures:st.failures,usage:st.usage?.measuredCalls>0?st.usage:null,usageUnknown:st.usageUnknown||0,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   liveGlossary.clear(); // sessão acabou: RAM limpa, nada gravado
   project.metrics = metrics;
@@ -5810,7 +5861,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0,
     chosen: 0, rejectedByValidator: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.355');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.356');
     const baseDocument = document;
     const vlmDocument = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
@@ -6030,7 +6081,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.355');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.356');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -6055,7 +6106,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     if ((opts.layoutMlMode === 'shadow' || opts.layoutMlMode === 'apply')
         && !opts.diplomatic && !a4Pure) {
       try {
-        const ml = await import('./diagramacao-ml.js?v=1.1.355');
+        const ml = await import('./diagramacao-ml.js?v=1.1.356');
         rOpts.layoutMl = ml.planLayoutMlPages(doc,
           opts.layoutMlExamples || [], { mode: opts.layoutMlMode,
             collectPages: opts.layoutMlCollectPages || 0,
@@ -6303,7 +6354,9 @@ export async function exportBookFormats(project = {}, formats = ['pdf', 'markdow
       suspectParts: project.suspectParts, pendingRepair: project.pendingRepair,
       totalParts: project.parts?.length || 0 }));
   }
-  return files;
+  // Nem a API devolve lista vazia/artefato quebrado para a UI
+  // transformar em download ou "Pronto".
+  return assertDeliveredExportFiles(files, formats.length);
 }
 
 // EPUB + MOBI do mesmo documento, local, sem chamada extra de IA.
