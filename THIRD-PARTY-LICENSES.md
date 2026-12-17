@@ -78,6 +78,7 @@ ou Estação Espacial):
 | Provedores de IA (Gemini, Claude, ChatGPT, Tencent, Huawei, NEC etc.) | termos de cada empresa | chave da própria pessoa; texto vai só pra empresa escolhida |
 | YouTube (player da música da banda) | termos do Google | música de fundo desligável; desligada guardada, nenhum script do YouTube carrega; embed `youtube-nocookie.com` |
 | Google Tradutor (widget) | termos do Google | só pra língua de interface fora das 37 próprias |
+| RANDOM.ORG (aleatoriedade verdadeira) | termos do RANDOM.ORG | lote de inteiros sem chave/dado pessoal p/ sorteios (música/capas/jitter); offline/quota cai p/ crypto local nomeado; nunca ID de segurança |
 | Spotify / Patreon | termos deles | só links nos créditos, nenhum player/script |
 | Estatísticas/vídeos no Cloudflare Workers | infraestrutura do autor | contagem agregada anônima; site funciona sem |
 

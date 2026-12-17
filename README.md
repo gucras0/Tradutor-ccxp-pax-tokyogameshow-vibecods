@@ -23,7 +23,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**AGPL-3.0-only · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1.377**
+**AGPL-3.0-only · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1.378**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -42,17 +42,17 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1.377 nesta publicação (rollback v1.1.375 commit `95f2a1ec91dd1a3d33cc22af0610f4ef8ca56f73` (v1.1.376 local, não publicada separada, entrou nesta); auditoria Google SWARM-35 conferida no código: EPUB entra no seletor de mangá/comic e mangá EPUB longo com rótulo por página não é recusado como livro de texto (livro ilustrado com prosa segue recusado), tabela não desloca o bloco seguinte nem reprova em falso, métrica enxerga caixas derivadas, nota de rodapé reserva piso acima do fólio e compactado acima do teto é recusado antes de entrar inteiro na memória. Campo no Moto G15 NÃO PROVADO, nenhum ticket fechado). Botão principal: "Traduzir - estou com sorte". Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro) — and just submit the ticket at GitHub by clicking at that button. Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
+Versão 1.1.378 nesta publicação (rollback v1.1.377 commit `adaa0b8c3c1a219c3a0951bd2a91d889d3b47021`): comparação com o Ruflo oficial (`ruvnet/ruflo`, MIT) sem copiar código nem instalar daemon/MCP/agentes no aparelho; a ideia útil virou sugestão local de rota por saúde do provedor/modelo (`suggestProviderRoute`), lendo só o resumo sanitizado já guardado neste aparelho, exigindo amostra mínima e sucesso mínimo, sem trocar provedor sozinha, sem gastar chamada, sem declarar Pronto e sem fechar ticket. Campo frio no Moto G15 NÃO PROVADO, nenhum ticket fechado. ZIP77 de campo na v1.1.377 mostrou a fala inferior direita fora do balão; corrigido nesta versão (letreiro medido pela tinta no interior inscrito e texto de fala ancorado no letreiro original), campo novo NÃO PROVADO. SWARM-36: ZIP grande não fica pendurado se o worker quebra, com abort e progresso nomeado. Botão principal: "Traduzir - estou com sorte".
 
 Estado: **novidade congelada** — só defeito provado do básico (subir → traduzir → baixar PDF bom) até passar no Android real; tickets abertos vistos antes de versão nova. Android/livro real ainda não validados. Ticket #76 segue aberto; campo frio, PDF baixado e conferido, pessoa de fora, MOBI em aparelho real e economia de token ainda não provados.
 
 ## Escolha sua versão
 
-A versão desta publicação é a **1.1.377** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
+A versão desta publicação é a **1.1.378** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.1.377** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1.378** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 | **1.1.253** | publicada 14/12/2026 | fundamento C1 + DocumentIR/validador/canário; campo frio/G0 pendentes |
 | **1.1.248** | publicada 14/12/2026 | G0: portão de exportação; campo frio/G0 pendentes |
 | **1.1.247** | publicada 13/12/2026 | G0: Bold fora do mapa SRI corrigido; campo frio/G0 pendentes |
@@ -87,7 +87,7 @@ Ao lado dele, a **Escola de agentes**: várias IAs numa sala só, a barata fazen
 
 Isto não é demo de startup. Está publicado em bleeding edge, testado por suíte local e em campo pelo autor, mas ainda sem validação completa no Android/livro real/chave real de cada rota — os limites honestos abaixo dizem o que falta, com o jazz da banda Rubik's Cube Human Rights tocando por baixo. Língua é dominação antiga. PDF entra, livro sai — para imprimir e enfrentar o colonialismo.
 
-A IA custa dois pianos por mês. Ajude a gente a manter a música tocando: https://www.patreon.com/RubiksCubeHumanRights
+A IA custa dois pianos por mês. Ajude a gente a manter a música tocando (apoiar não desbloqueia nada, sem tier nem vantagem): https://www.patreon.com/RubiksCubeHumanRights
 
 Eu fiz este tradutor para que ninguém precisasse ser estrangulado por uma tradução de livro. Aconteceu comigo em 2009. Pode acontecer com você.
 
@@ -105,7 +105,7 @@ Escola de agentes opcional, desligada por padrão: na primeira página, ligue a 
 
 ---
 
-Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.377 publicada, 37 línguas de interface. A intenção é libertar as pessoas.
+Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.378 publicada, 37 línguas de interface. A intenção é libertar as pessoas.
 
 > feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI e DeepSeek.
 > Use sua IA para traduzir RPG e não para fazer esquema de corrupção.
@@ -237,7 +237,7 @@ Se a página cair, o projeto se republica a partir de um backup do repositório:
 
 ## Versões e alterações
 
-O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.377 publicada: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.378 publicada: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 

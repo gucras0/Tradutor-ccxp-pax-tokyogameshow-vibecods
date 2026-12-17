@@ -7,10 +7,11 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.377';
-import { bytesToBase64 } from './zip.js?v=1.1.377';
-import { assertEgressUrl } from './qualidade.js?v=1.1.377';
-import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.377';
+import { loadPdfLib } from './cdn.js?v=1.1.378';
+import { bytesToBase64 } from './zip.js?v=1.1.378';
+import { assertEgressUrl } from './qualidade.js?v=1.1.378';
+import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.378';
+import { randomFloatSync } from './aleatorio-random-org.js?v=1.1.378';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 // 1.1.124 página inteira: Gemini em blocos de 2 páginas (antes 10) —
@@ -285,7 +286,7 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
           if (keyDead || attempt + 1 < remainingKeys.length) continue;
           lanesNow = Math.max(1, lanesNow - 1);
           await sleepImpl(Math.max(e.retryAfterMs || 0,
-            Math.min(60000, 1000 * 2 ** attempt) + Math.round(Math.random() * 400)));
+            Math.min(60000, 1000 * 2 ** attempt) + Math.round(randomFloatSync() * 400)));
         }
       }
       if (got.usage?.totalTokens) { actualTokens += got.usage.totalTokens; usageKnown = true; }

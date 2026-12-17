@@ -6,7 +6,7 @@ assert.ok(sw.includes('precache(true)'),'offline completo só sob pedido');
 assert.ok(sw.includes('const CORE ='),'instalação com todos os módulos');
 assert.match(sw,/json/,'i18n json no offline');
 assert.ok(sw.includes("e.request.mode === 'navigate'"),'fallback só navegação');
-assert.ok(app.includes('dataset.src')&&app.includes('Math.random()'),'capas sob demanda, rodízio por abertura');
+assert.ok(app.includes('dataset.src')&&app.includes('randomFloatSync()') && !app.includes('Math.random()'),'capas sob demanda, rodízio por abertura');
 assert.ok(app.includes("setAttribute('aria-label',i.placeholder)"));
 console.log('otimizacao ok — módulos offline, capas sob demanda, offline json');
 assert.ok(app.includes('Ver exemplo pronto (sem chave)')&&app.includes('loadSample'));

@@ -3,21 +3,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.377';
-import { createZip } from './zip.js?v=1.1.377';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.377';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.377';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.378';
+import { createZip } from './zip.js?v=1.1.378';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.378';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.378';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.377';
-import { normalizeText } from './memoria.js?v=1.1.377';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.377';
+import { relevantGlossary } from './pares.js?v=1.1.378';
+import { normalizeText } from './memoria.js?v=1.1.378';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.378';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.377';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.377';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.377';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.377';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.377';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.377';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.378';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.378';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.378';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.378';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.378';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.378';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -741,6 +741,70 @@ export function refineMangaBubbleBox(data, W, H, rawBbox) {
     for (let gx = 0; gx < gw; gx++)
       if (distAt(sx0 + gx * step, sy0 + gy * step, bg) <= 110)
         match[gy * gw + gx] = 1;
+  // Letreiro real: componentes de tinta perto da caixa original.
+  // A borda do balão encosta no limite do interior e fica de fora.
+  // ZIP77: no interior inscrito o letreiro era a caixa larga da
+  // visão; ela excluía a parede real do balão da régua ZIP76 e a
+  // fala pintou fora, sobre a arte. Tinta medida nos dois caminhos.
+  const measureLettering = (minX, minY, maxX, maxY) => {
+    const ixLo = Math.round(Math.max(minX, bbox.x0 - Math.max(48, bw * 0.6)));
+    const ixHi = Math.round(Math.min(maxX, bbox.x1 + Math.max(48, bw * 0.6)));
+    const iyLo = Math.round(Math.max(minY, bbox.y0 - Math.max(48, bh * 0.5)));
+    const iyHi = Math.round(Math.min(maxY, bbox.y1 + Math.max(48, bh * 0.5)));
+    const iw = Math.ceil((ixHi - ixLo) / step) + 1;
+    const ih = Math.ceil((iyHi - iyLo) / step) + 1;
+    if (!(iw > 0 && ih > 0)) return null;
+    const inkGrid = new Uint8Array(iw * ih);
+    for (let gy = 0; gy < ih; gy++)
+      for (let gx = 0; gx < iw; gx++)
+        if (distAt(ixLo + gx * step, iyLo + gy * step, bg) > 170)
+          inkGrid[gy * iw + gx] = 1;
+    const seen = new Uint8Array(iw * ih);
+    const inkStack = new Int32Array(iw * ih);
+    let ix0 = Infinity, iy0 = Infinity, ix1 = -1, iy1 = -1, ink = 0;
+    for (let start = 0; start < iw * ih; start++) {
+      if (!inkGrid[start] || seen[start]) continue;
+      let sp = 0;
+      inkStack[sp++] = start; seen[start] = 1;
+      let compCells = 0, cx0 = iw, cy0 = ih, cx1 = -1, cy1 = -1;
+      while (sp) {
+        const i = inkStack[--sp];
+        const gx = i % iw, gy = (i / iw) | 0;
+        compCells++;
+        if (gx < cx0) cx0 = gx;
+        if (gy < cy0) cy0 = gy;
+        if (gx > cx1) cx1 = gx;
+        if (gy > cy1) cy1 = gy;
+        const push = j => {
+          if (inkGrid[j] && !seen[j]) { seen[j] = 1; inkStack[sp++] = j; }
+        };
+        if (gx > 0) push(i - 1);
+        if (gx < iw - 1) push(i + 1);
+        if (gy > 0) push(i - iw);
+        if (gy < ih - 1) push(i + iw);
+      }
+      const compW = (cx1 - cx0 + 1) * step;
+      const compH = (cy1 - cy0 + 1) * step;
+      const compX0 = ixLo + cx0 * step, compY0 = iyLo + cy0 * step;
+      const compX1 = ixLo + cx1 * step, compY1 = iyLo + cy1 * step;
+      const compCx = (compX0 + compX1) / 2, compCy = (compY0 + compY1) / 2;
+      if (compX0 <= minX + 6 || compY0 <= minY + 6 ||
+          compX1 >= maxX - 6 || compY1 >= maxY - 6) continue;
+      if (compW > bw * 1.9 + 96 || compH > bh * 1.7 + 96) continue;
+      // Linha longa e fina é parede do balão/painel, não letreiro.
+      if ((compH > bh * 1.1 && compW < 10) ||
+          (compW > bw * 1.1 && compH < 10)) continue;
+      if (compCx < bbox.x0 - Math.max(48, bw * 0.6) ||
+          compCx > bbox.x1 + Math.max(48, bw * 0.6)) continue;
+      if (compCy < bbox.y0 - Math.max(48, bh * 0.5) ||
+          compCy > bbox.y1 + Math.max(48, bh * 0.5)) continue;
+      ink += compCells;
+      ix0 = Math.min(ix0, compX0); iy0 = Math.min(iy0, compY0);
+      ix1 = Math.max(ix1, compX1); iy1 = Math.max(iy1, compY1);
+    }
+    return ink >= 8 && ix1 >= 0
+      ? { x0: ix0, y0: iy0, x1: ix1 + step, y1: iy1 + step } : null;
+  };
   // ZIP71: balão estrelado (fill baixo), oval (cantos da caixa fora
   // da forma) e balão com borda aberta para a margem (flood vaza)
   // ficavam sem refinamento e o português pintava sobre a arte.
@@ -910,7 +974,9 @@ export function refineMangaBubbleBox(data, W, H, rawBbox) {
       interior: { x0: ins.x0, y0: ins.y0, x1: ins.x1, y1: ins.y1 },
       safe: { x0: ins.x0 + inset, y0: ins.y0 + inset,
         x1: ins.x1 - inset, y1: ins.y1 - inset },
-      lettering: { ...bbox },
+      lettering: measureLettering(ins.x0 - 90, ins.y0 - 60,
+          ins.x1 + 90, ins.y1 + 60) ||
+        { ...bbox },
       bg, fill: ins.fill, inscribed: true,
     };
   };
@@ -957,65 +1023,17 @@ export function refineMangaBubbleBox(data, W, H, rawBbox) {
   if (rw * rh > bw * bh * 6.5 || rw * rh > W * H * 0.14) return inscribedResult();
   const cx = (bbox.x0 + bbox.x1) / 2, cy = (bbox.y0 + bbox.y1) / 2;
   if (cx < minX || cx > maxX || cy < minY || cy > maxY) return null;
-  // Letreiro real: componentes de tinta perto da caixa original.
-  // A borda do balão encosta no limite do interior e fica de fora;
-  // sem componente aproveitável, o letreiro é a caixa original
+  // Sem componente aproveitável, o letreiro é a caixa original
   // presa ao interior (a máscara do interior seguro apaga tudo).
-  const ixLo = Math.round(Math.max(minX, bbox.x0 - Math.max(48, bw * 0.6)));
-  const ixHi = Math.round(Math.min(maxX, bbox.x1 + Math.max(48, bw * 0.6)));
-  const iyLo = Math.round(Math.max(minY, bbox.y0 - Math.max(48, bh * 0.5)));
-  const iyHi = Math.round(Math.min(maxY, bbox.y1 + Math.max(48, bh * 0.5)));
-  const iw = Math.ceil((ixHi - ixLo) / step) + 1;
-  const ih = Math.ceil((iyHi - iyLo) / step) + 1;
-  const inkGrid = new Uint8Array(iw * ih);
-  for (let gy = 0; gy < ih; gy++)
-    for (let gx = 0; gx < iw; gx++)
-      if (distAt(ixLo + gx * step, iyLo + gy * step, bg) > 170)
-        inkGrid[gy * iw + gx] = 1;
-  const seen = new Uint8Array(iw * ih);
-  const inkStack = new Int32Array(iw * ih);
-  let ix0 = Infinity, iy0 = Infinity, ix1 = -1, iy1 = -1, ink = 0;
-  for (let start = 0; start < iw * ih; start++) {
-    if (!inkGrid[start] || seen[start]) continue;
-    let sp = 0;
-    inkStack[sp++] = start; seen[start] = 1;
-    let compCells = 0, cx0 = iw, cy0 = ih, cx1 = -1, cy1 = -1;
-    while (sp) {
-      const i = inkStack[--sp];
-      const gx = i % iw, gy = (i / iw) | 0;
-      compCells++;
-      if (gx < cx0) cx0 = gx;
-      if (gy < cy0) cy0 = gy;
-      if (gx > cx1) cx1 = gx;
-      if (gy > cy1) cy1 = gy;
-      const push = j => {
-        if (inkGrid[j] && !seen[j]) { seen[j] = 1; inkStack[sp++] = j; }
-      };
-      if (gx > 0) push(i - 1);
-      if (gx < iw - 1) push(i + 1);
-      if (gy > 0) push(i - iw);
-      if (gy < ih - 1) push(i + iw);
-    }
-    const compW = (cx1 - cx0 + 1) * step;
-    const compH = (cy1 - cy0 + 1) * step;
-    const compX0 = ixLo + cx0 * step, compY0 = iyLo + cy0 * step;
-    const compX1 = ixLo + cx1 * step, compY1 = iyLo + cy1 * step;
-    const compCx = (compX0 + compX1) / 2, compCy = (compY0 + compY1) / 2;
-    if (compX0 <= minX + 6 || compY0 <= minY + 6 ||
-        compX1 >= maxX - 6 || compY1 >= maxY - 6) continue;
-    if (compW > bw * 1.9 + 96 || compH > bh * 1.7 + 96) continue;
-    if (compCx < bbox.x0 - Math.max(48, bw * 0.6) ||
-        compCx > bbox.x1 + Math.max(48, bw * 0.6)) continue;
-    if (compCy < bbox.y0 - Math.max(48, bh * 0.5) ||
-        compCy > bbox.y1 + Math.max(48, bh * 0.5)) continue;
-    ink += compCells;
-    ix0 = Math.min(ix0, compX0); iy0 = Math.min(iy0, compY0);
-    ix1 = Math.max(ix1, compX1); iy1 = Math.max(iy1, compY1);
-  }
-  if (ink < 8 || ix1 < 0) {
-    ix0 = Math.max(minX, bbox.x0); iy0 = Math.max(minY, bbox.y0);
-    ix1 = Math.min(maxX, bbox.x1); iy1 = Math.min(maxY, bbox.y1);
-  }
+  const measuredLettering = measureLettering(minX, minY, maxX, maxY);
+  const ix0 = measuredLettering ? measuredLettering.x0
+    : Math.max(minX, bbox.x0);
+  const iy0 = measuredLettering ? measuredLettering.y0
+    : Math.max(minY, bbox.y0);
+  const ix1 = measuredLettering ? measuredLettering.x1 - step
+    : Math.min(maxX, bbox.x1);
+  const iy1 = measuredLettering ? measuredLettering.y1 - step
+    : Math.min(maxY, bbox.y1);
   const insetX = Math.max(6, rw * 0.10), insetY = Math.max(6, rh * 0.08);
   let safe = { x0: minX + insetX, y0: minY + insetY,
     x1: maxX + step - insetX, y1: maxY + step - insetY };
@@ -1061,9 +1079,12 @@ export function refineMangaPageBubbles(bubbles = [], pixels = null,
     return inter / ((a.x1 - a.x0) * (a.y1 - a.y0) +
       (b.x1 - b.x0) * (b.y1 - b.y0) - inter);
   };
-  const centerOf = refined => ({
-    x: (refined.lettering.x0 + refined.lettering.x1) / 2,
-    y: (refined.lettering.y0 + refined.lettering.y1) / 2,
+  // ZIP77: letreiro medido pode abranger a tinta dos dois textos
+  // do mesmo balão; duplicata/divisão usa o centro da caixa da
+  // visão de cada fala, que é distinto por construção.
+  const centerOf = bubble => ({
+    x: (bubble.bbox.x0 + bubble.bbox.x1) / 2,
+    y: (bubble.bbox.y0 + bubble.bbox.y1) / 2,
   });
   const overlaps = (a, b) =>
     Math.min(a.x1, b.x1) > Math.max(a.x0, b.x0) &&
@@ -1081,13 +1102,13 @@ export function refineMangaPageBubbles(bubbles = [], pixels = null,
     // sem refinar nenhum dos dois.
     const safe = { ...refined.safe };
     const interior = { ...refined.interior };
-    const c = centerOf(refined);
+    const c = centerOf(bubble);
     let duplicate = false;
     for (const other of candidates) {
       if (other.bubble === bubble) continue;
       if (iou(refined.interior, other.refined.interior) <= 0.05 &&
           !overlaps(safe, other.refined.safe)) continue;
-      const oc = centerOf(other.refined);
+      const oc = centerOf(other.bubble);
       const dx = oc.x - c.x, dy = oc.y - c.y;
       if (Math.hypot(dx, dy) < 40) { duplicate = true; break; }
       if (Math.abs(dx) >= Math.abs(dy)) {
@@ -2147,10 +2168,16 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
           if (!mangaRectsOverlap(cand, box)) continue;
           // Candidata morando majoritariamente fora do balão pinta
           // sobre arte/painel vizinho (ZIP70): barrada, não premiada.
+          // ZIP77: sem interior refinado, `anchor` é o letreiro
+          // original; a candidata pode ser mais larga que a coluna
+          // vertical, mas o texto real precisa morar sobre ele
+          // (conferido abaixo). A caixa da visão continua sendo a
+          // referência de maioria para não pintar no painel vizinho.
+          const candidateAnchor = strictInside ? anchor : box;
           const ix = Math.max(0, Math.min(cand.x + cand.width,
-            anchor.x + anchor.width) - Math.max(cand.x, anchor.x));
+            candidateAnchor.x + candidateAnchor.width) - Math.max(cand.x, candidateAnchor.x));
           const iy = Math.max(0, Math.min(cand.y + cand.height,
-            anchor.y + anchor.height) - Math.max(cand.y, anchor.y));
+            candidateAnchor.y + candidateAnchor.height) - Math.max(cand.y, candidateAnchor.y));
           const insideRatio = (ix * iy) / Math.max(1, cand.width * cand.height);
           if (insideRatio < 0.55) continue;
           const key = [cand.x, cand.y, cand.width, cand.height]
@@ -2201,6 +2228,20 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
             tr.x + tr.width <= anchor.x + anchor.width - 6 &&
             tr.y + tr.height <= anchor.y + anchor.height - 6)) &&
           !(options.avoidRects || []).some(r => mangaRectsOverlap(tr, r)) &&
+          // ZIP77: fala/manuscrito sem interior refinado precisa
+          // ter pelo menos 30% do retângulo do texto sobre o
+          // letreiro original; candidata deslocada para a arte
+          // não vence só porque não cruzou uma borda longa.
+          (!options.anchor || strictInside || (() => {
+            const ix = Math.max(0, Math.min(tr.x + tr.width,
+              anchor.x + anchor.width) - Math.max(tr.x, anchor.x));
+            const iy = Math.max(0, Math.min(tr.y + tr.height,
+              anchor.y + anchor.height) - Math.max(tr.y, anchor.y));
+            const ok = ix * iy >= tr.width * tr.height * 0.3;
+            if (!ok && options.letteringRejections)
+              options.letteringRejections.count++;
+            return ok;
+          })()) &&
           // ZIP76: texto não cruza a borda real do balão (pixels).
           (!options.textRectOk || options.textRectOk(tr, trial)) &&
           !placed.some(r => mangaRectsOverlap(tr, r))) {
@@ -2242,6 +2283,17 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     if (crosses) borderRejections++;
     return !crosses;
   } : null;
+  const letteringBoxes = bubble.lineBoxes?.length ? bubble.lineBoxes
+    : [bubble.bboxOriginal || bubble.bbox];
+  const letteringAnchor = shape && letteringBoxes.length ? {
+    x: Math.min(...letteringBoxes.map(r => r.x0)),
+    y: Math.min(...letteringBoxes.map(r => r.y0)),
+    width: Math.max(...letteringBoxes.map(r => r.x1)) -
+      Math.min(...letteringBoxes.map(r => r.x0)),
+    height: Math.max(...letteringBoxes.map(r => r.y1)) -
+      Math.min(...letteringBoxes.map(r => r.y0)),
+  } : null;
+  const letteringRejections = { count: 0 };
   const fitted = fitMangaPaintBox(plan.box, bubble.translation,
     pageWidth, pageHeight, placed, measure, bubble.refinedBox ? {
       strictInside: true, shape, textRectOk,
@@ -2249,10 +2301,13 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
         width: bubble.bbox.x1 - bubble.bbox.x0,
         height: bubble.bbox.y1 - bubble.bbox.y0 },
       avoidRects: neighbors,
-    } : { avoidRects: neighbors, shape, textRectOk });
+    } : { avoidRects: neighbors, shape, textRectOk,
+      anchor: letteringAnchor, letteringRejections });
   if (!fitted) {
     if (borderRejections)
       bubble.paintRejectReason = 'texto-cruza-borda-balao';
+    else if (letteringRejections.count)
+      bubble.paintRejectReason = 'texto-fora-do-letreiro';
     return false;
   }
   // Fundo: anel da caixa do texto pode variar porque ela alargou
@@ -3291,7 +3346,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.377');
+      const vlm = await import('./vlm-layout.js?v=1.1.378');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

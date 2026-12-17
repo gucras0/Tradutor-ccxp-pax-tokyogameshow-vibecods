@@ -62,8 +62,51 @@ export function resumeMissingParts(parts = []) {
     .filter(Boolean);
 }
 
+// Rota por saúde local (auditoria do Ruflo oficial, 17/12/2026;
+// ideia geral de roteamento por resultado reimplementada, nenhum
+// código copiado): o feedback local já media provedor/modelo/
+// tarefa, mas ninguém lia esse resumo para sugerir rota. Aqui a
+// sugestão é determinística, exige amostra mínima, ignora tarefa
+// diferente e nunca troca provedor sozinha nem gasta chamada:
+// quem decide rota continua sendo o scheduler/gate e a pessoa.
+export function suggestProviderRoute(feedbackSummary = null, {
+  task = 'texto', minSample = 8,
+} = {}) {
+  const rows = Array.isArray(feedbackSummary?.byProviderModel)
+    ? feedbackSummary.byProviderModel : [];
+  const min = posInt(minSample, 8);
+  const candidates = rows
+    .filter(row => row && row.task === task
+      && Number.isFinite(row.calls) && row.calls >= min
+      && Number.isFinite(row.ok) && row.ok >= 0 && row.ok <= row.calls
+      && row.provider && row.model)
+    .map(row => ({
+      provider: String(row.provider),
+      model: String(row.model),
+      task,
+      sample: Math.round(row.calls),
+      ok: Math.round(row.ok),
+      successRate: row.ok / row.calls,
+      avgMs: Number.isFinite(row.avgMs) ? Math.round(row.avgMs) : null,
+    }))
+    .filter(row => row.successRate >= 0.5)
+    .sort((a, b) => (b.successRate - a.successRate)
+      || (b.sample - a.sample)
+      || ((a.avgMs ?? Infinity) - (b.avgMs ?? Infinity)));
+  const best = candidates[0];
+  if (!best) return null;
+  return {
+    ...best,
+    authority: 'sugere-apenas',
+    spendsCalls: 0,
+    declaresReady: false,
+    reason: `amostra local de ${best.sample} chamada(s) nesta tarefa; sugestão não troca provedor sozinha`,
+  };
+}
+
 export function apiOrchestratorSnapshot({ batches = [], checkpoints = 0,
-  parts = [], fetchBudget = null, fetches = null } = {}) {
+  parts = [], fetchBudget = null, fetches = null,
+  feedbackSummary = null } = {}) {
   const missingParts = resumeMissingParts(parts);
   return {
     batches: batches.length,
@@ -75,6 +118,7 @@ export function apiOrchestratorSnapshot({ batches = [], checkpoints = 0,
     missingParts,
     fetches: Number.isFinite(fetches) ? fetches : null,
     budget: apiBudgetSnapshot(fetchBudget),
+    routeSuggestion: suggestProviderRoute(feedbackSummary),
     declaresReady: false,
   };
 }

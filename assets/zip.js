@@ -61,56 +61,151 @@ export function bytesToBase64(bytes) {
 // congela a tela nem o botão Parar. Buffers vão transferíveis —
 // cópia fatiada antes, pra não destacar (detach) o dado de quem
 // chamou, que pode reusar. Sem Worker (Node, navegador velho) ou
-// worker quebrado: cai pro síncrono, mesmo resultado.
+// worker quebrado: cai pro síncrono, mesmo resultado. SWARM-
+// GOOGLE-36: worker quebrado também resolve a fila (ninguém fica
+// pendurado), abort não cai no síncrono e progresso é fase nomeada
+// (inicio/fila/worker/fallback-sincrono/pronto/cancelado), sem
+// percentual inventado dentro do CRC.
 let zipPool = null;
+const zipAbortedError = () => Object.assign(
+  new Error('Montagem do ZIP cancelada.'), { code: 'aborted' });
 function makeZipPool() {
   const total = Math.max(1, Math.min(2,
     (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 1));
   const workers = [], queue = [];
   let nextId = 1;
-  const dispatch = () => {
-    const slot = workers.find(w => !w.busy);
-    if (!slot || !queue.length) return;
-    const job = queue.shift();
-    slot.busy = true; slot.job = job;
-    const files = job.files.map(f => {
-      const bytes = typeof f.data === 'string'
-        ? new TextEncoder().encode(f.data) : f.data;
-      const copy = bytes.slice();
-      return { name: f.name, data: copy.buffer };
-    });
-    slot.worker.postMessage(
-      { id: job.id, type: 'zip', files }, files.map(f => f.data));
+  const pool = { run: null };
+  const settle = (job, fn, value) => {
+    if (!job || job.settled) return;
+    job.settled = true;
+    job.signal?.removeEventListener?.('abort', job.onAbort);
+    fn(value);
   };
-  for (let i = 0; i < total; i++) {
-    const worker = new Worker(new URL('./cpu-worker.js?v='+(new URL(import.meta.url).searchParams.get('v')||'dev'), import.meta.url),
-      { type: 'module' });
-    const slot = { worker, busy: false, job: null };
-    worker.onmessage = e => {
-      const job = slot.job; slot.busy = false; slot.job = null;
-      if (e.data?.ok) job.resolve(new Uint8Array(e.data.buffer));
-      else job.reject(new Error(e.data?.error || 'worker de ZIP falhou'));
-      dispatch();
-    };
-    worker.onerror = () => {
-      const job = slot.job; slot.busy = false; slot.job = null;
-      zipPool = null; // worker quebrado não volta: próximo cai no síncrono
-      job?.reject(new Error('worker de ZIP quebrou'));
-    };
-    workers.push(slot);
+  const failSlot = (slot, error, currentError = error) => {
+    const at = workers.indexOf(slot);
+    if (at >= 0) workers.splice(at, 1);
+    try { slot.worker.terminate?.(); } catch { /* já quebrado */ }
+    const job = slot.job; slot.busy = false; slot.job = null;
+    if (job) job.slot = null;
+    settle(job, job?.reject, currentError);
+    if (!workers.length) {
+      if (zipPool === pool) zipPool = null;
+      while (queue.length) {
+        const queued = queue.shift();
+        settle(queued, queued.reject, error);
+      }
+      return;
+    }
+    dispatch();
+  };
+  const dispatch = () => {
+    let slot;
+    while (queue.length && (slot = workers.find(w => !w.busy))) {
+      const job = queue.shift();
+      if (job.settled) continue;
+      if (job.signal?.aborted) {
+        job.progress('cancelado');
+        settle(job, job.reject, zipAbortedError());
+        continue;
+      }
+      slot.busy = true; slot.job = job; job.slot = slot;
+      job.progress('worker');
+      try {
+        const files = job.files.map(f => {
+          const bytes = typeof f.data === 'string'
+            ? new TextEncoder().encode(f.data) : f.data;
+          const copy = bytes.slice();
+          return { name: f.name, data: copy.buffer };
+        });
+        slot.worker.postMessage(
+          { id: job.id, type: 'zip', files }, files.map(f => f.data));
+      } catch (e) {
+        failSlot(slot, new Error('worker de ZIP quebrou'));
+      }
+    }
+  };
+  try {
+    for (let i = 0; i < total; i++) {
+      const worker = new Worker(new URL('./cpu-worker.js?v='+(new URL(import.meta.url).searchParams.get('v')||'dev'), import.meta.url),
+        { type: 'module' });
+      const slot = { worker, busy: false, job: null };
+      worker.onmessage = e => {
+        const job = slot.job;
+        if (!job || e.data?.id !== job.id) return;
+        slot.busy = false; slot.job = null; job.slot = null;
+        if (e.data?.ok) settle(job, job.resolve, new Uint8Array(e.data.buffer));
+        else settle(job, job.reject,
+          new Error(e.data?.error || 'worker de ZIP falhou'));
+        dispatch();
+      };
+      worker.onerror = () => failSlot(slot,
+        new Error('worker de ZIP quebrou'));
+      workers.push(slot);
+    }
+  } catch (e) {
+    for (const slot of workers) {
+      try { slot.worker.terminate?.(); } catch { /* já quebrado */ }
+    }
+    throw e;
   }
-  return { run: files => new Promise((resolve, reject) => {
-    queue.push({ id: nextId++, files, resolve, reject }); dispatch();
-  }) };
+  pool.run = (files, { signal = null, progress = () => {} } = {}) =>
+    new Promise((resolve, reject) => {
+      const job = { id: nextId++, files, resolve, reject, signal,
+        progress, settled: false, slot: null, onAbort: null };
+      job.onAbort = () => {
+        if (job.settled) return;
+        progress('cancelado');
+        const at = queue.indexOf(job);
+        if (at >= 0) {
+          queue.splice(at, 1);
+          settle(job, reject, zipAbortedError());
+        } else if (job.slot) {
+          // Worker rodando não recebe abort no meio do CRC: encerra
+          // esse worker; a fila segue no outro ou cai no síncrono.
+          failSlot(job.slot, new Error('worker de ZIP quebrou'),
+            zipAbortedError());
+        } else settle(job, reject, zipAbortedError());
+      };
+      if (signal?.aborted) { job.onAbort(); return; }
+      signal?.addEventListener?.('abort', job.onAbort, { once: true });
+      queue.push(job);
+      progress(workers.some(w => !w.busy) ? 'fila' : 'fila');
+      dispatch();
+    });
+  return pool;
 }
-export async function createZipAsync(files = []) {
-  const total = files.reduce((n, f) =>
-    n + (typeof f.data === 'string' ? f.data.length : (f.data?.length || 0)), 0);
+export async function createZipAsync(files = [], options = {}) {
+  const signal = options?.signal || null;
+  const totalBytes = files.reduce((n, f) => n +
+    (typeof f.data === 'string'
+      ? (f.data.length > 1400000
+        ? new TextEncoder().encode(f.data).length : f.data.length)
+      : (f.data?.byteLength ?? f.data?.length ?? 0)), 0);
+  const progress = phase => {
+    try { options?.onProgress?.({ phase, files: files.length, totalBytes }); }
+    catch { /* progresso não derruba a montagem */ }
+  };
+  if (signal?.aborted) { progress('cancelado'); throw zipAbortedError(); }
+  progress('inicio');
   // Pacote pequeno: worker custa mais que o CRC. Só o grande sai.
-  if (total < 4 * 1024 * 1024 || typeof Worker === 'undefined')
-    return createZip(files);
+  if (totalBytes < 4 * 1024 * 1024 || typeof Worker === 'undefined') {
+    const zip = createZip(files);
+    if (signal?.aborted) { progress('cancelado'); throw zipAbortedError(); }
+    progress('pronto');
+    return zip;
+  }
   try {
     zipPool = zipPool || makeZipPool();
-    return await zipPool.run(files);
-  } catch { return createZip(files); }
+    const zip = await zipPool.run(files, { signal, progress });
+    if (signal?.aborted) { progress('cancelado'); throw zipAbortedError(); }
+    progress('pronto');
+    return zip;
+  } catch (e) {
+    if (e?.code === 'aborted' || signal?.aborted) throw zipAbortedError();
+    progress('fallback-sincrono');
+    const zip = createZip(files);
+    if (signal?.aborted) { progress('cancelado'); throw zipAbortedError(); }
+    progress('pronto');
+    return zip;
+  }
 }

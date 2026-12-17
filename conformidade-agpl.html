@@ -183,7 +183,7 @@ footer{border-top:1px solid var(--line);padding:26px 20px;text-align:center;colo
   <section id="decisao" class="reveal">
     <div class="hero">
       <div>
-        <p class="kicker">Registro de licença · Tradutor 1.1.377</p>
+        <p class="kicker">Registro de licença · Tradutor 1.1.378</p>
         <h1>AGPL permite vender.<br><span class="grad">Não vender é decisão nossa,</span> não cláusula.</h1>
         <p class="lede">A GNU AGPL-3.0-only garante uso, estudo, modificação e redistribuição — inclusive comercial. Proibir venda seria restrição adicional (§7) incompatível com a AGPL e com as dependências MIT/Apache. A política de não vender é uma escolha de negócio, registrada aqui, sem alterar a licença.</p>
         <div class="pills">
@@ -316,7 +316,7 @@ footer{border-top:1px solid var(--line);padding:26px 20px;text-align:center;colo
   </section>
 </main>
 
-<footer>software livre, GNU AGPL-3.0-only · v1.1.377 · não vender é decisão nossa, não cláusula · painel local, nada sai deste aparelho · <a href="licenca.html">licenca.html</a></footer>
+<footer>software livre, GNU AGPL-3.0-only · v1.1.378 · não vender é decisão nossa, não cláusula · painel local, nada sai deste aparelho · <a href="licenca.html">licenca.html</a></footer>
 
 <div class="drawer-scrim" id="drawerScrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
@@ -359,7 +359,7 @@ footer{border-top:1px solid var(--line);padding:26px 20px;text-align:center;colo
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const uid=()=> (crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));
+const uid=()=> (crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(36));
 const now=()=>Date.now();
 const fmt=ts=>new Date(ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 const OLD_STORE="tradutor-agpl-painel-v2";
@@ -574,7 +574,7 @@ function saveTask(data){
 }
 function buildMd(){
  const d=state.decision;
- let md="# Registro de licença — Tradutor 1.1.377\n\n";
+ let md="# Registro de licença — Tradutor 1.1.378\n\n";
  md+="- Licença: GNU AGPL-3.0-only (cláusula de rede §13).\n";
  md+="- AGPL permite vender. Não vender é decisão nossa, não cláusula.\n";
  md+="- Política comercial: "+(d.noSell?"não vender (decisão de negócio)":"vender permitido")+".\n";
