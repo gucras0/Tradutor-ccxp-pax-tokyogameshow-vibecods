@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.345';
-import { createZip } from './zip.js?v=1.1.345';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.345';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.345';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.346';
+import { createZip } from './zip.js?v=1.1.346';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.346';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.346';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.345';
-import { normalizeText } from './memoria.js?v=1.1.345';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.345';
+import { relevantGlossary } from './pares.js?v=1.1.346';
+import { normalizeText } from './memoria.js?v=1.1.346';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.346';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.345';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.345';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.345';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.346';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.346';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.346';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -232,6 +232,14 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
     width: Math.min(pageWidth, bbox.x1 + pad) - Math.max(0, bbox.x0 - pad),
     height: Math.min(pageHeight, bbox.y1 + pad) - Math.max(0, bbox.y0 - pad),
   };
+  // Balão vertical da visão: caixa apertada no letreiro japonês
+  // estrangula o português horizontal. Alarga só a caixa do texto
+  // (centrada, teto de 36% da página); a máscara segue no letreiro.
+  if (bubble.vision && translation.length > 14 && height > width * 1.4) {
+    const bw = Math.min(pageWidth * 0.36, Math.max(box.width, width * 2.4));
+    box = { ...box, width: bw,
+      x: Math.max(0, Math.min(pageWidth - bw, box.x + (box.width - bw) / 2)) };
+  }
   // Fala curta em caixa enorme ("Ora..." cobrindo o rosto): encolhe
   // centrada no balão em vez de retângulo do tamanho do painel.
   if (translation.length <= 14 &&
@@ -336,6 +344,9 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     motivosSemTraducao: reasons,
     chamadasIaTexto: stats.aiCalls || 0,
     chamadasVisao: stats.visionCalls || 0,
+    retriesVisao: stats.visionRetries || 0,
+    limitesVisao429: stats.visionRateLimited || 0,
+    rotacoesVisao: stats.visionRotations || 0,
     paginasVisao: stats.visionPages || 0,
     paginasVisaoGuardadas: stats.visionCachedPages || 0,
     falhasVisao: stats.visionFailures || 0,
@@ -1611,6 +1622,7 @@ export async function makeManga(files, options = {}) {
     untranslated: 0, ocrFailures: 0, ocrTimeouts: 0, ocrCachedPages: 0,
     visionCalls: 0, visionPages: 0, visionCachedPages: 0,
     visionFailures: 0, visionRejected: 0, visionDeclined: 0, visionNoTextPages: 0,
+    visionRetries: 0, visionRateLimited: 0, visionRotations: 0,
     pageCoverage: Array(pages.length).fill(null) };
   const ocrFailures = [];
   const visionNotes = [];
@@ -1622,10 +1634,38 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.345');
-      const keyEntry = vision.keyEntry || { provider: options.provider,
-        apiKey: options.apiKey, model: options.model,
-        endpoint: options.endpoint, projectId: options.projectId };
+      const vlm = await import('./vlm-layout.js?v=1.1.346');
+      // Rotação da visão: todas as chaves da pessoa que servem para
+      // visão entram; 429 numa gira para a próxima em vez de derrubar
+      // a página para o OCR local (campo 22:09: 30 de 52 caíram).
+      const visionEntries = [];
+      const seenEntry = new Set();
+      for (const e of [vision.keyEntry, ...(vision.keyEntries || []),
+        ...(options.keyPool || []), ...(options.alternates || []),
+        { provider: options.provider, apiKey: options.apiKey,
+          model: options.model, endpoint: options.endpoint,
+          projectId: options.projectId }]) {
+        if (!e?.provider || !vlm.vlmProviderSupport(e).ok) continue;
+        const id = `${e.provider}|${e.model || ''}|${e.apiKey || ''}`;
+        if (seenEntry.has(id)) continue;
+        seenEntry.add(id); visionEntries.push(e);
+      }
+      const keyEntry = visionEntries[0] || vision.keyEntry ||
+        { provider: options.provider, apiKey: options.apiKey,
+          model: options.model, endpoint: options.endpoint,
+          projectId: options.projectId };
+      const visionCooldown = new Map();
+      let visionCursor = 0, visionNextStart = 0;
+      const visionPaceMs = vision.paceMs != null ? Number(vision.paceMs) : 3200;
+      const visionSleep = vision.sleepImpl || (ms => new Promise(r => setTimeout(r, ms)));
+      const waitVision = async (ms, pageNumber, why) => {
+        if (!(ms > 0)) return;
+        progress('visao', pageNumber, pages.length,
+          `${why} — aguardando ${Math.ceil(ms / 1000)}s sem perder o guardado`);
+        await visionSleep(ms);
+        if (options.signal?.aborted)
+          throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
+      };
       const plan = vlm.planMangaVision({ pages: pages.length, keyEntry,
         enabled: true, restricted: vision.restricted, mission: vision.mission,
         localOnly: vision.localOnly });
@@ -1678,19 +1718,64 @@ export async function makeManga(files, options = {}) {
             const base64 = small.toDataURL('image/jpeg', 0.82).split(',')[1] || '';
             const width = canvas.width, height = canvas.height;
             small.width = small.height = 0; canvas.width = canvas.height = 0;
-            stats.visionCalls++;
-            const res = await heartbeat('visao', pageNumber, pages.length,
-              'visão lendo e traduzindo os balões',
-              () => vlm.detectMangaPageWithVlm(
-                { pageNumber, base64, mimeType: 'image/jpeg', width, height },
-                keyEntry, { signal: options.signal, fetchImpl: vision.fetchImpl, restricted: vision.restricted,
-                  mission: vision.mission, localOnly: vision.localOnly,
-                  sourceLanguage: options.sourceLanguage,
-                  targetLanguage: options.targetLanguage,
-                  glossaryText, sworn: options.sworn }));
+            // Ritmo + retry + rotação: chamadas espaçadas (limite por
+            // minuto da chave), 429/503 espera o Retry-After e gira
+            // para a próxima chave da pessoa; só depois de esgotar as
+            // tentativas a página cai para o OCR local de reserva.
+            let res = null, usedEntry = keyEntry, lastVisionError = null;
+            const maxAttempts = Math.min(6, visionEntries.length + 3);
+            for (let attempt = 0; attempt < maxAttempts && !res; attempt++) {
+              const now = Date.now();
+              let entryIdx = -1;
+              for (let k = 0; k < visionEntries.length; k++) {
+                const i = (visionCursor + k) % visionEntries.length;
+                if ((visionCooldown.get(i) || 0) <= now) { entryIdx = i; break; }
+              }
+              if (entryIdx < 0) {
+                const soonest = Math.min(...visionEntries.map((_, i) => visionCooldown.get(i) || 0));
+                await waitVision(Math.min(95000, Math.max(0, soonest - now)),
+                  pageNumber, 'limite da IA em todas as chaves');
+                entryIdx = visionCursor % visionEntries.length;
+              }
+              if (entryIdx !== visionCursor % visionEntries.length && attempt > 0)
+                stats.visionRotations++;
+              visionCursor = entryIdx + 1;
+              usedEntry = visionEntries[entryIdx];
+              const paceWait = visionNextStart - Date.now();
+              if (paceWait > 0 && visionPaceMs > 0)
+                await waitVision(paceWait, pageNumber, 'ritmo da visão para não bater no limite');
+              visionNextStart = Date.now() + visionPaceMs;
+              stats.visionCalls++;
+              try {
+                res = await heartbeat('visao', pageNumber, pages.length,
+                  'visão lendo e traduzindo os balões',
+                  () => vlm.detectMangaPageWithVlm(
+                    { pageNumber, base64, mimeType: 'image/jpeg', width, height },
+                    usedEntry, { signal: options.signal, fetchImpl: vision.fetchImpl, restricted: vision.restricted,
+                      mission: vision.mission, localOnly: vision.localOnly,
+                      sourceLanguage: options.sourceLanguage,
+                      targetLanguage: options.targetLanguage,
+                      glossaryText, sworn: options.sworn }));
+                if (!res.bubbles.length && !res.noText)
+                  throw new Error(res.error || 'visão não achou balão válido');
+              } catch (e) {
+                if (e?.code === 'aborted' || options.signal?.aborted) throw e;
+                res = null; lastVisionError = e;
+                const wait = vlm.visionRetryWaitMs(e, attempt);
+                const rotateOnly = e?.code === 'billing' || e?.quotaDaily || e?.code === 'auth';
+                if (e?.status === 429) stats.visionRateLimited++;
+                if (wait == null && !rotateOnly) break;
+                if (attempt + 1 >= maxAttempts) break;
+                stats.visionRetries++;
+                visionCooldown.set(entryIdx, Date.now() +
+                  (rotateOnly ? 10 * 60 * 1000 : wait));
+                if (visionEntries.length > 1) stats.visionRotations++;
+                progress('visao', pageNumber, pages.length,
+                  `limite da IA na página ${pageNumber} de ${pages.length} — girando chave e tentando de novo`);
+              }
+            }
+            if (!res) throw lastVisionError || new Error('visão não achou balão válido');
             stats.visionRejected += res.rejected || 0; if (res.noText) stats.visionNoTextPages++;
-            if (!res.bubbles.length && !res.noText)
-              throw new Error(res.error || 'visão não achou balão válido');
             pageBubbles[index] = res.bubbles;
             stats.pageCoverage[index] = res.noText
               ? 'sem-texto-comprovado-visao' : 'visao';
@@ -1698,7 +1783,7 @@ export async function makeManga(files, options = {}) {
             stats.visionPages++;
             if (options.visionCache?.set)
               await options.visionCache.set(pageNumber,
-                JSON.stringify({ schema: 2, provider: keyEntry.provider || '', model: keyEntry.model || options.model || '', sourceLanguage: options.sourceLanguage || '', targetLanguage: options.targetLanguage || '', bubbles: res.bubbles, noText: res.noText })).catch(() => {});
+                JSON.stringify({ schema: 2, provider: usedEntry.provider || '', model: usedEntry.model || options.model || '', sourceLanguage: options.sourceLanguage || '', targetLanguage: options.targetLanguage || '', bubbles: res.bubbles, noText: res.noText })).catch(() => {});
             progress('visao', pageNumber, pages.length,
               `página ${pageNumber} de ${pages.length} lida pela visão · ${res.bubbles.length} balão(ões) traduzido(s)`);
           } catch (e) {
