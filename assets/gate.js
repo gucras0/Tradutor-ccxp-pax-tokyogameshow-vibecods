@@ -30,8 +30,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.375';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.375';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.377';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.377';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -532,6 +532,8 @@ export function deliveredExportReady(project = {}, files = [], formats = []) {
   try {
     if (project?.completion && project.completion.complete !== true)
       return false;
+    if (project?.gateComplete === false ||
+        project?.gateComplete?.complete === false) return false;
     assertDeliveredExportFiles(files,
       formats?.length ? formats.length : files.length);
     if (assertProjectExportAllowed(project,
@@ -551,15 +553,18 @@ export function finalReadyDecision({ outs = [], failures = [] } = {}) {
     if (!out) return;
     units.push(out);
     for (const extra of out.extras || [])
-      if (extra?.project || extra?.mangaAudit || extra?.failed ||
+      if (extra?.project || extra?.mangaAudit || extra?.audit || extra?.failed ||
           extra?.failures?.length) collect(extra);
   };
   for (const out of outs || []) collect(out);
   for (const out of units) {
     if (out.failures?.length) reasons.push('unidade do arquivo falhou');
     if (out.failed) reasons.push('lote sem tradução');
-    if (out.mangaAudit && out.mangaAudit.complete !== true)
+    const mangaAudit = out.mangaAudit || out.audit;
+    if (mangaAudit && mangaAudit.complete !== true)
       reasons.push('mangá incompleto');
+    if (/\.cbz$/i.test(out.name || '') && !mangaAudit && !out.project)
+      reasons.push('mangá sem auditoria');
     if (!out.data) { reasons.push('artefato ainda não gerado'); continue; }
     try { assertDeliveredExportFiles([out], 1); }
     catch { reasons.push('artefato inválido'); continue; }

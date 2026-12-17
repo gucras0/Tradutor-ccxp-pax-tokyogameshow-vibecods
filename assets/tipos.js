@@ -1,6 +1,6 @@
 // Classificação leve de arquivo, sem carregar os motores (preguiçosos).
 export const IMAGE_RE = /\.(png|jpe?g|webp|gif|bmp)$/i;
-export const isMangaFile = file => IMAGE_RE.test(file.name) || /\.(cbz|zip|cbr|rar|cb7|7z|cbt|tar|tgz|tar\.(gz|bz2|xz|zst))$/i.test(file.name) || file.type?.startsWith('image/');
+export const isMangaFile = file => IMAGE_RE.test(file.name) || /\.(cbz|zip|cbr|rar|cb7|7z|cbt|tar|tgz|tar\.(gz|bz2|xz|zst)|epub)$/i.test(file.name) || !!file.type?.startsWith('image/');
 export const isSubtitleFile = file => /\.(srt|vtt|ass|ssa)$/i.test(file?.name || '');
 
 // LIC-221: ZIP sem imagem com documento dentro reroteia p/ o documento.
@@ -40,7 +40,7 @@ export function measuredLimits({ deviceMemory, hardwareConcurrency, jsHeapLimit 
 }
 
 // A primeira escolha decide o fluxo inteiro (upload/textos/direção).
-const MANGA_ACCEPT = 'application/pdf,.cbz,.zip,.cbr,.rar,.cb7,.7z,.cbt,.tar,.tgz,.tar.gz,.tar.bz2,.tar.xz,.tar.zst,image/png,image/jpeg,image/webp';
+const MANGA_ACCEPT = 'application/pdf,.cbz,.zip,.cbr,.rar,.cb7,.7z,.cbt,.tar,.tgz,.tar.gz,.tar.bz2,.tar.xz,.tar.zst,.epub,image/png,image/jpeg,image/webp';
 export const TYPES = {
   livro: { label: 'Livro de RPG', accept: 'application/pdf,.md,.txt', direction: null, audiobook: true, formats: true,
     upload: 'Upload do livro de RPG (PDF) e dos arquivos de referência',
@@ -59,3 +59,4 @@ export const TYPES = {
     hint: 'A sua IA descobre onde o seu entendimento para e ensina passo a passo: você prevê, ela explica, você confere. Prática separada e grafo do que aprendeu guardado neste aparelho.' }
 };
 export const REFERENCE_ACCEPT = 'application/pdf,.md,.txt,.csv';
+

@@ -1100,8 +1100,10 @@ export function layoutBookPage(page, measure, options = {}) {
       height: (it.height || it.fontSize || 10) / page.height,
       fontSize: it.fontSize || it.height || null }));
     const clusters = ocrReadingOrderBlocks(itemLines);
+    // Tabela desenha no fluxo, nunca herda cluster: incluí-la aqui
+    // deslocava o bloco seguinte e reprovava em falso (SWARM-35).
     const entries = effectiveBlocks.filter(b =>
-      String(b.text || '').trim() || b.rows?.length);
+      b.type !== 'table' && String(b.text || '').trim());
     const clusterBox = (cluster, extra = {}) => {
       const linesPt = cluster.lines.map(l => ({
         x: l.x * page.width, y: l.y * page.height,
@@ -1226,7 +1228,12 @@ export function layoutBookPage(page, measure, options = {}) {
   const noteCharsPerLine = Math.max(30,
     (page.width - marginLeft - marginRight) / (Math.max(8, size0(page) * 0.78) * 0.48));
   const footnoteSpace = footnotes.length ? 16 + footnotes.reduce((n,f)=>n+Math.min(3,Math.max(1,Math.ceil(String(f.text||'').length/noteCharsPerLine)))*Math.max(8,size0(page)*0.78)*1.5,0) : 0;
-  const bottom = page.height - margin - 14 - footnoteSpace;
+  // Piso da nota sobe acima do fólio ao desenhar; reservar o mesmo
+  // piso aqui, senão o filete invade a última linha do corpo.
+  const noteFloorMin = footnotes.length
+    ? Math.max(margin + 14, 36 + Math.max(8, size0(page) * 0.78) * 1.8 + 4)
+    : margin + 14;
+  const bottom = page.height - noteFloorMin - footnoteSpace;
   const language = options.language || page.language || 'português';
   const rtl = isRtlLanguage(language);
   // Arte de fundo (capa/contracapa/ilustração de página inteira) NÃO exclui
@@ -2487,8 +2494,14 @@ export function diagramacaoOriginalCheck(page = {}, layout = {}, imagesPlaced = 
     .some(i => String(i?.text || '').trim())
     || (page.ocrLines || []).some(l => String(l?.text || '').trim());
   if (hasMeasuredGeometry) {
+    // Tabela não tem geometria de células medida: posição dela é
+    // NÃO MEDIDA (aviso nomeado), não reprovação do texto ao redor.
+    if (effectiveBlocks.some(b => b.type === 'table' && b.rows?.length
+        && !(b.box || b.rect)))
+      warnings.push('tabela sem geometria de células medida: posição da tabela NÃO MEDIDA, não é igualzinho');
     const unboxed = effectiveBlocks.filter(block =>
-      (String(block?.text || '').trim() || block?.rows?.length)
+      block.type !== 'table'
+      && String(block?.text || '').trim()
       && !(block.box || block.rect)
       && !(block.type === 'footnote'
         && /^\[N\. do T\.:/.test(String(block.text || '')))).length;
@@ -3111,7 +3124,11 @@ export function exactLayoutDocumentScore(doc = {}, options = {},
     divergences.push(built.continuations === 1 ? '1 página de continuação: não bate página por página' : `${built.continuations} páginas de continuação: não bate página por página`);
   if (blankPages)
     divergences.push(blankPages === 1 ? '1 página com texto saiu em branco' : `${blankPages} páginas com texto saíram em branco`);
-  const metrics = exactPageMetrics(expectedPages || [], doc.pages || []);
+  // Caixas derivadas da geometria moram nas páginas efetivas do
+  // plano, não em doc.pages cruas (SWARM-35).
+  const candidatePages = built.plan.filter(e => e.kind === 'original')
+    .map(e => e.page);
+  const metrics = exactPageMetrics(expectedPages || [], candidatePages);
   if (expectedPages) {
     const m = metrics;
     if (m.pagesExpected !== m.pagesCandidate

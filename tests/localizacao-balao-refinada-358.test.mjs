@@ -98,9 +98,23 @@ const twins = [
   { text: 'い', translation: 'segunda fala aqui', type: 'fala',
     vision: true, bbox: { x0: 440, y0: 390, x1: 510, y1: 485 } },
 ];
-assert.equal(refineMangaPageBubbles(twins, ellipse, {}), 0,
-  'mesmo interior para dois: nenhum refina, sem briga de pintura');
-assert.ok(twins.every(b => !b.refinedBox));
+// ZIP71 (v1.1.364): dois textos no mesmo balão refinam em caixas
+// inscritas distintas ao redor de cada letreiro, com sobreposição
+// limitada — antes nenhum refinava e a fala virava nota. Interior
+// sobreposto acima de 0,35 continua sem refinar (máscara de um
+// apagaria o letreiro do outro).
+assert.equal(refineMangaPageBubbles(twins, ellipse, {}), 2,
+  'dois textos no mesmo balão: caixas inscritas distintas');
+assert.ok(twins.every(b => b.refinedBox));
+{
+  const [a, b] = twins.map(t => t.bbox);
+  const ix = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0));
+  const iy = Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  const union = (a.x1 - a.x0) * (a.y1 - a.y0) +
+    (b.x1 - b.x0) * (b.y1 - b.y0) - ix * iy;
+  assert.ok(ix * iy / union <= 0.35,
+    `caixas dos dois textos pouco sobrepostas: ${ix * iy / union}`);
+}
 
 assert.equal(refineMangaPageBubbles(
   [{ text: 'あ', translation: 'fala da capa', type: 'fala',

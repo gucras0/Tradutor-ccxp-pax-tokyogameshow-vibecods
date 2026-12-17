@@ -7,9 +7,9 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.1.375';
-import { AI_PROVIDERS } from './providers.js?v=1.1.375';
-import { recordLlmFeedback } from './llm-feedback.js?v=1.1.375'; // feedback LLM local, fire-and-forget
+import { assertEgressUrl } from './qualidade.js?v=1.1.377';
+import { AI_PROVIDERS } from './providers.js?v=1.1.377';
+import { recordLlmFeedback } from './llm-feedback.js?v=1.1.377'; // feedback LLM local, fire-and-forget
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'
@@ -30,7 +30,7 @@ export function vlmProviderSupport(entry = {}) {
       : { ok: false, reason: `modelo ${model} sem suporte de visão confirmado` };
   }
   if (p === 'openrouter' || p === 'github') {
-    const ok = /(gpt-4|gpt-5|claude|gemini|llama-4|vision|vl)/i.test(model);
+    const ok = /(gpt-4|gpt-5|claude|gemini|gemma-?[34]|llama-4|pixtral|molmo|vision|vl|openrouter\/auto)/i.test(model);
     return ok ? { ok: true, api: 'openai-compatible', model, provider: p, endpoint: prov.endpoint }
       : { ok: false, reason: `modelo ${model} sem visão confirmada` };
   }
@@ -223,7 +223,7 @@ async function visionHttpError(res) {
     retryDelay ? Number(retryDelay) * 1000 : 0));
   const status = Number(res?.status) || 0;
   const quotaDaily = /PerDay|per day|daily/i.test(body);
-  const billing = status === 429 && /billing|payment|insufficient|quota.*exceeded.*billing/i.test(body) && !/RESOURCE_EXHAUSTED|rate/i.test(body);
+  const billing = status === 402 || (status === 429 && /billing|payment|insufficient|quota.*exceeded.*billing/i.test(body) && !/RESOURCE_EXHAUSTED|rate/i.test(body));
   const error = new Error(`VLM respondeu HTTP ${status}${status === 429 ? ' (limite da chave)' : ''}`);
   error.status = status;
   error.code = billing ? 'billing' : status === 429 ? 'rate-limit'
@@ -417,8 +417,10 @@ export function validateMangaVisionBubbles(rawPayload, pageWidth = 1000, pageHei
       salvagedReasons, error: 'schema_sem_bubbles', noText: false }; }
   // Candidato além do teto de leitura é contado, nunca some calado.
   if (list.length > 64) rejectedReasons['excedente-leitura'] = list.length - 64;
-  const latinTarget = !/japon|日本|corean|한국|chin|中文|russo|русск|árabe|hebra/i
-    .test(targetLanguage);
+  // Lista POSITIVA (Google SWARM-34): fora dela o guarda de alfabeto
+  // não roda — hindi/ucraniano/tailandês não são eco latino.
+  const latinTarget = /\b(?:pt|en|es|fr|de|it|nl|da|sv|no|fi|pl|cs|sk|hu|ro|tr|vi|id|ms|gn|ca|gl|eu|la|af|sq|hr|sl|et|lv|lt|tl|sw|ha|yo|ig|zu|qu|ay|nah|tup|eo|rm|ga|jv|az|xh)\b|portug|ingl|english|espanhol|español|spanish|franc|alem|deutsch|italian|holand|dinamar|suec|norueg|finland|polon|tchec|eslovac|húngar|romen|turc|vietnam|indonés|malaio|guarani|tupi|catal|galego|basco|latim|latin|africâner|alban|croata|esloveno|eston|letão|lituan|tagalo|suahíli|hausa|iorub|igbo|zulu|quéchua|aimará|náuatle|maia/i
+    .test(targetLanguage || 'português');
   const bubbles = [];
   // Campo 22:39: só 3 rejeitados, mas sem motivo e sem recuperação.
   // Caixa levemente fora da página é presa dentro; balão vizinho com
@@ -459,7 +461,7 @@ export function validateMangaVisionBubbles(rawPayload, pageWidth = 1000, pageHei
       const sourceChars = (translation.match(SOURCE_SCRIPT_RE) || []).length;
       const latinChars = (translation.match(LATIN_RE) || []).length;
       if (sourceChars > latinChars ||
-          (latinChars < 2 && !/^\d+$/.test(mangaNorm(translation)))) {
+          (latinChars === 0 && !/^\d+$/.test(mangaNorm(translation)))) {
         needsTranslation = true; salvage('traducao-eco-origem');
       }
     }

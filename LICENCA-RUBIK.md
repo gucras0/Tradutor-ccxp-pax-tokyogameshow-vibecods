@@ -1,10 +1,16 @@
 # Manifesto e Licença Ética Rubik's Cube Human Rights
 
-Anexo ético ao código sob GNU AGPL-3.0. Rascunho do Gustavo
+Anexo ético ao código sob GNU AGPL-3.0-only (a partir da
+v1.1.44; versões até a v1.1.43 continuam sob MIT para quem
+as recebeu). Rascunho do Gustavo
 (16/12/2026), análise de compatibilidade na rodada
 SWARM-GOOGLE-24, aplicado pela Muse. Este manifesto não
 substitui a AGPL nem licenças de terceiros e não acrescenta
 restrição jurídica proibida pela Seção 7/10 da AGPL-3.0.
+Créditos da dança: Gustavo, Muse, Sonnet, Google e Gemini,
+Qwen, Madame DeepSeek, Madame GPT, Nemotron Super, Grok,
+Hayaku, Perplexity e GitHub Copilot — citar não transfere
+decisão, que segue do Gustavo.
 
 ## Português
 
@@ -12,7 +18,7 @@ restrição jurídica proibida pela Seção 7/10 da AGPL-3.0.
    necessidade. Este código é para programadores cansados e
    honestos que só queriam copiar e colar o código que estava
    no GitHub e fazer funcionar: copie, cole, estude, conserte
-   e faça funcionar, sob os termos integrais da GNU AGPL-3.0
+   e faça funcionar, sob os termos integrais da GNU AGPL-3.0-only
    e das licenças livres originais de cada componente de
    terceiros citado em NOTICE/THIRD-PARTY-LICENSES.md.
 2. **Ticket que aprende.** O botão de ticket funciona como
@@ -29,7 +35,7 @@ restrição jurídica proibida pela Seção 7/10 da AGPL-3.0.
    sem rastreamento invasivo, sem barreira artificial para
    cobrar adaptação.
 4. **Cláusula anticartel (the anti-cartel clause).** O código
-   próprio permanece sob copyleft de rede (GNU AGPL-3.0) para
+   próprio permanece sob copyleft de rede (GNU AGPL-3.0-only) para
    a melhoria não ser fechada por monopólio ou cartel,
    respeitando as quatro liberdades do software livre.
 5. **Autoria e governança.** Cada autor é citado; fair use e
@@ -47,7 +53,7 @@ restrição jurídica proibida pela Seção 7/10 da AGPL-3.0.
    code is for tired, honest programmers who only wanted to
    copy and paste the code that was on GitHub and make it
    work: copy, paste, study, fix, and make it work, under the
-   full terms of the GNU AGPL-3.0 and the original free
+   full terms of the GNU AGPL-3.0-only and the original free
    licenses of third-party components listed in
    NOTICE/THIRD-PARTY-LICENSES.md.
 2. **A ticket that learns.** The one-tap ticket works as
@@ -62,7 +68,7 @@ restrição jurídica proibida pela Seção 7/10 da AGPL-3.0.
    and charges people to adapt to it. No surveillance, no
    invasive tracking, no artificial gatekeeping.
 4. **Anti-cartel clause.** Original code stays under network
-   copyleft (GNU AGPL-3.0) so improvements cannot be captured
+   copyleft (GNU AGPL-3.0-only) so improvements cannot be captured
    by monopoly or cartel, while preserving all four
    free-software freedoms.
 5. **Authorship and governance.** Every author is credited;

@@ -14,9 +14,9 @@
 // (../, absoluto, unidade) nunca viram arquivo da fila: ficam nomeados
 // em `ignored`. Senha e volume partido (.part2.rar/.r00) não são
 // suportados nesta rota e o erro diz isso, sem gastar fichinha.
-import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.375';
-import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.375';
-import { createZip } from './zip.js?v=1.1.375';
+import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.377';
+import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.377';
+import { createZip } from './zip.js?v=1.1.377';
 
 export const ARCHIVE_RE = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst|epub)$/i;
 export const isArchiveName = (name = '') => ARCHIVE_RE.test(String(name || ''));
@@ -97,7 +97,7 @@ export function epubImageOrder({ containerXml = '', files = new Map() } = {}) {
     [...files.keys()].find(p => /\.opf$/i.test(p)) || null;
   const opf = opfPath ? String(getFile(opfPath) || '') : '';
   if (!opf) return { opfPath, images: [], spineItems: 0, spineWithImage: 0,
-    fixedLayout: false, proseChars: 0, hasProseText: false };
+    fixedLayout: false, proseChars: 0, maxPageProseChars: 0, hasProseText: false };
   const opfDir = dirOf(opfPath);
   const manifest = new Map();
   for (const tag of opf.match(/<item\b[^>]*>/gi) || []) {
@@ -112,7 +112,7 @@ export function epubImageOrder({ containerXml = '', files = new Map() } = {}) {
   const spineIds = [...opf.matchAll(/<itemref\b[^>]*>/gi)]
     .map(m => xmlAttr(m[0], 'idref')).filter(Boolean);
   const images = [], seen = new Set();
-  let spineWithImage = 0, proseChars = 0;
+  let spineWithImage = 0, proseChars = 0, xhtmlCount = 0, maxPageProseChars = 0;
   const pushImage = path => {
     if (path && IMAGE_RE.test(path) && !seen.has(path)) {
       seen.add(path); images.push(path); return true;
@@ -130,9 +130,14 @@ export function epubImageOrder({ containerXml = '', files = new Map() } = {}) {
       // Prosa visível do spine (sem script/style/title): livro
       // ilustrado reflowable com ornamento por capítulo não é
       // mangá — virar CBZ jogaria o texto fora (SWARM-29).
-      proseChars += page
+      // Densidade por página, não soma: mangá longo com rótulo
+      // "p. N" em cada XHTML somava >400 e era recusado (SWARM-35).
+      xhtmlCount++;
+      const pageChars = page
         .replace(/<(script|style|title)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
         .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length;
+      proseChars += pageChars;
+      if (pageChars > maxPageProseChars) maxPageProseChars = pageChars;
       for (const tag of page.match(/<(?:img|image)\b[^>]*>/gi) || [])
         found = pushImage(resolveEpubHref(dirOf(item.path),
           xmlAttr(tag, 'src') || xmlAttr(tag, 'href'))) || found;
@@ -140,8 +145,9 @@ export function epubImageOrder({ containerXml = '', files = new Map() } = {}) {
     if (found) spineWithImage++;
   }
   return { opfPath, images, spineItems: spineIds.length, spineWithImage,
-    fixedLayout, proseChars,
-    hasProseText: !fixedLayout && proseChars > 400 };
+    fixedLayout, proseChars, maxPageProseChars,
+    hasProseText: !fixedLayout && (maxPageProseChars > 180 ||
+      (xhtmlCount > 0 && proseChars / xhtmlCount > 80)) };
 }
 
 function safeEntryPath(path = '') {
@@ -278,7 +284,7 @@ async function readLibarchiveEntries(file, format, budget, loaders) {
       ignored.push(`${path} (${entry.link ? 'link' : String(entry.type || 'tipo especial').toLowerCase()}, não traduzo)`);
       continue;
     }
-    const size = Number(entry.size || 0);
+    const size = Number(entry.size ?? entry.data?.byteLength ?? 0);
     if (size > ARCHIVE_LIMITS.maxEntryBytes)
       throw budgetError(`um arquivo de mais de 100 MB dentro: ${path}`);
     charge(budget, 1, size);
@@ -289,6 +295,10 @@ async function readLibarchiveEntries(file, format, budget, loaders) {
 }
 
 async function readEntries(file, budget, loaders) {
+  // Teto antes de materializar: compactado acima do total seguro
+  // não entra inteiro na RAM do aparelho para depois ser recusado.
+  if (Number(file?.size) > ARCHIVE_LIMITS.maxTotalBytes)
+    throw budgetError(`${Math.round(ARCHIVE_LIMITS.maxTotalBytes / 1048576)} MB no arquivo compactado`);
   if (/\.part(\d+)\.rar$/i.test(file.name) && !/\.part0*1\.rar$/i.test(file.name) ||
       /\.r\d{2}$/i.test(file.name))
     throw Object.assign(new Error(

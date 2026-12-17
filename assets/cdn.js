@@ -82,14 +82,28 @@ export async function verifySri(bytes, integrity, subtle = globalThis.crypto?.su
 }
 // Baixa e confere ANTES de executar. Falha de hash = erro nomeando a
 // biblioteca, nada roda. fetchFn/subtle injetáveis p/ teste com mock.
-export async function fetchVerified(key, { fetchFn = fetch, subtle } = {}) {
-  const url = CDN[key], integrity = CDN_INTEGRITY[key];
+export async function fetchVerifiedBytes(url, integrity,
+  { fetchFn = fetch, subtle, cacheStorage = globalThis.caches, label = url } = {}) {
+  // Offline de verdade (Google SWARM-34): cópia já guardada pelo SW
+  // serve sem rede, mas só depois de o SRI conferir — cache envenenado
+  // não executa; se não conferir, tenta a rede e fecha honesto.
+  try {
+    const hit = await cacheStorage?.match?.(url);
+    if (hit?.ok !== false) {
+      const cached = new Uint8Array(await hit.arrayBuffer());
+      if (await verifySri(cached, integrity, subtle)) return cached;
+    }
+  } catch { /* sem CacheStorage ou cópia ilegível: segue p/ rede */ }
   const res = await fetchFn(url, { credentials: 'omit' });
-  if (!res.ok) throw new Error(`Biblioteca ${key} não baixou do CDN (HTTP ${res.status}).`);
+  if (!res.ok) throw new Error(`Biblioteca ${label} não baixou do CDN (HTTP ${res.status}).`);
   const bytes = new Uint8Array(await res.arrayBuffer());
   if (!(await verifySri(bytes, integrity, subtle)))
-    throw new Error(`Integridade SRI não conferiu para ${key}: o arquivo do CDN não é o esperado e não foi executado.`);
+    throw new Error(`Integridade SRI não conferiu para ${label}: o arquivo do CDN não é o esperado e não foi executado.`);
   return bytes;
+}
+export async function fetchVerified(key, options = {}) {
+  return fetchVerifiedBytes(CDN[key], CDN_INTEGRITY[key],
+    { ...options, label: key });
 }
 const blobUrl = (bytes, type = 'text/javascript') =>
   URL.createObjectURL(new Blob([bytes], { type }));
@@ -217,8 +231,11 @@ export const tesseractPaths = () => ({
 // Worker do OCR conferido por hash antes de subir (blob). Core WASM e
 // traineddata são baixados pelo próprio worker de corePath/langPath
 // (vários arquivos por língua): não SRI-fixados — dito no diário/roadmap.
-export async function tesseractPathsVerified() {
-  const workerBytes = await fetchVerified('tesseractWorker');
+export async function tesseractPathsVerified(options = {}) {
+  const lang = String(options?.lang || 'por');
+  if (!/^[a-z0-9_]+(\+[a-z0-9_]+)*$/i.test(lang))
+    throw new Error(`Língua de OCR inválida: ${lang}`);
+  const workerBytes = await fetchVerified('tesseractWorker', options);
   return { workerPath: blobUrl(workerBytes), corePath: CDN.tesseractCore, langPath: CDN.tessdata };
 }
 // Fonte Unicode (Noto Sans, OFL) só quando o texto sai do WinAnsi
