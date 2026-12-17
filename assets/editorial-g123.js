@@ -52,6 +52,12 @@ export function buildCoverEditorialIR({ width = 0, height = 0,
       ...rectOf(b), rotation: num(b?.rotation),
       hierarchy: Number.isInteger(b?.hierarchy) ? b.hierarchy : i + 1,
       important: b?.important !== false,
+      // Invariante declarado (número, copyright, onomatopeia com
+      // asterisco): original preservado, não é falta de tradução
+      // e nunca é apagado pela composição (Qwen F2).
+      invariant: b?.invariant === true,
+      confidence: Number.isFinite(Number(b?.confidence))
+        ? Number(b.confidence) : null,
       style: { fontFamily: String(b?.style?.fontFamily || ''),
         weight: num(b?.style?.weight) || 400,
         color: String(b?.style?.color || ''),
@@ -78,13 +84,21 @@ export function validateCoverEditorial(ir = {}) {
     seen.add(b.id);
     if (!insidePage(rotatedBounds(b), ir.width, ir.height))
       errors.push(`${b.id} (${b.role}) fora da página`);
-    if (b.important && String(b.text || '').trim() &&
+    // Todo bloco com texto precisa de tradução ou declaração de
+    // invariante: important:false não autoriza apagar o original
+    // sem repor nada no lugar (Qwen F2).
+    if (String(b.text || '').trim() && !b.invariant &&
         !String(b.translation || '').trim())
       errors.push(`${b.id} (${b.role}) sem tradução editorial`);
+    if (!String(b.text || '').trim() &&
+        !String(b.translation || '').trim())
+      errors.push(`${b.id} (${b.role}) bloco sem texto medido`);
   }
   for (let i = 0; i < blocks.length; i++)
     for (let j = i + 1; j < blocks.length; j++) {
-      const a = rectOf(blocks[i]), c = rectOf(blocks[j]);
+      // Envelope girado também na sobreposição: retângulo cru
+      // deixava texto girado sobre texto passar verde (Qwen F3).
+      const a = rotatedBounds(blocks[i]), c = rotatedBounds(blocks[j]);
       const area = overlapArea(a, c);
       if (area > 0.25 * Math.min(a.w * a.h, c.w * c.h))
         errors.push(`blocos sobrepostos: ${blocks[i].id} × ${blocks[j].id}`);
@@ -95,7 +109,7 @@ export function validateCoverEditorial(ir = {}) {
   const tolX = ir.width * 0.02, tolY = ir.height * 0.02;
   for (const region of ir.art?.cleanedRegions || []) {
     const dentro = blocks.some(b => {
-      const r = rectOf(b);
+      const r = rotatedBounds(b);
       return region.x >= r.x - tolX && region.y >= r.y - tolY &&
         region.x + region.w <= r.x + r.w + tolX &&
         region.y + region.h <= r.y + r.h + tolY;
@@ -117,9 +131,12 @@ export function planCoverComposition(ir = {}) {
   const errors = [...verdict.errors];
   for (const b of ir.blocks || []) {
     const r = rectOf(b);
-    ops.push({ type: 'clean-region', blockId: b.id, rect: r });
+    if (b.invariant) {
+      ops.push({ type: 'preserve-text', blockId: b.id, rect: r });
+      continue;
+    }
     const text = String(b.translation || '').trim();
-    if (!text) continue;
+    if (!text) continue; // erro já nomeado na validação; sem limpeza
     let fontSize = Math.min(r.h, 160);
     const fits = size => {
       const charsPerLine = Math.max(1, Math.floor(r.w / (size * 0.55)));
@@ -131,6 +148,9 @@ export function planCoverComposition(ir = {}) {
       errors.push(`${b.id} (${b.role}): tradução não cabe na caixa da capa`);
       continue;
     }
+    // Limpeza só nasce junto do desenho que coube: clean-region
+    // órfã apagava o original sem repor tradução (Qwen F2).
+    ops.push({ type: 'clean-region', blockId: b.id, rect: r });
     ops.push({ type: 'draw-text', blockId: b.id, text, rect: r,
       fontSize, rotation: num(b.rotation), style: { ...b.style } });
   }
@@ -142,7 +162,8 @@ export function planCoverComposition(ir = {}) {
 // arte (salvo capa/fundo declarado), Unicode/fonte conferidos.
 // Página ruim nomeia e barra o pronto editorial; sem página
 // medida, miolo NÃO está provado.
-export function validateInteriorPages(pages = []) {
+export function validateInteriorPages(pages = [],
+  { expectedPages = 0 } = {}) {
   const list = Array.isArray(pages) ? pages : [];
   const reports = list.map((p, i) => {
     const errors = [];
@@ -150,6 +171,16 @@ export function validateInteriorPages(pages = []) {
     const w = num(p?.width), h = num(p?.height);
     const ow = num(p?.originalWidth), oh = num(p?.originalHeight);
     if (!(w > 0) || !(h > 0)) errors.push('página sem dimensões medidas');
+    if (!(ow > 0) || !(oh > 0))
+      errors.push('dimensões do original não medidas');
+    // Página vazia não é página medida: sem caixa com texto nem
+    // caracteres medidos, só passa com branco confirmado e
+    // registrado (OCR sem achados não prova página em branco).
+    const boxes = Array.isArray(p?.boxes) ? p.boxes : [];
+    const conteudoMedido = num(p?.chars) > 0 ||
+      boxes.some(b => String(b?.text || '').trim());
+    if (!conteudoMedido && p?.blankConfirmed !== true)
+      errors.push('página sem conteúdo medido (vazia não provada)');
     if (ow > 0 && Math.abs(w - ow) > ow * 0.01)
       errors.push(`dimensão diverge do original (${w}×${h} ≠ ${ow}×${oh})`);
     if (oh > 0 && Math.abs(h - oh) > oh * 0.01 &&
@@ -167,60 +198,105 @@ export function validateInteriorPages(pages = []) {
           errors.push(`texto sobre arte na caixa ${box.id || ''}`.trim());
       }
     }
-    if (p?.unicodeOk === false)
+    if (p?.unicodeOk !== true)
       errors.push('Unicode/fonte não conferidos nesta página');
     for (const d of p?.degraded || [])
       errors.push(`degradação nomeada: ${d}`);
     return { page, ok: errors.length === 0, errors };
   });
   const badPages = reports.filter(r => !r.ok).map(r => r.page);
-  return { ok: list.length > 0 && badPages.length === 0,
-    measured: list.length, badPages, pages: reports,
-    reasons: list.length ? [] : ['nenhuma página do miolo medida'] };
+  const reasons = list.length ? [] : ['nenhuma página do miolo medida'];
+  // Página duplicada não conta duas vezes, e medir uma página de
+  // um livro de centenas não prova o miolo inteiro.
+  const seen = new Set(), duplicated = new Set();
+  for (const r of reports) {
+    if (seen.has(r.page)) duplicated.add(r.page);
+    seen.add(r.page);
+  }
+  if (duplicated.size)
+    reasons.push(`página medida duplicada: ${[...duplicated].join(', ')}`);
+  const expected = num(expectedPages);
+  if (expected > 0 && seen.size !== expected)
+    reasons.push(`miolo medido ${seen.size} de ${expected} páginas`);
+  return { ok: list.length > 0 && badPages.length === 0 &&
+      reasons.length === 0,
+    measured: seen.size, badPages, pages: reports, reasons };
 }
 
 // G3 — manifesto do livro: capa + miolo + PDF reaberto + leitura
 // de fora. Cada etapa carrega codeOk (código/contrato) separado
 // de status (prova). editorialReady exige as três PROVADAS e o
 // PDF pronto pela autoridade do G0 (pdf.ready, decidido fora).
+// Prova é registro nomeado {por, quando, fingerprint}, nunca
+// booleano nu: flag true sem registro não compra PROVADO, e
+// evidência amarrada a outro PDF não prova este (Qwen F6).
+// Fingerprint é o do gate (pdfArtifactFingerprint), reusado.
+function evidenceReason(value, fingerprint, label) {
+  if (value === true || value == null || value === false)
+    return `${label} sem registro de evidência (por/quando)`;
+  const por = String(value?.por || '').trim();
+  const quando = String(value?.quando || '').trim();
+  if (!por || !quando)
+    return `${label} sem registro de evidência (por/quando)`;
+  if (fingerprint && String(value?.fingerprint || '') !== fingerprint)
+    return `${label} com fingerprint de outro PDF ` +
+      `(${value?.fingerprint || 'ausente'} ≠ ${fingerprint})`;
+  return '';
+}
+
 export function buildEditorialManifest({ cover = {}, interior = {},
   pdf = {}, outsider = {}, documentManifest = null } = {}) {
+  const fingerprint = String(pdf.fingerprint || '');
   const coverVerdict = cover.ir
     ? validateCoverEditorial(cover.ir)
     : { ok: false, errors: ['capa sem CoverEditorialIR (OCR estrutural não registrado)'] };
   const g1Reasons = [...coverVerdict.errors];
-  if (coverVerdict.ok && cover.visualChecked !== true)
-    g1Reasons.push('capa sem inspeção visual registrada');
-  if (coverVerdict.ok && cover.inPdf !== true)
-    g1Reasons.push('capa reconstruída não conferida dentro do PDF');
-  const interiorVerdict = validateInteriorPages(interior.pages || []);
+  if (coverVerdict.ok) {
+    const visual = evidenceReason(cover.visualChecked, fingerprint,
+      'capa sem inspeção visual');
+    if (visual) g1Reasons.push(visual);
+    const inPdf = evidenceReason(cover.inPdf, fingerprint,
+      'capa reconstruída não conferida dentro do PDF');
+    if (inPdf) g1Reasons.push(inPdf);
+  }
+  const interiorVerdict = validateInteriorPages(interior.pages || [],
+    { expectedPages: interior.expectedPages });
   const g2Reasons = [...interiorVerdict.reasons,
+    ...(interior.degraded || []).map(d => `degradação nomeada: ${d}`),
     ...interiorVerdict.pages.flatMap(p =>
       p.errors.map(e => `página ${p.page}: ${e}`))];
-  if (interiorVerdict.ok && interior.visualChecked !== true)
-    g2Reasons.push('miolo sem inspeção visual registrada');
-  const g3Reasons = [];
-  if (!(num(pdf.bytes) > 0)) g3Reasons.push('PDF final sem bytes medidos');
+  if (interiorVerdict.ok) {
+    const visual = evidenceReason(interior.visualChecked, fingerprint,
+      'miolo sem inspeção visual');
+    if (visual) g2Reasons.push(visual);
+  }
+  // G3: código (artefato) e prova (outsider) separados por
+  // estrutura, nunca por prefixo de texto de razão (Qwen F6).
+  const g3CodeReasons = [];
+  if (!(num(pdf.bytes) > 0)) g3CodeReasons.push('PDF final sem bytes medidos');
   if (!(num(pdf.pages) > 0) || num(pdf.reopenedPages) !== num(pdf.pages))
-    g3Reasons.push(`páginas do PDF divergem (render ${num(pdf.pages) || 'não medido'} × reaberto ${num(pdf.reopenedPages) || 'não medido'})`);
+    g3CodeReasons.push(`páginas do PDF divergem (render ${num(pdf.pages) || 'não medido'} × reaberto ${num(pdf.reopenedPages) || 'não medido'})`);
   if (pdf.ready !== true)
-    g3Reasons.push('PDF não pronto pela autoridade do Export Gate (G0)');
-  if (outsider.approved !== true)
-    g3Reasons.push('sem leitura/aprovação de pessoa de fora (outsider)');
+    g3CodeReasons.push('PDF não pronto pela autoridade do Export Gate (G0)');
+  const outsiderReason = evidenceReason(outsider.approved, fingerprint,
+    'sem leitura/aprovação de pessoa de fora (outsider)');
+  const g3Reasons = [...g3CodeReasons,
+    ...(outsiderReason ? [outsiderReason] : [])];
   const stage = (codeOk, reasons) => ({ codeOk,
     status: codeOk && !reasons.length ? 'PROVADO' : 'NAO_PROVADO',
     reasons });
   const stages = {
     G1: stage(coverVerdict.ok, g1Reasons),
     G2: stage(interiorVerdict.ok, g2Reasons),
-    G3: stage(!g3Reasons.some(r => !r.startsWith('sem leitura')), g3Reasons),
+    G3: stage(g3CodeReasons.length === 0, g3Reasons),
   };
   return { type: 'editorial-manifest', version: 1, stages,
     cover: { blocks: coverVerdict.blocks || 0 },
     interior: { measured: interiorVerdict.measured,
       badPages: interiorVerdict.badPages },
     pdf: { bytes: num(pdf.bytes), pages: num(pdf.pages),
-      reopenedPages: num(pdf.reopenedPages) },
+      reopenedPages: num(pdf.reopenedPages),
+      fingerprint: fingerprint || null },
     documentManifest,
     editorialReady: Object.values(stages)
       .every(s => s.status === 'PROVADO') };
@@ -237,22 +313,75 @@ export function editorialManifestFromProject(project = {},
     .filter(line => /NÃO coube|não recolocada|não embutível/.test(String(line)));
   const physical = num(project.pdfReal?.physicalPages ||
     project.pdfReal?.renderedPages);
-  const interiorPages = physical > 0 ? [{
-    page: 1, width: 1, height: 1, originalWidth: 1, originalHeight: 1,
-    boxes: [], artRects: [],
-    unicodeOk: project.preflight?.ok === true ? true : false,
-    degraded,
-  }] : [];
+  // Sem página fabricada: o miolo só entra com páginas reais
+  // medidas pelo produtor (project.interiorPages), cobrindo todas
+  // as páginas físicas. Ausência é NAO_PROVADO nomeado — uma
+  // página 1×1 sem caixas já fez livro de 521 páginas sair com
+  // G2 PROVADO (corrigido na v1.1.363).
+  const interiorPages = Array.isArray(project.interiorPages)
+    ? project.interiorPages : [];
   return buildEditorialManifest({
     cover: { ir: project.coverEditorial || null,
-      visualChecked: project.coverVisualChecked === true,
-      inPdf: project.coverInPdf === true },
-    interior: { pages: interiorPages,
-      visualChecked: project.interiorVisualChecked === true },
+      visualChecked: project.coverVisualEvidence ??
+        project.coverVisualChecked ?? false,
+      inPdf: project.coverInPdfEvidence ??
+        project.coverInPdf ?? false },
+    interior: { pages: interiorPages, expectedPages: physical,
+      degraded,
+      visualChecked: project.interiorVisualEvidence ??
+        project.interiorVisualChecked ?? false },
     pdf: { bytes: num(project.pdfReal?.bytes), pages: physical,
       reopenedPages: num(project.pdfReal?.reopenedPages),
+      fingerprint: project.pdfReal?.fingerprint || '',
       ready: pdfReady === true },
-    outsider: { approved: project.outsiderApproved === true },
+    outsider: { approved: project.outsiderEvidence ??
+      project.outsiderApproved ?? false },
     documentManifest: project.documentManifest || null,
   });
+}
+
+// Produtor puro da capa (Qwen F4/P1): os balões que o caminho
+// real já mediu (visão/OCR: bbox x0/y0/x1/y1, texto, tradução,
+// tipo) viram CoverEditorialIR sem OCR novo, sem rede e sem
+// renderizador novo. Papel vem da classificação existente — sem
+// bloco 'titulo' o veredito barra nomeando, nunca chuta título.
+// Eco/sem tradução não vira tradução fingida; onomatopeia e
+// invariante preservam o original (asterisco/rodapé no desenho).
+// cleanedRegions nasce vazia: produtor não declara limpeza que
+// não mediu. Nada aqui declara PROVADO.
+const COVER_ROLE = { titulo: 'titulo', legenda: 'chamada',
+  fala: 'chamada', manuscrito: 'chamada', onomatopeia: 'efeito',
+  chamada: 'chamada', credito: 'credito', subtitulo: 'subtitulo' };
+export function coverEditorialIRFromOcr({ width = 0, height = 0,
+  bubbles = [], blocks = null, artPreserved = false,
+  cleanedRegions = [] } = {}) {
+  const source = Array.isArray(blocks) ? blocks : (bubbles || []);
+  const measured = source.filter(b => b && (b.bbox || b.w || b.width))
+    .map(b => {
+      const bb = b.bbox || {};
+      const x = num(b.x ?? bb.x0), y = num(b.y ?? bb.y0);
+      const w = num(b.w ?? b.width ?? (num(bb.x1) - x));
+      const h = num(b.h ?? b.height ?? (num(bb.y1) - y));
+      const text = String(b.text || '');
+      const rawTranslation = String(b.translation || '');
+      const echo = rawTranslation.trim() &&
+        rawTranslation.trim() === text.trim();
+      const invariant = b.invariant === true ||
+        b.type === 'onomatopeia' || b.role === 'efeito';
+      return { role: COVER_ROLE[b.role || b.type] || 'chamada',
+        text, x, y, w, h, rotation: num(b.rotation),
+        confidence: b.confidence ?? null, invariant,
+        translation: (b.untranslated || (echo && !invariant))
+          ? '' : rawTranslation,
+        style: b.style || {} };
+    });
+  // Hierarquia medida: altura do bloco, maior primeiro (título
+  // costuma ser o maior letreiro); empate mantém ordem de leitura.
+  const ranked = [...measured].sort((a, b) => b.h - a.h);
+  ranked.forEach((b, i) => { b.hierarchy = i + 1; });
+  const ir = buildCoverEditorialIR({ width, height,
+    art: { preserved: artPreserved === true, cleanedRegions },
+    blocks: measured });
+  return { ir, verdict: validateCoverEditorial(ir),
+    plan: planCoverComposition(ir) };
 }
