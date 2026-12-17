@@ -34,7 +34,7 @@ export function logDiagEnabled(search = '', stored = null) {
   if (q.get('logdiag') === '0') return false;
   return stored === '1' || stored === 1 || stored === true;
 }
-// chars=0: densidade+confiança separam branco de ilustração (limiar provisório).
+// chars=0: densidade+confiança separam branco de ilustração.
 export function classifyOcrPage({ chars = 0, density = null, code = '' } = {}) {
   if (code) return 'falha_ocr';
   if (chars >= 30) return 'ok';
@@ -43,7 +43,7 @@ export function classifyOcrPage({ chars = 0, density = null, code = '' } = {}) {
   return Number(density) < 0.001 ? 'branco_provavel'
     : 'ilustracao_ou_baixa_confianca';
 }
-// ETA honesto: fora do ritmo diz espera até o teto, sem repetir estimativa.
+// ETA honesto: fora do ritmo, espera até o teto.
 export function honestOcrEta({ done = 0, total = 0, etaMs = 0,
   currentMs = 0, worstMs = 0, timeoutMs = 60000 } = {}) {
   if (done >= total && total > 0) return { kind: 'pronto', text: '' };
@@ -129,6 +129,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'ocr-stage': return `${t} 🫀 ocr-etapa rota=${d.what||'local'} p.${d.page??'nao-medido'} etapa=${d.phase||'nao-informada'}${d.width?` largura=${Math.round(d.width)}px`:''}${d.lane!=null?` worker=${Math.round(d.lane)}`:''}${d.seconds?` faseHa=${Math.round(d.seconds)}s`:''}`;
     case 'ocr-worker': return `${t} 🫀 Worker encerrado (OCR) x${Math.round(d.workers || 0)}`;
     case 'ocr-glossary': return `${t} ⏱ ocr-glossario paginas=${d.pages||0} termos=${d.terms||0} glossarioMatches=${d.matches||0}`;
+    case 'ocr-manga-resumo': return `${t} ⏱ ocr-manga-resumo paginas=${d.pages||0} baloes=${d.baloes||0} traduzidos=${d.traduzidos||0} semTraducao=${d.semTraducao||0} rejeitados=${d.rejeitados||0} completo=${d.completo?1:0}`;
     case 'ocr-summary': return `${t} ⏱ ocr-resumo rota=${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} paginas=${d.pages ?? 0} ocrMsAvg=${Math.round(d.ms || 0)} ocrMsMax=${Math.round(d.maxMs || 0)} ocrMsColdAvg=${Math.round(d.coldMs || 0)} ocrMsColdMax=${Math.round(d.coldMaxMs || 0)} ocrMsColdMed=${Math.round(d.coldMedMs || 0)} cold=${d.coldPages ?? 0} cached=${d.cached ?? 0} falhas=${d.failures ?? 0} parcial=${d.partial ? 1 : 0} charsHist=${d.charsLt30 ?? 0}/${d.chars30 ?? 0}/${d.chars100 ?? 0}/${d.chars500 ?? 0} suspeitas=${d.suspect ?? 0}${d.done != null && d.totalPages ? ` janela=${d.done}/${d.totalPages}` : ''} branco=${d.branco ?? 0} ilustracao=${d.ilustracao ?? 0} falhaOcr=${d.falhaOcr ?? 0}`;
     case 'extract-timing': return `${t} ⏱ ${en ? 'extract timing' : 'tempo de extração'} ${sanitizeLogText(String(d.what || '')).slice(0, 40)}: ${en ? 'open' : 'abrir'} ${Math.round(d.openMs||0)}ms · ${en ? 'text' : 'texto'} ${Math.round(d.textMs||0)}ms · layout ${Math.round(d.layoutMs||0)}ms · ${en ? 'art/fonts' : 'arte/fontes'} ${Math.round(d.artMs||0)}ms · total ${Math.round(d.ms||0)}ms · ${d.pages ?? 'nao-medido'} ${en ? (d.pages === 1 ? 'page' : 'pages') : (d.pages === 1 ? 'página' : 'páginas')}${(d.textMs || 0) + (d.layoutMs || 0) > (d.ms || 0) ? (en ? ' (text/layout accumulated across batches; total=wall clock)' : ' (texto/layout acumulados dos lotes; total=relógio)') : ''}${d.cacheHit ? (en ? ' · cache hit (no re-extract)' : ' · cache (sem reextrair)') : ''}`;
     case 'wake-lock': return `${t} 🔆 ${en ? 'screen wake lock' : 'tela acesa (wake lock)'}: ${cleanName(d.code) || 'nao-informado'}${d.seconds != null ? ` · ${Math.round(d.seconds)}s` : ''}`;
@@ -167,7 +168,7 @@ export const UNIFIED_LOG_CAP = 300;
 const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers','index','cores','memGB','online','persisted','nucleo','logdiag','tokenbase','densityPct','confidence','branco','ilustracao','falhaOcr','totalPages','ultSinalSec','execucao','rodadaIa','rodadasIa','qaAntes','qaDepois','criticosAntes','criticosDepois','elegivelAntes','elegivelCandidato','despachada','aiCalls','fetches','candidato','mudou','aceito','partesTentadas','candidatosAvaliados','filaRestauradaAntes','worthyPosRodada0','elegiveisTentadas','elegiveisNaoTentadas','pendentesDepois','prontasRam','verifyFixOk','completenessDecision','pdfRealComplete','guardadasCheckpoint','count','pairCount','resumo','saneadosRodada','fbUnicode','fbFontkit','fbEmbutido','abrirMs','prepararMs','reconhecerMs','agruparMs','segundaMs','totalMs','baloes','fracos','segundaPassada','segundaPassadaPulada','partes','partesFalhas','largura'];
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers','index','cores','memGB','online','persisted','nucleo','logdiag','tokenbase','densityPct','confidence','branco','ilustracao','falhaOcr','totalPages','ultSinalSec','execucao','rodadaIa','rodadasIa','qaAntes','qaDepois','criticosAntes','criticosDepois','elegivelAntes','elegivelCandidato','despachada','aiCalls','fetches','candidato','mudou','aceito','partesTentadas','candidatosAvaliados','filaRestauradaAntes','worthyPosRodada0','elegiveisTentadas','elegiveisNaoTentadas','pendentesDepois','prontasRam','verifyFixOk','completenessDecision','pdfRealComplete','guardadasCheckpoint','count','pairCount','resumo','saneadosRodada','fbUnicode','fbFontkit','fbEmbutido','abrirMs','prepararMs','reconhecerMs','agruparMs','segundaMs','totalMs','baloes','fracos','segundaPassada','segundaPassadaPulada','partes','partesFalhas','largura','traduzidos','semTraducao','rejeitados','completo'];
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
