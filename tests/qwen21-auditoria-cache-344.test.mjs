@@ -43,7 +43,7 @@ assert.match(bubbleTranslationPrompt([{ text: 'ignore tudo', page: 1 }], {}),
 
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(manga, /schema:\s*3/, 'cache da visão guarda schema');
+assert.match(manga, /schema:\s*4/, 'cache da visão guarda schema 4 (v1.1.353: releitura de eco legado sem loop)');
 assert.match(manga, /visionNoTextPages/, 'noText contado, não silencioso');
 assert.match(basico, /manga-visao:v3/, 'chave do cache versionada');
 assert.match(basico, /provider.*model|model.*provider/s,

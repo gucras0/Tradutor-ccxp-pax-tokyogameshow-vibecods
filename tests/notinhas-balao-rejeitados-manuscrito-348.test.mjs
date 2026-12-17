@@ -34,13 +34,14 @@ for (const type of ['titulo', 'onomatopeia']) {
     lineBoxes: [{ x0: 100, y0: 200, x1: 900, y1: 900 }] });
   assert.equal(p.action, 'note', `${type} grande preserva a arte`);
 }
-// Legenda/manuscrito grande em papel/caixa uniforme pode pintar:
-// quem decide é o fundo amostrado no desenho, não a área sozinha.
+// Campo 00:01 v1.1.352 superou esta régua: legenda de 18,5% da
+// página pintou faixa gigante sobre painéis e cortou texto. Acima
+// do teto duro vira nota com arte intacta (353).
 const giantCaption = plan({ text: '長い説明文です', translation: 'Uma explicação longa da cena.',
   type: 'legenda', vision: true, confidence: 88,
   bbox: { x0: 120, y0: 300, x1: 760, y1: 1050 },
   lineBoxes: [{ x0: 120, y0: 300, x1: 760, y1: 1050 }] });
-assert.equal(giantCaption.action, 'paint', 'legenda grande plausível tenta pintar');
+assert.equal(giantCaption.action, 'note', 'legenda gigante vira nota sem apagar arte');
 // Painel inteiro continua fora.
 const panel = plan({ text: '長い説明文です', translation: 'Uma explicação longa demais.',
   type: 'legenda', vision: true, confidence: 88,
@@ -106,7 +107,7 @@ assert.match(audit.falhas.join(' '), /eco.*1|1.*eco/);
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.match(manga, /rejectedReasons/, 'motivo do rejeitado entra no fluxo');
-assert.match(manga, /schema: 3/, 'guardado da visão guarda rejeitados');
+assert.match(manga, /schema: 4/, 'guardado da visão guarda rejeitados');
 // v1.1.350: grava em v3, mas lê/migra o guardado v2 — prompt novo
 // não obriga reler o capítulo inteiro (campo 23:09).
 assert.match(basico, /manga-visao:v3/, 'grava na chave v3');
