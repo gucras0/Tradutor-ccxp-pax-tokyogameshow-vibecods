@@ -982,15 +982,18 @@ function renderPrintCard(project){
  const row=el('div',null,'grid');
  const build=async()=>{
   const leitura=await load('leitura'),api=await load('api');
+  // Mapa de saídas: HTML de impressão é o livro traduzido baixável;
+  // passa pelo mesmo gate das outras entregas, sem rota paralela.
+  api.assertProjectExportAllowed(project,{enforceExportGate:true});
   const chapters=state.chapters.length?state.chapters:api.splitChapters(api.translatedPages(project));
   return leitura.printHtml({title:(project.pdfName||'Livro traduzido').replace(/\.pdf$/i,''),chapters,gutterMm:state.gutterMm,duplex:true,lang:project.targetLanguage||state.target});
  };
  row.append(button('Abrir para imprimir',async()=>{
-   const html=await build();const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+   try{const html=await build();const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
    const win=open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000);if(!win)download('livro-a4-frente-verso.html',new TextEncoder().encode(html),'text/html');
-   state.status='Caderno A4 aberto: imprimir frente e verso, borda longa.';render();
+   state.status='Caderno A4 aberto: imprimir frente e verso, borda longa.'}catch(e){state.status='Parou aqui: '+e.message}render();
   }),
-  button('Baixar HTML de impressão',async()=>download('livro-a4-frente-verso.html',new TextEncoder().encode(await build()),'text/html'),'secondary'));
+  button('Baixar HTML de impressão',async()=>{try{download('livro-a4-frente-verso.html',new TextEncoder().encode(await build()),'text/html')}catch(e){state.status='Parou aqui: '+e.message;render()}},'secondary'));
  card.append(row);
  return card;
 }

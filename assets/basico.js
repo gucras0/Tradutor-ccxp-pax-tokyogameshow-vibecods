@@ -4,7 +4,7 @@ import { classificarEsperaIa, coletarSensores, sensoresHumano, sinaisDoLog, merg
 import { automaticOcrRoute, ocrRouteReason, runAutoOcrRoute, wrapOcrCacheWithStats, ocrSummaryStats, mergePartsMonotonic, progressGuardDecision, filterOcrCandidates, ocrCandidatesForResume, resumePlan, resumeStateDecision, eraseSavedDecision, eraseSavedRunDecision, collectCheckpointMeta as collectCheckpointMetaRaw, checkpointMetaFor, checkpointMetaFields, mergeCheckpointMetaFields, normalizePartList, betterPartText, mergeCheckpointRecords, checkpointSaverDecision, sanitizeSnapshotData, estimateGuardDecision, usageUnknownDecision, hashJobKey, timeHistoryDecision, estimateTimeWithHistory, cleanMetaSidecar, restoreCopyDecision, restoreOneFile, estimateReadState as readState, estimateReadWarning as readWarn, settleUncertainAfterPersist, completenessDecision, legitEmptyPartNumbers } from './ocr-rota.js?v=1.1.357';
 import { sha256Hex as sha256HexBlocos } from './hash.js?v=1.1.357';
 import { buildEvidence, evidenceForProject, cleanNegativeMemory, mergeNegativeMemory } from './evidence.js?v=1.1.357';
-import { assertDeliveredExportFiles, assertExportedPdfGate, evidenceBlocksExport, exportedPdfReady, finalReadyDecision, verifyFixFailed } from './gate.js?v=1.1.357'; // LIC-298 régua única
+import { assertDeliveredExportFiles, assertExportedPdfGate, assertProjectExportAllowed, evidenceBlocksExport, exportedPdfReady, finalReadyDecision, verifyFixFailed } from './gate.js?v=1.1.357'; // LIC-298 régua única
 const LEDGER_OPTIN_KEY='tradutor-ledger-optin';let ledgerP=null;const registrarLedger=(s,ev)=>{ledgerP??=import('./ledger-local.js?v=1.1.357').catch(()=>null);ledgerP.then(m=>m?.registrarLedger(s,ev));};
 export function nucleoV2Ligado(search = '', storage = null) {
   try { if (new URLSearchParams(search).get('nucleo') === '1') return true; } catch {}
@@ -1898,8 +1898,7 @@ export function buildTicket({ version = '', browser = '', stage = '', error = ''
   return { title: sanitizeTicketText(
     (sucesso?(en?'[report] ':'[relato] '):(en?'[bug] ':'[problema] '))+(stage||error||'Tradutor'),120), body };
 }
-// Integridade do ticket: sha256 truncado do título+corpo; hash que
-// não confere = alterado, não vale como prova.
+// Ticket: hash que não confere = alterado, não é prova.
 export function ticketSha256(text = '') {
   const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   const bytes = new TextEncoder().encode(String(text));
@@ -1942,8 +1941,7 @@ export function withTicketIntegrity(title = '', body = '') {
   const clean = String(body).replace(/\r\n?/g, '\n').replace(TICKET_HASH_LINE, '');
   return clean + '\n\nIntegridade: sha256:' + ticketIntegrityHash(title, clean);
 }
-// Leitura: só aceita ticket inalterado. Sem linha ou hash diferente
-// = inválido (alterado ou montado na mão), nunca prova.
+// Só ticket inalterado vale como prova.
 export function verifyTicketIntegrity(title = '', body = '') {
   const text = String(body).replace(/\r\n?/g, '\n');
   const m = text.match(TICKET_HASH_LINE);
@@ -1986,9 +1984,7 @@ export function glossaryFingerprint(glossary = []) {
   let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
   return h.toString(36) + ':' + (glossary || []).length;
 }
-// Q-028/G2: chave de trabalho leva identidade de amostra (#id1:);
-// amostra != arquivo inteiro (colisão residual dita). Legado nunca
-// funde/apaga em silêncio.
+// Chave leva identidade de amostra; legado nunca funde/apaga calado.
 export const stableJobKey = (file, language) => [file.name, file.size, language].join('|');
 const contentIdCache = new WeakMap();
 export async function sampleContentId(file) {
@@ -2025,9 +2021,7 @@ export function legacyCheckpointDecision({ identifiedReady = 0, legacyReady = 0,
   if (legacyReady > 0) return { action: 'perguntar-copia' };
   return { action: 'novo' };
 }
-// LIC-222 (F7): renomear não orfana o pronto. Candidato só com a
-// mesma identidade de amostra, mesma língua e mesmo tamanho; a
-// adoção é cópia confirmada pela pessoa e o guardado antigo fica.
+// Renomear não orfana o pronto: mesma amostra/língua/tamanho.
 export function renamedCheckpointCandidates(savedParts = new Map(),
   { jobKey = '', contentId = null, language = '', size = null } = {}) {
   if (!contentId || !language || !Number.isFinite(size)) return [];
@@ -2073,9 +2067,7 @@ export function nextStep({ hasBook = false, hasKey = false, done = false, ready 
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  // Estado do modelo local fora do DOM: restaurar/salvar não pode
-  // depender de a UI preguiçosa já ter montado (senão o Retomar
-  // apagava a escolha guardada da pessoa).
+  // Modelo local fora do DOM: Retomar não apaga a escolha guardada.
   let localModelOnState = false, localModelIdState = 'smollm2-360m';
   const nucleoV2 = nucleoV2Ligado(location.search, (() => { try { return localStorage; } catch { return null; } })());
   const montarModeloLocalUi = async () => {
@@ -2331,8 +2323,7 @@ setProgressSanitizeLogger(e=>logUnified('progresso-saneado',{code:e.kind,...e}))
     const a=JSON.parse(localStorage.getItem('tradutor-rodada-ativa')||'null');
     return !running&&a&&a.id!==window.__trTabId&&Date.now()-a.at<15000;
   } catch { return false; } };
-  // Loader numa transação readonly só: snapshot+legado+checkpoints
-  // do mesmo instante, sem carregar blobs de arquivo pra memória.
+  // Loader readonly: snapshot+legado+checkpoints do mesmo instante.
   const idbRestoreEntries = async () => {
     const db=await idb();
     return new Promise((resolve,reject)=>{
@@ -2348,8 +2339,7 @@ setProgressSanitizeLogger(e=>logUnified('progresso-saneado',{code:e.kind,...e}))
       tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||new Error('restaurar abortado'));};
     });
   };
-  // Escrita checkpoint read-modify-write na mesma tx: aba stale com
-  // subset não sobrescreve maior já gravado (mergeCheckpointRecords).
+  // Checkpoint na mesma tx: aba stale não sobrescreve maior.
   const writeCheckpointRecords = async (jobKeys=[],snap=null) => {
     const gen = eraseGeneration; // apagar no meio invalida esta gravação
     const keys=[...new Set((jobKeys||[]).filter(Boolean))];
@@ -3656,9 +3646,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
     if (!recordingOn()) return;
     heatmap.hit(e.clientX / Math.max(1, innerWidth), e.clientY / Math.max(1, innerHeight));
   }, true);
-  // Entrar no GitHub: modal pequeno no meio, com fechar. GitHub
-  // bloqueia iframe (X-Frame-Options) — login embutido é impossível
-  // sem fingir; modal explica, abre nova aba, estado fica aqui.
+  // GitHub bloqueia iframe: modal explica e abre nova aba.
   (() => { const a = document.createElement('button'); a.id = 'entrar-github';
     a.type = 'button'; a.className = 'mini';
     a.style.cssText = 'float:right;color:#7ee787';
@@ -3925,9 +3913,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
     const paint = () => { box.hidden = !swornBox.checked; };
     swornBox.addEventListener('change', paint);
     swornBox.closest('section')?.append(box); paint(); })();
-  // FIM-FE (1.1.109): tela do disclaimer jurídico + minuta TPIC +
-  // folha de conformidade com hash. Sem carimbo falso: botões só
-  // geram .md com espaços do TPIC em branco.
+  // Disclaimer jurídico: botões geram .md, sem carimbo falso.
   (() => { const swornBox = $('juramentado'), screen = $('fe-publica');
     if (!swornBox || !screen) return;
     const paint = () => { screen.hidden = !swornBox.checked;
@@ -4651,7 +4637,8 @@ const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões'};cons
         }
         const ext = /\.md$/i.test(book.name) ? '.md' : '.txt';
         return { ...lazyText(base + '-traduzido' + ext, 'text/plain;charset=utf-8',
-            () => api.exportMarkdown(project)),
+            () => { assertProjectExportAllowed(project, { enforceExportGate: true });
+              return api.exportMarkdown(project); }),
           project, language,
           extras: [lazyPdf(api, project, base + '-traduzido.pdf',
               { swornPageNumbers: $('juramentado').checked, jobKey }, book),
