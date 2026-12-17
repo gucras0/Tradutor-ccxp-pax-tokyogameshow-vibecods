@@ -27,7 +27,7 @@ import { planApiBatches, apiOrchestratorSnapshot } from './api-orquestrador.js?v
 export { planApiBatches, apiBudgetSnapshot, resumeMissingParts } from './api-orquestrador.js?v=1.1.357';
 export { translationQualityGate };
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision, assertExportedPdfGate, exportedPdfReady, assertDeliveredExportFiles, deliveredExportReady, finalReadyDecision } from './gate.js?v=1.1.357';
+export { gatePart, gateParts, completeByVerdict, exportDecision, assertProjectExportAllowed, assertExportedPdfGate, exportedPdfReady, assertDeliveredExportFiles, deliveredExportReady, finalReadyDecision } from './gate.js?v=1.1.357';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
