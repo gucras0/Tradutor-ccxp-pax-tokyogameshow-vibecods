@@ -5111,3 +5111,15 @@ ChatGPT desenhou o engenho sem trocar a LLM; conferido no código real, schedule
 ## Pronto só com artefato retornado conferido — 17/12/2026 (v1.1.356)
 
 ChatGPT auditou os cinco patches e achou a última camada aberta: a tela chamava “Pronto” pelo retorno da exportação sem conferir os artefatos devolvidos. Decisão: `assertDeliveredExportFiles` no gate (reexportado pelo `api.js`) barra lista vazia, contagem divergente, arquivo vazio/sem nome e PDF sem `%PDF-`; ligado em `exportBookFormats` e nas rotas reexportar/já traduzido/`makeBook`, antes de download, fila feita e status. O Export Gate semântico continua mandando; esta é só a prova mínima do artefato. Limites: campo frio no Moto G15 NÃO PROVADO; nenhum ticket fechado.
+
+## P0.5 Retomar à prova de reenvio — 17/12/2026 (v1.1.357)
+
+- Depois do P0 (trava pós-exportação), a auditoria pediu proteger antes da saída: parte com checkpoint confirmado não pode voltar à fila depois de interrupção. Prova negativa em `tests/retomar-prova-reenvio-p05-357.test.mjs`: interrupção após a parte 1 confirmada, estado reconstruído do guardado, Retomar chama só as pendentes, confirmada fora do trecho a traduzir, tudo confirmado = zero chamada/fetch e exportação do retomado passa pelo P0 com PDF real. Campo frio NÃO PROVADO; nenhum ticket fechado.
+
+## Pronto com autoridade única — 17/12/2026 (v1.1.357)
+
+Auditoria externa achou autoridades alternativas da palavra "Pronto": `nextStep({done:true})`, o `onStage` final por ausência de parcial/failure e rotas do `app.js` por artefato retornado. Correção: `finalReadyDecision` e `deliveredExportReady` em `assets/gate.js` são a decisão final; completude sem artefato gerado diz "tradução conferida — baixe", não Pronto. Fila final, projeto retomado, `makeBook`, legenda, mangá único/em lote e unidade falhada dentro de ZIP consultam a mesma decisão. Teste `tests/pronto-autoridade-unica-357.test.mjs` vermelho→verde; `assets/basico.js` sha256 `a33e418759e1602940510562779c1784e7d7c2b8b0c032f9e55b838fee3e55ae`. Rollback v1.1.356 commit `36908dfd998cff13def03647a98086636a24da13`. Campo frio, qualidade, calor e CI NÃO PROVADOS; nenhum ticket fechado.
+
+## lazyPdf sem Pronto prematuro — 17/12/2026 (v1.1.357)
+
+Auditoria adversarial do ChatGPT achou a assimetria: rota principal passava por `assertDeliveredExportFiles`, mas o `lazyPdf` (PDF sob demanda, `deferPdf`) baixava sem essa última porta e a fila podia anunciar pronto antes de o PDF existir. Correção: `lazyPdf.make`, `downloadOnDemand` e `materializeSequentially` conferem o artefato na mesma porta antes de URL/download/ZIP; inválido/vazio barra nomeando e fora do ZIP vira falha nomeada. Com `deferPdf` a tela diz "PDF ainda não gerado"; parcial não se chama Pronto; "Pronto! PDF validado" só depois de gerar + `exportedPdfReady`. Teste `tests/lazypdf-pronto-prematuro-357.test.mjs` vermelho→verde. Campo frio NÃO PROVADO; nenhum ticket fechado.
