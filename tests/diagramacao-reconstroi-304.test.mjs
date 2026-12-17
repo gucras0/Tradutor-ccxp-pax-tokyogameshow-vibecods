@@ -58,9 +58,18 @@ assert.equal(lay.columns, 2);
 assert.equal(lay.overflowLines, 0, JSON.stringify(lay.overflow));
 const chk = diagramacaoOriginalCheck(page, lay, 1);
 assert.equal(chk.ok, true, JSON.stringify(chk));
+assert.equal(chk.maxPositionDeltaPt, 0,
+  'âncora de cada bloco no lugar original');
+// Caixa alargada/fonte encolhida p/ caber a tradução não é
+// igualzinho: aviso nomeado, exact=false, sem fingir igualdade.
+assert.equal(chk.exact, false, JSON.stringify(chk.warnings));
+assert.ok(chk.warnings.length > 0, JSON.stringify(chk));
 const pre = preflightDocument(doc, { measure });
 assert.ok(!pre.checks.some(c => c.id === 'diagramacao-original' && c.level === 'erro'),
   JSON.stringify(pre.checks.filter(c => c.level === 'erro')));
+assert.ok(pre.checks.some(c => c.id === 'diagramacao-original'
+  && c.level === 'aviso' && /não igualzinho/.test(c.message)),
+  JSON.stringify(pre.checks));
 // Sem fundo/caixa (ZIP37) continua reprovando honesto.
 const lost = { ...page, background: null, covers: [], blocks: page.blocks.map(({ box, ...b }) => b) };
 assert.equal(diagramacaoOriginalCheck(lost, layoutBookPage(lost, measure, {}), 0).ok, false);

@@ -45,6 +45,7 @@ no repositório. Detalhe e prova em
 | OpenBookTranslation | Apache-2.0 | pré-análise de glossário sem sobrescrever o da pessoa; validação de placeholder |
 | bilingual_book_maker | MIT (Copyright 2023 yihong) | marcador sem colisão; aviso de bloco idêntico em escrita incompatível |
 | Dusk Translate | nenhuma selecionada (reuso não concedido) | só a ideia geral de revisão em estágios com diff e stream com fim confirmado |
+| mirzemehdi/mangit-web | Apache-2.0 | detector de balão sem modelo, roteamento por dificuldade e segunda opinião com teto — ideia geral reimplementada em `assets/manga-hibrido.js`, nenhum código/prompt copiado; fontes dele (OFL-1.1) não usadas |
 
 ## Arte e mídia do próprio projeto
 

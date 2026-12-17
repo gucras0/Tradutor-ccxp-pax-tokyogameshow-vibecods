@@ -995,6 +995,30 @@ const lineHitsArt = (line, solids, fallbackWidth = 0) => {
     && line.y < img.y + img.height
     && line.y + (line.size || 10) > img.y);
 };
+// Alinhamento medido das linhas originais: bordas esquerda/direita
+// e centros decidem. Uma linha só não prova alinhamento (left é a
+// âncora medida dela); justificado exige linhas cheias nas duas
+// bordas. Tolerância na mesma unidade das linhas (pt ou fração).
+export function detectTextAlignment(lines = [], tolerance = 2) {
+  const clean = (lines || []).filter(l => l
+    && Number.isFinite(l.x) && Number.isFinite(l.width) && l.width > 0);
+  if (clean.length < 2) return 'left';
+  const range = values => Math.max(...values) - Math.min(...values);
+  const leftRange = range(clean.map(l => l.x));
+  const rightRange = range(clean.map(l => l.x + l.width));
+  const centerRange = range(clean.map(l => l.x + l.width / 2));
+  const maxWidth = Math.max(...clean.map(l => l.width));
+  const full = clean.slice(0, -1)
+    .filter(l => l.width >= maxWidth * 0.92);
+  if (full.length && range(full.map(l => l.x)) <= tolerance
+      && range(full.map(l => l.x + l.width)) <= tolerance
+      && Math.abs(clean[clean.length - 1].x - full[0].x) <= tolerance)
+    return 'justify';
+  if (centerRange <= tolerance && centerRange < leftRange
+      && centerRange < rightRange) return 'center';
+  if (rightRange <= tolerance && rightRange < leftRange) return 'right';
+  return 'left';
+}
 export function layoutBookPage(page, measure, options = {}) {
   const print = normalizePrintOptions(options);
   // Ticket #32: geometria guardada de scan/OCR pode vir em outra
@@ -1021,7 +1045,183 @@ export function layoutBookPage(page, measure, options = {}) {
   const top = sane(page.marginY ?? margin, 24,
     Math.min(72, Math.max(24, page.height * 0.12)), margin);
   const keepTranslatorNotes = !!(options.swornPageNumbers || options.includeTranslatorNotes);
-  const footnotes = page.blocks.filter(b => b.type === 'footnote'
+  // Geometria original medida manda no lugar do texto: bloco sem
+  // caixa explícita herda o cluster original (itens digitais ou
+  // linhas OCR) em vez de refluir p/ margem/topo inventados. Sem
+  // alinhamento um-a-um, a região é a união/subdivisão proporcional
+  // dos clusters e sai marcada geometryApproximate p/ o validador
+  // nomear — nunca vira igualdade fingida.
+  let effectiveBlocks = (page.blocks || [])
+    .map((block, index) => ({ ...block, _blockIndex: index }));
+  const boxOf = b => {
+    const r = b?.box || b?.rect;
+    return r && r.width > 12 && r.height > 6 && Number.isFinite(r.x) && Number.isFinite(r.y)
+      && b.type !== 'table' && String(b.text || '').trim() ? r : null;
+  };
+  // Mobília (cabeçalho/fólio nas faixas de margem) tem desenho
+  // próprio (folioPlan) e nunca vira caixa de bloco traduzido:
+  // senão o corpo herda a caixa do número da página.
+  const furnitureMargin = Math.max(30, page.width * 0.07);
+  const geometryItems = (page.originalItems || []).filter(it =>
+    String(it?.text || '').trim() && it.width > 0
+    && (it.height > 0 || it.fontSize > 0)
+    && it.y >= furnitureMargin
+    && it.y <= page.height - furnitureMargin * 1.15);
+  const ocrGeometryItems = geometryItems.length ? [] :
+    (page.ocrLines || []).filter(l => String(l?.text || '').trim()
+      && l.width > 0 && l.height > 0).map(l => ({
+        text: l.text, x: (l.x || 0) * page.width,
+        y: (l.y || 0) * page.height, width: l.width * page.width,
+        height: l.height * page.height,
+        fontSize: l.fontSize || l.height * page.height }));
+  const measuredItems = geometryItems.length
+    ? geometryItems : ocrGeometryItems;
+  // Geometria parcial (só o título sobreviveu, corpo sem medida)
+  // não prende o livro inteiro na caixa do título: reflui e o
+  // validador nomeia posição NÃO MEDIDA, sem fingir igualdade.
+  let geometryPartial = null;
+  if (measuredItems.length && !effectiveBlocks.some(b => boxOf(b))) {
+    const measuredChars = measuredItems.reduce((n, it) =>
+      n + String(it.text || '').trim().length, 0);
+    const translatedChars = effectiveBlocks.reduce((n, b) =>
+      n + String(b.text || b.rows?.flat().join(' ') || '')
+        .trim().length, 0);
+    if (translatedChars > 40 && measuredChars < translatedChars * 0.4)
+      geometryPartial = { measuredChars, translatedChars };
+  }
+  const coverLike = (page.images || []).some(img =>
+    img.width * img.height > page.width * page.height * 0.55)
+    && (page.cover || (page.originalItems || []).length < 25);
+  if (measuredItems.length && !geometryPartial && !coverLike
+      && !effectiveBlocks.some(b => boxOf(b))) {
+    const itemLines = measuredItems.map(it => ({
+      text: String(it.text).trim(), x: (it.x || 0) / page.width,
+      y: (it.y || 0) / page.height, width: (it.width || 0) / page.width,
+      height: (it.height || it.fontSize || 10) / page.height,
+      fontSize: it.fontSize || it.height || null }));
+    const clusters = ocrReadingOrderBlocks(itemLines);
+    const entries = effectiveBlocks.filter(b =>
+      String(b.text || '').trim() || b.rows?.length);
+    const clusterBox = (cluster, extra = {}) => {
+      const linesPt = cluster.lines.map(l => ({
+        x: l.x * page.width, y: l.y * page.height,
+        width: l.width * page.width, height: l.height * page.height,
+        fontSize: l.fontSize || null }));
+      const ys = linesPt.map(l => l.y).sort((a, b) => a - b);
+      const pitches = ys.slice(1).map((y, k) => y - ys[k])
+        .filter(v => v > 4 && v < 80).sort((a, b) => a - b);
+      const fonts = linesPt.map(l => l.fontSize).filter(Boolean)
+        .sort((a, b) => a - b);
+      const raw = { x: cluster.x * page.width,
+        y: cluster.y * page.height,
+        width: (cluster.right - cluster.x) * page.width,
+        height: (cluster.bottom - cluster.y) * page.height };
+      const clipped = { x: Math.min(page.width - 1, Math.max(0, raw.x)),
+        y: Math.min(page.height - 1, Math.max(0, raw.y)) };
+      clipped.width = Math.max(1,
+        Math.min(page.width - clipped.x, raw.x + raw.width - clipped.x));
+      clipped.height = Math.max(1,
+        Math.min(page.height - clipped.y, raw.y + raw.height - clipped.y));
+      const wasClipped = Math.abs(clipped.x - raw.x) > 0.5
+        || Math.abs(clipped.y - raw.y) > 0.5
+        || Math.abs(clipped.width - raw.width) > 0.5
+        || Math.abs(clipped.height - raw.height) > 0.5;
+      const box = { ...clipped,
+        originalLines: cluster.lines.length,
+        linePitch: pitches.length
+          ? pitches[Math.floor(pitches.length / 2)] : null,
+        fontSize: fonts.length
+          ? fonts[Math.floor(fonts.length / 2)] : null,
+        align: detectTextAlignment(linesPt),
+        digital: !!geometryItems.length,
+        derivedFromOriginalGeometry: true, ...extra,
+        ...(wasClipped ? { geometryApproximate: true,
+          geometryClipped: true } : {}) };
+      box.originalBox = { ...raw, originalLines: box.originalLines,
+        linePitch: box.linePitch, fontSize: box.fontSize,
+        align: box.align };
+      return box;
+    };
+    const assignments = new Map();
+    if (clusters.length && entries.length) {
+      const aligned = entries.length === clusters.length ? entries
+        : alignMixedBlocksToOcr(entries, itemLines);
+      if (aligned?.length === clusters.length) {
+        entries.forEach((entry, i) => assignments.set(entry._blockIndex, {
+          text: aligned[i]?.text ?? entry.text,
+          box: clusterBox(clusters[i]) }));
+      } else {
+        const charsOf = list => list.map(item =>
+          Math.max(1, String(item.text || item.rows?.flat().join(' ')
+            || '').trim().length));
+        const partition = (items, weights, groupCount, targets) => {
+          const groups = []; let start = 0, done = 0;
+          const total = weights.reduce((n, w) => n + w, 0);
+          for (let g = 0; g < groupCount; g++) {
+            const leftGroups = groupCount - g - 1;
+            let take = 1;
+            while (start + take < items.length - leftGroups
+                && done + weights.slice(start, start + take)
+                  .reduce((n, w) => n + w, 0)
+                  < total * targets[g]) take++;
+            groups.push(items.slice(start, start + take));
+            done += weights.slice(start, start + take)
+              .reduce((n, w) => n + w, 0);
+            start += take;
+          }
+          return groups;
+        };
+        const cumulative = weights => {
+          const total = weights.reduce((n, w) => n + w, 0);
+          let done = 0;
+          return weights.map(w => (done += w) / total);
+        };
+        if (entries.length > clusters.length) {
+          const weights = charsOf(entries);
+          const groups = partition(entries, weights, clusters.length,
+            cumulative(clusters.map(c => Math.max(1,
+              c.lines.reduce((n, l) => n + String(l.text).length, 0)))));
+          groups.forEach((group, i) => {
+            const box = clusterBox(clusters[i]);
+            const groupChars = charsOf(group);
+            const total = groupChars.reduce((n, w) => n + w, 0);
+            let y = box.y;
+            group.forEach((entry, k) => {
+              const height = k === group.length - 1
+                ? box.y + box.height - y
+                : box.height * groupChars[k] / total;
+              assignments.set(entry._blockIndex, { text: entry.text,
+                box: { ...box, y, height, originalLines: null,
+                  geometryApproximate: group.length > 1 } });
+              y += height;
+            });
+          });
+        } else {
+          const weights = clusters.map(c => Math.max(1,
+            c.lines.reduce((n, l) => n + String(l.text).length, 0)));
+          const groups = partition(clusters, weights, entries.length,
+            cumulative(charsOf(entries)));
+          groups.forEach((group, i) => {
+            const union = { x: Math.min(...group.map(c => c.x)),
+              y: Math.min(...group.map(c => c.y)),
+              right: Math.max(...group.map(c => c.right)),
+              bottom: Math.max(...group.map(c => c.bottom)),
+              lines: group.flatMap(c => c.lines) };
+            assignments.set(entries[i]._blockIndex, {
+              text: entries[i].text,
+              box: clusterBox(union,
+                { geometryApproximate: group.length > 1 }) });
+          });
+        }
+      }
+    }
+    if (assignments.size) effectiveBlocks = effectiveBlocks.map(block => {
+      const found = assignments.get(block._blockIndex);
+      return found ? { ...block, text: found.text, box: found.box }
+        : block;
+    });
+  }
+  const footnotes = effectiveBlocks.filter(b => b.type === 'footnote'
     && (keepTranslatorNotes || !/^\[N\. do T\.:/.test(String(b.text || ''))));
   const noteCharsPerLine = Math.max(30,
     (page.width - marginLeft - marginRight) / (Math.max(8, size0(page) * 0.78) * 0.48));
@@ -1031,16 +1231,11 @@ export function layoutBookPage(page, measure, options = {}) {
   const rtl = isRtlLanguage(language);
   // Arte de fundo (capa/contracapa/ilustração de página inteira) NÃO exclui
   // texto: livro real escreve sobre ela. Só arte parcial desvia a coluna.
-  // 1.1.138 encaixe por caixa: só bloco de texto com retângulo
-  // original explícito (block.box/rect, futuro VLM); sem caixa
-  // mantém fluxo atual, nunca inventa retângulo (scan/D6).
-  const boxOf = b => {
-    const r = b?.box || b?.rect;
-    return r && r.width > 20 && r.height > 12 && Number.isFinite(r.x) && Number.isFinite(r.y)
-      && b.type !== 'table' && String(b.text || '').trim() ? r : null;
-  };
-  const boxedBlocks = page.blocks.filter(b => b.type !== 'footnote' && boxOf(b));
-  const flowBlocks = page.blocks.filter(b => b.type !== 'footnote' && !boxOf(b));
+  // Encaixe por caixa: retângulo original explícito ou derivado
+  // acima da geometria medida. Sem geometria, fluxo de sempre —
+  // e o validador declara a posição NÃO MEDIDA, nunca igual.
+  const boxedBlocks = effectiveBlocks.filter(b => b.type !== 'footnote' && boxOf(b));
+  const flowBlocks = effectiveBlocks.filter(b => b.type !== 'footnote' && !boxOf(b));
   const fitBoxBlock = (block, box) => {
     const style = BLOCK_STYLE[block.type] || BLOCK_STYLE.paragraph;
     // LIC-281: caixa reconstruída manda no teto da fonte — título
@@ -1053,7 +1248,9 @@ export function layoutBookPage(page, measure, options = {}) {
       block.fontSize || Infinity) * style.scale;
     const minBoxFont = print.minFontSize; // LIC-273: caixa não vira papinha (fonte miúda); excedente reflui
     const runs = parseInlineRuns(block.text || '');
-    const innerW = Math.max(24, box.width - 6);
+    // Largura original inteira: descontar padding mudava a quebra
+    // de linha e a posição do fim da linha sem o original pedir.
+    const innerW = Math.max(1, box.width);
     let chosen = null;
     // Igualdade cobra linhas/pitch do original (PDF 02: pitch
     // +22% e coluna 5x4 com preflight verde). Primeiro passe:
@@ -1079,11 +1276,13 @@ export function layoutBookPage(page, measure, options = {}) {
       const targetLead = box.linePitch
         ? Math.min(1.8, Math.max(1.02, box.linePitch / sz)) : 1.28;
       for (const lead of [...new Set([targetLead, 1.18, 1.12])]) {
-        if (widthOk && sz + Math.max(0, lines.length - 1) * sz * lead <= box.height + 2) { chosen = { size: sz, lead, lines, fits: true }; break; }
+        if (widthOk && sz + Math.max(0, lines.length - 1) * sz * lead <= box.height + 0.5) { chosen = { size: sz, lead, lines, fits: true }; break; }
       }
       if (chosen) break;
       if (sz <= minBoxFont && !keepLines) {
-        const lead = Math.min(1.12, targetLead), cap = Math.max(1, Math.floor((box.height - 2) / (sz * lead)));
+        const lead = Math.min(1.12, targetLead);
+        const cap = sz <= box.height + 0.5
+          ? Math.floor((box.height - sz) / (sz * lead)) + 1 : 0;
         const kept = [], over = [];
         lines.forEach((line, i) => (i < cap && line.textWidth <= innerW + 0.5 ? kept : over).push(line));
         chosen = { size: sz, lead, lines: kept, fits: false, overflowLines: over };
@@ -1092,24 +1291,40 @@ export function layoutBookPage(page, measure, options = {}) {
     }
     if (chosen) break;
     }
-    const toLine = (line, i) => ({
-      text: line.text,
-      runs: line.runs.map(r => ({ ...r, bold: r.bold || style.bold, italic: r.italic || block.type === 'box' })),
-      size: chosen.size, bold: style.bold, wide: false, type: block.type, level: block.level,
-      // Caixa pelo texto medido: a linha carrega a largura real do
-      // texto, não a região editorial gigante (innerW é só o teto
-      // de quebra). RTL/checagem enxergam o texto, não a caixa.
-      width: line.textWidth ?? innerW, textWidth: line.textWidth ?? null,
-      x: box.x + (box.digital ? 0 : 3),
-      y: box.y + (box.digital ? 0 : 2) + i * chosen.size * chosen.lead,
-      justify: false, indent: 0, dropCap: null, rtl, boxFitted: true,
-      color: box.textColor || null // LIC-281: título branco na faixa
-    });
+    const align = box.align || (rtl ? 'right' : 'left');
+    const totalLines = (chosen?.lines.length || 0)
+      + (chosen?.overflowLines?.length || 0);
+    const toLine = (line, i) => {
+      const textWidth = line.textWidth ?? innerW;
+      const x = align === 'center'
+        ? box.x + Math.max(0, (box.width - textWidth) / 2)
+        : align === 'right'
+          ? box.x + Math.max(0, box.width - textWidth)
+          : box.x;
+      return {
+        text: line.text,
+        runs: line.runs.map(r => ({ ...r, bold: r.bold || style.bold, italic: r.italic || block.type === 'box' })),
+        size: chosen.size, bold: style.bold, wide: false, type: block.type, level: block.level,
+        // Justificado usa a largura original; nos outros alinhamentos
+        // a linha carrega a largura real do texto p/ a checagem.
+        width: align === 'justify' ? box.width : textWidth,
+        textWidth: line.textWidth ?? null,
+        // Mesmo lugar do original: sem deslocamento escondido.
+        x, y: box.y + i * chosen.size * chosen.lead,
+        justify: align === 'justify' && i < totalLines - 1,
+        indent: 0, dropCap: null, rtl, boxFitted: true,
+        blockIndex: block._blockIndex ?? null, boxLineIndex: i,
+        boxLineCount: totalLines, sourceBox: box.originalBox || box,
+        renderBox: box, align,
+        color: box.textColor || null // LIC-281: título branco na faixa
+      };
+    };
     const placedBox = (chosen?.lines || []).map(toLine);
     // LIC-227: excedente da caixa nunca é cortado em silêncio — as
     // linhas voltam p/ o overflow da página e refluem p/ a
     // continuação (ou o preflight barra como erro sem reflow).
-    const overflowBox = (chosen?.overflowLines || []).map(toLine);
+    const overflowBox = (chosen?.overflowLines || [])
+      .map((line, i) => toLine(line, (chosen?.lines.length || 0) + i));
     return { placedBox, overflowBox, fits: !!chosen?.fits, size: chosen?.size || minBoxFont,
       overflowCount: overflowBox.length };
   };
@@ -1255,7 +1470,8 @@ export function layoutBookPage(page, measure, options = {}) {
                 (l[k]?.runs || []).reduce((n, r) =>
                   n + measure(r.text, blockSize, r.bold, r.italic), 0)),
               columnWidths: widths,
-              size: blockSize, bold: false, type: 'table', width, rtl });
+              size: blockSize, bold: false, type: 'table', width, rtl,
+              blockIndex: block._blockIndex ?? null });
           }
         }
       } else {
@@ -1299,7 +1515,8 @@ export function layoutBookPage(page, measure, options = {}) {
           indent: (dropCapOk && i < 3 ? capWidth : 0)
             + (i === 0 ? firstIndent : 0),
           dropCap: dropCapOk && i === 0 ? capCluster : null,
-          dropCapGroup: dropCapOk && i < 3 ? true : null, rtl
+          dropCapGroup: dropCapOk && i < 3 ? true : null, rtl,
+          blockIndex: block._blockIndex ?? null
         }));
         if (block.type === 'heading' && block.level === 1) {
           // Filete sob o título de capítulo, no estilo de livro.
@@ -1415,6 +1632,7 @@ export function layoutBookPage(page, measure, options = {}) {
     fontSize: size, minFontSize: print.minFontSize, columns, columnWidth,
     margin, marginLeft, marginRight, innerMargin: margins.inner, outerMargin: margins.outer,
     side: margins.side, innerSide: margins.innerSide, pageIndex, fits, cover, footnotes, rtl, boxStats,
+    effectiveBlocks, geometryPartial,
     maxFontRequested: maxSizeRequested, fontClamped };
 }
 
@@ -1610,6 +1828,11 @@ export function comparePageVisual(page, layout, imagesPlaced = 0) {
   if (origChars > 200 && placedChars < origChars * 0.55)
     divergences.push(`texto colocado ${placedChars}/${origChars} caracteres do original (tradução curta ou perda)`);
   if (layout.cover && !orig.length) divergences.push('capa sem posições originais: texto sobre arte em posição aproximada');
+  const positionCheck = diagramacaoOriginalCheck(page, layout, imagesPlaced);
+  for (const d of [...positionCheck.divergences,
+      ...(positionCheck.warnings || [])])
+    if (/fora do lugar original|caixa de desenho diferente|com fonte .* vs|sem caixa: texto fora|região original aproximada/.test(d)
+        && !divergences.includes(d)) divergences.push(d);
   // 1.1.134: colunas perdidas, colisão texto×arte e marcador vazado
   // também são divergência medida, não só olho humano.
   if (layout.boxStats?.overflowed)
@@ -1926,7 +2149,12 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
     const t = String(rects[0].text || '');
     const letters = t.replace(/[^\p{L}]/gu, '');
     if (letters && letters === letters.toUpperCase() && t.length <= 40) {
-      titleBox = { ...rects[0], title: true, originalText: t };
+      titleBox = { ...rects[0], title: true, originalText: t,
+        originalLines: 1, align: 'left',
+        originalBox: { x: rects[0].x, y: rects[0].y,
+          width: rects[0].width, height: rects[0].height,
+          originalLines: 1, linePitch: null,
+          fontSize: rects[0].fontSize || null, align: 'left' } };
       rects = rects.slice(1);
     }
   }
@@ -1999,13 +2227,20 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
     // teto passo/1,05. Entrelinha normal não infla.
     const tight = pitchRaw && band >= pitchRaw * 0.78
       ? Math.min(band * 1.08, pitchRaw / 1.05) : 0;
+    const fontSize = Math.max(6,
+      Math.min(32, Math.max(pitch, tight) || band));
+    const align = detectTextAlignment(c.lines);
     return { ...box,
       color: c.lines.find(l => l.color)?.color || null,
       textColor: c.lines.find(l => l.textColor)?.textColor || null,
       singleLine: c.lines.length === 1,
       originalLines: c.lines.length,
-      linePitch: pitchRaw || null,
-      fontSize: Math.max(6, Math.min(32, Math.max(pitch, tight) || band)) };
+      linePitch: pitchRaw || null, fontSize, align,
+      // Caixa original separada da caixa de desenho: crescer,
+      // alargar ou encolher depois não apaga a medida de origem.
+      originalBox: { x: box.x, y: box.y, width: box.width,
+        height: box.height, originalLines: c.lines.length,
+        linePitch: pitchRaw || null, fontSize, align } };
   });
   // LIC-283 (ZIP43): frase traduzida mais longa que a linha OCR
   // estourava a caixa de uma linha e o gate barrava o PDF inteiro,
@@ -2118,7 +2353,7 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
 // Geometria manda; VLM só propõe regiões. Arte/coluna declarada do
 // original que some = divergência nomeada, PDF não sai conferido.
 export function diagramacaoOriginalCheck(page = {}, layout = {}, imagesPlaced = 0) {
-  const divergences = [];
+  const divergences = [], warnings = [];
   const figures = (page.figures || []).length;
   const artDeclared = page.originalArtCount != null;
   const colsDeclared = page.originalColumns != null;
@@ -2168,6 +2403,107 @@ export function diagramacaoOriginalCheck(page = {}, layout = {}, imagesPlaced = 
         overlapped++;
     }
   if (overlapped) divergences.push(`${overlapped} linha(s) sobreposta(s) a outra linha`);
+  // Posição exata: caixa declarada não basta — a primeira linha
+  // desenhada tem que nascer na âncora original (com o alinhamento
+  // medido), na mesma caixa/fonte/linhas/passo dentro da tolerância
+  // já usada na métrica igual (2pt geometria, 1pt fonte). Mover a
+  // linha, alargar a caixa ou refluir com geometria conhecida é
+  // divergência nomeada, nunca "conferido".
+  const origin = layout.diplomatic
+    ? layout.diplomaticOrigins?.translation || { x: 0, y: 0 }
+    : { x: 0, y: 0 };
+  let maxPositionDeltaPt = 0, maxBoxDeltaPt = 0, maxFontDeltaPt = 0;
+  const overflowTextLines = (layout.overflow || []).filter(l => l.text);
+  const effectiveBlocks = layout.effectiveBlocks || page.blocks || [];
+  effectiveBlocks.forEach((block, index) => {
+    const box = block?.box || block?.rect;
+    if (!box || !(String(block.text || '').trim() || block.rows?.length))
+      return;
+    const original = box.originalBox || box;
+    const expected = { ...original, x: original.x + origin.x,
+      y: original.y + origin.y };
+    let lines = textLines.filter(l => l.side !== 'original'
+      && l.blockIndex === index);
+    if (!lines.length) lines = textLines.filter(l => l.side !== 'original'
+      && l.boxFitted && l.sourceBox
+      && Math.abs(l.sourceBox.x - original.x) <= 2
+      && Math.abs(l.sourceBox.y - original.y) <= 2);
+    if (!lines.length) lines = textLines.filter(l => l.side !== 'original'
+      && l.x >= expected.x - 2 && l.y >= expected.y - 2
+      && l.x <= expected.x + expected.width + 2
+      && l.y <= expected.y + expected.height + 2);
+    if (!lines.length) {
+      divergences.push(`bloco ${index + 1} sem linha desenhada na caixa original (${Math.round(expected.x)},${Math.round(expected.y)})`);
+      return;
+    }
+    lines = [...lines].sort((a, b) =>
+      (a.boxLineIndex ?? 0) - (b.boxLineIndex ?? 0) || a.y - b.y);
+    const first = lines[0];
+    const align = original.align || box.align || first.align || 'left';
+    const firstWidth = first.textWidth ?? first.width ?? 0;
+    const expectedX = align === 'center'
+      ? expected.x + Math.max(0, (expected.width - firstWidth) / 2)
+      : align === 'right'
+        ? expected.x + Math.max(0, expected.width - firstWidth)
+        : expected.x;
+    const positionDelta = Math.max(Math.abs(first.x - expectedX),
+      Math.abs(first.y - expected.y));
+    maxPositionDeltaPt = Math.max(maxPositionDeltaPt, positionDelta);
+    if (positionDelta > 2)
+      divergences.push(`bloco ${index + 1} fora do lugar original: âncora (${Math.round(first.x)},${Math.round(first.y)}) vs (${Math.round(expectedX)},${Math.round(expected.y)}), delta ${positionDelta.toFixed(1)}pt`);
+    const boxDelta = Math.max(
+      Math.abs((box.x || 0) - (original.x || 0)),
+      Math.abs((box.y || 0) - (original.y || 0)),
+      Math.abs((box.width || 0) - (original.width || 0)),
+      Math.abs((box.height || 0) - (original.height || 0)));
+    maxBoxDeltaPt = Math.max(maxBoxDeltaPt, boxDelta);
+    if (boxDelta > 2)
+      warnings.push(`bloco ${index + 1} com caixa de desenho diferente da original: ${Math.round(box.width)}x${Math.round(box.height)} vs ${Math.round(original.width)}x${Math.round(original.height)}pt`);
+    const originalFont = Number(original.fontSize || box.fontSize) || 0;
+    if (originalFont && first.size) {
+      const fontDelta = Math.abs(first.size - originalFont);
+      maxFontDeltaPt = Math.max(maxFontDeltaPt, fontDelta);
+      if (fontDelta > 1)
+        warnings.push(`bloco ${index + 1} com fonte ${first.size}pt vs ${originalFont}pt do original`);
+    }
+    const originalLines = Number(original.originalLines
+      || box.originalLines) || 0;
+    const totalLines = lines.length + overflowTextLines
+      .filter(l => l.blockIndex === index).length;
+    if (originalLines && totalLines !== originalLines)
+      divergences.push(`bloco ${index + 1} com ${totalLines} linha(s) vs ${originalLines} do original`);
+    const linePitch = Number(original.linePitch || box.linePitch) || 0;
+    if (linePitch && lines.length > 1) {
+      const pitches = lines.slice(1).map((l, k) => l.y - lines[k].y)
+        .sort((a, b) => a - b);
+      const pitch = pitches[Math.floor(pitches.length / 2)];
+      if (Math.abs(pitch - linePitch) > 2)
+        divergences.push(`bloco ${index + 1} com passo de linha ${pitch.toFixed(1)}pt vs ${linePitch.toFixed(1)}pt do original`);
+    }
+    if (box.geometryApproximate)
+      divergences.push(`bloco ${index + 1} com região original aproximada (alinhamento bloco↔geometria não foi um-a-um)`);
+  });
+  const hasMeasuredGeometry = (page.originalItems || [])
+    .some(i => String(i?.text || '').trim())
+    || (page.ocrLines || []).some(l => String(l?.text || '').trim());
+  if (hasMeasuredGeometry) {
+    const unboxed = effectiveBlocks.filter(block =>
+      (String(block?.text || '').trim() || block?.rows?.length)
+      && !(block.box || block.rect)
+      && !(block.type === 'footnote'
+        && /^\[N\. do T\.:/.test(String(block.text || '')))).length;
+    if (unboxed && layout.geometryPartial)
+      warnings.push(`geometria original parcial (${layout.geometryPartial.measuredChars} de ${layout.geometryPartial.translatedChars} caracteres medidos): posição do corpo NÃO MEDIDA, não é igualzinho`);
+    else if (unboxed)
+      divergences.push(`${unboxed} bloco(s) com geometria original conhecida refluíram sem caixa: texto fora do lugar original`);
+    if (layout.diplomatic && layout.diplomaticExact === false
+        && !layout.geometryPartial)
+      divergences.push('Espelho ONU sem posição relativa exata: geometria conhecida não foi espelhada no mesmo lugar');
+  }
+  if (layout.diplomatic && layout.diplomaticExact === false
+      && !hasMeasuredGeometry
+      && effectiveBlocks.some(b => b?.box || b?.rect))
+    divergences.push('Espelho ONU sem posição relativa exata: caixa conhecida não foi espelhada no mesmo lugar');
   // LIC-282 (ZIP41): corpo inteiro concentrado no topo enquanto
   // as coberturas OCR descem pela página = mapeamento caixa→
   // tradução quebrado (tudo dentro da faixa do título). Reprova
@@ -2185,11 +2521,14 @@ export function diagramacaoOriginalCheck(page = {}, layout = {}, imagesPlaced = 
   // Geometria ausente não é geometria conferida: measured=false
   // (NÃO MEDIDO), nunca ok disfarçado. Zero declarado é medido.
   const measured = artDeclared || colsDeclared || figures > 0
-    || background > 0 || covers.length > 0
-    || (page.blocks || []).some(b => b?.box || b?.rect);
-  return { ok: !divergences.length, divergences, figures,
+    || background > 0 || covers.length > 0 || hasMeasuredGeometry
+    || effectiveBlocks.some(b => b?.box || b?.rect);
+  return { ok: !divergences.length,
+    exact: !divergences.length && !warnings.length,
+    divergences, warnings, figures,
     artExpected, colsExpected, measured,
-    geometryDeclared: artDeclared || colsDeclared };
+    maxPositionDeltaPt, maxBoxDeltaPt, maxFontDeltaPt,
+    geometryDeclared: artDeclared || colsDeclared || hasMeasuredGeometry };
 }
 
 // ---------- balão (mangá/quadrinhos) e legenda ----------
@@ -2301,12 +2640,11 @@ export function applyTemplate(page, templateName) {
 }
 
 // ---------- layout diplomático espelhado (ONU) ----------
-// Original à esquerda, tradução à direita, mesma linha de base por
-// parágrafo, calha central com filete — conferência visual termo a
-// termo (certidão, contrato, documento trabalhista). A4 sempre: a
-// página do livro em 2 colunas espelhadas ficaria ilegível. Arte/caixa
-// do original NÃO entra (é folha de conferência, não o livro); o que
-// não cabe reflui pra folha espelhada seguinte, sem perder linha.
+// Com geometria medida, espelho é posição relativa igual: original
+// à esquerda e tradução à direita nas mesmas coordenadas/fonte da
+// página-fonte, folha com duas páginas lado a lado. Sem geometria,
+// folha A4 por parágrafo alinhado e diplomaticExact=false — posição
+// NÃO MEDIDA, nunca igualdade fingida.
 export const DIPLOMATIC_PAGE = Object.freeze({ width: 595.28, height: 841.89, margin: 40, gutter: 20, fontSize: 8.5 });
 export function diplomaticRows(originalText = '', translatedText = '') {
   const blocks = text => parseMarkdownBlocks(String(text || ''))
@@ -2315,9 +2653,102 @@ export function diplomaticRows(originalText = '', translatedText = '') {
   const n = Math.max(orig.length, trad.length);
   return Array.from({ length: n }, (_, i) => ({ original: orig[i] || '', translation: trad[i] || '' }));
 }
-// Devolve 1+ layouts (folhas A4) p/ UMA página-fonte. measure igual
-// ao layoutBookPage. Linha colocada: {text,x,y,size,width,type,side}.
+function layoutDiplomaticGeometry(page, measure, options = {}) {
+  const textBlocks = (page.blocks || []).filter(b =>
+    String(b?.text || '').trim() || b?.rows?.length);
+  const items = (page.originalItems || []).filter(it =>
+    String(it?.text || '').trim() && it.width > 0
+    && (it.height > 0 || it.fontSize > 0));
+  const ocrLines = (page.ocrLines || []).filter(l =>
+    String(l?.text || '').trim() && l.width > 0 && l.height > 0);
+  const allBoxed = textBlocks.length > 0 && textBlocks.every(b =>
+    (b.box || b.rect) && b.type !== 'table');
+  if (!items.length && !ocrLines.length && !allBoxed) return null;
+  const { margin, gutter } = DIPLOMATIC_PAGE;
+  const headerH = 26;
+  const leftOrigin = { x: margin, y: margin + headerH };
+  const rightOrigin = { x: margin + page.width + gutter,
+    y: margin + headerH };
+  const pageWidth = margin * 2 + page.width * 2 + gutter;
+  const pageHeight = margin + headerH + page.height + margin;
+  const rightLayout = layoutBookPage(page, measure,
+    { ...options, diplomatic: false,
+      language: options.language || page.language });
+  const placed = [
+    { text: options.originalLabel || 'Original', x: leftOrigin.x,
+      y: margin, size: 9, width: page.width,
+      type: 'diplomatic-header', bold: true, side: 'original' },
+    { text: options.translationLabel || 'Tradução', x: rightOrigin.x,
+      y: margin, size: 9, width: page.width,
+      type: 'diplomatic-header', bold: true, side: 'translation' },
+    { text: '', x: margin + page.width + gutter / 2, y: margin + 14,
+      y2: pageHeight - margin - 8, size: 9, type: 'vrule' }];
+  let leftExact = true;
+  if (items.length) {
+    for (const item of items) placed.push({
+      text: String(item.text).trim(), x: leftOrigin.x + (item.x || 0),
+      y: leftOrigin.y + (item.y || 0),
+      size: item.fontSize || item.height || 10,
+      width: item.width, textWidth: item.width,
+      type: 'paragraph', side: 'original' });
+  } else if (ocrLines.length) {
+    for (const line of ocrLines) placed.push({
+      text: String(line.text).trim(),
+      x: leftOrigin.x + (line.x || 0) * page.width,
+      y: leftOrigin.y + (line.y || 0) * page.height,
+      size: line.fontSize || line.height * page.height,
+      width: line.width * page.width,
+      textWidth: line.width * page.width,
+      type: 'paragraph', side: 'original' });
+  } else {
+    const rows = diplomaticRows(page.originalText || '',
+      textBlocks.map(b => b.text).join('\n\n'));
+    if (rows.length !== textBlocks.length
+        || rows.some(row => !row.original)) leftExact = false;
+    else {
+      const originalPage = { ...page, blocks: textBlocks.map((block, i) =>
+        ({ ...block, text: rows[i].original })) };
+      const leftLayout = layoutBookPage(originalPage, measure,
+        { ...options, diplomatic: false,
+          language: page.originalLanguage || options.sourceLanguage });
+      if (!leftLayout.fits || leftLayout.overflowLines) leftExact = false;
+      for (const line of leftLayout.placed.filter(l => l.text))
+        placed.push({ ...line, x: line.x + leftOrigin.x,
+          y: line.y + leftOrigin.y, side: 'original' });
+    }
+  }
+  const translationPlaced = rightLayout.placed.filter(l => l.text);
+  for (const line of translationPlaced)
+    placed.push({ ...line, x: line.x + rightOrigin.x,
+      y: line.y + rightOrigin.y, side: 'translation' });
+  const overflow = (rightLayout.overflow || []).filter(l => l.text)
+    .map(line => ({ ...line, x: (line.x || 0) + rightOrigin.x,
+      y: (line.y || 0) + rightOrigin.y, side: 'translation' }));
+  const exact = leftExact && rightLayout.fits && !overflow.length
+    && translationPlaced.length > 0
+    && translationPlaced.every(l => l.boxFitted)
+    && !(rightLayout.footnotes || []).some(f =>
+      String(f.text || '').trim());
+  return [{ placed, overflow, overflowLines: overflow.length,
+    fits: exact || (rightLayout.fits && !overflow.length),
+    geometryPartial: rightLayout.geometryPartial || null,
+    cover: false, footnotes: rightLayout.footnotes || [],
+    columns: 2, columnWidth: page.width, margin,
+    marginLeft: margin, marginRight: margin, innerMargin: margin,
+    outerMargin: margin, side: 'recto',
+    fontSize: rightLayout.fontSize, rtl: rightLayout.rtl,
+    boxStats: rightLayout.boxStats,
+    effectiveBlocks: rightLayout.effectiveBlocks, diplomatic: true,
+    diplomaticExact: exact, geometryMeasured: true,
+    diplomaticOrigins: { original: leftOrigin,
+      translation: rightOrigin },
+    pageWidth, pageHeight }];
+}
+// Devolve layouts p/ UMA página-fonte: geométrico exato quando há
+// medida, senão folhas A4 por parágrafo. Linha colocada carrega side.
 export function layoutDiplomaticPages(page, measure, options = {}) {
+  const geometric = layoutDiplomaticGeometry(page, measure, options);
+  if (geometric) return geometric;
   const { width, height, margin, gutter } = DIPLOMATIC_PAGE;
   const size = Math.max(8, options.diplomaticFontSize || DIPLOMATIC_PAGE.fontSize);
   const lineH = size * 1.3, colW = (width - margin * 2 - gutter) / 2;
@@ -2339,7 +2770,9 @@ export function layoutDiplomaticPages(page, measure, options = {}) {
   };
   const flush = () => { layouts.push({ placed, overflow: [], overflowLines: 0, fits: true, cover: false,
     footnotes: [], columns: 2, columnWidth: colW, margin, marginLeft: margin, marginRight: margin,
-    innerMargin: margin, outerMargin: margin, side: 'recto', fontSize: size, rtl: false, diplomatic: true });
+    innerMargin: margin, outerMargin: margin, side: 'recto', fontSize: size, rtl: false, diplomatic: true,
+    diplomaticExact: false, geometryMeasured: false,
+    pageWidth: width, pageHeight: height });
     placed = []; y = top; header(); };
   header();
   for (const row of wrapped) {
@@ -2380,9 +2813,11 @@ export function measuredLayoutScore(page, layout, candidateOptions = {}) {
     - (page.margin ?? 40));
   const fontDev = Math.abs((candidateOptions.maxFont ?? 10.5) - 10.5);
   return { score: chk.divergences.length * 1000
+      + (chk.warnings?.length || 0) * 100
       + (layout.overflowLines || 0) * 25 + marginDev * 2 + fontDev * 10,
-    exact: chk.ok && !(layout.overflowLines > 0),
+    exact: chk.exact && !(layout.overflowLines > 0),
     divergences: chk.divergences.length,
+    warnings: chk.warnings?.length || 0,
     overflowLines: layout.overflowLines || 0, validatorOk: chk.ok,
     measured: chk.measured !== false };
 }
@@ -2404,12 +2839,17 @@ export function buildPhysicalPlan(doc, options = {}, measureForPage) {
     const measure = extra.measure || options.measure || fallbackMeasure;
     const language = options.language || page.language;
     if (options.diplomatic) {
-      // Folha espelhada A4 por página-fonte (1+ físicas): página do
-      // plano é a folha diplomática, sem arte/caixa do original.
-      const sheet = { ...page, width: DIPLOMATIC_PAGE.width, height: DIPLOMATIC_PAGE.height,
-        images: [], boxes: [], originalItems: [], columns: 2 };
+      // Folha espelhada por página-fonte: geométrica (duas páginas
+      // lado a lado) quando há medida, A4 por parágrafo sem medida.
+      // Arte não entra; geometria/blocos ficam p/ o validador cobrar
+      // a posição relativa em vez de apagar a prova.
       sourceFirstPhysical.set(index, plan.length);
       layoutDiplomaticPages(page, measure, { ...options, language }).forEach((layout, k) => {
+        const sheet = { ...page,
+          width: layout.pageWidth || DIPLOMATIC_PAGE.width,
+          height: layout.pageHeight || DIPLOMATIC_PAGE.height,
+          images: [], boxes: [], background: null, covers: [],
+          originalArtCount: 0, originalColumns: 2, columns: 2 };
         const entry = { page: sheet, index, physicalIndex: plan.length,
           kind: k ? 'continuation' : 'original', chunk: k || undefined, layout, measure, ...extra,
           headerHeading: options.translationLabel || 'Tradução' };
@@ -2512,12 +2952,14 @@ export function buildPhysicalPlan(doc, options = {}, measureForPage) {
       mlRecords.push(record);
     }
     sourceFirstPhysical.set(index, plan.length);
-    const entries = [{ page, index, physicalIndex: plan.length, kind: 'original', layout, measure, ...extra }];
+    const effectivePage = layout.effectiveBlocks
+      ? { ...page, blocks: layout.effectiveBlocks } : page;
+    const entries = [{ page: effectivePage, index, physicalIndex: plan.length, kind: 'original', layout, measure, ...extra }];
     let overflow = layout.overflow || [], chunk = 0;
     while (print.reflow && overflow.length) {
       const cont = layoutContinuationPage(page, overflow, measure,
         { ...chosenOptions, pageIndex: plan.length + entries.length, language });
-      entries.push({ page, index, physicalIndex: plan.length + entries.length,
+      entries.push({ page: effectivePage, index, physicalIndex: plan.length + entries.length,
         kind: 'continuation', chunk: ++chunk, measure, ...extra,
         layout: { ...layout, placed: cont.placed, overflow: cont.overflow,
           overflowLines: cont.overflow.filter(l => l.text).length, fits: cont.fits, cover: false,
@@ -2654,6 +3096,8 @@ export function exactLayoutDocumentScore(doc = {}, options = {},
     const chk = diagramacaoOriginalCheck(page, entry.layout,
       (entry.page.images || []).filter(i => i.bytes?.length).length);
     divergences.push(...chk.divergences.map(d =>
+      `página ${entry.index + 1}: ${d}`));
+    divergences.push(...(chk.warnings || []).map(d =>
       `página ${entry.index + 1}: ${d}`));
     overflowLines += entry.layout.overflowLines || 0;
     const chars = (entry.layout.placed || []).filter(l => l.text)
@@ -2852,7 +3296,12 @@ export function preflightFromPlan(doc, built, options = {}) {
       add('diagramacao-original', 'erro',
         `Página ${entry.index + 1}: ${chk.divergences.join('; ')} — não sai como conferida.`,
         entry.index + 1); }
-    else if (chk.artExpected || chk.colsExpected >= 2 || chk.figures)
+    if (chk.warnings?.length) { diagramacaoOk = false;
+      add('diagramacao-original', 'aviso',
+        `Página ${entry.index + 1}: posição no lugar original, mas não igualzinho: ${chk.warnings.join('; ')}.`,
+        entry.index + 1); }
+    else if (chk.ok && (chk.artExpected || chk.colsExpected >= 2 || chk.figures
+        || chk.geometryDeclared))
       add('diagramacao-original', 'ok',
         `Página ${entry.index + 1}: arte/colunas/caixas batem com o original declarado.`,
         entry.index + 1);

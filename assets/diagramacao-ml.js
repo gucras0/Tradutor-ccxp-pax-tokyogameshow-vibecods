@@ -170,9 +170,11 @@ export function scoreMeasuredLayout(page, layout, candidateOptions = {},
     - (page.margin ?? 40));
   const fontDev = Math.abs((candidateOptions.maxFont ?? 10.5) - 10.5);
   return { score: chk.divergences.length * 1000
+      + (chk.warnings?.length || 0) * 100
       + (layout.overflowLines || 0) * 25 + marginDev * 2 + fontDev * 10,
-    exact: chk.ok && !(layout.overflowLines > 0),
+    exact: chk.exact && !(layout.overflowLines > 0),
     divergences: chk.divergences.length,
+    warnings: chk.warnings?.length || 0,
     overflowLines: layout.overflowLines || 0, validatorOk: chk.ok,
     measured: chk.measured !== false };
 }

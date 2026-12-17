@@ -23,7 +23,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1.367**
+**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1.369**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -42,17 +42,17 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1.367 nesta publicação (rollback v1.1.366 commit `83393a76a23e`; ZIP73 inspecionado: balões ligados dividem o interior pelo meio entre os letreiros e a régua oval mede na altura real do bloco de texto; campo no Moto G15 NÃO PROVADO, nenhum ticket fechado). Botão principal: "Traduzir - estou com sorte". Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
+Versão 1.1.369 nesta publicação (rollback v1.1.367 commit `c8b7e1ae503a`; integra a v1.1.368 local do ZIP74 — máscara do letreiro em união — e corrige a diagramação igual: texto traduzido nasce na âncora/caixa/fonte/alinhamento medidos do original, Espelho ONU espelha a posição relativa quando há geometria, e o validador reprova linha fora do lugar; geometria parcial sai nomeada NÃO MEDIDA. Campo no Moto G15 NÃO PROVADO, nenhum ticket fechado). Botão principal: "Traduzir - estou com sorte". Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro) — and just submit the ticket at GitHub by clicking at that button. Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
 
 Estado: **novidade congelada** — só defeito provado do básico (subir → traduzir → baixar PDF bom) até passar no Android real; tickets abertos vistos antes de versão nova. Android/livro real ainda não validados. Ticket #76 segue aberto; campo frio, PDF baixado e conferido, pessoa de fora, MOBI em aparelho real e economia de token ainda não provados.
 
 ## Escolha sua versão
 
-A versão desta publicação é a **1.1.367** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
+A versão desta publicação é a **1.1.369** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.1.367** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1.369** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 | **1.1.253** | publicada 14/12/2026 | fundamento C1 + DocumentIR/validador/canário; campo frio/G0 pendentes |
 | **1.1.248** | publicada 14/12/2026 | G0: portão de exportação; campo frio/G0 pendentes |
 | **1.1.247** | publicada 13/12/2026 | G0: Bold fora do mapa SRI corrigido; campo frio/G0 pendentes |
