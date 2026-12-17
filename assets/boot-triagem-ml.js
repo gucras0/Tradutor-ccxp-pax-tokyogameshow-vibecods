@@ -1,7 +1,7 @@
 // Google25: pagina de triagem sem script inline — a CSP
 // default-src 'self' bloqueava o modulo embutido no HTML.
 import { parseDiag, suggestLabel, importTrainingSet, predictTriage,
-  validateLeaveOneOut } from './triagem-ml.js?v=1.1.349';
+  validateLeaveOneOut } from './triagem-ml.js?v=1.1.350';
 const saida = document.getElementById('saida');
 document.getElementById('analisar').addEventListener('click', () => {
   const parsed = parseDiag(document.getElementById('diag').value);
