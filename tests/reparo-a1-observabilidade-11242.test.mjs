@@ -114,12 +114,12 @@ for (const [nome, fetchImpl, motivo] of [
 }
 // E: total cai, críticos sobem — rejeitado; crítico pior não compensa.
 {
-  const g2=[...glossary,{original:'Weapon',translation:'Arma',forbidden:['Espada']}];
+  const g2=[...glossary,{original:'Weapon',translation:'Arma',forbidden:['Espada']},{original:'armor',translation:'Armadura',forbidden:['Couro']}];
   const p2=createProject({pages:['The Seasoned hero rolls 2d6+2 with the Weapon and the armor in this long page of rules text for the table.'],glossary:g2,pagesPerPart:1});
-  p2.parts[0].translation='O herói Experiente rola the and with nesta página longa de regras para a mesa de jogo inteiro sem marcador algum aqui.';
+  p2.parts[0].translation='<!-- página 1 -->\nO herói Experiente Arma Armadura rola the and with nesta página longa de regras para a mesa de jogo inteiro sem marcador algum aqui.';
   const events=[];
   await verifyFixLoop(p2,{provider:'gemini',apiKey:'x',
-    fetchImpl:reply('O herói Experiente Calejado Arma Espada rola 2d6+2 nesta página longa de regras para a mesa de jogo inteiro.'),
+    fetchImpl:reply('<!-- página 1 -->\nO herói Experiente Calejado Arma Espada Armadura Couro rola 2d6+2 nesta página longa de regras para a mesa de jogo inteiro.'),
     onProgress:e=>events.push(e)});
   const t=events.find(e=>e.phase==='reparo-tentativa');
   assert.equal(t.aceito,0); assert.equal(t.motivo,'criticos_subiram');

@@ -37,7 +37,10 @@ assert.ok(!JSON.stringify(partial).includes('linux'));
 assert.equal(parseDiag('x'.repeat(TRIAGE_MAX_INPUT_CHARS + 1)), null);
 assert.equal(parseDiag(null), null);
 
-assert.throws(() => importTrainingSet({ schema: 2, examples: [] }), /inválido/);
+// Schema 2 é o dataset de feedback com procedência (v1.1.355);
+// schema desconhecido continua recusado inteiro.
+assert.throws(() => importTrainingSet({ schema: 3, examples: [] }), /inválido/);
+assert.deepEqual(importTrainingSet({ schema: 2, examples: [] }), []);
 assert.equal(TRIAGE_LABELS.includes('waiting-capacity'), true);
 assert.equal(importTrainingSet({ schema: 1, examples: [
   { label: 'waiting-capacity', diag: 'DIAG: code=ERR_PARTIAL_SESSION|pts=2/6|r429=3' },

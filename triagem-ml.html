@@ -10,7 +10,9 @@
 <main>
 <h1>Triagem de tickets</h1>
 <p>Local, sem chamadas de rede e sem armazenamento automático. Cole só a
-linha DIAG saneada: sem chave, sem nome, sem conversa, sem texto de livro.</p>
+linha DIAG saneada: sem chave, sem nome, sem conversa, sem texto de livro.
+Feedback revisado só é guardado só neste aparelho, depois do seu clique
+explícito abaixo; nada é enviado e o ML não fecha ticket nenhum.</p>
 <label>DIAG <textarea id="diag" rows="4" maxlength="20000"></textarea></label>
 <button id="analisar" type="button">Analisar</button>
 <p>Sugestão por Naive Bayes local: treina só com exemplos revisados por uma
@@ -20,8 +22,30 @@ pelo menos 3 exemplos revisados em cada uma de 2 categorias; a validação
 leave-one-out pede 4 por categoria.</p>
 <label>Treino revisado (JSON) <textarea id="treino" rows="6"></textarea></label>
 <button id="sugerir" type="button">Sugerir com treino revisado</button>
+<h2>Feedback revisado (loop local)</h2>
+<p>Confira o DIAG, escolha o rótulo certo e registre. O exemplo guardado
+leva só o DIAG saneado, o rótulo, a origem humana, a versão e o grupo
+(documento/campo) — sem nome, sem chave, sem livro. A sugestão do ML só
+liga se a validação por grupo passar; senão vale a regra determinística.</p>
+<label>Rótulo revisado
+<select id="feedback-rotulo">
+<option value="needs-repro">needs-repro</option>
+<option value="partial-session">partial-session</option>
+<option value="sudden-death">sudden-death</option>
+<option value="clean-state">clean-state</option>
+<option value="untranslated-copy">untranslated-copy</option>
+<option value="waiting-capacity">waiting-capacity</option>
+</select></label>
+<label>Grupo (documento/campo, sem nome) <input id="feedback-grupo" maxlength="80" placeholder="doc-1"></label>
+<label><input id="feedback-consentimento" type="checkbox">
+Eu revisei este rótulo e autorizo guardar este exemplo só neste aparelho
+para treinar a triagem local. Posso apagar quando quiser.</label>
+<button id="registrar-feedback" type="button">Registrar feedback revisado</button>
+<button id="exportar-feedback" type="button">Exportar treino guardado</button>
+<button id="apagar-feedback" type="button">Apagar feedback guardado</button>
+<p id="feedback-estado" aria-live="polite"></p>
 <pre id="saida" aria-live="polite"></pre>
 </main>
-<script type="module" src="assets/boot-triagem-ml.js?v=1.1.354"></script>
+<script type="module" src="assets/boot-triagem-ml.js?v=1.1.355"></script>
 </body>
 </html>

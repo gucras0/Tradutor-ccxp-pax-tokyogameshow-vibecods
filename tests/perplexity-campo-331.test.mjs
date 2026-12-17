@@ -23,7 +23,7 @@ assert.equal(exact.exact, true, JSON.stringify(exact));
 assert.deepEqual(exact.metrics, { pagesExpected: 1, pagesCandidate: 1,
   textBoxesExpected: 3, textBoxesCandidate: 3, imagesExpected: 1,
   imagesCandidate: 1, columnsExpected: 2, columnsCandidate: 2, pageMismatches: 0,
-  maxPageSizeDeltaPt: 0, maxBoxDeltaPt: 0, maxFontDeltaPt: 0 });
+  maxPageSizeDeltaPt: 0, maxBoxDeltaPt: 0, maxFontDeltaPt: 0, fontMissing: 0, boxMissing: 0 });
 
 const shrunk = { pages: [page({ width: 500, blocks: [
   { type: 'paragraph', text: 'Maria abriu a porta azul.',

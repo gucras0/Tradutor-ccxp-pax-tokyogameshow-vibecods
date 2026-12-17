@@ -21,7 +21,7 @@ assert.equal(flow.pdfPath,'fluxo','fluxo forçado grava caminho');
 assert.equal(orderProof(flow).pdfPath,'fluxo');
 const normal={pdfName:'livro.pdf',targetLanguage:'português brasileiro',
  pages:['introduction welcome brave heroes adventure world '.repeat(20)],
- parts:[{start:1,end:1,translation:'<!-- página 1 -->\nintroducao bemvindos heroes adventure world brave '.repeat(20)}]};
+ parts:[{start:1,end:1,translation:'<!-- página 1 -->\nintroducao bem-vindos herois corajosos aventura mundo novo '.repeat(20)}]};
 normal.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 await exportPdfBook(normal,{pdfLib});
 assert.equal(normal.pdfPath,'pagina','normal grava pagina');

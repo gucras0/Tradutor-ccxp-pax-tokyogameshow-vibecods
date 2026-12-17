@@ -48,6 +48,7 @@ const INVENTARIO = [
   ['basico.js', "localStorage.removeItem('tradutor-rodada-ativa')", 'limpeza flag multiaba: expira em 15s'],
   ['basico.js', "localStorage.setItem('tradutor-tempo-v1'", 'histórico tempo provedor/job: falha perde só estimativa'],
   ['basico.js', "localStorage.removeItem('tradutor-tempo-v1')", 'poda histórico tempo no apagar guardado'],
+  ['diagramacao-ml.js', 'storage?.setItem(ML_STORE_KEY', 'cache-treino-ml: falha só perde exemplos medidos, padrão manda'],
 ];
 const PERSIST = /localStorage|setItem|idbOp|store\.(put|delete|clear)|saveAll|resumeStore\.save|library\.save|queueStore|graphStore|sessionStore/;
 const VAZIO = /catch\s*\{\s*\}|\.catch\(\(\)\s*=>\s*\{\}\)/;

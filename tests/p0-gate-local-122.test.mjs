@@ -2,7 +2,7 @@
 // entrega, pós-PDF barra, Pronto só depois arquivos validados.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { assertProjectExportAllowed, assertExportedPdfGate } from '../assets/gate.js';
+import { assertProjectExportAllowed, assertExportedPdfGate, pdfArtifactFingerprint } from '../assets/gate.js';
 
 const okRecords = [{ index: 1, verdict: 'ACEITA', reasons: [] }];
 const base = () => ({ parts: [{ source: 'Hello world. The blue door is open.',
@@ -35,7 +35,8 @@ assert.throws(() => assertProjectExportAllowed(
 // pós-PDF: header, preflight, complete, offBox
 const pdfOk = new TextEncoder().encode('%PDF-1.7 resto');
 const projOk = { preflight: { ok: true, summary: { errors: 0 }, checks: [] },
-  pdfReal: { complete: true, offBoxChars: 0, reopened: true, reopenedPages: 1 } };
+  pdfReal: { complete: true, offBoxChars: 0, reopened: true, reopenedPages: 1, physicalPages: 1, pages: 1,
+    bytes: pdfOk.length, fingerprint: pdfArtifactFingerprint(pdfOk) } };
 assert.equal(assertExportedPdfGate(projOk, pdfOk, entrega).allowed, true);
 assert.throws(() => assertExportedPdfGate(projOk, new TextEncoder().encode('NOPE!'), entrega), /PDF válido|cabeçalho/i);
 assert.throws(() => assertExportedPdfGate({ ...projOk, preflight: { ok: false, summary: { errors: 1 }, checks: [] } }, pdfOk, entrega), /preflight/i);
