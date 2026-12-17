@@ -16,9 +16,10 @@ const plan = b => planMangaRedraw(b, {
   pageWidth: W, pageHeight: H, targetLanguage: 'português brasileiro' });
 
 // Manuscrito/storyboard é texto para pintar no lugar, não notinha;
-// título pequeno de placa e onomatopeia pequena também pintam quando
-// a caixa é plausível (o fundo variado continua barrado no desenho).
-for (const type of ['manuscrito', 'titulo', 'onomatopeia']) {
+// título pequeno de placa também pinta quando a caixa é plausível
+// (o fundo variado continua barrado no desenho). Onomatopeia saiu
+// daqui na v1.1.349: asterisco junto do som + rodapé da página.
+for (const type of ['manuscrito', 'titulo']) {
   const p = plan({ text: '手書きのメモ', translation: 'Anotação à mão',
     type, vision: true, confidence: 72,
     bbox: { x0: 500, y0: 300, x1: 760, y1: 520 },
