@@ -1,4 +1,4 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.1.359';
+import { fieldRunRecord } from './campo-frio.js?v=1.1.362';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
@@ -453,8 +453,8 @@ const ETAPA_PROBLEMA=/parcial|incomplet|falh|erro|não terminaram|terminei os qu
 export function restoredStageLabel(stage=''){
   const s=String(stage||'').replace(/^Guardado \(não está rodando\): /,'').trim();
   const base='Guardado (não está rodando): ';
-  if(!s) return base+'tradução interrompida; aperte Retomar.';
-  if(/^Gerando\b/i.test(s)) return base+'última etapa registrada foi gerar arquivo; aperte Retomar ou Baixar.';
+  if(!s) return 'Guardado (não está rodando): tradução interrompida; aperte Retomar.';
+  if(/^Gerando\b/i.test(s)) return 'Guardado (não está rodando): última etapa registrada foi gerar arquivo; aperte Retomar ou Baixar.';
   if(ETAPA_FINAL_OK.test(s)&&!ETAPA_PROBLEMA.test(s)) return base+s;
   if(/^(Traduzindo|Extraindo|Corrigindo|Lendo|Visão|Neuro|Detectando|Diagramando|Conferindo|Preparando|Carregando|Continuando|Chave em espera|Livro escaneado|Arquivo \d|Pausei|Parado|A IA está|Esperando|Guardado)/i.test(s)
       ||/retomando sozinho|não respondeu/i.test(s))
