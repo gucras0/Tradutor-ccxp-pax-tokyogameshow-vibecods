@@ -3,21 +3,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.383';
-import { createZip } from './zip.js?v=1.1.383';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.383';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.383';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.384';
+import { createZip } from './zip.js?v=1.1.384';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.384';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.384';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.383';
-import { normalizeText } from './memoria.js?v=1.1.383';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.383';
+import { relevantGlossary } from './pares.js?v=1.1.384';
+import { normalizeText } from './memoria.js?v=1.1.384';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.384';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.383';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.383';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.383';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.383';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.383';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.383';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.384';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.384';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.384';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.384';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.384';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.384';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -353,8 +353,12 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
     // ZIP76: as reticências sob a coluna vertical ficavam fora da
     // caixa da visão e sobravam como pontinhos sob o português.
     // Respiro maior embaixo; a máscara de tinta protege a borda.
+    // ZIP80: visão nova cortou a caixa antes dos glifos de baixo
+    // (!! da estrela, の! do balão esquerdo) e o resíduo sobrou
+    // sob o português. Respiro maior; máscara é só tinta e a
+    // parede longa continua protegida.
     const padBottom = vertical
-      ? Math.max(padY, Math.min(46, lh * 0.34)) : padY;
+      ? Math.max(padY, Math.min(80, lh * 0.6)) : padY;
     const rect = {
       x: Math.max(0, box.x0 - padX), y: Math.max(0, box.y0 - padY),
       width: Math.min(pageWidth, box.x1 + padX) - Math.max(0, box.x0 - padX),
@@ -2154,12 +2158,16 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
   };
   const combos = [];
   const seen = new Set();
+  // ZIP80: regra do Gustavo — cada caixinha exatamente do tamanho
+  // do texto que estava ali antes. Candidata 1,4× mais alta que a
+  // caixa original vazou embaixo do oval e pintou sobre a arte;
+  // candidata não cresce nem alarga além da caixa: fonte encolhe.
   const widthFactors = strictInside ? [1, 0.85, 0.7, 0.55, 0.42]
     : box.width > pageWidth * 0.62
-      ? [0.62, 0.5, 0.42, 0.34] : [1, 0.85, 0.7, 0.62, 0.55, 0.42, 1.15];
+      ? [0.62, 0.5, 0.42, 0.34] : [1, 0.85, 0.7, 0.62, 0.55, 0.42];
   const heightFactors = strictInside ? [1, 0.82, 0.66]
     : box.height > pageHeight * 0.34
-      ? [0.62, 0.5, 0.42, 0.34, 0.26] : [1, 1.18, 1.4, 0.82];
+      ? [0.62, 0.5, 0.42, 0.34, 0.26] : [1, 0.82, 0.66];
   for (const wf of widthFactors) {
     for (const hf of heightFactors) {
       for (const xf of [0, -0.07, 0.07, -0.15, 0.15, -0.3, 0.3, -0.45, 0.45]) {
@@ -2183,8 +2191,13 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
               cy - height / 2)),
             width, height,
           } : {
-            x: Math.max(2, Math.min(pageWidth - width - 2, cx - width / 2)),
-            y: Math.max(2, Math.min(pageHeight - height - 2, cy - height / 2)),
+            // ZIP80: deslocar também mora dentro da caixa
+            // original — candidata menor desliza nela, nunca
+            // para fora sobre a arte vizinha.
+            x: Math.max(box.x, Math.min(box.x + box.width - width,
+              cx - width / 2)),
+            y: Math.max(box.y, Math.min(box.y + box.height - height,
+              cy - height / 2)),
             width, height,
           };
           if (width * height > pageWidth * pageHeight * 0.08 ||
@@ -3390,7 +3403,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.383');
+      const vlm = await import('./vlm-layout.js?v=1.1.384');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
