@@ -63,9 +63,9 @@ assert.ok(batches.every(b => Number.isFinite(b.elapsedMs) && Number.isFinite(b.d
 const app = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 assert.ok(app.includes('pdfPerChapter:true'), 'tela liga PDF final por capítulo-lote');
 const bulkAt = app.indexOf('onChapterDone');
-const bulkSlice = app.slice(bulkAt, bulkAt + 1400);
+const bulkSlice = app.slice(bulkAt, bulkAt + 2600);
 assert.ok(bulkSlice.indexOf('stampDeliveredArtifacts') > -1
-  && bulkSlice.indexOf('stampDeliveredArtifacts') < bulkSlice.indexOf('download('),
+  && bulkSlice.indexOf('stampDeliveredArtifacts') < bulkSlice.indexOf('pendingBulk.push') && bulkSlice.indexOf('const bulkReady') < bulkSlice.indexOf('download(out.name'),
   'bulk carimba antes de baixar');
 assert.ok(bulkSlice.includes('assertDeliveredExportFiles'), 'bulk passa na última porta antes de baixar');
 const singleAt = app.indexOf("download('quadrinhos-traduzidos.cbz'");

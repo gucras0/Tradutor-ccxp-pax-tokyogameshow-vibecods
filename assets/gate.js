@@ -33,8 +33,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.398';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.398';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.399';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.399';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -647,10 +647,31 @@ export function deliverGatedFiles({ ready = false, files = [],
 export function assertAudiobookDelivery(project = null, file = {}) {
   if (!project) throw new Error('Audiolivro barrado: sem projeto conferido nesta tela; traduza ou retome o livro antes de baixar.');
   assertProjectExportAllowed(project, { enforceExportGate: true });
-  const bytes = file?.data;
-  const len = bytes?.length ?? bytes?.byteLength ?? 0;
-  if (!len) throw new Error('Audiolivro barrado: artefato de áudio vazio; nada foi baixado.');
-  if (!/^(audio\/|text\/(plain|markdown))/.test(String(file.mime || '')))
+  const raw = file?.data;
+  const bytes = raw instanceof Uint8Array ? raw
+    : ArrayBuffer.isView(raw) ? new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength)
+    : raw instanceof ArrayBuffer ? new Uint8Array(raw) : null;
+  if (!bytes?.length) throw new Error('Audiolivro barrado: artefato de áudio vazio; nada foi baixado.');
+  const mime = String(file.mime || '');
+  if (!/^(audio\/|text\/(plain|markdown))/.test(mime))
     throw new Error('Audiolivro barrado: tipo de artefato não reconhecido; nada foi baixado.');
-  return true;
+  // F03 físico: mime declarado não prova artefato. MP3 precisa de
+  // ID3 ou sincronia de frame MPEG; WAV, de RIFF/WAVE; roteiro,
+  // de texto UTF-8 legível. Lixo com mime de áudio não baixa.
+  const head = String.fromCharCode(...bytes.slice(0, 12));
+  const mp3 = head.startsWith('ID3') ||
+    (bytes.length > 2 && bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0 &&
+     ((bytes[1] >> 3) & 3) !== 1 && ((bytes[1] >> 1) & 3) !== 0);
+  const wav = head.startsWith('RIFF') && head.slice(8, 12) === 'WAVE';
+  let kind = '';
+  if (mime === 'audio/mpeg' || mime === 'audio/mp3') kind = mp3 ? 'mp3' : '';
+  else if (/audio\/(wav|x-wav|wave)/.test(mime)) kind = wav ? 'wav' : '';
+  else if (mime.startsWith('audio/')) kind = mp3 ? 'mp3' : wav ? 'wav' : '';
+  else {
+    try { kind = new TextDecoder('utf-8', { fatal: true }).decode(bytes).trim() ? 'roteiro' : ''; }
+    catch { kind = ''; }
+  }
+  if (!kind) throw new Error('Audiolivro barrado: artefato não confere com o tipo declarado (cabeçalho físico inválido); nada foi baixado.');
+  return { ok: true, kind, bytes: bytes.length,
+    fingerprint: pdfArtifactFingerprint(bytes) };
 }

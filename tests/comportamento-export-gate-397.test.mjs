@@ -39,7 +39,7 @@ import { bookCoverEditorialIRFromProject, editorialManifestFromProject } from '.
   bom.verifyFix.partsFingerprint = gate.partsFingerprint(bom.parts);
   assert.throws(() => tentar(bom, { data: new Uint8Array(0), mime: 'audio/mpeg' }), /vazio/);
   assert.equal(calls, 0);
-  tentar(bom, { data: new Uint8Array([1, 2]), mime: 'audio/mpeg' });
+  tentar(bom, { data: new Uint8Array([0xff,0xfb,0x90,0x00,0,0,0,0]), mime: 'audio/mpeg' });
   assert.equal(calls, 1);
 }
 // 3 ZIP parcial: conjunto esperado não fecha => download 0
