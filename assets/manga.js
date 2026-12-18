@@ -3,21 +3,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.384';
-import { createZip } from './zip.js?v=1.1.384';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.384';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.384';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.385';
+import { createZip } from './zip.js?v=1.1.385';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.385';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.385';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.384';
-import { normalizeText } from './memoria.js?v=1.1.384';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.384';
+import { relevantGlossary } from './pares.js?v=1.1.385';
+import { normalizeText } from './memoria.js?v=1.1.385';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.385';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.384';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.384';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.384';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.384';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.384';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.384';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.385';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.385';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.385';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.385';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.385';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.385';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -3403,7 +3403,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.384');
+      const vlm = await import('./vlm-layout.js?v=1.1.385');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -3937,7 +3937,9 @@ export async function makeManga(files, options = {}) {
     if (isOcrGarbage(bubble)) { bubble.translation = bubble.text; bubble.type = 'fala'; bubble.untranslated = true; bubble.untranslatedReason = 'ocr-lixo-ou-confianca-baixa'; continue; }
     const key = normalizeText(bubble.text);
     const hit = cache.get(key);
-    if (hit && meaningfulText(hit.text)) { bubble.translation = hit.text; if (!bubble.vision) bubble.type = hit.type || 'fala'; bubble.needsTranslation = false; bubble.cached = true; stats.cached++; }
+    // ZIP81: eco guardado na memória/cache não é tradução pronta;
+    // sem validar, ele voltava e era descartado no desenho.
+    if (hit && validTranslation(bubble, hit.text)) { bubble.translation = hit.text; if (!bubble.vision) bubble.type = hit.type || 'fala'; bubble.needsTranslation = false; bubble.cached = true; stats.cached++; }
     else if (!seenUnique.has(key)) { seenUnique.add(key); unique.push(bubble); }
   }
   for (const batch of batchBubbles(unique)) {
@@ -4001,15 +4003,27 @@ export async function makeManga(files, options = {}) {
   const reasonByText = new Map(unique.filter(b => b.untranslated)
     .map(b => [normalizeText(b.text), b.untranslatedReason]));
   for (const bubble of all) {
-    if (bubble.translation == null) {
+    // ZIP81: repetição cuja visão ecoou o original já tinha
+    // translation preenchida, então a propagação do item único
+    // nunca chegava nela: saía em eco e era descartada no desenho,
+    // sem nem contar como sem tradução. Tradução inválida recebe o
+    // pronto do cache ou entra nomeada como sem tradução.
+    if (!bubble.invariant && !validTranslation(bubble, bubble.translation)) {
       const hit = cache.get(normalizeText(bubble.text));
-      const validHit = hit && meaningfulText(hit.text);
-      bubble.translation = validHit ? hit.text : bubble.text;
-      bubble.type = validHit ? hit.type || 'fala' : 'fala';
-      bubble.untranslated = !validHit;
-      if (!validHit) bubble.untranslatedReason ||=
-        reasonByText.get(normalizeText(bubble.text)) || 'sem-traducao';
-      if (validHit) { bubble.cached = true; stats.cached++; }
+      const validHit = hit && validTranslation(bubble, hit.text);
+      if (validHit) {
+        bubble.translation = hit.text;
+        bubble.type = hit.type || bubble.type || 'fala';
+        bubble.untranslated = false;
+        delete bubble.untranslatedReason;
+        bubble.needsTranslation = false;
+        bubble.cached = true; stats.cached++;
+      } else if (!bubble.untranslated) {
+        bubble.translation = bubble.text;
+        bubble.untranslated = true;
+        bubble.untranslatedReason =
+          reasonByText.get(normalizeText(bubble.text)) || 'eco-ia';
+      }
     }
     bubble.type = classifyMangaBubbleType(bubble);
     if (bubble.untranslated) stats.untranslated++;
