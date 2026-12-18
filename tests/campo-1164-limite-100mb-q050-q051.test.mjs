@@ -15,9 +15,9 @@ assert.deepEqual(split.ok.map(f => f.name), ['b.pdf', 'a.pdf']);
 assert.deepEqual(split.refused.map(f => f.name), ['grande.pdf']);
 assert.deepEqual(splitOversizeFiles([]), { ok: [], refused: [] });
 const pt = oversizeMessage([over], 'pt-BR');
-assert.ok(pt.includes('grande.pdf') && pt.includes('100 MB') && pt.includes('Não entrou'));
+assert.ok(pt.includes('grande.pdf') && pt.includes('100 MB') && pt.includes('Não entrou')); // 1.1.390: total da pasta livre, lote até 300 MB
 const en = oversizeMessage([over], 'en');
-assert.ok(en.includes('Not added') && en.includes('100 MB per-file'));
+assert.ok(en.includes('Not added') && en.includes('300 MB'));
 assert.equal(oversizeMessage([], 'pt'), '');
 // Q-050: nome com cara de chave não passa na telemetria
 for (const bad of ['AQ.Abcd1234', 'nvapi-x', 'gsk_x', 'hf_x', 'xai-x', 'cskb-x', 'github_pat_x', 'sk-x', 'AIzaX']) {
@@ -33,7 +33,7 @@ assert.ok(basico.includes('splitOversizeFiles(added)'), 'addBooks sem limite');
 assert.ok(basico.includes('const addTraining'), 'carga sem caminho único com limite');
 assert.ok(basico.includes('addTraining(f)') && basico.includes('addTraining(added)'), 'drop/input da carga');
 const index = readFileSync('index.html', 'utf8');
-assert.ok(index.includes('100 MB/arquivo'), 'aviso visível do limite no site');
+assert.ok(index.includes('300 MB/arquivo'), 'aviso visível do limite no site');
 // Q-051: fonte fixada no commit verificado da 1.1.63, sem tag inventada
 assert.ok(index.includes('/tree/main">Fonte AGPL'));
 const api = readFileSync('assets/api.js', 'utf8');

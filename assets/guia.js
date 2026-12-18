@@ -18,8 +18,8 @@ export const FILE_GUIDE = [
     pt: 'Scan é foto de página: 30–250 MB+, precisa OCR, lento e pesado no celular. Prefira transcrição .txt/.md; se só tiver scan, comprima ou divida em partes.',
     en: 'A scan is page photos: 30–250 MB+, needs OCR, slow and heavy on a phone. Prefer a .txt/.md transcription; if scan is all you have, compress or split it.' },
   { ext: '.cbz/.cbr/.cb7/.cbt / .zip/.rar/.7z/.tar / imagens', rank: 5,
-    pt: 'Mangá/comics e pacote do cliente como veio: arquivo dentro de arquivo abre tudo (capítulos e PDFs um por um). O mais pesado (imagens); divida por capítulo se passar de ~100 MB.',
-    en: 'Manga/comics and client packages as they come: archives inside archives open fully (chapters and PDFs one by one). The heaviest (images); split by chapter past ~100 MB.' },
+    pt: 'Mangá/comics e pacote do cliente como veio: arquivo dentro de arquivo abre tudo (capítulos e PDFs um por um). O mais pesado (imagens); pasta de 400–600 imagens anda em lotes de 60 páginas.',
+    en: 'Manga/comics and client packages as they come: archives inside archives open fully (chapters and PDFs one by one). The heaviest (images); a 400–600 image folder streams in 60-page batches.' },
   { ext: '.docx / .epub', rank: 6,
     pt: 'Não entram direto no 1 clique: exporte/converta pra .txt/.md (mais leve) ou PDF com texto.',
     en: 'Not accepted directly in 1-click: export/convert to .txt/.md (lightest) or text PDF.' },
@@ -140,8 +140,8 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
     const ex = document.createElement('p'); ex.className = 'nota'; ex.textContent = DEAD_SEA[lang];
     const cap = document.createElement('p'); cap.className = 'nota';
     cap.textContent = lang === 'en'
-      ? 'Hard limit: 100 MB per file — bigger files are not added. Split by chapter. Reference/training load is optional.'
-      : 'Limite duro: 100 MB por arquivo — maior que isso não entra. Divide por capítulo. Referência/carga é opcional.';
+      ? 'Folder totals can pass 100 MB: images/archives stream in batches up to 300 MB per file; PDF up to 100 MB per file. Reference/training load is optional.'
+      : 'O total da pasta pode passar de 100 MB: imagem/compactado anda em lotes até 300 MB por arquivo; PDF até 100 MB por arquivo. Referência/carga é opcional.';
     guideBody.append(ul, ex, cap); });
   help.append(guide);
   for (const t of TUTORIALS) {

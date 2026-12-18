@@ -3,21 +3,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.389';
-import { createZip } from './zip.js?v=1.1.389';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.389';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.389';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.390';
+import { createZip } from './zip.js?v=1.1.390';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.390';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.390';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.389';
-import { normalizeText } from './memoria.js?v=1.1.389';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.389';
+import { relevantGlossary } from './pares.js?v=1.1.390';
+import { normalizeText } from './memoria.js?v=1.1.390';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.390';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.389';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.389';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.389';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.389';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.389';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.389';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.390';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.390';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.390';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.390';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.390';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.390';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -3434,7 +3434,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.389');
+      const vlm = await import('./vlm-layout.js?v=1.1.390');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -4303,7 +4303,16 @@ export function planChapters(files = []) {
     if (IMAGE_RE.test(file.name) || file.type?.startsWith('image/')) loose.push(file);
     else chapters.push({ title: chapterTitle(file.name), files: [file] });
   }
-  if (loose.length) chapters.push({ title: 'paginas', files: [...loose].sort((a, b) => naturalCompare(a.name, b.name)) });
+  if (loose.length) {
+    // Pasta de 400–600 imagens: lotes de 60 páginas por capítulo,
+    // um capítulo pronto baixa e libera a memória antes do próximo
+    // (streaming; segurar 600 páginas desenhadas travaria o celular).
+    const sorted = [...loose].sort((a, b) => naturalCompare(a.name, b.name));
+    for (let i = 0; i < sorted.length; i += 60)
+      chapters.push({ title: sorted.length > 60
+        ? `paginas-${String(i + 1).padStart(3, '0')}-${String(Math.min(sorted.length, i + 60)).padStart(3, '0')}`
+        : 'paginas', files: sorted.slice(i, i + 60) });
+  }
   return chapters.sort((a, b) => naturalCompare(a.title, b.title));
 }
 export function groupPageNames(names = []) {

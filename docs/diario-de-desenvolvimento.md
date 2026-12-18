@@ -1,3 +1,11 @@
+## 18/12/2026 — Recompositor de revista Shonen Jump (v1.1.390)
+
+**Nome.** Gustavo nomeou esta frente no Diário de Desenvolvimento: **recompositor de revista Shonen Jump** — pegar a revista como ela vem (pasta de 400–600 imagens, CBZ, PDF escaneado), traduzir em lotes sem travar o celular e recompor o PDF final leve, no tamanho alvo.
+
+**O que entrou.** Botão selecionar tudo da pasta; imagens soltas em capítulos-lote de 60 páginas baixando CBZ e PDF final por lote; pipeline local de compressão com orçamento por tamanho, calibragem por amostra e fatiamento em partes; total da pasta livre dos 100 MB, com limite seguro por rota dito na tela.
+
+**Limites.** Celular esquentando: nenhum teste de campo pedido. Campo frio, pasta real de 400–600 imagens, qualidade, calor e memória em rodada longa NÃO PROVADOS. Rollback v1.1.389 commit `822a5b6f`. Nenhum ticket fechado.
+
 ## 17/12/2026 — Varredura dos 83 tickets: ticket novo não nasce parecendo problema (v1.1.360)
 
 **Problema.** Auditoria dos 83 tickets abertos (#50–#141) contra a v1.1.359: nenhum tinha texto escrito pela pessoa, só clique com log automático, e 4 defeitos de classificação do próprio ticket continuavam reproduzíveis sem chave: título `[problema]` em etapa em curso/concluída sem erro (Gerando MOBI, Visão/Lendo balões, "conferida — baixe", auditoria gerada, "Você parou") e o inverso "PDF parcial pronto" saindo `[relato]`; guardado de mangá/neuro voltando cru sem instrução de Retomar (#139); `ERR_STALE_CACHE` sem direção (suspiro antigo + página nova e prova completa acusados de cache velho, #134/#135 podem ser falso positivo — NÃO PROVADO que a página estava velha); DIAG do mangá cego (`p=0|pts=0/0` em capítulo de 52 páginas, #137–#140).

@@ -1,14 +1,14 @@
 // Abertura leve: motores e CDN só sob demanda, nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.389';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.389';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.389';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.389';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.389';
-import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.389';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.389';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.390';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.390';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.390';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.390';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.390';
+import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.390';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.390';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.389`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.390`);
 // Capas/música fora do caminho crítico: interação ou 8s parado.
 const afterInteractionOrIdle=fn=>{let done=false;const go=()=>{if(done)return;done=true;fn()};
  ['pointerdown','keydown'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
@@ -95,7 +95,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- Promise.all([import('./capas.js?v=1.1.389'),import('./aleatorio-random-org.js?v=1.1.389')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
+ Promise.all([import('./capas.js?v=1.1.390'),import('./aleatorio-random-org.js?v=1.1.390')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(randomFloatSync()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -381,7 +381,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.389')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.390')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -419,7 +419,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=1.1.389').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=1.1.390').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -430,7 +430,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=1.1.389');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=1.1.390');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -1724,9 +1724,10 @@ async function startMulti(){
    const renderFor=async bytes=>{if(!pdfjs)pdfjs=await cdn.loadPdfJs();
     try{await doc?.destroy()}catch{}
     doc=await pdfjs.getDocument({data:bytes.slice()}).promise;
-    return async(i,{quality,grayscale})=>{
+    return async(i,{quality,grayscale,maxWidth})=>{
      const page=await doc.getPage(i+1);
-     const scale=Math.min(2,0.6+quality*1.2);
+     const base=page.getViewport({scale:1});
+     const scale=Math.min(2,0.6+quality*1.2,maxWidth?maxWidth/base.width:2);
      const viewport=page.getViewport({scale});
      const canvas=document.createElement('canvas');
      canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
@@ -1741,7 +1742,8 @@ async function startMulti(){
    for(const entry of queue.done){
     const renderPage=multi.lighten==='leve'?null:await renderFor(entry.result.pdfBytes);
     const r=await mod.lightenPdf(pdfLib,entry.result.pdfBytes,{level:multi.lighten,
-     grayscale:multi.grayscale,renderPage,signal:state.abort.signal});
+     grayscale:multi.grayscale,renderPage,signal:state.abort.signal,
+     targetBytes:multi.lighten==='bemleve'?20*1024*1024:0});
     if(entry.result.pdfPages&&r.pages!==entry.result.pdfPages)throw new Error(`Clarear mudou as páginas (${entry.result.pdfPages} -> ${r.pages}); nada foi baixado como pronto.`);
     entry.result.pdfBytes=r.bytes;
     multiLog(`${entry.item.lang.code}: leve ${r.level} ${(r.before/1048576).toFixed(2)} MB -> ${(r.after/1048576).toFixed(2)} MB; ${r.loss}${r.note?' · '+r.note:''}`);
@@ -1839,6 +1841,19 @@ function render(){
    const main=state.files.find(x=>x.role==='traduzir')?.file;
    if(main)state.type=isSubtitleFile(main)?'legenda':isMangaFile(main)&&!/\.pdf$/i.test(main.name)?'manga':'livro';
    render()};
+  // Pasta inteira de uma vez (400–600 imagens): tudo entra como
+  // Traduzir, em ordem natural, e anda em lotes de 60 páginas.
+  const folderInput=el('input');folderInput.type='file';folderInput.multiple=true;
+  folderInput.setAttribute('webkitdirectory','');folderInput.setAttribute('directory','');
+  folderInput.setAttribute('aria-label','Selecionar tudo da pasta');
+  folderInput.onchange=()=>{const files=[...folderInput.files]
+    .sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,undefined,{numeric:true}));
+   if(!files.length)return;
+   state.files.push(...files.map(file=>({file,role:'traduzir'})));
+   const main=files[0];
+   state.type=isSubtitleFile(main)?'legenda':isMangaFile(main)&&!/\.pdf$/i.test(main.name)?'manga':'livro';
+   state.status=`Pasta inteira: ${files.length} arquivos entraram para traduzir, em ordem. Anda em lotes, sem segurar tudo na memória.`;
+   render()};
   const refInput=el('input');refInput.type='file';refInput.multiple=true;
   refInput.accept=REFERENCE_ACCEPT;
   refInput.setAttribute('aria-label','Upload do glossário e das referências');
@@ -1865,6 +1880,7 @@ function render(){
   refBox.open=state.files.some(x=>x.role==='referencia'||x.role.startsWith('par-'));
   goBtn.className='primary-action';
   card.append(el('small','1. Arquivo'),input,
+   el('small','Ou a pasta inteira de uma vez (selecionar tudo):'),folderInput,
    el('small','2. Sua chave (empresa detectada pelo formato; fica só nesta aba)'),key,keyStatus,...(AI_PROVIDERS[state.provider]?.needsProjectId?[el('small',AI_PROVIDERS[state.provider].projectLabel+' — junto da chave, só nesta aba'),project]:[]),
    el('small','3. Língua da tradução'),target,goBtn,
    el('small','Ele traduz tudo sozinho — audita, corrige e baixa o livro diagramado. O tempo é o da sua IA respondendo.'),refBox);
@@ -2167,6 +2183,7 @@ async function startWork(){
     let lastRender=0;
     const result=await makeMangaBulk(translate,{...mangaOptions,doneIds,
      onChapterDone:async entry=>{if(entry.ok){download(`${slug(entry.title)}-traduzido.cbz`,entry.result.cbzBytes,'application/vnd.comicbook+zip');
+       if(entry.result.pdfBytes)download(`${slug(entry.title)}-traduzido.pdf`,entry.result.pdfBytes,'application/pdf');
        if(entry.id&&!autoSaveOff(localStorage))await fila.queueStore.markDone({id:entry.id,kind:'manga',title:entry.title,pages:entry.pages,fingerprint:entry.fingerprint}).catch(()=>{})}},
      onProgress:({phase,page,total,chapter,totalChapters,title,overall})=>{state.progress=Math.max(5,overall);state.status=`Mangá em lote: capítulo ${chapter} de ${totalChapters} (${title}) — ${phases[phase]||phase}, página ${page} de ${total}...`;
        const now=Date.now();if(now-lastRender>800||overall>=100){lastRender=now;render()}}});

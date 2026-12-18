@@ -21,11 +21,11 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=1.1.389';
-import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.389';
-import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.389';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.389';
-import { createZip } from './zip.js?v=1.1.389';
+import { LANGUAGES } from './idioma.js?v=1.1.390';
+import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.390';
+import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.390';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.390';
+import { createZip } from './zip.js?v=1.1.390';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -781,45 +781,105 @@ const asciiSafe = winAnsiSafe; // nome antigo, mesmo comportamento novo
 // Texto legível depois do WinAnsi? Nome não-latino vira só '?' e
 // espaço: aí quem ancora a divisória/marcador é o código da língua.
 export const winAnsiReadable = s => /[^?\s]/.test(winAnsiSafe(s));
+// Orçamento de tamanho antes de codar: alvo total (ex.: 400
+// páginas em 20 MB) vira bytes/página com margem de segurança,
+// amostra de calibragem e lote pequeno (memória do Android).
+export function planPdfBudget({ pages = 0, targetBytes = 0 } = {}) {
+  const n = Math.max(1, Math.floor(pages) || 1);
+  const target = Math.max(0, Math.floor(targetBytes) || 0);
+  return { pages: n, targetBytes: target,
+    bytesPerPage: target ? Math.floor(target * 0.92 / n) : 0,
+    samplePages: Math.min(15, n), batchSize: 15, maxWidth: 1200 };
+}
 // Deixar bem leve, local: leve reescreve sem metadados; equilibrado/
 // bemleve renderiza página por página (renderPage injetado, com
 // tons de cinza opcional) e remonta em JPEG na qualidade do nível.
-// Sem renderizador, cai pro leve e diz — sem fingir redução maior.
-export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale = false, renderPage, onProgress, signal } = {}) {
+// Com targetBytes, calibra a qualidade por busca binária numa
+// amostra de até 15 páginas (inclui primeira, meio e última) para
+// bater o alvo sem borrar além do piso legível; processa em lotes
+// de 10–20 páginas liberando o lote antes do próximo; se mesmo no
+// piso estourar e split estiver ligado, fatia em partes — nenhuma
+// página se perde. Sem renderizador, cai pro leve e diz.
+export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale = false, renderPage, onProgress, onBatch, signal, targetBytes = 0, split = false, batchSize = 15, maxWidth = 1200 } = {}) {
   assertPdfBytes(bytes, 'PDF antes de clarear');
   const before = bytes.length;
-  const quality = LIGHTEN_LEVELS[level]?.quality;
+  const baseQuality = LIGHTEN_LEVELS[level]?.quality;
   const strip = doc => { try {
     doc.setTitle(''); doc.setAuthor(''); doc.setSubject('');
     doc.setKeywords([]); doc.setProducer(''); doc.setCreator('');
   } catch {} };
-  if (!quality || !renderPage) {
+  if (!baseQuality || !renderPage) {
     const doc = await pdfLib.PDFDocument.load(bytes, { ignoreEncryption: true });
     strip(doc);
     const out = await doc.save({ useObjectStreams: true });
     assertPdfBytes(out, 'PDF clareado');
     return { bytes: out, before, after: out.length, pages: doc.getPageCount(), level: 'leve',
+      qualityUsed: null, parts: [{ bytes: out, pages: doc.getPageCount() }],
       loss: 'texto continua selecionável; ganho pequeno, sem perda de qualidade',
-      note: quality && !renderPage ? 'sem renderizador neste aparelho: ficou só o tratamento leve' : '' };
+      note: baseQuality && !renderPage ? 'sem renderizador neste aparelho: ficou só o tratamento leve' : '' };
   }
   const src = await pdfLib.PDFDocument.load(bytes, { ignoreEncryption: true });
   const total = src.getPageCount();
-  const out = await pdfLib.PDFDocument.create(); strip(out);
-  for (let i = 0; i < total; i++) {
-    if (signal?.aborted) throw new Error('Parado por você. Nada foi baixado.');
-    const { width, height } = src.getPage(i).getSize();
-    const img = await renderPage(i, { quality, grayscale });
-    const embedded = await out.embedJpg(img.bytes);
-    out.addPage([width, height]).drawImage(embedded, { x: 0, y: 0, width, height });
-    try { onProgress?.({ done: i + 1, total }); } catch {}
+  const plan = planPdfBudget({ pages: total, targetBytes });
+  const lote = Math.max(10, Math.min(20, Math.floor(batchSize) || 15));
+  let quality = baseQuality;
+  if (plan.bytesPerPage) {
+    // Amostra espalhada (capa, miolo, fim) mede bytes/página por
+    // qualidade; busca binária acha a maior qualidade que cabe.
+    const idx = [...new Set([0, Math.floor(total / 2), total - 1,
+      ...Array.from({ length: plan.samplePages }, (_, k) => Math.floor(k * total / plan.samplePages))])].slice(0, plan.samplePages);
+    const measure = async q => {
+      let sum = 0;
+      for (const i of idx) sum += (await renderPage(i, { quality: q, grayscale, maxWidth })).bytes.length;
+      return sum / idx.length;
+    };
+    let lo = 0.3, hi = 0.92;
+    if (await measure(hi) <= plan.bytesPerPage) quality = hi;
+    else if (await measure(lo) > plan.bytesPerPage) quality = lo;
+    else { quality = lo; for (let k = 0; k < 8; k++) {
+      const mid = (lo + hi) / 2;
+      if (await measure(mid) <= plan.bytesPerPage) { quality = mid; lo = mid; } else hi = mid;
+    } }
   }
-  const outBytes = await out.save({ useObjectStreams: true });
-  assertPdfBytes(outBytes, 'PDF clareado');
-  return { bytes: outBytes, before, after: outBytes.length, pages: total, level,
+  const parts = [];
+  let out = await pdfLib.PDFDocument.create(); strip(out);
+  let partPages = 0, partBytes = 0;
+  const closePart = async () => {
+    if (!partPages) return;
+    const b = await out.save({ useObjectStreams: true });
+    assertPdfBytes(b, 'PDF clareado');
+    parts.push({ bytes: b, pages: partPages });
+    out = await pdfLib.PDFDocument.create(); strip(out);
+    partPages = 0; partBytes = 0;
+  };
+  for (let start = 0; start < total; start += lote) {
+    const end = Math.min(total, start + lote);
+    for (let i = start; i < end; i++) {
+      if (signal?.aborted) throw new Error('Parado por você. Nada foi baixado.');
+      const { width, height } = src.getPage(i).getSize();
+      const img = await renderPage(i, { quality, grayscale, maxWidth });
+      if (split && targetBytes && partPages && partBytes + img.bytes.length > targetBytes * 0.98)
+        await closePart();
+      const embedded = await out.embedJpg(img.bytes);
+      out.addPage([width, height]).drawImage(embedded, { x: 0, y: 0, width, height });
+      partPages++; partBytes += img.bytes.length;
+      try { onProgress?.({ done: i + 1, total }); } catch {}
+    }
+    try { onBatch?.({ done: end, total, batchSize: lote }); } catch {}
+    await new Promise(r => setTimeout(r, 0)); // respira entre lotes
+  }
+  await closePart();
+  const after = parts.reduce((n, p) => n + p.bytes.length, 0);
+  const over = targetBytes && after > targetBytes;
+  return { bytes: parts[0].bytes, before, after, pages: total, level,
+    qualityUsed: quality, parts,
     loss: grayscale
       ? 'página vira imagem em tons de cinza: cor se perde e texto deixa de ser selecionável'
       : 'página vira imagem: texto deixa de ser selecionável e detalhe fino pode borrar',
-    note: outBytes.length >= before ? 'não diminuiu: este PDF já estava enxuto' : '' };
+    note: parts.length > 1
+      ? `fatiado em ${parts.length} partes para caber no alvo, sem perder página`
+      : over ? 'não coube no alvo mantendo legível: saiu maior, sem borrar além do piso'
+      : after >= before ? 'não diminuiu: este PDF já estava enxuto' : '' };
 }
 // Um PDF só: divisória por língua (nome + código), tradução em
 // sequência, relatório no fim e marcadores por língua. Página por
