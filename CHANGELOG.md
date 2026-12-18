@@ -1,3 +1,11 @@
+## 1.1.400 — 2026-12-18 — F22 prova física por formato, RTL Paquistão, acessibilidade
+
+- F22: última porta reabre/confere artefato por formato — EPUB (mimetype/container/OPF), DOCX, CBZ com imagem, ZIP sem caminho inseguro, MOBI BOOKMOBI, texto UTF-8 com marcador, imagem/áudio por assinatura; formato desconhecido ou falso não baixa nem vira Pronto. Fixtures falsas de PK nos testes viraram artefatos reais.
+- F23: etapa final do básico só marca 100/Pronto com decisão final ready e sem falhas; parcial fica 99. F24: carimbo do audiolivro (acima). F25: ZIP multilíngue e Markdown reabrem com `verifyZipEntries` conferindo o conjunto esperado antes de baixar.
+- HTML de impressão e audiolivro (roteiro/Kokoro/MP3) carimbam `deliveredArtifacts` e passam na prova física do formato antes de abrir/baixar; byte trocado perde o carimbo.
+- Paquistão/F17: RTL da interface reconhece ur/ps/sd/skr/pnb/bal/ckb/ug/dv/yi (panjabi Gurmukhi segue LTR); barra de progresso com aria-label. Teste `tests/formatos-f22-roadmap-400.test.mjs`: F22+F12 mock+F14/F15/F16/F17/RTL.
+- Rollback v1.1.399 commit `6da92c7355f57d90956973c4a3e6e0d2418bb692`. Campo frio/qualidade humana/capa visual/RTL humano/p44/calor/CI GitHub/Paquistão real NÃO PROVADOS, nenhum ticket fechado.
+
 ## 1.1.399 — 2026-12-18 — auditoria 4 rotas, F03 físico, F07-F11 provados em teste
 
 - Mangá em lote atômico: capítulo pronto fica guardado e só baixa depois do bulkReady do lote inteiro; parcial baixa só diagnóstico nomeado, nenhum capítulo de entrega.

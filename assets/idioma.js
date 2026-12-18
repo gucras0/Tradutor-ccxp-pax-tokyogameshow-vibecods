@@ -90,7 +90,7 @@ export const languageName=code=>{
  try{return new Intl.DisplayNames([code],{type:'language'}).of(code)||code}catch{return code}
 };
 export const languageLabel=code=>byCode.get(code)?.label||'Selecione seu idioma';
-export const isRtlCode=code=>['he','ar','fa','ur'].includes(code.slice(0,2));
+export const isRtlCode=code=>['he','ar','fa','ur','ps','sd','skr','pnb','bal','ckb','ug','dv','yi','prs','pes'].includes(String(code||'').toLowerCase().split(/[-_]/)[0]);
 // Dicionário próprio da língua, sob demanda. Português é a língua-fonte
 // das páginas: dicionário vazio, texto original. Falha de rede/offline
 // sem cache: volta vazio e a página fica em português, sem quebrar.

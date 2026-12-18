@@ -6,13 +6,16 @@ import { readFileSync } from 'node:fs';
 import { downloadOnDemand, materializeSequentially, translateBasic }
   from '../assets/basico.js';
 import * as api from '../assets/api.js';
+import { createZip } from '../assets/zip.js';
+const MOBI=(()=>{const b=new Uint8Array(80);b.set(new TextEncoder().encode('BOOKMOBI'),60);return b})();
+const EPUB=createZip([{name:'mimetype',data:'application/epub+zip'},{name:'META-INF/container.xml',data:'<container/>'},{name:'content.opf',data:'<package/>'}]);
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 // Nada gera antes do clique; no clique gera, baixa e revoga.
 let made = 0; const events = [];
 const out = { name: 'livro-traduzido.mobi', type: 'application/x-mobipocket-ebook',
   format: 'mobi', make: async () => { made++; events.push('make');
-    return new Uint8Array([1, 2, 3]); } };
+    return MOBI; } };
 assert.equal(made, 0, 'descritor não gera bytes');
 let revokeFn = null;
 const r = await downloadOnDemand(out, {
@@ -21,7 +24,7 @@ const r = await downloadOnDemand(out, {
   trigger: (u, n) => events.push('trigger:' + n),
   yieldFn: async () => events.push('yield'),
   schedule: fn => { revokeFn = fn; } });
-assert.equal(made, 1); assert.equal(r.bytes, 3);
+assert.equal(made, 1); assert.equal(r.bytes, MOBI.length);
 assert.deepEqual(events,
   ['yield', 'make', 'url', 'trigger:livro-traduzido.mobi', 'yield']);
 revokeFn();
@@ -31,7 +34,7 @@ assert.equal(events.at(-1), 'revoke:blob:fake', 'URL revogada depois');
 const order = [];
 const files = await materializeSequentially(
   ['pdf', 'epub', 'mobi'].map(f => ({ name: 'x.' + f, format: f,
-    make: async () => { order.push('make:' + f); return f === 'pdf' ? new TextEncoder().encode('%PDF-1.7 x') : new Uint8Array([f.length]); } })),
+    make: async () => { order.push('make:' + f); return f === 'pdf' ? new TextEncoder().encode('%PDF-1.7 x') : f === 'epub' ? EPUB : MOBI; } })),
   { yieldFn: async () => order.push('yield'),
     onFormat: o => order.push('on:' + o.format) });
 assert.deepEqual(files.map(f => f.name), ['x.pdf', 'x.epub', 'x.mobi']);

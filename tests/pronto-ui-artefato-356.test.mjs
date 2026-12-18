@@ -39,10 +39,10 @@ assert.throws(() => assertDeliveredExportFiles([
 ], 1), /vazio ou sem nome/i);
 assert.throws(() => assertDeliveredExportFiles([
   { name: 'livro-traduzido.pdf', data: new TextEncoder().encode('NOPE!') },
-], 1), /PDF retornado inválido/i);
+], 1), /prova física \(pdf\)/i);
 assert.throws(() => assertDeliveredExportFiles([
   { name: 'livro-traduzido.pdf', data: { length: 12 } },
-], 1), /PDF retornado inválido/i);
+], 1), /vazio ou sem nome/i);
 
 // A mesma porta sai pelo api.js e fecha exportBookFormats: pedido
 // sem formato não retorna lista vazia para a UI chamar de pronto.

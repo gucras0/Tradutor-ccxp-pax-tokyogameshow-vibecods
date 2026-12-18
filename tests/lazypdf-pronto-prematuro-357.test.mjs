@@ -19,7 +19,7 @@ const hooks = events => ({
   await assert.rejects(downloadOnDemand(
     { name: 'livro.pdf', type: 'application/pdf',
       make: async () => new TextEncoder().encode('nao-pdf') },
-    hooks(events)), /PDF retornado inválido/);
+    hooks(events)), /prova física \(pdf\)/);
   assert.deepEqual(events, [], 'PDF inválido não baixa');
 }
 // Artefato vazio sob demanda: idem.
@@ -47,7 +47,7 @@ const hooks = events => ({
     { name: 'y.txt', make: async () => new TextEncoder().encode('ok') },
   ], { yieldFn: async () => {} });
   assert.deepEqual(files.map(f => f.name), ['y.txt']);
-  assert.match(files.failures.join(' '), /x\.pdf.*inválido/);
+  assert.match(files.failures.join(' '), /x\.pdf.*prova física/);
 }
 // deferPdf: sem artefato gerado, decisão final não é Pronto e a
 // frase diz que o arquivo ainda não foi gerado.

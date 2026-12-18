@@ -2,6 +2,8 @@
 // tradução válida, 402 gira chave, gate enxerga audit/gateComplete
 // e manifesto Rubik alinhado sem restrição nova.
 import assert from 'node:assert/strict';
+import { createZip } from '../assets/zip.js';
+const PK_REAL = createZip([{name:'mimetype',data:'application/epub+zip'},{name:'META-INF/container.xml',data:'<container/>'},{name:'content.opf',data:'<package/>'},{name:'p001.jpg',data:new Uint8Array([0xff,0xd8,0xff,0xd9])}]);
 import fs from 'node:fs';
 import { fetchVerifiedBytes, tesseractPathsVerified } from '../assets/cdn.js';
 import { detectMangaPageWithVlm, validateMangaVisionBubbles,
@@ -62,11 +64,11 @@ await assert.rejects(detectMangaPageWithVlm(
 
 // 4) Pronto não escapa por nome audit nem saída sem PDF.
 const gate = finalReadyDecision({ outs: [{ name: 'manga.cbz',
-  data: new Uint8Array([80, 75, 3, 4]), audit: { complete: false } }] });
+  data: PK_REAL, audit: { complete: false } }] });
 assert.equal(gate.ready, false);
 assert.ok(gate.reasons.includes('mangá incompleto'));
 assert.equal(finalReadyDecision({ outs: [{ name: 'manga.cbz',
-  data: new Uint8Array([80, 75, 3, 4]) }] }).ready, false);
+  data: PK_REAL }] }).ready, false);
 assert.equal(deliveredExportReady({ gateComplete: { complete: false } },
   [{ name: 'livro.epub', data: new Uint8Array([1, 2, 3]) }], ['epub']), false);
 

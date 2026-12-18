@@ -24,7 +24,7 @@ const progWrites = app.match(/(?:prog|bar|top\.querySelector\('progress'\))\.val
 assert.equal(progWrites.length, 3, 'write-sites progress app: ' + progWrites.join(' | '));
 // Nenhum setAttribute value/max, nenhum .max=0 na barra.
 assert.doesNotMatch(basico + app, /setAttribute\(['"](?:value|max)['"]/, 'sem setAttribute value/max');
-assert.match(index, /<progress id="barra" max="100" value=0>/, 'barra nasce max=100 value=0');
+assert.match(index, /<progress id="barra" max="100" value=0[ >]/, 'barra nasce max=100 value=0');
 
 // 2) Checkpoint separado: guardadasCheckpoint nasce de
 // options._guardadasCheckpoint e nenhum chamador passa — por isso

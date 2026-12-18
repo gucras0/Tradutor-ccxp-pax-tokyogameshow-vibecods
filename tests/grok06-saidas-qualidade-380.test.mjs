@@ -2,13 +2,15 @@
 // amarrados ao carimbo da geração, resíduo inglês também com origem
 // não-inglesa, Markdown entrega o ZIP prometido e rótulo tupi honesto.
 import assert from 'node:assert/strict';
+import { createZip } from '../assets/zip.js';
+const PK_REAL = createZip([{name:'mimetype',data:'application/epub+zip'},{name:'META-INF/container.xml',data:'<container/>'},{name:'content.opf',data:'<package/>'},{name:'p001.jpg',data:new Uint8Array([0xff,0xd8,0xff,0xd9])}]);
 import { deliveredExportReady, gateParts, stampDeliveredArtifacts }
   from '../assets/gate.js';
 import { translationQualityGate } from '../assets/translation-quality-gate.js';
 import { EXPORT_FORMATS, exportDocument } from '../assets/exportar.js';
 import { LANGUAGES } from '../assets/idioma.js';
 
-const epub = new Uint8Array([80, 75, 3, 4, 1, 2, 3]);
+const epub = PK_REAL;
 const project = {
   parts: [{ source: 'こんにちは世界。', translation: 'Olá, mundo.' }],
   targetLanguage: 'português brasileiro', sourceLanguage: 'japonês',

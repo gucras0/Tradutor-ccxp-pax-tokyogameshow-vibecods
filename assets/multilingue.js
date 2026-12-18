@@ -21,12 +21,12 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=1.1.399';
-import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.399';
-import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.399';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.399';
-import { createZip } from './zip.js?v=1.1.399';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.399';
+import { LANGUAGES } from './idioma.js?v=1.1.400';
+import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.400';
+import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.400';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.400';
+import { createZip, verifyZipEntries } from './zip.js?v=1.1.400';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.400';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -691,7 +691,10 @@ export function buildMultiZip({ bookName = 'livro', done = [], report = '' } = {
     data: result.pdfBytes
   }));
   files.push({ name: 'relatorio-varias-linguas.md', data: report });
-  return { zipBytes: createZip(files), files: files.map(f => f.name) };
+  const zipBytes = createZip(files);
+  // F25: reabre o ZIP e confere o conjunto esperado antes de baixar.
+  verifyZipEntries(zipBytes, files.map(f => f.name));
+  return { zipBytes, files: files.map(f => f.name) };
 }
 
 // Gasto registrado a partir dos caracteres que de fato entraram e

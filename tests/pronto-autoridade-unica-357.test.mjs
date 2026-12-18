@@ -2,6 +2,8 @@
 // done/fila terminada/100% não dizem Pronto. Só a decisão final do
 // gate, com completude e artefato conferido, autoriza a palavra.
 import assert from 'node:assert/strict';
+import { createZip } from '../assets/zip.js';
+const PK_REAL = createZip([{name:'mimetype',data:'application/epub+zip'},{name:'META-INF/container.xml',data:'<container/>'},{name:'content.opf',data:'<package/>'},{name:'p001.jpg',data:new Uint8Array([0xff,0xd8,0xff,0xd9])}]);
 import { readFile } from 'node:fs/promises';
 import { assertExportedPdfGate, deliveredExportReady,
   finalReadyDecision, gateParts, pdfArtifactFingerprint,
@@ -28,7 +30,7 @@ function bookProject() {
   stampDeliveredArtifacts(project, [
     { name: 'livro.pdf', data: pdf },
     { name: 'livro-traduzido.pdf', data: pdf },
-    { name: 'livro.epub', data: new Uint8Array([80, 75, 3, 4]) }]);
+    { name: 'livro.epub', data: PK_REAL }]);
   return project;
 }
 
@@ -53,26 +55,26 @@ const partial = bookProject(); partial.completion = { complete: false };
 assert.equal(finalReadyDecision({ outs: [
   { name: 'livro.pdf', data: pdf, project: partial }],
   failures: [] }).ready, false, 'projeto parcial não é Pronto');
-const mangaOut = { name: 'cap.cbz', data: new Uint8Array([80, 75, 3, 4]),
+const mangaOut = { name: 'cap.cbz', data: PK_REAL,
   mangaAudit: { complete: true } };
 stampDeliveredArtifacts(mangaOut, [mangaOut]); // Grok-07
 assert.equal(finalReadyDecision({ outs: [mangaOut], failures: [] }).ready,
   true, 'mangá completo com CBZ carimbado pode dizer Pronto');
 assert.equal(finalReadyDecision({ outs: [
-  { name: 'cap.cbz', data: new Uint8Array([80, 75, 3, 4]),
+  { name: 'cap.cbz', data: PK_REAL,
     mangaAudit: { complete: false } }], failures: [] }).ready, false,
   'mangá incompleto não é Pronto');
 const subOut = { name: 'legenda.srt',
-  data: new TextEncoder().encode('1\nOi'), failed: 0 };
+  data: new TextEncoder().encode('1\n00:00:00,000 --> 00:00:01,000\nOi'), failed: 0 };
 stampDeliveredArtifacts(subOut, [subOut]); // Grok-07
 assert.equal(finalReadyDecision({ outs: [subOut], failures: [] }).ready,
   true, 'legenda sem falha e carimbada pode dizer Pronto');
 assert.equal(finalReadyDecision({ outs: [
-  { name: 'legenda.srt', data: new TextEncoder().encode('1\nOi'),
+  { name: 'legenda.srt', data: new TextEncoder().encode('1\n00:00:00,000 --> 00:00:01,000\nOi'),
     failed: 1 }], failures: [] }).ready, false,
   'legenda com lote falhado não é Pronto');
 assert.equal(finalReadyDecision({ outs: [
-  { name: 'cap.cbz', data: new Uint8Array([80, 75, 3, 4]),
+  { name: 'cap.cbz', data: PK_REAL,
     mangaAudit: { complete: true } }],
   failures: ['outro arquivo falhou'] }).ready, false,
   'failure na fila barra o Pronto geral');
@@ -88,11 +90,11 @@ assert.equal(deliveredExportReady(book,
   [{ name: 'livro-traduzido.pdf', data: swapped }], ['pdf']), false,
   'PDF trocado não herda Pronto');
 assert.equal(deliveredExportReady(book,
-  [{ name: 'livro.epub', data: new Uint8Array([80, 75, 3, 4]) }],
+  [{ name: 'livro.epub', data: PK_REAL }],
   ['epub']), true, 'formato sem PDF usa gate semântico + artefato');
 const suspect = bookProject(); suspect.suspectParts = [1];
 assert.equal(deliveredExportReady(suspect,
-  [{ name: 'livro.epub', data: new Uint8Array([80, 75, 3, 4]) }],
+  [{ name: 'livro.epub', data: PK_REAL }],
   ['epub']), false, 'suspeita barra Pronto também sem PDF');
 
 // Estrutural: nenhuma rota final inventa a própria autoridade.

@@ -2,6 +2,7 @@
 // parte faltando; orçamento ausente não vira teto inventado; ZIP
 // grande tem progresso/abort e fila não fica pendurada se worker quebra.
 import assert from 'node:assert/strict';
+const PK_REAL = createZip([{name:'mimetype',data:'application/epub+zip'},{name:'META-INF/container.xml',data:'<container/>'},{name:'content.opf',data:'<package/>'},{name:'p001.jpg',data:new Uint8Array([0xff,0xd8,0xff,0xd9])}]);
 import { apiOrchestratorSnapshot } from '../assets/api-orquestrador.js';
 import { assertProjectExportAllowed, deliveredExportReady, gateParts,
   stampDeliveredArtifacts }
@@ -30,7 +31,7 @@ missing.gateRecords = gateParts(missing.parts,
 assert.throws(() => assertProjectExportAllowed(missing,
   { enforceExportGate: true }), /faltando sem tradução: 2/);
 assert.equal(deliveredExportReady(missing,
-  [{ name: 'livro.epub', data: new Uint8Array([80, 75, 3, 4]) }],
+  [{ name: 'livro.epub', data: PK_REAL }],
   ['epub']), false, 'parte faltando nunca vira Pronto');
 
 // Orçamento ausente, sozinho, não bloqueia livro completo: a regra
@@ -45,9 +46,9 @@ complete.gateRecords = gateParts(complete.parts,
   { targetLanguage: complete.targetLanguage,
     sourceLanguage: complete.sourceLanguage });
 stampDeliveredArtifacts(complete,
-  [{ name: 'livro.epub', data: new Uint8Array([80, 75, 3, 4]) }]);
+  [{ name: 'livro.epub', data: PK_REAL }]);
 assert.equal(deliveredExportReady(complete,
-  [{ name: 'livro.epub', data: new Uint8Array([80, 75, 3, 4]) }],
+  [{ name: 'livro.epub', data: PK_REAL }],
   ['epub']), true, 'sem orçamento declarado não nasce teto novo');
 
 // Progresso honesto também no caminho síncrono pequeno.

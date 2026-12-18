@@ -33,8 +33,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.399';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.399';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.400';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.400';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -484,6 +484,102 @@ export function deliveredArtifactStamped(project = {}, file = {}) {
     stamp.fingerprint === pdfArtifactFingerprint(bytes);
 }
 
+// F22: prova física específica por formato, na mesma autoridade.
+// Extensão/mime/carimbo não provam artefato: ZIP-based reabre pelo
+// diretório central e confere entradas obrigatórias; MOBI confere
+// BOOKMOBI; texto confere UTF-8 e marcador do formato; imagem/áudio
+// conferem assinatura. Formato desconhecido não herda Pronto.
+function zipEntryNames(bytes) {
+  if (!bytes || bytes.length < 22) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 65536); i--)
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) return null;
+  const count = view.getUint16(eocd + 10, true);
+  let pos = view.getUint32(eocd + 16, true);
+  if (!count || pos >= eocd) return null;
+  const names = [], dec = new TextDecoder('utf-8', { fatal: true });
+  try {
+    for (let n = 0; n < count; n++) {
+      if (pos + 46 > eocd || view.getUint32(pos, true) !== 0x02014b50) return null;
+      const nameLen = view.getUint16(pos + 28, true);
+      const extraLen = view.getUint16(pos + 30, true);
+      const commentLen = view.getUint16(pos + 32, true);
+      const local = view.getUint32(pos + 42, true);
+      if (local + 4 > bytes.length || view.getUint32(local, true) !== 0x04034b50)
+        return null;
+      names.push(dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen)));
+      pos += 46 + nameLen + extraLen + commentLen;
+    }
+  } catch { return null; }
+  return pos === eocd ? names : null;
+}
+export function physicalArtifactProof(file = {}) {
+  const name = String(file?.name || '').trim();
+  const bytes = deliveredBytesOf(file?.data);
+  const ext = (name.match(/\.([a-z0-9]+)$/i)?.[1] || '').toLowerCase();
+  const fail = why => { throw new Error(
+    `Artefato barrado na prova física (${ext || 'sem extensão'}): ${name} — ${why}. Nada foi entregue como pronto.`); };
+  if (!name || !bytes?.length) fail('vazio, sem nome ou bytes não medidos');
+  const head = n => new TextDecoder('latin1').decode(bytes.slice(0, n));
+  let entries = null;
+  if (['zip', 'epub', 'docx', 'cbz', 'odt'].includes(ext)) {
+    entries = zipEntryNames(bytes);
+    if (!entries?.length) fail('ZIP não reabriu pelo diretório central');
+    if (entries.some(e => e.startsWith('/') || e.split('/').includes('..')))
+      fail('entrada com caminho inseguro');
+    const has = re => entries.some(e => re.test(e));
+    if (ext === 'epub' && !(has(/^mimetype$/) &&
+        has(/^META-INF\/container\.xml$/) && has(/\.opf$/i)))
+      fail('EPUB sem mimetype/container.xml/OPF');
+    if (ext === 'docx' && !(has(/^\[Content_Types\]\.xml$/) &&
+        has(/^word\/document\.xml$/)))
+      fail('DOCX sem [Content_Types].xml/word/document.xml');
+    if (ext === 'odt' && !has(/^content\.xml$/)) fail('ODT sem content.xml');
+    if (ext === 'cbz' && !has(/\.(jpe?g|png|webp|gif|avif)$/i))
+      fail('CBZ sem página de imagem');
+    if (ext === 'zip' && !entries.some(e => !e.endsWith('/')))
+      fail('ZIP sem arquivo');
+  } else if (ext === 'pdf') {
+    if (head(5) !== '%PDF-') fail('cabeçalho %PDF- ausente');
+  } else if (ext === 'mobi' || ext === 'azw' || ext === 'azw3') {
+    if (bytes.length < 68 ||
+        new TextDecoder('latin1').decode(bytes.slice(60, 68)) !== 'BOOKMOBI')
+      fail('assinatura BOOKMOBI ausente');
+  } else if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
+    const ok = ext === 'png' ? head(8) === '\x89PNG\r\n\x1a\n'
+      : ext === 'webp' ? head(4) === 'RIFF' &&
+          new TextDecoder('latin1').decode(bytes.slice(8, 12)) === 'WEBP'
+      : ext === 'gif' ? /^GIF8[79]a/.test(head(6))
+      : bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if (!ok) fail('assinatura de imagem inválida');
+  } else if (ext === 'mp3' || ext === 'wav') {
+    const ok = ext === 'mp3' ? head(3) === 'ID3' ||
+        (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0)
+      : head(4) === 'RIFF' &&
+        new TextDecoder('latin1').decode(bytes.slice(8, 12)) === 'WAVE';
+    if (!ok) fail('assinatura de áudio inválida');
+  } else if (['txt', 'md', 'markdown', 'srt', 'vtt', 'ass', 'ssa',
+      'html', 'htm', 'xhtml', 'xml', 'tmx', 'xliff', 'xlf', 'tbx',
+      'json', 'csv', 'opf', 'css'].includes(ext)) {
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch { fail('texto não é UTF-8 válido'); }
+    if (!text.trim() || text.includes('\0')) fail('texto vazio ou com NUL');
+    const marker = { vtt: /^WEBVTT/, srt: /-->/, ass: /\[Script Info\]|Dialogue:/,
+      ssa: /\[Script Info\]|Dialogue:/, html: /<!doctype html|<html[\s>]/i,
+      htm: /<!doctype html|<html[\s>]/i, xhtml: /<html[\s>]/i,
+      tmx: /<tmx[\s>]/i, xliff: /<xliff[\s>]/i, xlf: /<xliff[\s>]/i,
+      tbx: /<tbx|<martif/i, xml: /<\?xml|<[a-z]/i, opf: /<package[\s>]/i }[ext];
+    if (marker && !marker.test(text)) fail('marcador do formato ausente');
+    if (ext === 'json') { try { JSON.parse(text); } catch { fail('JSON inválido'); } }
+  } else fail('formato sem prova física conhecida');
+  return { ok: true, kind: ext, bytes: bytes.length,
+    entries: entries ? entries.length : null,
+    fingerprint: pdfArtifactFingerprint(bytes) };
+}
+
 // Última porta da tela: o Export Gate prova a entrega semântica;
 // esta prova mínima confere o artefato que realmente voltou para a
 // UI. Lista vazia, contagem divergente, arquivo vazio/sem nome ou
@@ -502,13 +598,9 @@ export function assertDeliveredExportFiles(files = [], expectedCount = 0) {
       (typeof Blob !== 'undefined' && file?.data instanceof Blob ? file.data.size : 0);
     if (!name)
       throw new Error('Artefato de exportação vazio ou sem nome: sem nome.');
-    if (/\.pdf$/i.test(name)) {
-      const head = bytes ? new TextDecoder().decode(bytes.slice(0, 5)) : '';
-      if (head !== '%PDF-')
-        throw new Error(`PDF retornado inválido: ${name}.`);
-    }
     if (size <= 0)
       throw new Error(`Artefato de exportação vazio ou sem nome: ${name}.`);
+    physicalArtifactProof(file);
   }
   return files;
 }
@@ -672,6 +764,15 @@ export function assertAudiobookDelivery(project = null, file = {}) {
     catch { kind = ''; }
   }
   if (!kind) throw new Error('Audiolivro barrado: artefato não confere com o tipo declarado (cabeçalho físico inválido); nada foi baixado.');
+  // Carimbo deliveredArtifacts + prova física por formato antes do
+  // download: os bytes baixados são os bytes conferidos agora.
+  const artifact = { name: String(file.name ||
+    (kind === 'roteiro' ? 'roteiro-narracao.txt' : 'audiolivro.' + kind)),
+    data: bytes, mime };
+  const proof = physicalArtifactProof(artifact);
+  stampDeliveredArtifacts(project, [artifact]);
+  if (!deliveredArtifactStamped(project, artifact))
+    throw new Error('Audiolivro barrado: carimbo do artefato não conferiu; nada foi baixado.');
   return { ok: true, kind, bytes: bytes.length,
-    fingerprint: pdfArtifactFingerprint(bytes) };
+    fingerprint: proof.fingerprint, stamped: true };
 }
