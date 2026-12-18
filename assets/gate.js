@@ -33,8 +33,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.395';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.395';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.396';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.396';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -148,6 +148,12 @@ export function qaIssueCounts(issues = []) {
 // LIC-298 (ZIP53): exportado p/ Pedra/auditoria usarem a MESMA
 // régua do gate — aviso "conferir" sozinho não carimba PARCIAL
 // nem derruba gateComplete com o PDF já entregue.
+export const partsFingerprint = (parts = []) => {
+  let h = 0x811c9dc5;
+  const s = (parts || []).map(p => String(p?.translation || '')).join('\u0001');
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return 'fnv1a-' + h.toString(16) + '-' + s.length;
+};
 export const verifyFixFailed = verifyFix => {
   if (verifyFix == null) return false;
   if (verifyFix === false) return true;
@@ -366,6 +372,9 @@ export function assertProjectExportAllowed(project = {}, options = {}) {
   // Conteúdo nomeado primeiro (suspeita/não avaliada); carimbo
   // ausente barra depois, mas barra sempre: sem verificação
   // executada não sai como pronto, enforce ou não.
+  if (verifyFix?.partsFingerprint && project.parts?.length &&
+      verifyFix.partsFingerprint !== partsFingerprint(project.parts))
+    barra('verifyFix herdado/desatualizado: partes mudaram depois da verificação (VERIFY_NOT_CURRENT)');
   if (records) {
     const decision = assertExportAllowed(records, {
       pendingRepair: pending, suspectParts: suspect, uncertain,

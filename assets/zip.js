@@ -212,3 +212,30 @@ export async function createZipAsync(files = [], options = {}) {
     return zip;
   }
 }
+
+// Reabre o ZIP pelo diretório central e confere o conjunto esperado
+// de nomes (identidade do artefato, não qualidade). Divergência barra.
+export function verifyZipEntries(zipBytes, expectedNames = []) {
+  const bytes = zipBytes instanceof Uint8Array ? zipBytes : new Uint8Array(zipBytes || []);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 65536); i--)
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('ZIP barrado: diretório central não encontrado ao reabrir.');
+  const count = view.getUint16(eocd + 10, true);
+  let pos = view.getUint32(eocd + 16, true);
+  const names = [], dec = new TextDecoder();
+  for (let n = 0; n < count; n++) {
+    if (view.getUint32(pos, true) !== 0x02014b50)
+      throw new Error('ZIP barrado: entrada central corrompida ao reabrir.');
+    const nameLen = view.getUint16(pos + 28, true);
+    const extraLen = view.getUint16(pos + 30, true);
+    const commentLen = view.getUint16(pos + 32, true);
+    names.push(dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen)));
+    pos += 46 + nameLen + extraLen + commentLen;
+  }
+  const expected = [...expectedNames].sort(), got = [...names].sort();
+  if (JSON.stringify(expected) !== JSON.stringify(got))
+    throw new Error(`ZIP barrado: conjunto reaberto diverge do esperado (esperado ${expected.join(', ')}; reaberto ${got.join(', ')}).`);
+  return names;
+}

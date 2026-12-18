@@ -1,14 +1,14 @@
 // Abertura leve: motores e CDN só sob demanda, nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.395';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.395';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.395';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.395';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.395';
-import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.395';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.395';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.396';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.396';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.396';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.396';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.396';
+import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.396';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.396';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.395`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.396`);
 // Capas/música fora do caminho crítico: interação ou 8s parado.
 const afterInteractionOrIdle=fn=>{let done=false;const go=()=>{if(done)return;done=true;fn()};
  ['pointerdown','keydown'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
@@ -95,7 +95,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- Promise.all([import('./capas.js?v=1.1.395'),import('./aleatorio-random-org.js?v=1.1.395')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
+ Promise.all([import('./capas.js?v=1.1.396'),import('./aleatorio-random-org.js?v=1.1.396')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(randomFloatSync()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -381,7 +381,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.395')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.396')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -419,7 +419,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=1.1.395').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=1.1.396').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -430,7 +430,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=1.1.395');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=1.1.396');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -457,10 +457,11 @@ function renderAudiobookCard(){
  const rate=el('input');rate.type='range';rate.min='0.5';rate.max='2';rate.step='0.1';rate.value=String(state.audioRate??1);rate.oninput=()=>{state.audioRate=Number(rate.value);withPlayer(p=>p.setRate(state.audioRate))};
  const pitch=el('input');pitch.type='range';pitch.min='0.5';pitch.max='1.5';pitch.step='0.1';pitch.value=String(state.audioPitch??1);pitch.oninput=()=>{state.audioPitch=Number(pitch.value);withPlayer(p=>p.setPitch(state.audioPitch))};
  const scriptRow=el('div',null,'grid');
- const script=async format=>{const {narrationScript}=await load('audiolivro');download(`roteiro-narracao.${format}`,new TextEncoder().encode(narrationScript(state.chapters,{format})),format==='md'?'text/markdown':'text/plain')};
+ const audiolivroGate=async()=>{const api=await load('api');if(!state.project)throw new Error('Audiolivro barrado: sem projeto conferido nesta tela; traduza ou retome o livro antes de baixar.');api.assertProjectExportAllowed(state.project,{enforceExportGate:true})};
+ const script=async format=>{try{await audiolivroGate()}catch(e){state.status=e.message;render();return};const {narrationScript}=await load('audiolivro');download(`roteiro-narracao.${format}`,new TextEncoder().encode(narrationScript(state.chapters,{format})),format==='md'?'text/markdown':'text/plain')};
  scriptRow.append(button('Roteiro de narração (.md)',()=>script('md'),'secondary'),button('Roteiro (.txt)',()=>script('txt'),'secondary'),
-  button('Voz local Kokoro sem chave (~80–330 MB)',async()=>{try{const l=await load('local-ia');const out=await l.kokoroMp3(state.chapters,{onProgress:m=>{state.status=m;render()}});download('audiolivro-local.'+out.ext,out.bytes,out.type);state.status='Audiolivro local pronto, sem chave.'}catch(e){state.status='Parou aqui: '+e.message}render()},'secondary'),
-  button('Baixar MP3 (TTS com sua chave)',async()=>{try{const {synthesizeMp3}=await load('audiolivro');state.status='Gerando MP3 trecho a trecho...';render();const mp3=await synthesizeMp3(state.chapters,{provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,localOnly:state.localOnly,onProgress:({chunk,total})=>{state.status=`Gerando MP3 — trecho ${chunk} de ${total}...`;render()}});download('audiolivro.mp3',mp3,'audio/mpeg');stats('mp3',{tipo:'livro',formato:'mp3'});state.status='MP3 pronto e baixado.'}catch(e){state.status=e.message}render()},'secondary'));
+  button('Voz local Kokoro sem chave (~80–330 MB)',async()=>{try{await audiolivroGate();const l=await load('local-ia');const out=await l.kokoroMp3(state.chapters,{onProgress:m=>{state.status=m;render()}});download('audiolivro-local.'+out.ext,out.bytes,out.type);state.status='Audiolivro local pronto, sem chave.'}catch(e){state.status='Parou aqui: '+e.message}render()},'secondary'),
+  button('Baixar MP3 (TTS com sua chave)',async()=>{try{await audiolivroGate();const {synthesizeMp3}=await load('audiolivro');state.status='Gerando MP3 trecho a trecho...';render();const mp3=await synthesizeMp3(state.chapters,{provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,localOnly:state.localOnly,onProgress:({chunk,total})=>{state.status=`Gerando MP3 — trecho ${chunk} de ${total}...`;render()}});download('audiolivro.mp3',mp3,'audio/mpeg');stats('mp3',{tipo:'livro',formato:'mp3'});state.status='MP3 pronto e baixado.'}catch(e){state.status=e.message}render()},'secondary'));
  audio.append(now,row,el('small','Velocidade'),rate,el('small','Tom'),pitch,scriptRow,el('strong',AUDIOBOOK_WARNING));
  return audio;
 }
@@ -1800,7 +1801,7 @@ async function startMulti(){
    multi.donePdfs.clear(); // libera os pdfBytes da aba assim que o ZIP sai
    stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
   }
-  state.progress=100;
+  state.progress=(queue.stopped||queue.failed.length)?99:100;
   const failedCount=queue.failed.filter(f=>f.reason!=='parado pela pessoa').length;
   if(cache.ocrNote)multiLog(cache.ocrNote.trim());
   state.status=queue.stopped
@@ -2151,7 +2152,7 @@ async function startWork(){
    const files=api.assertDeliveredExportFiles(await api.exportBookFormats(state.project,wanted,{...pdfExportOptions(),enforceExportGate:true}),wanted.length);
    const ready=api.deliveredExportReady(state.project, files, wanted);
    if(ready)for(const f of files){download(f.name,f.data,f.mime);stats('exportou',{tipo:'livro',formato:f.name.split('.').pop()})}
-   state.progress=100;showStatus(`${ready?'Pronto':'Parcial — entrega barrada, guardado fica; diagnóstico ≠ Pronto'}: baixei ${files.map(f=>f.name).join(', ')}. Para o seu livro, volte ao início, escolha o tipo e faça upload marcando “Traduzir”.`);
+   state.progress=ready?100:99;showStatus(`${ready?`Pronto: baixei ${files.map(f=>f.name).join(', ')}`:`Parcial — entrega barrada, não baixei a entrega: ${files.map(f=>f.name).join(', ')}. Guardado fica; diagnóstico ≠ Pronto`}. Para o seu livro, volte ao início, escolha o tipo e faça upload marcando “Traduzir”.`);
   }catch(e){showStatus('Parou aqui: '+e.message)}
   return;
  }
@@ -2174,8 +2175,8 @@ async function startWork(){
    const subtitleOuts=result.files.map((out,i)=>{const o={name:out.name,data:new TextEncoder().encode(out.text),failed:i?0:result.failed};api.stampDeliveredArtifacts(o,[o]);return o});
    const subtitleReady=api.finalReadyDecision({outs:subtitleOuts,failures:[]}).ready;
    if(subtitleReady)result.files.forEach((out,i)=>{download(out.name,subtitleOuts[i].data,'text/plain;charset=utf-8')});
-   result.files.forEach(out=>download('diagnostico-parcial-'+out.reportName,new TextEncoder().encode(out.report),'text/markdown'));
-   stats('terminou',{tipo:'legenda'});stats('exportou',{tipo:'legenda',formato:(translate[0]?.name.match(/\.(srt|vtt|ass|ssa)$/i)?.[1]||'srt').replace('ssa','ass')});state.progress=100;state.status=`${subtitleReady?'Legendas prontas':'Parcial — entrega barrada, guardado fica; só diagnóstico'}: ${result.cues} ${plural(result.cues,'fala','falas')}${result.failed?`, ${result.failed} ${plural(result.failed,'fala sem tradução','falas sem tradução')} para conferir no relatório`:''}. Baixei no mesmo formato, com os tempos intactos.`;render();return;
+   result.files.forEach(out=>download((subtitleReady?'relatorio-':'diagnostico-parcial-')+out.reportName,new TextEncoder().encode(out.report),'text/markdown'));
+   stats('terminou',{tipo:'legenda'});stats('exportou',{tipo:'legenda',formato:(translate[0]?.name.match(/\.(srt|vtt|ass|ssa)$/i)?.[1]||'srt').replace('ssa','ass')});state.progress=subtitleReady?100:99;state.status=`${subtitleReady?'Legendas prontas':'Parcial — entrega barrada, guardado fica; só diagnóstico'}: ${result.cues} ${plural(result.cues,'fala','falas')}${result.failed?`, ${result.failed} ${plural(result.failed,'fala sem tradução','falas sem tradução')} para conferir no relatório`:''}. ${subtitleReady?'Baixei no mesmo formato, com os tempos intactos':'Não baixei a entrega; baixei só o diagnóstico nomeado'}.`;render();return;
   }
   if(state.type==='manga'||state.type==='comic'||(!state.type&&translate.some(isMangaFile))){
    if(state.localOnly&&!AI_PROVIDERS[state.provider]?.noKey){showStatus('Só local ligado: mangá/legenda chamam a IA em toda página/fala, e a IA escolhida é online — nada foi enviado. Use IA local (Ollama/LM Studio) ou desmarque "só local" em Mais opções.');return}
@@ -2209,11 +2210,11 @@ async function startWork(){
         ?`Respiro para o aparelho descansar (${Math.max(1,Math.round((pauseMs||0)/1000))}s): capítulo ${chapter} de ${totalChapters} pronto e baixado, ${page} páginas prontas. O próximo lote continua sozinho; o pronto não é refeito.`
         :`Mangá em lote: capítulo ${chapter} de ${totalChapters} (${title}) — ${phases[phase]||phase}, página ${page} de ${total}...`;
        const now=Date.now();if(phase==='respiro-termico'||now-lastRender>800||overall>=100){lastRender=now;render()}}});
-    download('relatorio-manga-lote.md',new TextEncoder().encode(result.reportText),'text/markdown');
+    download((result.failed.length||result.skipped.length?'diagnostico-parcial-':'')+'relatorio-manga-lote.md',new TextEncoder().encode(result.reportText),'text/markdown');
     stats('terminou',{tipo:state.type||'manga'});stats('exportou',{tipo:state.type||'manga',formato:'cbz'});
     const bulkReady=api.finalReadyDecision({outs:result.chapters.map(entry=>{const out={name:'capitulo.cbz',data:entry.result.cbzBytes,mangaAudit:entry.result.audit};api.stampDeliveredArtifacts(out,[out]);return out}),failures:result.failed}).ready&&!result.skipped.length;
-    state.progress=100;
-    state.status=`${bulkReady?'Mangá em lote pronto':'Mangá em lote exportado para conferir'}: ${result.chapters.length} de ${result.totalChapters} capítulos, ${result.totalPages} páginas. Baixei CBZ e PDF final por capítulo-lote e o relatório da fila.`+(result.skipped.length?` Fila retomável: ${result.skipped.length} capítulos já prontos neste aparelho foram pulados; faltam ${result.failed.length}.`:'')+(result.failed.length?` Capítulos com falha na fila: ${result.failed.length}. Ficaram no relatório da fila para tentar de novo: ${result.failed.map(f=>f.title).join(', ')}.`:'')+(pair?.segments.length?` ${state.pairNote}`:'');
+    state.progress=bulkReady?100:99;
+    state.status=`${bulkReady?'Mangá em lote pronto':'Parcial — entrega barrada nos capítulos não prontos, guardado fica; só diagnóstico'}: ${result.chapters.length} de ${result.totalChapters} capítulos, ${result.totalPages} páginas. ${bulkReady?'Baixei CBZ e PDF final por capítulo-lote e o relatório da fila':'Não baixei entrega dos capítulos não prontos; baixei só o diagnóstico nomeado da fila'}.`+(result.skipped.length?` Fila retomável: ${result.skipped.length} capítulos já prontos neste aparelho foram pulados; faltam ${result.failed.length}.`:'')+(result.failed.length?` Capítulos com falha na fila: ${result.failed.length}. Ficaram no relatório da fila para tentar de novo: ${result.failed.map(f=>f.title).join(', ')}.`:'')+(pair?.segments.length?` ${state.pairNote}`:'');
     render();return;
    }
    const result=await makeManga(translate,{signal:state.abort?.signal,...mangaOptions,title:translate[0]?.name?.replace(/\.[^.]+$/,''),onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
@@ -2225,8 +2226,8 @@ async function startWork(){
    api.assertDeliveredExportFiles(mangaOuts,mangaOuts.length);
    const mangaReady=api.finalReadyDecision({outs:mangaOuts,failures:[]}).ready;
    if(mangaReady){download('quadrinhos-traduzidos.cbz',result.cbzBytes,'application/vnd.comicbook+zip');if(result.pdfBytes)download('quadrinhos-traduzidos.pdf',result.pdfBytes,'application/pdf');}
-   download('diagnostico-parcial-relatorio-quadrinhos.md',new TextEncoder().encode(result.reportText),'text/markdown');
-   stats('terminou',{tipo:state.type||'comic'});stats('exportou',{tipo:state.type||'comic',formato:'cbz'});if(result.pdfBytes)stats('exportou',{tipo:state.type||'comic',formato:'pdf'});state.progress=100;state.status=`${mangaReady?(result.direction==='rtl'?'Mangá pronto':'Quadrinhos prontos'):'Parcial — entrega barrada, guardado fica; só diagnóstico'}: ${result.pages} ${plural(result.pages,'página','páginas')}. Baixei CBZ${result.pdfBytes?', PDF':''} e relatório. Confira onomatopeias no rodapé de cada página.`+(pair?.segments.length?` ${state.pairNote}`:'');render();return;
+   download((mangaReady?'relatorio-quadrinhos.md':'diagnostico-parcial-relatorio-quadrinhos.md'),new TextEncoder().encode(result.reportText),'text/markdown');
+   stats('terminou',{tipo:state.type||'comic'});stats('exportou',{tipo:state.type||'comic',formato:'cbz'});if(result.pdfBytes)stats('exportou',{tipo:state.type||'comic',formato:'pdf'});state.progress=mangaReady?100:99;state.status=`${mangaReady?(result.direction==='rtl'?'Mangá pronto':'Quadrinhos prontos'):'Parcial — entrega barrada, guardado fica; só diagnóstico'}: ${result.pages} ${plural(result.pages,'página','páginas')}. ${mangaReady?`Baixei CBZ${result.pdfBytes?', PDF':''} e relatório`:'Não baixei a entrega; baixei só o diagnóstico nomeado'}. Confira onomatopeias no rodapé de cada página.`+(pair?.segments.length?` ${state.pairNote}`:'');render();return;
   }
   agentEvent('planejar','lendo o livro, glossário e fontes abertas');state.status='Lendo os livros e pesquisando fontes abertas...';state.progress=10;render();
   const pair=await loadPair(api).catch(()=>null);
@@ -2308,7 +2309,7 @@ async function startWork(){
    }
   }
   stats('terminou',{tipo:'livro'});
-  agentEvent('auditar','documento pronto e exportado');state.progress=100;
+  agentEvent('auditar','documento pronto e exportado');state.progress=(booksFailed.length||/Parcial/.test(state.lastBookStatus||''))?99:100;
   state.status=books.length>1
    ?`Livros em lote: ${booksDone} de ${books.length} livros baixados${booksFailed.length?' (com falha na fila)':' e conferidos'}.`+(booksSkipped?` Fila retomável: ${booksSkipped} livros já prontos neste aparelho foram pulados; faltam ${booksFailed.length}.`:'')+(booksFailed.length?` Livros com falha na fila: ${booksFailed.length}. Ficaram para tentar de novo: ${booksFailed.join('; ')}.`:'')+(pair?.segments.length?` ${state.pairNote}`:'')
    :(state.lastBookStatus||'Livro exportado para conferir.')+(pair?.segments.length?` ${state.pairNote}`:'');

@@ -68,7 +68,7 @@ function project(extra = {}) {
   );
   assert.ok(
     rota.indexOf('download(f.name,f.data,f.mime)') <
-      rota.indexOf("'Pronto'"),
+      rota.indexOf("`Pronto: baixei"),
     'Pronto não pode ser anunciado antes do download'
   );
 }

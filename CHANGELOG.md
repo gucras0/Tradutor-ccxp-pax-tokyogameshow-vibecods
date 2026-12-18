@@ -1,3 +1,7 @@
+## 1.1.396 — 2026-12-18 — mensagem falsa do retomado e buracos nomeados
+
+- Projeto retomado ready=false não baixa e agora também não diz “baixei” (evidência textual honesta). Hidratação do guardado antes do gate nas rotas não-PDF (TMX, HTML único, EPUB/MOBI). verifyFix carimba fingerprint das partes; parte editada depois barra como herdado/desatualizado (VERIFY_STALE). Downloads do audiolivro (roteiro/MP3/Kokoro) passam pelo Export Gate; ouvir continua prévia. ZIP-tudo com falha sai rotulado traduzidos-parcial.zip e sem nenhum arquivo terminado não baixa. Teste tests/buracos-396.test.mjs vermelho→verde. Rollback v1.1.395 commit 903d1a433832e43e5fee79448a0363a46c49cd1b. Campo NÃO PROVADO, nenhum ticket fechado.
+
 ## 1.1.395 — 2026-12-18 — auditorias paralelas: P0 extração, OCR com língua, lazy suspeito, multilíngue vazio
 
 - `api.js` extração completa usava `pageTimeoutMs`/`lp.number` inexistentes (ReferenceError); OCR escaneado do caminho principal agora recebe `sourceLanguage` (urdu/pashto não lê mais por+eng); `finalReadyDecision` confere projeto suspeito mesmo sem artefato lazy; `assertMultiDelivery([])` barra (vazio não é ready). Rollback v1.1.394 `1f809aa30546d06f34e0a31434db4a527514b839`. Campo NÃO PROVADO, nenhum ticket fechado.

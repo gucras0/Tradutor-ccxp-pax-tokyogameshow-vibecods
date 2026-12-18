@@ -12,7 +12,7 @@ const size = f => fs.statSync(f).size;
 const abertura = ['index.html', 'assets/app.css', 'assets/app.js', 'assets/providers.js',
   'assets/tipos.js', 'assets/biblioteca.js', 'assets/privacidade.js',
   'assets/acessibilidade.js', 'assets/idioma.js'].reduce((n, f) => n + size(f), 0);
-assert.ok(abertura < 326_000, // 1.1.391: medido 324729, teto 322→325k p/ pasta inteira do recompositor (390) + respiro-termico/última porta (391); 1.1.374: medido 321236, teto 321→322k p/ tipos/metadados do review card; antes suíte 16/12 medido 320639, lista é proxy da skin (app.js não é a abertura atual: index→basico.js)
+assert.ok(abertura < 327_000, // 1.1.396: medido 326828, teto 326→327k p/ audiolivro no gate + mensagens honestas parcial; 1.1.391: medido 324729, teto 322→325k p/ pasta inteira do recompositor (390) + respiro-termico/última porta (391); 1.1.374: medido 321236, teto 321→322k p/ tipos/metadados do review card; antes suíte 16/12 medido 320639, lista é proxy da skin (app.js não é a abertura atual: index→basico.js)
    `abertura ${abertura} bytes estourou o orçamento`);
 assert.ok(!/^import .*musica\.js/m.test(app), 'música não é import estático');
 assert.ok(!/^import .*capas\.js/m.test(app), 'capas não é import estático');

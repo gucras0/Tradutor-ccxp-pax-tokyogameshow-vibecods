@@ -67,8 +67,8 @@ assert.equal(res.pdfBytes, null);
 // Fiação: UI usa descritores, sem auto-download, auditoria honesta.
 const basico = read('assets/basico.js');
 assert.match(basico, /deferPdf: true/);
-assert.match(basico, /lazyEbook\(api, out\.project, base, language, 'epub'\)/);
-assert.match(basico, /lazyEbook\(api, out\.project, base, language, 'mobi'\)/);
+assert.match(basico, /lazyEbook\(api, out\.project, base, language, 'epub', jobKey\)/);
+assert.match(basico, /lazyEbook\(api, out\.project, base, language, 'mobi', jobKey\)/);
 assert.doesNotMatch(basico, /ebooksSerialized\(api/);
 assert.doesNotMatch(basico, /autoDownload: true/);
 assert.match(basico, /sobDemanda: true/);

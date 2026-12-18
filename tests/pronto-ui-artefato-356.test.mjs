@@ -85,7 +85,7 @@ assert.ok(resumed.indexOf('assertDeliveredExportFiles') <
 assert.ok(resumed.indexOf('deliveredExportReady(state.project, files, wanted)') <
   resumed.indexOf('download(f.name,f.data,f.mime)'));
 assert.ok(resumed.indexOf('download(f.name,f.data,f.mime)') <
-  resumed.indexOf("ready?'Pronto':'Parcial"));
+  resumed.indexOf("ready?`Pronto: baixei"));
 
 const main = app.slice(app.indexOf('const result=await makeBook(project'));
 assert.ok(main.indexOf('assertDeliveredExportFiles(result.exports') >= 0);

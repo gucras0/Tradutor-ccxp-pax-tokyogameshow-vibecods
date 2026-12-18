@@ -18,7 +18,7 @@ for (const [nome, src, padrao] of [
   ['exportBookFormats interno', api, /assertProjectExportAllowed\(project,\s*\n?\s*\{ diagnostic: !!options\.diagnostic, enforceExportGate: true \}\)/],
   ['exportPdfBook interno', api, /hydratePersistedTranslations\(project, options\)/],
   ['lazy PDF', basico, /assertExportedPdfGate\(project, bytes, \{ enforceExportGate: true \}\)/],
-  ['lazy ebook', basico, /exportEbookFormat\(project, format,\s*\n?\s*\{ baseName: base \+ '-traduzido', language, enforceExportGate: true \}\)/],
+  ['lazy ebook', basico, /exportEbookFormat\(project, format,\s*\n?\s*\{ baseName: base \+ '-traduzido', language, enforceExportGate: true, preTranslations: jobKey \? savedParts\.get\(jobKey\) \|\| \[\] : \[\] \}\)/],
   ['arquivo único HTML', api, /exportSingleFileHtml[\s\S]{0,200}assertProjectExportAllowed\(project\)/],
   ['TMX', api, /exportTmxBook[\s\S]{0,200}assertProjectExportAllowed\(project, \{ diagnostic \}\)/],
   ['multilíngue ZIP/único', multi, /assertMultiDelivery\(done\)/],
