@@ -47,3 +47,15 @@ assert.throws(()=>assertExportedPdfGate({...proj,pdfReal:{...proj.pdfReal,reopen
 console.log('patch-394 gate adversarial ok');
 assert.equal(unknownPageDecision('UNKNOWN').code,'PAGINA_UNKNOWN_BLOQUEADA');
 console.log('unknown bloqueia nomeado ok');
+import { finalReadyDecision } from '../assets/gate.js';
+import { assertMultiDelivery } from '../assets/multilingue.js';
+assert.throws(()=>assertMultiDelivery([]),/nenhuma língua/);
+assert.ok(finalReadyDecision({outs:[{name:'x.pdf',project:{suspectParts:[1]}}]}).reasons.some(r=>/não conferido/.test(r)));
+console.log('auditoria rotas 395 ok');
+import { readFileSync } from 'node:fs';
+const appSrc=readFileSync(new URL('../assets/app.js',import.meta.url),'utf8');
+assert.ok(appSrc.includes('if(ready)for(const f of files)'),'retomado ready false não baixa');
+assert.ok(appSrc.includes('if(deliveredReady)for(const file of deliveredExports)'),'makeBook ready false não baixa');
+assert.ok(appSrc.indexOf('const mangaReady=')<appSrc.indexOf("download('quadrinhos-traduzidos.cbz'"),'mangá decide antes de baixar');
+assert.ok(appSrc.indexOf('const subtitleReady=')<appSrc.indexOf('download(out.name,subtitleOuts'),'legenda decide antes de baixar');
+console.log('escape download negativo ok');

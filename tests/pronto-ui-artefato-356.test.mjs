@@ -85,7 +85,7 @@ assert.ok(resumed.indexOf('assertDeliveredExportFiles') <
 assert.ok(resumed.indexOf('deliveredExportReady(state.project, files, wanted)') <
   resumed.indexOf('download(f.name,f.data,f.mime)'));
 assert.ok(resumed.indexOf('download(f.name,f.data,f.mime)') <
-  resumed.indexOf("ready?'Pronto':'Exportado para conferir'"));
+  resumed.indexOf("ready?'Pronto':'Parcial"));
 
 const main = app.slice(app.indexOf('const result=await makeBook(project'));
 assert.ok(main.indexOf('assertDeliveredExportFiles(result.exports') >= 0);
@@ -96,6 +96,6 @@ assert.ok(main.indexOf('assertDeliveredExportFiles(result.exports') <
 assert.ok(main.indexOf('deliveredExportReady(project, deliveredExports, wantedFormats)') <
   main.indexOf('download(file.name,file.data,file.mime)'));
 assert.ok(main.indexOf('download(file.name,file.data,file.mime)') <
-  main.indexOf("deliveredReady?'Livro pronto':'Livro exportado para conferir'"));
+  main.indexOf("deliveredReady?'Livro pronto':'Parcial"));
 
 console.log('pronto-ui-artefato-356 OK');

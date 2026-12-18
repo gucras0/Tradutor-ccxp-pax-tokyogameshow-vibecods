@@ -113,6 +113,6 @@ assert.match(app, /finalReadyDecision\(\{outs:subtitleOuts/,
   'legenda consulta a decisão única');
 assert.match(app, /finalReadyDecision\(\{outs:result\.chapters\.map/,
   'mangá em lote consulta a decisão única');
-assert.match(app, /finalReadyDecision\(\{outs:\[mangaOut\],failures:\[\]\}\)/,
+assert.match(app, /finalReadyDecision\(\{outs:mangaOuts,failures:\[\]\}\)/,
   'mangá único consulta a decisão única');
 console.log('pronto-autoridade-unica-357 OK');

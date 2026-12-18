@@ -33,8 +33,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.394';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.394';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.395';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.395';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -605,7 +605,7 @@ export function finalReadyDecision({ outs = [], failures = [] } = {}) {
       reasons.push('mangá incompleto');
     if (/\.cbz$/i.test(out.name || '') && !mangaAudit && !out.project)
       reasons.push('mangá sem auditoria');
-    if (!out.data) { reasons.push('artefato ainda não gerado'); continue; }
+    if (!out.data) { reasons.push('artefato ainda não gerado'); if (out.project && (out.project.suspectParts?.length || out.project.pendingRepair?.length || out.project.verifyFix?.ok === false || out.project.completion?.complete === false)) reasons.push('projeto/PDF não conferido na última porta'); continue; }
     try { assertDeliveredExportFiles([out], 1); }
     catch { reasons.push('artefato inválido'); continue; }
     if (out.project && !deliveredExportReady(out.project, [out], []))

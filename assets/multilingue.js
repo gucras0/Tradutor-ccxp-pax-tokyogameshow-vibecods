@@ -21,12 +21,12 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=1.1.394';
-import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.394';
-import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.394';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.394';
-import { createZip } from './zip.js?v=1.1.394';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.394';
+import { LANGUAGES } from './idioma.js?v=1.1.395';
+import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.395';
+import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.395';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.395';
+import { createZip } from './zip.js?v=1.1.395';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.395';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -664,6 +664,7 @@ export function multiReport({ bookName = '', rows = [], priceAsOf = PRICE_TABLE_
 // makeBook (evidência VERIFIED) e continua sendo PDF de verdade.
 // Transformar depois (clarear/juntar) não cria evidência nova.
 export function assertMultiDelivery(done = []) {
+  if (!done?.length) throw new Error('Entrega multilíngue barrada pelo gate: nenhuma língua pronta (done vazio não é ready).');
   for (const { item, result } of done || []) {
     const code = item?.lang?.code || '?';
     if (result?.delivery?.status !== 'VERIFIED')

@@ -1,3 +1,7 @@
+## 1.1.395 — 2026-12-18 — auditorias paralelas: P0 extração, OCR com língua, lazy suspeito, multilíngue vazio
+
+- `api.js` extração completa usava `pageTimeoutMs`/`lp.number` inexistentes (ReferenceError); OCR escaneado do caminho principal agora recebe `sourceLanguage` (urdu/pashto não lê mais por+eng); `finalReadyDecision` confere projeto suspeito mesmo sem artefato lazy; `assertMultiDelivery([])` barra (vazio não é ready). Rollback v1.1.394 `1f809aa30546d06f34e0a31434db4a527514b839`. Campo NÃO PROVADO, nenhum ticket fechado.
+
 ## 1.1.394 — 2026-12-18 — patch único integrado P0/P1 (decisão executiva do Gustavo)
 
 - Sem esperar 47/48, clone isolado primeiro, sem duplicar gate/PDF reaberto/fingerprint existentes. Tofu/Unicode: preflight agora BLOQUEIA com `UNICODE_FONT_MISSING` quando glyph fora do WinAnsi não tem cobertura comprovada (antes aviso + `safeText` podia virar '?' silencioso); cobertura medida do characterSet da fonte embutida no render.
