@@ -21,11 +21,12 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=1.1.390';
-import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.390';
-import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.390';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.390';
-import { createZip } from './zip.js?v=1.1.390';
+import { LANGUAGES } from './idioma.js?v=1.1.391';
+import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.391';
+import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.391';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.391';
+import { createZip } from './zip.js?v=1.1.391';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.391';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -800,7 +801,7 @@ export function planPdfBudget({ pages = 0, targetBytes = 0 } = {}) {
 // de 10–20 páginas liberando o lote antes do próximo; se mesmo no
 // piso estourar e split estiver ligado, fatia em partes — nenhuma
 // página se perde. Sem renderizador, cai pro leve e diz.
-export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale = false, renderPage, onProgress, onBatch, signal, targetBytes = 0, split = false, batchSize = 15, maxWidth = 1200 } = {}) {
+export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale = false, renderPage, onProgress, onBatch, signal, targetBytes = 0, split = false, batchSize = 15, maxWidth = 1200, thermal = null, nowFn = null, sleepFn = null } = {}) {
   assertPdfBytes(bytes, 'PDF antes de clarear');
   const before = bytes.length;
   const baseQuality = LIGHTEN_LEVELS[level]?.quality;
@@ -821,7 +822,14 @@ export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale =
   const src = await pdfLib.PDFDocument.load(bytes, { ignoreEncryption: true });
   const total = src.getPageCount();
   const plan = planPdfBudget({ pages: total, targetBytes });
-  const lote = Math.max(10, Math.min(20, Math.floor(batchSize) || 15));
+  // Anti-calor adaptativo: lote inicial pelo aparelho (fraco = menor
+  // + pausa maior) e adaptação pela duração medida de cada lote.
+  const now = nowFn || (() => (globalThis.performance?.now?.() ?? Date.now()));
+  const sleep = sleepFn || (ms => new Promise(r => setTimeout(r, ms)));
+  let thermalPlan = thermalBatchPlan({ batchSize,
+    deviceMemoryGB: thermal?.deviceMemoryGB ?? globalThis.navigator?.deviceMemory,
+    cores: thermal?.cores ?? globalThis.navigator?.hardwareConcurrency,
+    userAgent: thermal?.userAgent ?? globalThis.navigator?.userAgent ?? '' });
   let quality = baseQuality;
   if (plan.bytesPerPage) {
     // Amostra espalhada (capa, miolo, fim) mede bytes/página por
@@ -852,8 +860,11 @@ export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale =
     out = await pdfLib.PDFDocument.create(); strip(out);
     partPages = 0; partBytes = 0;
   };
-  for (let start = 0; start < total; start += lote) {
+  let baselineMsPerPage = 0;
+  for (let start = 0; start < total;) {
+    const lote = thermalPlan.batchSize;
     const end = Math.min(total, start + lote);
+    const batchStart = now();
     for (let i = start; i < end; i++) {
       if (signal?.aborted) throw new Error('Parado por você. Nada foi baixado.');
       const { width, height } = src.getPage(i).getSize();
@@ -865,14 +876,31 @@ export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale =
       partPages++; partBytes += img.bytes.length;
       try { onProgress?.({ done: i + 1, total }); } catch {}
     }
-    try { onBatch?.({ done: end, total, batchSize: lote }); } catch {}
-    await new Promise(r => setTimeout(r, 0)); // respira entre lotes
+    const elapsedMs = Math.max(0, now() - batchStart);
+    const pagesDone = end - start;
+    if (!baselineMsPerPage && pagesDone) baselineMsPerPage = elapsedMs / pagesDone;
+    const next = nextThermalBatch(thermalPlan,
+      { pages: pagesDone, elapsedMs, baselineMsPerPage });
+    try { onBatch?.({ done: end, total, batchSize: lote,
+      nextBatchSize: next.batchSize, pauseMs: next.pauseMs,
+      state: next.state, reason: next.reason,
+      elapsedMs: Math.round(elapsedMs),
+      msPerPage: pagesDone ? Math.round(elapsedMs / pagesDone) : 0 }); } catch {}
+    thermalPlan = next;
+    start = end;
+    if (start < total) {
+      if (signal?.aborted) throw new Error('Parado por você. Nada foi baixado.');
+      await sleep(thermalPlan.pauseMs); // respiro nomeado entre lotes
+    }
   }
   await closePart();
   const after = parts.reduce((n, p) => n + p.bytes.length, 0);
   const over = targetBytes && after > targetBytes;
   return { bytes: parts[0].bytes, before, after, pages: total, level,
     qualityUsed: quality, parts,
+    thermal: { state: thermalPlan.state, reason: thermalPlan.reason,
+      batchSize: thermalPlan.batchSize, pauseMs: thermalPlan.pauseMs,
+      temperature: null }, // calor real NÃO MEDIDO pelo navegador
     loss: grayscale
       ? 'página vira imagem em tons de cinza: cor se perde e texto deixa de ser selecionável'
       : 'página vira imagem: texto deixa de ser selecionável e detalhe fino pode borrar',

@@ -1,3 +1,12 @@
+## 1.1.391 — 2026-12-18 — anti-calor adaptativo no recompositor: respiro-termico medido no aparelho
+
+- Gustavo pediu o próximo update e, antes, "tem que dar um jeito de não esquentar" com o celular esquentando: nenhum teste de campo pedido. Tickets recontados antes de mexer: 87 abertos, mais novo #145, nenhum novo e nenhum fechado.
+- O navegador não lê temperatura do aparelho, então o sinal honesto é a duração medida de cada lote: `thermalBatchPlan`/`nextThermalBatch` em `assets/scheduler.js`. Aparelho fraco (memória até 4 GB, poucos núcleos ou celular) começa com lote de 10 páginas e pausa de 1,5s; ritmo caindo contra a base medida do primeiro lote (ou lote já nascendo lento) encolhe o próximo pela metade (piso 5) e dobra a pausa (teto 8s), com estado nomeado `respiro-termico` na tela e no log, contagem do pronto e duração do lote. Ritmo estável recupera aos poucos. Nada bloqueia revista legítima e calor real segue NÃO MEDIDO até campo frio.
+- Ligado no caminho real: `lightenPdf` mede cada lote e dorme a pausa nomeada; `makeMangaBulk` mede cada capítulo-lote e respira adaptativo antes do próximo, sem mudar o tamanho do capítulo (identidade do Retomar: pronto nunca refeito nem regasta).
+- Última porta do recompositor conferida e corrigida: download de capítulo-lote e capítulo único acontecia antes do carimbo — agora carimbo + `assertDeliveredExportFiles` antes de baixar CBZ/PDF, parcial nunca Pronto; PDF final por capítulo (`pdfPerChapter`) ligado na tela.
+- Suíte inteira rodada até o fim: primeira rodada 8 arquivos falharam; causas corrigidas (defeito real `ocrBeat is not defined` no erro do OCR escaneado, instância velha no teste de feedback da LLM, classificação de saída do capítulo-lote, STATUS/hash e tetos de abertura/carga atualizados com medição escrita). Rollback v1.1.390 commit `86caf462`.
+- Não provado: campo frio da v1.1.391, pasta real de 400–600 imagens no Moto G15, calor/bateria/memória em rodada longa, qualidade, EPUB/webtoon, Kindle, pessoa de fora, guarani, economia e CI. Nenhum ticket fechado.
+
 ## 1.1.390 — 2026-12-18 — recompositor de revista Shonen Jump: pasta inteira, lotes streaming e PDF final no alvo
 
 - Nome dado pelo Gustavo no Diário de Desenvolvimento: **recompositor de revista Shonen Jump**. Celular esquentando: nenhum teste de campo pedido nesta rodada.

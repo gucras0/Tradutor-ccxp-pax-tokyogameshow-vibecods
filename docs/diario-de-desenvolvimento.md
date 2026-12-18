@@ -5143,3 +5143,15 @@ Auditoria externa achou autoridades alternativas da palavra "Pronto": `nextStep(
 ## lazyPdf sem Pronto prematuro — 17/12/2026 (v1.1.357)
 
 Auditoria adversarial do ChatGPT achou a assimetria: rota principal passava por `assertDeliveredExportFiles`, mas o `lazyPdf` (PDF sob demanda, `deferPdf`) baixava sem essa última porta e a fila podia anunciar pronto antes de o PDF existir. Correção: `lazyPdf.make`, `downloadOnDemand` e `materializeSequentially` conferem o artefato na mesma porta antes de URL/download/ZIP; inválido/vazio barra nomeando e fora do ZIP vira falha nomeada. Com `deferPdf` a tela diz "PDF ainda não gerado"; parcial não se chama Pronto; "Pronto! PDF validado" só depois de gerar + `exportedPdfReady`. Teste `tests/lazypdf-pronto-prematuro-357.test.mjs` vermelho→verde. Campo frio NÃO PROVADO; nenhum ticket fechado.
+
+## Anti-calor adaptativo no recompositor — 18/12/2026 (v1.1.391)
+
+Gustavo pediu o próximo update e, antes, "tem que dar um jeito de não esquentar" com o celular esquentando na mão. Nenhum teste de campo pedido. Tickets recontados antes de mexer: 87 abertos, mais novo #145, nenhum novo além do já conhecido e nenhum fechado.
+
+Decisão: o navegador não lê temperatura do aparelho, então o sinal honesto é a duração medida de cada lote no próprio aparelho. `thermalBatchPlan`/`nextThermalBatch` em `assets/scheduler.js`: aparelho fraco (memória até 4 GB, poucos núcleos ou celular) começa com lote menor (10 páginas) e pausa maior (1,5s); se o ritmo cair contra a base medida do primeiro lote, ou o lote já nascer lento, o próximo lote encolhe pela metade (piso 5) e a pausa dobra (teto 8s), com estado nomeado `respiro-termico` na tela e no log, contagem do que já ficou pronto e relógio do lote. Ritmo estável recupera aos poucos. Nada bloqueia revista legítima: adapta o tamanho do passo, nunca recusa o trabalho, e calor real segue NÃO MEDIDO até campo frio.
+
+Ligado no caminho real: `lightenPdf` mede cada lote e dorme a pausa nomeada entre lotes; `makeMangaBulk` mede cada capítulo-lote e faz respiro adaptativo antes do próximo, sem mudar o tamanho do capítulo no meio (ele é a identidade do Retomar: capítulo pronto nunca é refeito nem regasta).
+
+Dois defeitos reais achados conferindo a última porta do recompositor: (1) o download do capítulo-lote e do capítulo único acontecia antes do carimbo de geração — agora carimbo + `assertDeliveredExportFiles` vêm antes de baixar CBZ/PDF, e parcial continua baixando só como conferir, nunca Pronto; (2) o PDF final por capítulo dependia de `pdfPerChapter` que a tela não ligava — agora a tela liga, e cada capítulo-lote baixa CBZ e PDF final.
+
+Teste `tests/respiro-termico-391.test.mjs` vermelho→verde; vizinhos `pdf-lote-alvo-390`, `pdf-unico-leve` e `manga-bulk-pares` verdes. Limites: campo frio, pasta real de 400–600 imagens, calor/bateria/memória em rodada longa e CI seguem NÃO PROVADOS/NÃO MEDIDOS; nenhum ticket fechado.

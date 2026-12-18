@@ -3,21 +3,22 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.390';
-import { createZip } from './zip.js?v=1.1.390';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.390';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.390';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.391';
+import { createZip } from './zip.js?v=1.1.391';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.391';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.391';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.390';
-import { normalizeText } from './memoria.js?v=1.1.390';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.390';
+import { relevantGlossary } from './pares.js?v=1.1.391';
+import { normalizeText } from './memoria.js?v=1.1.391';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.391';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.391';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.390';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.390';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.390';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.390';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.390';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.390';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.391';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.391';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.391';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.391';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.391';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.391';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -3434,7 +3435,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.390');
+      const vlm = await import('./vlm-layout.js?v=1.1.391');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -4355,8 +4356,21 @@ export async function makeMangaBulk(files, options = {}) {
   chapters = plan.pending;
   const done = [], failed = [];
   let totalPages = 0, aiCalls = 0, cached = 0;
+  // Anti-calor entre capítulos-lote: mede a duração real de cada
+  // capítulo neste aparelho e adapta a pausa antes do próximo
+  // (estado nomeado respiro-termico). O tamanho do capítulo NÃO
+  // muda no meio: ele é a identidade do Retomar (fingerprint/doneIds)
+  // e capítulo pronto nunca é refeito. Temperatura não é fingida.
+  const nowFn = options.nowFn || (() => (globalThis.performance?.now?.() ?? Date.now()));
+  const sleepFn = options.sleepFn || (ms => new Promise(r => setTimeout(r, ms)));
+  let thermalPlan = thermalBatchPlan({
+    deviceMemoryGB: options.thermal?.deviceMemoryGB ?? globalThis.navigator?.deviceMemory,
+    cores: options.thermal?.cores ?? globalThis.navigator?.hardwareConcurrency,
+    userAgent: options.thermal?.userAgent ?? globalThis.navigator?.userAgent ?? '' });
+  let baselineMsPerPage = 0;
   for (const [index, chapter] of chapters.entries()) {
     throwIfAborted();
+    const chapterStart = nowFn();
     try {
       const result = await makeManga(chapter.files || [], {
         ...options, cache, cacheScope: chapter.id || chapter.fingerprint || `${chapter.title}:${index}`, pages: chapter.pages, title: chapter.title, pdf: options.pdfPerChapter === true,
@@ -4374,6 +4388,26 @@ export async function makeMangaBulk(files, options = {}) {
       const entry = { id: chapter.id, title: chapter.title, ok: false, error: error.message };
       failed.push(entry);
       await options.onChapterDone?.(entry, index, chapters.length);
+    }
+    // Respiro adaptativo antes do próximo capítulo (não depois do
+    // último): ritmo caiu ou aparelho fraco = pausa maior nomeada,
+    // com contagem do que já ficou pronto para a tela mostrar.
+    if (index < chapters.length - 1) {
+      throwIfAborted();
+      const elapsedMs = Math.max(0, nowFn() - chapterStart);
+      const pages = Math.max(1, done[done.length - 1]?.pages || chapter.files?.length || 1);
+      if (!baselineMsPerPage) baselineMsPerPage = elapsedMs / pages;
+      thermalPlan = nextThermalBatch(thermalPlan,
+        { pages, elapsedMs, baselineMsPerPage });
+      try { options.onProgress?.({ phase: 'respiro-termico',
+        page: totalPages, total: totalPages,
+        chapter: skipped.length + index + 1,
+        totalChapters: chapters.length + skipped.length,
+        title: chapter.title, pauseMs: thermalPlan.pauseMs,
+        state: thermalPlan.state, reason: thermalPlan.reason,
+        elapsedMs: Math.round(elapsedMs),
+        overall: Math.round(((skipped.length + index + 1) / (chapters.length + skipped.length)) * 100) }); } catch {}
+      await sleepFn(thermalPlan.pauseMs);
     }
   }
   const reportText = ['# Relatório da fila de mangá em lote', '',

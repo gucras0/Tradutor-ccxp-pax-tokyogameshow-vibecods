@@ -6,10 +6,11 @@
 // adiada e coalescida, falha de storage nunca quebra a tradução.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {
+const { version: V } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const {
   createLlmFeedbackRecorder, sanitizeLlmFeedbackEvent,
   llmFeedback, recordLlmFeedback, LLM_FEEDBACK_SCHEMA,
-} from '../assets/llm-feedback.js?v=1.1.387'; // mesma instância do api.js/vlm-layout.js
+} = await import(`../assets/llm-feedback.js?v=${V}`); // mesma instância do api.js/vlm-layout.js
 
 // Saneamento por lista branca: prompt/texto/chave/nome somem,
 // só número e enum curto sobrevivem.
