@@ -21,12 +21,12 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=1.1.397';
-import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.397';
-import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.397';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.397';
-import { createZip } from './zip.js?v=1.1.397';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.397';
+import { LANGUAGES } from './idioma.js?v=1.1.398';
+import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.398';
+import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.398';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.398';
+import { createZip } from './zip.js?v=1.1.398';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.398';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -947,9 +947,14 @@ export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale =
 // sequência, relatório no fim e marcadores por língua. Página por
 // página na cópia; parar não perde as traduções prontas (quem chama
 // guarda donePdfs e oferece o ZIP).
-export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], report = '', onProgress, signal, fontkit, unicodeFonts } = {}) {
+export const SINGLE_PDF_TOO_LARGE='single-pdf-too-large';
+export function isSinglePdfTooLarge(e){return e?.code===SINGLE_PDF_TOO_LARGE}
+function singlePdfTooLarge(bytes,maxBytes){const e=new Error(`PDF único grande demais para este aparelho (${bytes} bytes, teto ${maxBytes})`);e.code=SINGLE_PDF_TOO_LARGE;return e}
+export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], report = '', onProgress, signal, fontkit, unicodeFonts, maxBytes = 500*1024*1024 } = {}) {
   if (!done.length) throw new Error('Nenhuma língua pronta para montar o PDF único.');
-  assertMultiDelivery(done);
+  assertMultiDelivery(done); // gate primeiro: falha de gate nunca vira ZIP
+  const inputBytes=done.reduce((n,{result})=>n+(result?.pdfBytes?.length||0),0);
+  if(inputBytes>maxBytes)throw singlePdfTooLarge(inputBytes,maxBytes);
   const out = await pdfLib.PDFDocument.create();
   const font = await out.embedFont(pdfLib.StandardFonts.HelveticaBold);
   const font2 = await out.embedFont(pdfLib.StandardFonts.Helvetica);
@@ -1065,6 +1070,7 @@ export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], re
     out.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
   } catch { /* sem marcadores o PDF continua válido; divisórias ficam */ }
   const bytes = await out.save({ useObjectStreams: true });
+  if(bytes.length>maxBytes)throw singlePdfTooLarge(bytes.length,maxBytes);
   assertPdfBytes(bytes, 'PDF único multilíngue');
   return { bytes, pages: out.getPageCount(), bookmarks: marks.length, anchoredDividers };
 }

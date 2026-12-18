@@ -1,14 +1,15 @@
 // Abertura leve: motores e CDN só sob demanda, nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.397';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.397';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.397';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.397';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.397';
-import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.397';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.397';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.398';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.398';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.398';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.398';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.398';
+import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.398';
+import {utilityDownloadName,stripSecretsDeep,statsExportouSe,normalizeStatusText} from './saidas.js?v=1.1.398';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.398';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.397`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.398`);
 // Capas/música fora do caminho crítico: interação ou 8s parado.
 const afterInteractionOrIdle=fn=>{let done=false;const go=()=>{if(done)return;done=true;fn()};
  ['pointerdown','keydown'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
@@ -95,7 +96,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- Promise.all([import('./capas.js?v=1.1.397'),import('./aleatorio-random-org.js?v=1.1.397')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
+ Promise.all([import('./capas.js?v=1.1.398'),import('./aleatorio-random-org.js?v=1.1.398')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(randomFloatSync()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -316,7 +317,7 @@ async function exportObsidian(){
 async function exportVisualReport(){
  const r=await load('relatorio');
  const html=r.buildVisualReport({project:state.project,learn:{graph:state.learn.graph,passos:state.learn.passos,exam:state.learn.exam,topic:state.learnTopic,goal:state.learnGoal},libraryCount:state.library.length,annotations:state.annotations});
- download('relatorio-visual-tradutor.html',new TextEncoder().encode(html),'text/html;charset=utf-8');
+ download(utilityDownloadName('relatorio-visual-tradutor.html','diagnostico'),new TextEncoder().encode(html),'text/html;charset=utf-8');
 }
 function renderUploads(){
  let bar=$('uploads');
@@ -381,11 +382,11 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.397')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.398')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
-   download('meus-dados-tradutor.json',new TextEncoder().encode(JSON.stringify(pacote,null,2)),'application/json');
+   download('meus-dados-tradutor.json',new TextEncoder().encode(JSON.stringify(stripSecretsDeep(pacote),null,2)),'application/json');
   },'secondary'),
   button('Apagar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
@@ -419,7 +420,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=1.1.397').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=1.1.398').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -430,7 +431,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=1.1.397');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=1.1.398');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -520,7 +521,7 @@ function renderSubtitleToolsCard(){
  const shift=ms=>async()=>{const leg=await load('legendas');if(state.subtitleDoc){leg.shiftCues(state.subtitleDoc,ms);await show();render()}};
  row.append(button('−0,5s sincronia',shift(-500),'secondary'),button('+0,5s sincronia',shift(500),'secondary'),
   button('Consertar sobreposição/duração',async()=>{const leg=await load('legendas');if(state.subtitleDoc){const r=leg.fixOverlaps(state.subtitleDoc);state.status=`Sobreposição/duração: ${r.fixed} ajustes.`;await show()}render()},'secondary'),
-  button('Baixar legenda ajustada',async()=>{const leg=await load('legendas');if(state.subtitleDoc)download(state.subtitleName||'legenda.srt',new TextEncoder().encode(leg.exportSubtitles(state.subtitleDoc)),'text/plain')},'secondary'));
+  button('Baixar legenda ajustada',async()=>{const leg=await load('legendas');if(state.subtitleDoc)download(utilityDownloadName(state.subtitleName||'legenda.srt','original-manual'),new TextEncoder().encode(leg.exportSubtitles(state.subtitleDoc)),'text/plain')},'secondary'));
  const whisperInput=el('input');whisperInput.type='file';whisperInput.accept='audio/*,video/*';
  whisperInput.onchange=async()=>{const file=whisperInput.files?.[0];if(!file)return;try{const l=await load('local-ia');state.status='Transcrevendo no aparelho (Whisper local, ~40–150 MB na primeira vez)…';render();const text=await l.transcribeLocal(file,{onProgress:m=>{state.status=m;render()}});state.status='Transcrição local: '+text.slice(0,600)}catch(e){state.status='Parou aqui: '+e.message}render()};
  card.append(el('small','Legenda:'),subInput,row,out,
@@ -691,9 +692,9 @@ function renderLearnCard(){
  tools.append(el('small',due.length?`${due.length} ${plural(due.length,'conceito esperando revisão','conceitos esperando revisão')} agora.`:'Nenhuma revisão vencida agora.'));
  const trow=el('div',null,'grid');
  if(due.length)trow.append(button('Revisar agora',()=>{L.reviewTitle=due[0].title;L.phase='revisao';L.resposta='';render()}));
- trow.append(button('Flashcards TSV (Anki)',async()=>{const learn=await load('aprender');download('flashcards-aprender.tsv',new TextEncoder().encode(learn.exportFlashcardsTsv(learn.makeFlashcards(L.passos,L.graph))),'text/tab-separated-values')},'secondary'),
-  button('Flashcards JSON',async()=>{const learn=await load('aprender');download('flashcards-aprender.json',new TextEncoder().encode(learn.exportFlashcardsJson(learn.makeFlashcards(L.passos,L.graph))),'application/json')},'secondary'),
-  button('Flashcards cloze TSV',async()=>{const learn=await load('aprender');download('flashcards-cloze.tsv',new TextEncoder().encode(learn.exportFlashcardsTsv(learn.makeClozeCards(L.passos))),'text/tab-separated-values')},'secondary'));
+ trow.append(button('Flashcards TSV (Anki)',async()=>{const learn=await load('aprender');download(utilityDownloadName('flashcards-aprender.tsv','utilidade'),new TextEncoder().encode(learn.exportFlashcardsTsv(learn.makeFlashcards(L.passos,L.graph))),'text/tab-separated-values')},'secondary'),
+  button('Flashcards JSON',async()=>{const learn=await load('aprender');download(utilityDownloadName('flashcards-aprender.json','utilidade'),new TextEncoder().encode(learn.exportFlashcardsJson(learn.makeFlashcards(L.passos,L.graph))),'application/json')},'secondary'),
+  button('Flashcards cloze TSV',async()=>{const learn=await load('aprender');download(utilityDownloadName('flashcards-cloze.tsv','utilidade'),new TextEncoder().encode(learn.exportFlashcardsTsv(learn.makeClozeCards(L.passos))),'text/tab-separated-values')},'secondary'));
  if(L.passos.length||L.graph.nodes.length)trow.append(button('Modo prova',busy(async()=>{
    if(!state.apiKey&&!state.localAsk&&!AI_PROVIDERS[state.provider]?.noKey)throw new Error('Para a prova com a sua IA, coloque sua chave de API na etapa da IA.');
    const {data}=await learnAsk((await load('aprender')).buildExamPrompt,L.passos.length?L.passos:L.graph.nodes.map(n=>({titulo:n.title})));
@@ -735,7 +736,7 @@ function renderLearnCard(){
     if(!state.apiKey&&!state.localAsk&&!AI_PROVIDERS[state.provider]?.noKey)throw new Error('Para o resumo com a sua IA, coloque sua chave de API na etapa da IA.');
     const chapter=(L.passos[L.passo]||L.passos[0]).titulo;
     const {learn,data}=await learnAsk((await load('aprender')).buildChapterSummaryPrompt,chapter);
-    download(`resumo-1-pagina-${chapter.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.md`,
+    download(utilityDownloadName(`resumo-1-pagina-${chapter.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.md`,'utilidade'),
      new TextEncoder().encode(learn.chapterSummaryMarkdown(chapter,data.resumo||'')),'text/markdown');
     state.status=`Resumo de 1 página de “${chapter}” baixado.`;
    }),'secondary'),
@@ -833,7 +834,7 @@ function renderLearnCard(){
     const style=document.createElementNS('http://www.w3.org/2000/svg','style');
     style.textContent='.graph-edge{stroke:#b8860b;stroke-width:2}.graph-dot{fill:#fffdf4;stroke:#b8860b;stroke-width:2.4}.graph-dot.done{fill:#f7d774}.graph-label{font:600 11px system-ui,sans-serif;fill:#2b1d05}';
     clone.prepend(style);
-    download('mapa-grafo-atual.svg',new TextEncoder().encode(new XMLSerializer().serializeToString(clone)),'image/svg+xml');
+    download(utilityDownloadName('mapa-grafo-atual.svg','utilidade'),new TextEncoder().encode(new XMLSerializer().serializeToString(clone)),'image/svg+xml');
    },'secondary'));
   graph.append(el('small','Mapa interativo: toque num conceito para ir à lição ou revisar; arraste o nó para mover, arraste o fundo para deslocar, pinça ou botões para zoom.'),svg,tools);
  }
@@ -859,7 +860,7 @@ function renderLearnCard(){
  const title=id=>L.graph.nodes.find(n=>n.id===id)?.title||id;
  for(const e of L.graph.edges)graph.append(el('small',`${title(e.from)} → ${title(e.to)}`));
  const row=el('div',null,'grid');
- row.append(button('Exportar grafo',async()=>{const learn=await load('aprender');download('grafo-aprendizado.json',new TextEncoder().encode(learn.exportGraph(L.graph)),'application/json')},'secondary'),
+ row.append(button('Exportar grafo',async()=>{const learn=await load('aprender');download(utilityDownloadName('grafo-aprendizado.json','utilidade'),new TextEncoder().encode(learn.exportGraph(L.graph)),'application/json')},'secondary'),
    button('Exportar cofre Obsidian (.zip)',()=>exportObsidian(),'secondary'),
    button('Exportar relatório visual (HTML)',()=>exportVisualReport(),'secondary'),
   button('Apagar grafo',async()=>{const learn=await load('aprender');await learn.graphStore.clear().catch(()=>{});await learn.sessionStore.clear().catch(()=>{});L.graph=learn.createGraph();L.session=null;render()},'secondary'));
@@ -971,7 +972,7 @@ function renderDictionaryCard(project){
  }).catch(()=>{});
  card.append(button('Baixar dicionário (.md)',async()=>{
   const leitura=await load('leitura');
-  download('dicionario-do-livro.md',new TextEncoder().encode(leitura.dictionaryMarkdown(leitura.buildDictionary(project),{title:`Dicionário — ${project.pdfName||'livro'}`})),'text/markdown');
+  download(utilityDownloadName('dicionario-do-livro.md','utilidade'),new TextEncoder().encode(leitura.dictionaryMarkdown(leitura.buildDictionary(project),{title:`Dicionário — ${project.pdfName||'livro'}`})),'text/markdown');
  },'secondary'));
  return card;
 }
@@ -1086,9 +1087,9 @@ function renderAnnotationsCard(project){
    render();
   }),
   button('Exportar anotações (.md)',async()=>{const leitura=await load('leitura');
-   download('anotacoes-revisao.md',new TextEncoder().encode(leitura.annotationsMarkdown(state.annotations)),'text/markdown')},'secondary'),
+   download(utilityDownloadName('anotacoes-revisao.md','utilidade'),new TextEncoder().encode(leitura.annotationsMarkdown(state.annotations)),'text/markdown')},'secondary'),
   button('Exportar anotações (.json)',async()=>{const leitura=await load('leitura');
-   download('anotacoes-revisao.json',new TextEncoder().encode(leitura.exportAnnotations(state.annotations)),'application/json')},'secondary'));
+   download(utilityDownloadName('anotacoes-revisao.json','utilidade'),new TextEncoder().encode(leitura.exportAnnotations(state.annotations)),'application/json')},'secondary'));
  const input=el('input');input.type='file';input.accept='.json,application/json';
  input.onchange=async()=>{const file=input.files?.[0];if(!file)return;try{const leitura=await load('leitura');
    const imported=leitura.parseAnnotationsImport(await file.text());
@@ -1766,7 +1767,7 @@ async function startMulti(){
    api.assertDeliveredExportFiles([out],1);
    const decision=api.finalReadyDecision({outs:[out],failures:queue.failed});
    if(!decision.ready){multiEntregaBarrada=true;
-    multiLog(`Entrega multilíngue barrada, não baixei: ${decision.reasons?.join('; ')||'incompleta'}. Guardado fica; diagnóstico ≠ Pronto.`);
+    multiLog(`Entrega multilíngue barrada, não baixei: ${decision.reasons?.join('; ')||'incompleta'}. Guardado fica; diagnóstico separado, sem selo.`);
     return false;}
    download(name,bytes,type);
    return true;
@@ -1792,12 +1793,17 @@ async function startMulti(){
      stats('exportou',{tipo:'livro',formato:'pdf-unico-multilingue'});
     }
    }catch(e){
-    multiLog(`PDF único não coube aqui (${e.message}). Baixando o ZIP com um PDF por língua; nada se perdeu.`);
-    const {zipBytes}=mod.buildMultiZip({bookName:file.name,done:queue.done,report});
-    if(await baixarCarimbado(`${base}-varias-linguas.zip`,zipBytes,'application/zip')){
-     multi.donePdfs.clear();
-     stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
-    }
+    // F02: só tamanho reconhecido vira ZIP. Gate, integridade,
+    // abort e erro desconhecido bloqueiam: 0 download, guardado fica.
+    if(e.code==='single-pdf-too-large'){
+     multiLog(`PDF único não coube aqui (${e.message}). Baixando o ZIP com um PDF por língua; nada se perdeu.`);
+     const {zipBytes}=mod.buildMultiZip({bookName:file.name,done:queue.done,report});
+     if(await baixarCarimbado(`${base}-varias-linguas.zip`,zipBytes,'application/zip')){
+      multi.donePdfs.clear();
+      stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
+     }
+    }else{multiEntregaBarrada=true;
+     multiLog(`Entrega multilíngue barrada, não baixei: ${e.message}. Guardado fica; diagnóstico separado, sem selo.`);}
    }
   }else{
    const {zipBytes}=mod.buildMultiZip({bookName:file.name,done:queue.done,report});
@@ -1812,7 +1818,7 @@ async function startMulti(){
   const failedCount=queue.failed.filter(f=>f.reason!=='parado pela pessoa').length;
   if(cache.ocrNote)multiLog(cache.ocrNote.trim());
   state.status=multiEntregaBarrada
-   ?`Parcial — entrega multilíngue barrada, não baixei: ${queue.done.length} de ${items.length} línguas prontas ficam guardadas nesta sessão; diagnóstico ≠ Pronto. Aperte traduzir de novo para retomar só as que faltam.`
+   ?`Parcial — entrega multilíngue barrada, não baixei: ${queue.done.length} de ${items.length} línguas prontas ficam guardadas nesta sessão; diagnóstico separado, sem selo. Aperte traduzir de novo para retomar só as que faltam.`
    :queue.stopped
    ?`Parado: ${queue.done.length} prontas guardadas nesta sessão. Aperte traduzir de novo para retomar só as que faltam, sem gastar de novo nas prontas.`
    :`Baixado: ${queue.done.length} de ${items.length} línguas prontas (${failedCount} com falha no relatório, ${queue.skipped.length} já prontas puladas), com o relatório estimativa × gasto.`;
@@ -1849,7 +1855,7 @@ function render(){
  $('back').disabled=state.scene===0;$('next').hidden=state.scene===0;
  $('next').textContent=state.scene===4?(state.type==='aprender'?t('startLearn','Começar a aprender'):t('lucky','Estou com sorte')):(storySkin?t('next','Próxima página'):t('resume','Continuar'));
  const c=$('controls');c.replaceChildren();if(state.scene>0)c.append(el('small',HELP[state.scene],'help-line'));
- if(state.status){const st=el('div',explainStatus(state.status),'card status-card');st.setAttribute('role','status');st.setAttribute('aria-live','polite');c.append(st)}
+ if(state.status){const st=el('div',explainStatus(normalizeStatusText(state.status)),'card status-card');st.setAttribute('role','status');st.setAttribute('aria-live','polite');c.append(st)}
  if(state.scene===0){
   // Caminho único: upload + chave + língua + um botão amarelo, e o
   // livro sai na outra língua. Tipo, exemplo e o resto: Mais opções.
@@ -1944,7 +1950,7 @@ function render(){
   const bar=el('progress');bar.max=100;bar.value=Number.isFinite(Number(state.progress))?Math.max(0,Math.min(100,Math.round(Number(state.progress)))):0;
   bar.setAttribute('aria-label','Andamento da tradução');
   win.append(el('strong','Traduzindo…'),bar,
-   el('small',explainStatus(state.status)||'Trabalhando…'),
+   el('small',explainStatus(normalizeStatusText(state.status))||'Trabalhando…'),
    button('⏹ Parar',()=>{state.abort?.abort();state.status='Parando… as partes prontas ficam guardadas neste aparelho.';render()},'secondary'));
   c.append(win);
   const board=renderPartBoard();if(board)c.append(board);
@@ -2185,7 +2191,7 @@ async function startWork(){
    const subtitleReady=api.finalReadyDecision({outs:subtitleOuts,failures:[]}).ready;
    if(subtitleReady)result.files.forEach((out,i)=>{download(out.name,subtitleOuts[i].data,'text/plain;charset=utf-8')});
    result.files.forEach(out=>download((subtitleReady?'relatorio-':'diagnostico-parcial-')+out.reportName,new TextEncoder().encode(out.report),'text/markdown'));
-   stats('terminou',{tipo:'legenda'});stats('exportou',{tipo:'legenda',formato:(translate[0]?.name.match(/\.(srt|vtt|ass|ssa)$/i)?.[1]||'srt').replace('ssa','ass')});state.progress=subtitleReady?100:99;state.status=`${subtitleReady?'Legendas prontas':'Parcial — entrega barrada, guardado fica; só diagnóstico'}: ${result.cues} ${plural(result.cues,'fala','falas')}${result.failed?`, ${result.failed} ${plural(result.failed,'fala sem tradução','falas sem tradução')} para conferir no relatório`:''}. ${subtitleReady?'Baixei no mesmo formato, com os tempos intactos':'Não baixei a entrega; baixei só o diagnóstico nomeado'}.`;render();return;
+   stats('terminou',{tipo:'legenda'});statsExportouSe(subtitleReady,stats,{tipo:'legenda',formato:(translate[0]?.name.match(/\.(srt|vtt|ass|ssa)$/i)?.[1]||'srt').replace('ssa','ass')});state.progress=subtitleReady?100:99;state.status=`${subtitleReady?'Legendas prontas':'Parcial — entrega barrada, guardado fica; só diagnóstico'}: ${result.cues} ${plural(result.cues,'fala','falas')}${result.failed?`, ${result.failed} ${plural(result.failed,'fala sem tradução','falas sem tradução')} para conferir no relatório`:''}. ${subtitleReady?'Baixei no mesmo formato, com os tempos intactos':'Não baixei a entrega; baixei só o diagnóstico nomeado'}.`;render();return;
   }
   if(state.type==='manga'||state.type==='comic'||(!state.type&&translate.some(isMangaFile))){
    if(state.localOnly&&!AI_PROVIDERS[state.provider]?.noKey){showStatus('Só local ligado: mangá/legenda chamam a IA em toda página/fala, e a IA escolhida é online — nada foi enviado. Use IA local (Ollama/LM Studio) ou desmarque "só local" em Mais opções.');return}
@@ -2220,9 +2226,9 @@ async function startWork(){
         :`Mangá em lote: capítulo ${chapter} de ${totalChapters} (${title}) — ${phases[phase]||phase}, página ${page} de ${total}...`;
        const now=Date.now();if(phase==='respiro-termico'||now-lastRender>800||overall>=100){lastRender=now;render()}}});
     download((result.failed.length||result.skipped.length?'diagnostico-parcial-':'')+'relatorio-manga-lote.md',new TextEncoder().encode(result.reportText),'text/markdown');
-    stats('terminou',{tipo:state.type||'manga'});stats('exportou',{tipo:state.type||'manga',formato:'cbz'});
+    stats('terminou',{tipo:state.type||'manga'});
     const bulkReady=api.finalReadyDecision({outs:result.chapters.map(entry=>{const out={name:'capitulo.cbz',data:entry.result.cbzBytes,mangaAudit:entry.result.audit};api.stampDeliveredArtifacts(out,[out]);return out}),failures:result.failed}).ready&&!result.skipped.length;
-    state.progress=bulkReady?100:99;
+    statsExportouSe(bulkReady,stats,{tipo:state.type||'manga',formato:'cbz'});state.progress=bulkReady?100:99;
     state.status=`${bulkReady?'Mangá em lote pronto':'Parcial — entrega barrada nos capítulos não prontos, guardado fica; só diagnóstico'}: ${result.chapters.length} de ${result.totalChapters} capítulos, ${result.totalPages} páginas. ${bulkReady?'Baixei CBZ e PDF final por capítulo-lote e o relatório da fila':'Não baixei entrega dos capítulos não prontos; baixei só o diagnóstico nomeado da fila'}.`+(result.skipped.length?` Fila retomável: ${result.skipped.length} capítulos já prontos neste aparelho foram pulados; faltam ${result.failed.length}.`:'')+(result.failed.length?` Capítulos com falha na fila: ${result.failed.length}. Ficaram no relatório da fila para tentar de novo: ${result.failed.map(f=>f.title).join(', ')}.`:'')+(pair?.segments.length?` ${state.pairNote}`:'');
     render();return;
    }
@@ -2236,7 +2242,7 @@ async function startWork(){
    const mangaReady=api.finalReadyDecision({outs:mangaOuts,failures:[]}).ready;
    if(mangaReady){download('quadrinhos-traduzidos.cbz',result.cbzBytes,'application/vnd.comicbook+zip');if(result.pdfBytes)download('quadrinhos-traduzidos.pdf',result.pdfBytes,'application/pdf');}
    download((mangaReady?'relatorio-quadrinhos.md':'diagnostico-parcial-relatorio-quadrinhos.md'),new TextEncoder().encode(result.reportText),'text/markdown');
-   stats('terminou',{tipo:state.type||'comic'});stats('exportou',{tipo:state.type||'comic',formato:'cbz'});if(result.pdfBytes)stats('exportou',{tipo:state.type||'comic',formato:'pdf'});state.progress=mangaReady?100:99;state.status=`${mangaReady?(result.direction==='rtl'?'Mangá pronto':'Quadrinhos prontos'):'Parcial — entrega barrada, guardado fica; só diagnóstico'}: ${result.pages} ${plural(result.pages,'página','páginas')}. ${mangaReady?`Baixei CBZ${result.pdfBytes?', PDF':''} e relatório`:'Não baixei a entrega; baixei só o diagnóstico nomeado'}. Confira onomatopeias no rodapé de cada página.`+(pair?.segments.length?` ${state.pairNote}`:'');render();return;
+   stats('terminou',{tipo:state.type||'comic'});statsExportouSe(mangaReady,stats,{tipo:state.type||'comic',formato:'cbz'});if(result.pdfBytes)statsExportouSe(mangaReady,stats,{tipo:state.type||'comic',formato:'pdf'});state.progress=mangaReady?100:99;state.status=`${mangaReady?(result.direction==='rtl'?'Mangá pronto':'Quadrinhos prontos'):'Parcial — entrega barrada, guardado fica; só diagnóstico'}: ${result.pages} ${plural(result.pages,'página','páginas')}. ${mangaReady?`Baixei CBZ${result.pdfBytes?', PDF':''} e relatório`:'Não baixei a entrega; baixei só o diagnóstico nomeado'}. Confira onomatopeias no rodapé de cada página.`+(pair?.segments.length?` ${state.pairNote}`:'');render();return;
   }
   agentEvent('planejar','lendo o livro, glossário e fontes abertas');state.status='Lendo os livros e pesquisando fontes abertas...';state.progress=10;render();
   const pair=await loadPair(api).catch(()=>null);
@@ -2244,7 +2250,7 @@ async function startWork(){
   const fila=await load('fila');
   const doneBookIds=autoSaveOff(localStorage)?new Set():await fila.queueStore.doneIds('livro').catch(()=>new Set());
   const books=[...translate].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
-  let booksDone=0,booksSkipped=0;const booksFailed=[];
+  let booksDone=0,booksDelivered=0,booksSkipped=0;const booksFailed=[];
   // Ordem de execução em lote: referência/glossário lidos uma vez só
   // (antes: re-extraía referência e regerava glossário a cada livro,
   // gastando a chave de novo). Pesquisa online anda em paralelo com
@@ -2299,7 +2305,7 @@ async function startWork(){
      if(donePart&&!autoSaveOff(localStorage))memoria.resumeStore.save(memoria.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});
      const now=Date.now();
      if(donePart||phase==='auditando'||phase==='loop'||now-(state._lastProgressRender||0)>=800){state._lastProgressRender=now;render()}}});
-    for(const q of project.parts)q._board=q.status==='com problema'?'auditando':'pronto';
+    for(const q of project.parts)q._board=q.status==='conferida'?'pronto':'auditando';
     state.chapters=result.chapters||[];
     if(!autoSaveOff(localStorage))await memoria.memoryStore.saveAll(memoria.segmentsFromProject(project,state.target)).catch(()=>{});
     state.memoryCount=(await memoria.memoryStore.list().catch(()=>[])).length;
@@ -2308,9 +2314,9 @@ async function startWork(){
     const deliveredReady=api.deliveredExportReady(project, deliveredExports, wantedFormats);
     if(deliveredReady)for(const file of deliveredExports){download(file.name,file.data,file.mime);stats('exportou',{tipo:'livro',formato:file.name.split('.').pop()})}
     if(deliveredReady&&bookId&&!autoSaveOff(localStorage))await fila.queueStore.markDone({id:bookId,kind:'livro',title:bookFile.name,pages:pages.length,fingerprint:bfp}).catch(()=>{});
-    booksDone++;
+    booksDone++;if(deliveredReady)booksDelivered++;
     const degraded=(result.layoutReport||[]).filter(line=>line.includes('NÃO coube')||line.includes('não recolocada')||line.includes('não embutível')).length;
-    state.lastBookStatus=`${deliveredReady?'Livro pronto':'Parcial — entrega barrada, guardado fica; diagnóstico ≠ Pronto'}: ${deliveredReady?'baixei':'não baixei entrega; arquivos conferidos'} ${deliveredExports.map(f=>f.name).join(', ')}.${result.loop?` Loop verificar-corrigir: ${result.loop.ok?'auditoria aprovada':`${result.loop.issues.length} ${plural(result.loop.issues.length,'problema restante','problemas restantes')} no relatório`} (${result.loop.aiCalls} ${plural(result.loop.aiCalls,'chamada','chamadas')} de correção à sua IA).`:''}${degraded?` Atenção: ${degraded} ${plural(degraded,'página degradou','páginas degradaram')} na diagramação — detalhe no relatório de alinhamento do Markdown ZIP.`:''}`+ocrNote;
+    state.lastBookStatus=`${deliveredReady?'Livro pronto':'Parcial — entrega barrada, guardado fica; diagnóstico separado, sem selo'}: ${deliveredReady?'baixei':'não baixei entrega; arquivos conferidos'} ${deliveredExports.map(f=>f.name).join(', ')}.${result.loop?` Loop verificar-corrigir: ${result.loop.ok?'auditoria aprovada':`${result.loop.issues.length} ${plural(result.loop.issues.length,'problema restante','problemas restantes')} no relatório`} (${result.loop.aiCalls} ${plural(result.loop.aiCalls,'chamada','chamadas')} de correção à sua IA).`:''}${degraded?` Atenção: ${degraded} ${plural(degraded,'página degradou','páginas degradaram')} na diagramação — detalhe no relatório de alinhamento do Markdown ZIP.`:''}`+ocrNote;
    }catch(error){
     if(error.code==='aborted'||state.abort?.signal.aborted)throw error; // parado pela pessoa não é falha do livro nem segue pro próximo
     if(books.length===1)throw error;
@@ -2318,9 +2324,9 @@ async function startWork(){
    }
   }
   stats('terminou',{tipo:'livro'});
-  agentEvent('auditar','documento pronto e exportado');state.progress=(booksFailed.length||/Parcial/.test(state.lastBookStatus||''))?99:100;
+  const loteParcial=booksFailed.length||/Parcial/.test(state.lastBookStatus||'')||booksDelivered<booksDone;agentEvent('auditar',loteParcial?'documento parcial, entrega barrada':'documento conferido e exportado');state.progress=loteParcial?99:100;
   state.status=books.length>1
-   ?`Livros em lote: ${booksDone} de ${books.length} livros baixados${booksFailed.length?' (com falha na fila)':' e conferidos'}.`+(booksSkipped?` Fila retomável: ${booksSkipped} livros já prontos neste aparelho foram pulados; faltam ${booksFailed.length}.`:'')+(booksFailed.length?` Livros com falha na fila: ${booksFailed.length}. Ficaram para tentar de novo: ${booksFailed.join('; ')}.`:'')+(pair?.segments.length?` ${state.pairNote}`:'')
+   ?`Livros em lote: ${booksDelivered} de ${books.length} livros baixados${booksFailed.length||booksDelivered<booksDone?' (parcial, guardado fica)':' e conferidos'}.`+(booksSkipped?` Fila retomável: ${booksSkipped} livros já prontos neste aparelho foram pulados; faltam ${booksFailed.length}.`:'')+(booksFailed.length?` Livros com falha na fila: ${booksFailed.length}. Ficaram para tentar de novo: ${booksFailed.join('; ')}.`:'')+(pair?.segments.length?` ${state.pairNote}`:'')
    :(state.lastBookStatus||'Livro exportado para conferir.')+(pair?.segments.length?` ${state.pairNote}`:'');
   render();
  }catch(e){stats('erro',{tipo:state.type||'livro',etapa:/ocr|tesseract/i.test(e.message)?'ocr':/memor|allocation/i.test(e.message)?'leitura':'traducao'});showStatus(e.code==='aborted'||/cancelada/i.test(e.message)?'Tradução parada por você. As partes prontas ficam guardadas neste aparelho — aperte o botão amarelo para continuar de onde parou.':/memory|memória|allocation|out of/i.test(e.message)?'Memória insuficiente neste celular. Feche outras abas, tire livros de referência da barra lateral e traduza o PDF por partes (capítulos).':`Parou aqui: ${e.message}`)}

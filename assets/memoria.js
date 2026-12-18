@@ -1,6 +1,7 @@
 // Memória de tradução, retomar onde parou, glossário vivo e conferência
 // de números/nomes/termos — tudo no navegador da pessoa (IndexedDB),
 // zero servidor, zero KV. Limpar os dados do site apaga: exportar guarda.
+import {stripSecretsDeep} from './saidas.js?v=1.1.398';
 export const TM_FORMAT='tradutor-memoria-traducao-v1';
 const DB='tradutor-memoria',STORES=['segmentos','estado'];
 // Grafia: NFC + apóstrofo reto — tupi/guarani (î, ỹ, ') e sumério
@@ -42,7 +43,12 @@ export function provenanceOf(src){
 export function segmentsFromProject(project,target='',context){
  const ctx=memoryContext(project,context);
  const out=[];
- for(const part of project?.parts||[]){
+ // F19: parte suspeita/pendente/incerta não propaga pra memória
+ // nem pack — senão o erro volta como se fosse tradução válida.
+ const blocked=new Set([...(project?.suspectParts||[]),...(project?.pendingRepair||[]),
+  ...(project?.uncertainParts||[]),...(project?.uncertain||[])].map(Number));
+ for(const [idx,part] of (project?.parts||[]).entries()){
+  if(blocked.has(idx+1)||['suspeita','pendente','incerta'].includes(part.status))continue;
   if(part.source&&part.translation)out.push({id:segmentId(part.source,target,ctx),source:part.source,translation:part.translation,target,...ctx,origin:part.origin||'mt',...provenanceOf(part),updatedAt:Date.now()});
   const a=paragraphs(part.source),b=paragraphs(part.translation);
   if(a.length===b.length)a.forEach((source,i)=>{if(source.length>20)out.push({id:segmentId(source,target,ctx),source,translation:b[i],target,...ctx,origin:part.origin||'mt',...provenanceOf(part),updatedAt:Date.now()})});
@@ -146,6 +152,6 @@ export const resumeStore={
 // sem arte recolocada — o relatório de alinhamento conta isso.
 export function resumableState({project,type,source,target,formats}){
  const strip=pages=>(pages||[]).map(p=>({...p,images:[],fontFiles:undefined}));
- return {savedAt:Date.now(),type,source,target,formats,
-  project:{...project,layoutPages:strip(project.layoutPages)}};
+ return stripSecretsDeep({savedAt:Date.now(),type,source,target,formats,
+  project:{...project,layoutPages:strip(project.layoutPages)}});
 }

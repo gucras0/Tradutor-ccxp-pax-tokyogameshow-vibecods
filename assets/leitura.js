@@ -2,6 +2,7 @@
 // projeto em arquivo único. Tudo local: glossário manda (livro oficial
 // acima de tudo), memória é reserva, nada sai do aparelho sem a pessoa
 // baixar e compartilhar o arquivo ela mesma.
+import {stripSecretsDeep} from './saidas.js?v=1.1.398';
 export const PROJECT_FORMAT='tradutor-projeto-v1';
 export const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export const escapeHtml=s=>String(s||'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -110,14 +111,14 @@ ${body}</body></html>`;
 // páginas, glossário), memória, biblioteca e escolhas. Sem chave de API,
 // sem imagens/fonte embutidas (peso), com aviso de que contém o texto.
 export function exportProjectBundle({project=null,memory=[],library=[],annotations=[],type='livro',source='',target='',formats=[]}={}){
- const stripProject=project?{...project,apiKey:undefined,key:undefined,
-  layoutPages:(project.layoutPages||[]).map(p=>({...p,images:[],fontFiles:undefined}))}:null;
+ const stripProject=project?stripSecretsDeep({...project,
+  layoutPages:(project.layoutPages||[]).map(p=>({...p,images:[],fontFiles:undefined}))}):null;
  return JSON.stringify({format:PROJECT_FORMAT,exportedAt:new Date().toISOString(),
   aviso:'Este arquivo contém o texto do livro, o glossário, a memória e a biblioteca. Compartilhe só com quem pode ler esse livro. Não contém chave de API.',
   type,source,target,formats,project:stripProject,
-  memory:(memory||[]).filter(s=>s?.source&&s?.translation),
-  library:(library||[]).filter(i=>i?.name&&typeof i.text==='string'),
-  annotations:(annotations||[]).filter(a=>a?.excerpt&&a?.comment)},null,2);
+  memory:stripSecretsDeep((memory||[]).filter(s=>s?.source&&s?.translation)),
+  library:stripSecretsDeep((library||[]).filter(i=>i?.name&&typeof i.text==='string')),
+  annotations:stripSecretsDeep((annotations||[]).filter(a=>a?.excerpt&&a?.comment))},null,2);
 }
 export function parseProjectBundle(json){
  const data=typeof json==='string'?JSON.parse(json):json;

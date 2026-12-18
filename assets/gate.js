@@ -33,8 +33,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.397';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.397';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.398';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.398';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -636,7 +636,7 @@ export function finalReadyDecision({ outs = [], failures = [] } = {}) {
 export function deliverGatedFiles({ ready = false, files = [],
   download = () => {}, onDelivered = () => {} } = {}) {
   if (!ready) return { downloadCalls: 0, progress: 99,
-    status: 'Parcial — entrega barrada, não baixei a entrega. Guardado fica; diagnóstico ≠ Pronto' };
+    status: 'Parcial — entrega barrada, não baixei a entrega. Guardado fica; diagnóstico separado, sem selo' };
   let downloadCalls = 0;
   for (const f of files) { download(f.name, f.data, f.mime); downloadCalls++; onDelivered(f); }
   return { downloadCalls, progress: 100,

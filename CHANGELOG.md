@@ -1,4 +1,15 @@
-## 1.1.397 — 2026-12-18 — prova comportamental download barrado, mixed, capa de livro
+## 1.1.398 — 2026-12-18 — F19 utilidades classificadas, suspeita não propaga, segredo aninhado não sai
+
+- Mapa 357/F19: novo `assets/saidas.js` classifica download em entrega (gate+Pronto), utilidade, diagnóstico, dado do usuário e original ajustado à mão. Relatório visual baixa como `diagnostico-`, dicionário/flashcards/grafo/resumo/anotações como `utilidade-`, legenda ajustada manual com nome próprio — nenhum finge entrega Pronto. Legenda manual é arquivo da pessoa só com sincronia/duração ajustadas; prévia/só-diagramado seguem diagnóstico com texto original dito; biblioteca/meus-dados/memória/XLIFF/TMX/TBX/pack/cofre são dado do usuário.
+- Escape real fechado: parte suspeita/pendente/incerta não entra mais em memória de tradução nem pack comunitário (`segmentsFromProject`), para o erro não voltar como tradução válida.
+- Sanitização: `stripSecretsDeep` tira chave/token/senha/autorização aninhados de bundle de projeto, meus-dados e retomada guardada (antes só o topo era limpo). Varredura por padrões sem expor valores: só padrões de detecção e fixtures falsas de teste.
+- F02: catch do PDF único multilíngue não transforma qualquer exceção em ZIP; só `code='single-pdf-too-large'` (teto medido na entrada e nos bytes finais, gate conferido antes) cai para ZIP gateado. Gate/integridade/abort/desconhecido bloqueiam com 0 download e guardado preservado. F20: registro `DOWNLOAD_KINDS` classifica todos os downloads conhecidos.
+- F21: `stats('exportou')` de legenda/mangá/mangá em lote só conta com ready=true (`statsExportouSe`); barrado conta 0. Exercícios 55–64 impressos em bruto no teste.
+- Exercício 59: estado interno barrado progresso 99 e status-card visível sem a palavra Pronto; texto de status normaliza zero-width/BOM antes de mostrar (`normalizeStatusText`), para invisível não esconder selo.
+- F22: `agentEvent` e status de lote não dizem documento pronto/exportado/baixado em parcial; conta só livro entregue (`booksDelivered`), progresso 99.
+- Teste comportamental `tests/f19-utilidades-398.test.mjs` vermelho→verde. Rollback v1.1.397 commit `119f010df8717f9ebefe756c4fcfc4789719d1a0`. Campo frio NÃO PROVADO, nenhum ticket fechado.
+
+## 1.1.398 — 2026-12-18 — prova comportamental download barrado, mixed, capa de livro
 
 - `deliverGatedFiles` no gate único governa a entrega física do retomado: ready=false => downloadCalls=0, progresso 99, status "não baixei", nunca Pronto; positivo baixa o esperado. Audiolivro valida artefato gerado (projeto conferido + bytes/mime) na mesma autoridade antes de baixar roteiro/MP3/Kokoro. ZIP parcial com conjunto esperado incompleto não baixa entrega. Multilíngue: `baixarCarimbado` com decision.ready=false retorna false sem download nem fallback ZIP, não limpa donePdfs, progresso 99 e status barrado. Teste comportamental `tests/comportamento-export-gate-397.test.mjs` (não só regex).
 - Mixed por região/confiança (`classifyMixedRegions`): origem nativo/OCR/imagem medida, confiança ponderada; confiança OCR <0,5 ou região sem origem => UNKNOWN nomeado, nunca OCR silencioso.
