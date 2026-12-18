@@ -3,21 +3,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.385';
-import { createZip } from './zip.js?v=1.1.385';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.385';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.385';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.386';
+import { createZip } from './zip.js?v=1.1.386';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.386';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.386';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.385';
-import { normalizeText } from './memoria.js?v=1.1.385';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.385';
+import { relevantGlossary } from './pares.js?v=1.1.386';
+import { normalizeText } from './memoria.js?v=1.1.386';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.386';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.385';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.385';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.385';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.385';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.385';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.385';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.386';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.386';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.386';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.386';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.386';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.386';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -2890,10 +2890,21 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
   onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now(),
   renderTimeoutMs = OCR_PAGE_TIMEOUT_MS, recognizeTimeoutMs = OCR_PAGE_TIMEOUT_MS,
   autoPause = true, batteryState = null, pressureObserver = undefined,
-  pressureYieldMs = 2000, requireOcrLines = false } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.170 tempos por estágio
+  pressureYieldMs = 2000, requireOcrLines = false,
+  freshBatchLimit = 60 } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.170 tempos por estágio
   const total = (pageNumbers || []).length;
   const results = new Array(total);
   const t0 = now(); let done = 0, cursor = 0, timeoutsSeguidos = 0, motorMorto = false;
+  // Ticket #142: revista escaneada (521p) rodou 38min de OCR local
+  // sem lote. Página NOVA por rodada tem teto; cache não conta e
+  // Retomar continua do cache, lote a lote, sem esquentar direto.
+  let freshDone = 0;
+  const checkBatch = (page, index) => {
+    if (!(freshBatchLimit > 0) || freshDone < freshBatchLimit || cursor >= total) return;
+    onProgress?.({ page, index, done, total, phase: 'auto-pausa', width,
+      reason: 'lote-ocr-completo' });
+    throw autoPauseError('lote-ocr-completo');
+  };
   // 1.1.211 guarda de auto-pausa (ver autoPauseDecision acima).
   const paceSamples = [];
   let pressurePause = null, seriousSeguidos = 0, aliviarProxima = false;
@@ -2919,6 +2930,7 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
   const lane = async laneId => {
     while (cursor < total) {
       if (signal?.aborted) throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
+      checkBatch(pageNumbers[cursor], cursor + 1);
       checkAutoPause(pageNumbers[cursor], cursor + 1);
       const index = cursor++, page = pageNumbers[index];
       if (motorMorto) {
@@ -3000,7 +3012,7 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
       const sample = results[index]?.cached ? null : {
         ms: results[index]?.ocrMs ?? null, code: results[index]?.code || null,
         preprocessMs: results[index]?.preprocessMs ?? null, longTaskMs: 0 };
-      if (sample) paceSamples.push(sample);
+      if (sample) { paceSamples.push(sample); freshDone++; }
       const yieldT0 = performance.now();
       const yieldMs = aliviarProxima ? pressureYieldMs : 0;
       await new Promise(r => setTimeout(r, yieldMs));
@@ -3403,7 +3415,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.385');
+      const vlm = await import('./vlm-layout.js?v=1.1.386');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
