@@ -1,3 +1,9 @@
+## 1.1.394 — 2026-12-18 — patch único integrado P0/P1 (decisão executiva do Gustavo)
+
+- Sem esperar 47/48, clone isolado primeiro, sem duplicar gate/PDF reaberto/fingerprint existentes. Tofu/Unicode: preflight agora BLOQUEIA com `UNICODE_FONT_MISSING` quando glyph fora do WinAnsi não tem cobertura comprovada (antes aviso + `safeText` podia virar '?' silencioso); cobertura medida do characterSet da fonte embutida no render.
+- Novo `assets/patch-394.js` (contratos puros de medição, exportado via api.js): decisão de cobertura Unicode, QA `PASS/FAIL/NÃO MEDIDO/NÃO PROVADO`, contrato neurotradução (termo/contexto/candidatos/escolha/proveniência/incerteza/QA/revisão humana; auditabilidade ≠ qualidade), consistência terminológica, cápsula estruturada copy-cola (transporta fato/hipótese/teste/evidência/não medido/não provado/próxima ação; autoridade de fechamento sempre false), medição Retomar zero retrabalho, evidência RTL lógico≠visual, evidência de capa (IR sem cadeia completa = NAO_PROVADO) e relatório bruto da página impossível 44.
+- Classificação TEXT/SCANNED/MIXED/EMPTY/UNKNOWN e rotas Pronto/download já existentes conferidas sem duplicar. Teste `tests/patch-integrado-394.test.mjs` vermelho→verde. Rollback v1.1.393 commit `799c5d0f6853d83dba0f761730305756c08e3d27`. Campo frio, qualidade profissional, capa real, RTL completo, calor e CI NÃO PROVADOS/NÃO MEDIDOS; nenhum ticket fechado sem campo+palavra do Gustavo.
+
 ## 1.1.393 — 2026-12-18 — aviso do guardado sem recursão, botão para tirar e colar todas as chaves
 
 - Print de campo 12:04: rodapé ainda v1.1.391 com a v1.1.392 publicada (aba antiga/restaurada não navega de novo), guardado parado com 18 de 511 páginas prontas e mensagem recursiva repetindo “última etapa registrada foi”. Causa reproduzida: restaurar pintava o embrulho e salvar lia a tela de volta, embrulhando outra vez a cada ciclo.

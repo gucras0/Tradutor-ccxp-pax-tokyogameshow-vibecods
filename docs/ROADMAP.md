@@ -1,3 +1,4 @@
+- 18/12/2026 v1.1.394: patch único integrado P0/P1 autorizado pelo Gustavo (tofu bloqueante UNICODE_FONT_MISSING, contratos patch-394 neuro/cápsula/Retomar/RTL/capa/página 44); campo NÃO PROVADO, nenhum ticket fechado.
 ## 16/12/2026 — v1.1.324 diagramação igual automática + tickets #125/#126
 - [x] Visão automática em página difícil com confirmação de gasto, validador determinístico OCR × visão (exata=score 0), pendente fantasma e QA crítico×aviso corrigidos em código/mock.
 - [ ] Campo frio Moto G15 v1.1.324 livro com foto exatamente igual; depois mangá, livro grande, pessoa de fora, falante de guarani. Nenhum ticket fecha sem campo e palavra do Gustavo.

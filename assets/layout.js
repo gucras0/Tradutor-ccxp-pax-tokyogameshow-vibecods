@@ -3275,8 +3275,15 @@ export function preflightFromPlan(doc, built, options = {}) {
     : 'Sem sangria/marcas (perfil digital/caseira/booklet).');
   // Tofu: caractere fora do WinAnsi precisa da fonte Unicode embutida
   const tofu = [...new Set(textLines.flatMap(l => tofuChars(l.text)))];
-  if (tofu.length)
-    add('tofu', 'aviso', `Caracteres fora da fonte padrão (${tofu.slice(0, 20).join(' ')}${tofu.length > 20 ? '…' : ''}): saem na fonte Unicode embutida (Noto); sem ela virariam '?' no papel. Confira a prévia antes de imprimir.`);
+  // Patch 394 P0: tofu sem cobertura comprovada BLOQUEIA (erro), nunca
+  // aviso que deixa safeText virar '?' silencioso. Cobertura comprovada
+  // vem de options.unicodeCoverage (true) ou unicodeCoveredChars.
+  const covered = options.unicodeCoveredChars ? new Set(options.unicodeCoveredChars) : null;
+  const missing = covered ? tofu.filter(c => !covered.has(c)) : tofu;
+  if (tofu.length && options.unicodeCoverage !== true && missing.length)
+    add('tofu', 'erro', `UNICODE_FONT_MISSING: ${missing.length} caractere(s) fora da fonte padrão sem glyph comprovado (${missing.slice(0, 20).join(' ')}${missing.length > 20 ? '…' : ''}); exportação bloqueada em vez de sair com '?'. Use fonte Unicode embutida ou rota HTML/DOCX/EPUB/Print.`);
+  else if (tofu.length)
+    add('tofu', 'ok', `Caracteres fora da fonte padrão (${tofu.slice(0, 20).join(' ')}) com cobertura Unicode comprovada.`);
   else add('tofu', 'ok', 'Nenhum caractere fora da fonte padrão (sem risco de tofu).');
   // Preto puro
   add('preto', print.pureBlack ? 'ok' : 'aviso', print.pureBlack
@@ -3458,6 +3465,10 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       }
     }
     pdf.registerFontkit(options.fontkit.default || options.fontkit);
+    try { const fk = (options.fontkit.default || options.fontkit).create(regular);
+      const chars = (fk.characterSet || []).map(cp => String.fromCodePoint(cp));
+      fontReport.coveredChars = [...new Set([...(fontReport.coveredChars || []), ...chars])];
+      fontReport.coverageMedida = true; } catch { fontReport.coverageMedida = false; }
     return { regular: await pdf.embedFont(regular, { subset: true }),
       bold: await pdf.embedFont(bold, { subset: true }), motivo: 'ok' };
   };
@@ -3654,7 +3665,9 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     report.push(`Booklet: imposição frente-verso, ordem de saída das páginas lógicas ${[...plan].sort((a, b) => a.outputIndex - b.outputIndex).map(e => e.kind === 'blank' ? 'branca' : e.physicalIndex + 1).join(', ')}${blankPages ? ` (${blankPages} ${blankPages === 1 ? 'branca' : 'brancas'} p/ fechar múltiplo de 4)` : ''}; fólio e sumário seguem a numeração lógica.`);
   if (print.bleedMm || print.cropMarks)
     report.push(`Impressão: sangria ${print.bleedMm}mm${print.cropMarks ? ' + marcas de corte' : ''}${print.trimBox ? ' + TrimBox' : ''}${print.bleedBox ? ' + BleedBox' : ''}.`);
-  const preflight = preflightFromPlan(doc, built, options);
+  const preflight = preflightFromPlan(doc, built, { ...options,
+    unicodeCoverage: !!(unicode || hebrew) && fontReport.coverageMedida === true ? true : options.unicodeCoverage,
+    unicodeCoveredChars: fontReport.coveredChars || options.unicodeCoveredChars });
   report.push(...preflight.report);
   // Arte/fundo que falha ao embutir rebaixa o preflight no fim:
   // presença de bytes não é arte recolocada (auditoria 17/12).

@@ -30,7 +30,7 @@ export async function runOpenBenchmark({ pdfLib = null } = {}) {
     const lay = layoutBookPage(pg, measure, { profile: 'digital' });
     const cmp = comparePageVisual(pg, lay, 0);
     const doc = createDocument({ kind: 'livro', title: fx.title, pages: [pg] });
-    const pf = preflightDocument(doc, { profile: 'digital' });
+    const pf = preflightDocument(doc, { profile: 'digital', unicodeCoverage: true }) // fixture sintética declara cobertura; sem ela tofu bloqueia (394);
     let pdfRenderedChars = null, pdfBytesLen = null;
     if (lib?.PDFDocument) {
       const r = await renderPdfDocument(doc, lib, { profile: 'digital', reflow: false });

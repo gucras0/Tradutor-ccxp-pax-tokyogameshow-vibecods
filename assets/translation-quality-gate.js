@@ -16,7 +16,9 @@ const fold = t => body(t).toLowerCase().normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '');
 const langKey = v => fold(v).split(/[^a-z]+/).filter(Boolean)[0] || '';
 const LANG = { ingles: 'en', english: 'en', en: 'en', portugues: 'pt', pt: 'pt',
-  espanhol: 'es', espanol: 'es', spanish: 'es', es: 'es', guarani: 'gn', gn: 'gn' };
+  espanhol: 'es', espanol: 'es', spanish: 'es', es: 'es', guarani: 'gn', gn: 'gn',
+  pashto: 'ps', ps: 'ps', panjabi: 'pa', punjabi: 'pa', pa: 'pa', urdu: 'ur', ur: 'ur',
+  sindhi: 'sd', sd: 'sd', dari: 'prs', prs: 'prs', saraiki: 'skr', skr: 'skr', balochi: 'bal', bal: 'bal' };
 const lang = v => LANG[langKey(v)] || langKey(v).slice(0, 2);
 
 // Inglês comum fora da lista fechada antiga do QA/gate (go, home,

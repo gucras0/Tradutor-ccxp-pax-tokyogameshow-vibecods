@@ -1,3 +1,4 @@
+- 18/12/2026 v1.1.394: patch único integrado P0/P1 autorizado pelo Gustavo (tofu bloqueante UNICODE_FONT_MISSING, contratos patch-394 neuro/cápsula/Retomar/RTL/capa/página 44); campo NÃO PROVADO, nenhum ticket fechado.
 ## 18/12/2026 — Recompositor de revista Shonen Jump (v1.1.390)
 
 **Nome.** Gustavo nomeou esta frente no Diário de Desenvolvimento: **recompositor de revista Shonen Jump** — pegar a revista como ela vem (pasta de 400–600 imagens, CBZ, PDF escaneado), traduzir em lotes sem travar o celular e recompor o PDF final leve, no tamanho alvo.

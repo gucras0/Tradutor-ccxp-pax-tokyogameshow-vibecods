@@ -476,7 +476,7 @@ export function mergeCheckpointRecords(existing=null,incoming=null){
     // nem ressuscita a que reparo aceito já limpou. Sem carimbo,
     // união segura: suspeita nunca some em silêncio.
     ...(()=>{const eT=Number(existing.savedAt)||0,iT=Number(incoming.savedAt)||0;
-      const lists=(eT&&iT)?(iT>=eT?incoming:existing):null;
+      const lists=(eT&&iT&&eReady===iReady)?(iT>=eT?incoming:existing):null; // registro menor novo não apaga suspeita do maior: união
       return lists?{pendingRepair:normalizePartList(lists.pendingRepair,totalParts),
         suspectParts:normalizePartList(lists.suspectParts,totalParts)}
       :{pendingRepair:normalizePartList([...(existing.pendingRepair||[]),...(incoming.pendingRepair||[])],totalParts),
