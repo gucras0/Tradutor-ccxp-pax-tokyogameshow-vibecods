@@ -9,7 +9,7 @@ assert.ok(app.indexOf("if(!main)")<app.indexOf("main.querySelector('.langbox')")
 // ordenação determinística + contagem travada
 assert.ok(multi.includes("{ sensitivity: 'base' }) || a.code.localeCompare(b.code)"));
 const {WORLD_LANGUAGES}=await import('../assets/multilingue.js');
-assert.equal(WORLD_LANGUAGES.length,597);
+assert.equal(WORLD_LANGUAGES.length,604);
 const rest=WORLD_LANGUAGES.slice(37);
 const sorted=[...rest].sort((a,b)=>a.ptName.localeCompare(b.ptName,'pt-BR',{sensitivity:'base'})||a.code.localeCompare(b.code));
 assert.deepEqual(rest.map(l=>l.code),sorted.map(l=>l.code),'ordem estável');

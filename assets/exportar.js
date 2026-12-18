@@ -1,9 +1,9 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.1.392';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.392';
-import { assertProjectExportAllowed } from './gate.js?v=1.1.392';
+import { createZip } from './zip.js?v=1.1.393';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.393';
+import { assertProjectExportAllowed } from './gate.js?v=1.1.393';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -105,30 +105,30 @@ export function exportMarkdownDoc(doc) {
 function blockHtml(block, imageSrc) {
   if (block.type === 'heading') {
     const level = Math.min(6, (block.level || 1) + 1);
-    return `<h${level}>${inlineHtml(block.text)}</h${level}>`;
+    return `<h${level} dir="auto">${inlineHtml(block.text)}</h${level}>`;
   }
   if (block.type === 'table') {
     const rows = tableRows(block);
     if (!rows.length) return '';
     const [head, ...body] = rows;
-    return `<table><thead><tr>${head.map(c => `<th scope="col">${inlineHtml(c)}</th>`).join('')}</tr></thead>` +
-      `<tbody>${body.map(r => `<tr>${r.map(c => `<td>${inlineHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    return `<table><thead><tr>${head.map(c => `<th scope="col" dir="auto">${inlineHtml(c)}</th>`).join('')}</tr></thead>` +
+      `<tbody>${body.map(r => `<tr>${r.map(c => `<td dir="auto">${inlineHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
-  if (block.type === 'list') return `<ul>${listItems(block).map(i => `<li>${inlineHtml(i)}</li>`).join('')}</ul>`;
-  if (block.type === 'box') return `<aside class="caixa">${inlineHtml(block.text)}</aside>`;
-  return `<p>${inlineHtml(block.text)}</p>`;
+  if (block.type === 'list') return `<ul>${listItems(block).map(i => `<li dir="auto">${inlineHtml(i)}</li>`).join('')}</ul>`;
+  if (block.type === 'box') return `<aside class="caixa" dir="auto">${inlineHtml(block.text)}</aside>`;
+  return `<p dir="auto">${inlineHtml(block.text)}</p>`;
 }
 export function exportHtml(doc, { language = 'pt-BR' } = {}) {
   const pages = doc.pages.map((page, i) => {
     const images = (page.images || []).filter(img => img.bytes)
       .map(img => `<img ${imageAltAttrs(img, `Arte da página ${page.number ?? i + 1}`)} src="data:image/${img.format === 'png' ? 'png' : 'jpeg'};base64,${bytesToBase64(img.bytes)}">`).join('\n');
-    return `<section class="pagina" id="pagina-${page.number ?? i + 1}">\n${images}\n${page.blocks.map(b => blockHtml(b)).join('\n')}${(page.footerNotes || []).map(n => `<footer>${inlineHtml(n)}</footer>`).join('')}\n</section>`;
+    return `<section class="pagina" id="pagina-${page.number ?? i + 1}">\n${images}\n${page.blocks.map(b => blockHtml(b)).join('\n')}${(page.footerNotes || []).map(n => `<footer dir="auto">${inlineHtml(n)}</footer>`).join('')}\n</section>`;
   }).join('\n');
   return `<!doctype html>\n<html lang="${escapeXml(language)}" xml:lang="${escapeXml(language)}" dir="${dirOf(language)}">\n<head>\n<meta charset="utf-8">\n` +
     `<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${escapeXml(doc.title || 'Livro traduzido')}</title>\n` +
     `<style>body{font-family:Georgia,serif;max-width:46em;margin:auto;padding:1em;line-height:1.5}` +
     `.pagina{border-bottom:1px solid #ccc;padding:1em 0}img{max-width:100%}table{border-collapse:collapse}` +
-    `td,th{border:1px solid #999;padding:.3em .6em}.caixa{background:#f4ecd8;padding:.8em;border-radius:.4em}</style>\n` +
+    `td,th{border:1px solid #999;padding:.3em .6em}.caixa{background:#f4ecd8;padding:.8em;border-radius:.4em}[dir=auto]{unicode-bidi:isolate}</style>\n` +
     `</head>\n<body>\n<h1>${escapeXml(doc.title || 'Livro traduzido')}</h1>\n${pages}\n</body>\n</html>\n`;
 }
 function bytesToBase64(bytes) {
@@ -147,20 +147,20 @@ const imageAltAttrs = (image, fallback) => image?.decorative
   : `alt="${escapeXml(imageAltText(image, fallback))}"`;
 
 // ---------- DOCX (ZIP de XML, sem dependência) ----------
-const docxRuns = text => parseInlineRuns(text).map(run => {
-  const rPr = run.bold || run.italic
-    ? `<w:rPr>${run.bold ? '<w:b/>' : ''}${run.italic ? '<w:i/>' : ''}</w:rPr>` : '';
+const docxRuns = (text, rtl = false) => parseInlineRuns(text).map(run => {
+  const rPr = run.bold || run.italic || rtl
+    ? `<w:rPr>${run.bold ? '<w:b/>' : ''}${run.italic ? '<w:i/>' : ''}${rtl ? '<w:rtl/>' : ''}</w:rPr>` : '';
   return `<w:r>${rPr}<w:t xml:space="preserve">${escapeXml(run.text)}</w:t></w:r>`;
 }).join('');
-function docxParagraph(text, style) {
-  const pStyle = style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : '';
-  return `<w:p>${pStyle}${docxRuns(text)}</w:p>`;
+function docxParagraph(text, style, rtl = false) {
+  const pPr = style || rtl ? `<w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ''}${rtl ? '<w:bidi/>' : ''}</w:pPr>` : '';
+  return `<w:p>${pPr}${docxRuns(text, rtl)}</w:p>`;
 }
-function docxTable(block) {
+function docxTable(block, rtl = false) {
   const rows = tableRows(block);
   if (!rows.length) return '';
-  const cell = text => `<w:tc><w:p>${docxRuns(text)}</w:p></w:tc>`;
-  return `<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/></w:tblPr>` +
+  const cell = text => `<w:tc>${docxParagraph(text, null, rtl)}</w:tc>`;
+  return `<w:tbl><w:tblPr>${rtl ? '<w:bidiVisual/>' : ''}<w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/></w:tblPr>` +
     rows.map(r => `<w:tr>${r.map(cell).join('')}</w:tr>`).join('') + `</w:tbl>`;
 }
 function docxImage(relId, image, index) {
@@ -173,9 +173,10 @@ function docxImage(relId, image, index) {
     `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
     `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
 }
-export function exportDocx(doc) {
+export function exportDocx(doc, { language = 'pt-BR' } = {}) {
+  const rtl = isRtlLanguage(language);
   const media = [], rels = [];
-  const body = [docxParagraph(doc.title || 'Livro traduzido', 'Title')];
+  const body = [docxParagraph(doc.title || 'Livro traduzido', 'Title', rtl)];
   let imageIndex = 0;
   for (const page of doc.pages) {
     for (const image of page.images || []) {
@@ -188,12 +189,12 @@ export function exportDocx(doc) {
       body.push(docxImage(relId, image, imageIndex - 1));
     }
     for (const block of page.blocks) {
-      if (block.type === 'heading') body.push(docxParagraph(block.text, `Heading${Math.min(3, block.level || 1)}`));
-      else if (block.type === 'table') body.push(docxTable(block));
-      else if (block.type === 'list') listItems(block).forEach(item => body.push(docxParagraph(item, 'ListBullet')));
-      else body.push(docxParagraph(block.text));
+      if (block.type === 'heading') body.push(docxParagraph(block.text, `Heading${Math.min(3, block.level || 1)}`, rtl));
+      else if (block.type === 'table') body.push(docxTable(block, rtl));
+      else if (block.type === 'list') listItems(block).forEach(item => body.push(docxParagraph(item, 'ListBullet', rtl)));
+      else body.push(docxParagraph(block.text, null, rtl));
     }
-    for (const note of page.footerNotes || []) body.push(docxParagraph(note));
+    for (const note of page.footerNotes || []) body.push(docxParagraph(note, null, rtl));
     body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
   }
   const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n` +
@@ -221,7 +222,7 @@ export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubi
   const manifest = [], spine = [], chapters = [];
   // LIC-175: EPUB diagramado mínimo — CSS próprio (Butterick/Pickering:
   // mancha legível, respiro, título) e página de título limpa.
-  files.push({ name: 'OEBPS/estilo.css', data: 'body{font-family:Georgia,serif;line-height:1.55;margin:5%}h1{font-size:1.6em;line-height:1.25;text-align:center;margin-top:25%}p{margin:0 0 .8em;text-indent:1.2em}p:first-of-type{text-indent:0}.credito{text-align:center;text-indent:0;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #999;padding:.3em .6em}img{max-width:100%}' });
+  files.push({ name: 'OEBPS/estilo.css', data: 'body{font-family:Georgia,serif;line-height:1.55;margin:5%}h1{font-size:1.6em;line-height:1.25;text-align:center;margin-top:25%}p{margin:0 0 .8em;text-indent:1.2em}p:first-of-type{text-indent:0}.credito{text-align:center;text-indent:0;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #999;padding:.3em .6em}img{max-width:100%}[dir=auto]{unicode-bidi:isolate}' });
   manifest.push('<item id="estilo" href="estilo.css" media-type="text/css"/>');
   files.push({ name: 'OEBPS/titulo.xhtml', data: `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" xml:lang="${escapeXml(language)}" dir="${dirOf(language)}"><head><title>${escapeXml(title)}</title><link rel="stylesheet" type="text/css" href="estilo.css"/></head><body><h1>${escapeXml(title)}</h1><p class="credito">${escapeXml(author)}</p></body></html>` });
   manifest.push('<item id="titulo" href="titulo.xhtml" media-type="application/xhtml+xml"/>');
@@ -358,7 +359,9 @@ const MOBI_LANGUAGE_CODES = {
   'japonês': 'ja', japones: 'ja', hebraico: 'he', 'alemão': 'de',
   alemao: 'de', 'francês': 'fr', frances: 'fr', italiano: 'it',
   russo: 'ru', 'chinês': 'zh', chines: 'zh', coreano: 'ko',
-  'árabe': 'ar', arabe: 'ar', tupi: 'tup'
+  'árabe': 'ar', arabe: 'ar', tupi: 'tup', urdu: 'ur', pashto: 'ps',
+  sindhi: 'sd', panjabi: 'pa', punjabi: 'pa', saraiki: 'skr',
+  brahui: 'brh', hindko: 'hnd', khowar: 'khw', balti: 'bft', shina: 'scl'
 };
 export function mobiLanguageCode(language = 'pt-BR') {
   const raw = String(language || '').trim();
@@ -369,7 +372,7 @@ export function mobiLanguageCode(language = 'pt-BR') {
 const MOBI_LOCALES = { 'pt-BR': 0x0416, pt: 0x0816, en: 0x0409,
   es: 0x0C0A, gn: 0x0474, he: 0x040D, ja: 0x0411, de: 0x0407,
   fr: 0x040C, it: 0x0410, ru: 0x0419, zh: 0x0804, ko: 0x0412,
-  ar: 0x0401 };
+  ar: 0x0401, ur: 0x0420, ps: 0x0463, sd: 0x0459, pa: 0x0446 };
 // Spike MOBI (Qwen 16/12/2026): guide + sumário visível com
 // filepos em bytes do HTML descomprimido. Placeholder de largura
 // fixa: trocar pelo offset não desloca os demais. Kindle real
@@ -796,7 +799,7 @@ export function exportDocument(doc, format, options = {}) {
   const meta = EXPORT_FORMATS.find(f => f.id === format);
   if (!meta) throw new Error(`Formato desconhecido: ${format}`);
   const encoder = new TextEncoder();
-  const data = format === 'docx' ? exportDocx(doc)
+  const data = format === 'docx' ? exportDocx(doc, options)
     : format === 'epub' ? exportEpub(doc, options)
     : format === 'mobi' ? exportMobi(doc, options)
     : format === 'html' ? encoder.encode(exportHtml(doc, options))

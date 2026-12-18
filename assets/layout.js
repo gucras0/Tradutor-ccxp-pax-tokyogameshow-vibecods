@@ -275,10 +275,66 @@ export function printPageGeometry(page = {}, options = {}) {
 // Hifenização por padrões silábicos pt/en/es (vogais/ditongos/grupos
 // consonantais): quebra só com >=2 letras antes e >=3 depois do hífen.
 export function isRtlLanguage(language = '') {
-  return /^(ar|fa|he|iw|ur|ps|sd|ug|yi|dv|ckb)([-_]|$)/i.test(String(language).trim())||/hebra|עברית|hebrew|árabe|arab|persa|farsi|urdu|pashto|curdo/i.test(String(language));
+  return /^(ar|fa|he|iw|ur|ps|sd|ug|yi|dv|ckb|skr|pnb|brh|hnd|khw|bft|scl|bal)([-_]|$)/i.test(String(language).trim())||/hebra|עברית|hebrew|árabe|arab|persa|farsi|urdu|pashto|sindhi|balochi|balúchi|saraiki|shahmukhi|brahui|hindko|khowar|balti|shina|curdo/i.test(String(language));
 }
 // Ordem visual p/ desenhar RTL no PDF (pdf-lib desenha na ordem dada):
 // segmentos por direção invertidos, caracteres RTL invertidos.
+// Shaping árabe (Presentation Forms-B): pdf-lib desenha glifos na
+// ordem dada, sem shaping. Tabela [isolada, final, inicial, medial];
+// letra right-joining só tem isolada/final. Lam-alef vira ligadura.
+const ARABIC_FORMS = {
+  '\u0621':['\uFE80'], '\u0622':['\uFE81','\uFE82'], '\u0623':['\uFE83','\uFE84'],
+  '\u0624':['\uFE85','\uFE86'], '\u0625':['\uFE87','\uFE88'],
+  '\u0626':['\uFE89','\uFE8A','\uFE8B','\uFE8C'], '\u0627':['\uFE8D','\uFE8E'],
+  '\u0628':['\uFE8F','\uFE90','\uFE91','\uFE92'], '\u0629':['\uFE93','\uFE94'],
+  '\u062A':['\uFE95','\uFE96','\uFE97','\uFE98'], '\u062B':['\uFE99','\uFE9A','\uFE9B','\uFE9C'],
+  '\u062C':['\uFE9D','\uFE9E','\uFE9F','\uFEA0'], '\u062D':['\uFEA1','\uFEA2','\uFEA3','\uFEA4'],
+  '\u062E':['\uFEA5','\uFEA6','\uFEA7','\uFEA8'], '\u062F':['\uFEA9','\uFEAA'],
+  '\u0630':['\uFEAB','\uFEAC'], '\u0631':['\uFEAD','\uFEAE'], '\u0632':['\uFEAF','\uFEB0'],
+  '\u0633':['\uFEB1','\uFEB2','\uFEB3','\uFEB4'], '\u0634':['\uFEB5','\uFEB6','\uFEB7','\uFEB8'],
+  '\u0635':['\uFEB9','\uFEBA','\uFEBB','\uFEBC'], '\u0636':['\uFEBD','\uFEBE','\uFEBF','\uFEC0'],
+  '\u0637':['\uFEC1','\uFEC2','\uFEC3','\uFEC4'], '\u0638':['\uFEC5','\uFEC6','\uFEC7','\uFEC8'],
+  '\u0639':['\uFEC9','\uFECA','\uFECB','\uFECC'], '\u063A':['\uFECD','\uFECE','\uFECF','\uFED0'],
+  '\u0641':['\uFED1','\uFED2','\uFED3','\uFED4'], '\u0642':['\uFED5','\uFED6','\uFED7','\uFED8'],
+  '\u0643':['\uFED9','\uFEDA','\uFEDB','\uFEDC'], '\u0644':['\uFEDD','\uFEDE','\uFEDF','\uFEE0'],
+  '\u0645':['\uFEE1','\uFEE2','\uFEE3','\uFEE4'], '\u0646':['\uFEE5','\uFEE6','\uFEE7','\uFEE8'],
+  '\u0647':['\uFEE9','\uFEEA','\uFEEB','\uFEEC'], '\u0648':['\uFEED','\uFEEE'],
+  '\u0649':['\uFEEF','\uFEF0'], '\u064A':['\uFEF1','\uFEF2','\uFEF3','\uFEF4'],
+  '\u0679':['\uFB66','\uFB67','\uFB68','\uFB69'], '\u067E':['\uFB56','\uFB57','\uFB58','\uFB59'],
+  '\u0686':['\uFB7A','\uFB7B','\uFB7C','\uFB7D'], '\u0688':['\uFB88','\uFB89'],
+  '\u0691':['\uFB8C','\uFB8D'], '\u0698':['\uFB8A','\uFB8B'],
+  '\u06A4':['\uFB6A','\uFB6B','\uFB6C','\uFB6D'], '\u06A9':['\uFB8E','\uFB8F','\uFB90','\uFB91'],
+  '\u06AF':['\uFB92','\uFB93','\uFB94','\uFB95'], '\u06BE':['\uFBAA','\uFBAB','\uFBAC','\uFBAD'],
+  '\u06C1':['\uFBA6','\uFBA7','\uFBA8','\uFBA9'], '\u06CC':['\uFBFC','\uFBFD','\uFBFE','\uFBFF'],
+  '\u06D2':['\uFBAE','\uFBAF']
+};
+const LAM_ALEF = { '\u0622':['\uFEF5','\uFEF6'], '\u0623':['\uFEF7','\uFEF8'],
+  '\u0625':['\uFEF9','\uFEFA'], '\u0627':['\uFEFB','\uFEFC'] };
+export function shapeArabic(text = '') {
+  const chars = [...String(text)];
+  const joinsNext = ch => (ARABIC_FORMS[ch]?.length || 0) >= 3;
+  const joinsPrev = ch => !!ARABIC_FORMS[ch] && ch !== '\u0621';
+  const transparent = ch => /[\u064B-\u065F\u0670\u0640]/.test(ch);
+  const out = [];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (transparent(ch)) { out.push(ch); continue; }
+    const prev = [...chars.slice(0, i)].reverse().find(c => !transparent(c));
+    const next = chars.slice(i + 1).find(c => !transparent(c));
+    if (ch === '\u0644' && next && LAM_ALEF[next]) {
+      out.push(LAM_ALEF[next][prev && joinsNext(prev) ? 1 : 0]);
+      i = chars.indexOf(next, i + 1);
+      continue;
+    }
+    const forms = ARABIC_FORMS[ch];
+    if (!forms) { out.push(ch); continue; }
+    const joinedPrev = prev && joinsNext(prev) && joinsPrev(ch);
+    const joinedNext = next && joinsNext(ch) && joinsPrev(next);
+    out.push(forms[joinedPrev && joinedNext ? 3 : joinedPrev ? 1 : joinedNext ? 2 : 0] || forms[0]);
+  }
+  return out.join('');
+}
+
 export function toVisualOrder(text = '') {
   const str = String(text);
   if (!/[\u0590-\u05ff\u0600-\u06ff\u0700-\u074f\u0750-\u077f\u0780-\u07bf\u08a0-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(str)) return str;
@@ -293,7 +349,7 @@ export function toVisualOrder(text = '') {
   const graphemes = s => { try {
     return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].map(x => x.segment);
   } catch { return [...s]; } };
-  return segments.reverse().map(seg => seg.rtl ? graphemes(seg.text).reverse().join('') : seg.text).join('');
+  return segments.reverse().map(seg => seg.rtl ? graphemes(shapeArabic(seg.text)).reverse().join('') : seg.text).join('');
 }
 export function graphemeClusters(text = '') {
   const str = String(text);
@@ -4142,4 +4198,17 @@ export function safeText(text = '') {
   return raw.normalize('NFC')
     .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, '-').replace(/–/g, '-')
     .replace(/[•●◆■]/g, '·').replace(/[○□]/g, 'o').replace(/[▲]/g, '^').replace(/[▼]/g, 'v').replace(/→/g, '->').replace(/…/g, '...').replace(/[^\n\x20-\x7E\xA0-\xFF]/g, '?');
+}
+
+// Classificação de página (ChatGPT-43 exercício 44): TEXT/SCANNED/
+// MIXED/EMPTY/UNKNOWN por sinais medidos, sem inventar.
+export function classifyPage({ textChars = 0, imageCount = 0, imageAreaRatio = 0, ocrChars = null } = {}) {
+  const text = Number(textChars) || 0, images = Number(imageCount) || 0;
+  const area = Number(imageAreaRatio) || 0;
+  if (text === 0 && images === 0 && ocrChars === null) return 'UNKNOWN';
+  if (text === 0 && images === 0) return 'EMPTY';
+  if (text >= 200 && (images === 0 || area < 0.5)) return 'TEXT';
+  if (text < 50 && images > 0 && area >= 0.5) return 'SCANNED';
+  if (text >= 50 && images > 0) return 'MIXED';
+  return 'UNKNOWN';
 }

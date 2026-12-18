@@ -17,8 +17,11 @@ const hasLetters = t => /\p{L}/u.test(t);
 const langKey = v => String(v || '').toLowerCase().normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '').trim().split(/[^a-z]+/).filter(Boolean)[0] || '';
 const LANG_ALIASES = { ingles: 'en', english: 'en', en: 'en', portugues: 'pt', pt: 'pt',
-  guarani: 'gn', gn: 'gn', espanhol: 'es', espanol: 'es', spanish: 'es', es: 'es' };
-const lang = v => LANG_ALIASES[langKey(v)] || langKey(v).slice(0, 2);
+  guarani: 'gn', gn: 'gn', espanhol: 'es', espanol: 'es', spanish: 'es', es: 'es',
+  urdu: 'ur', ur: 'ur', pashto: 'ps', pashtu: 'ps', ps: 'ps',
+  panjabi: 'pa', punjabi: 'pa', pa: 'pa', sindhi: 'sd', sd: 'sd',
+  zh: 'zh', saraiki: 'skr', skr: 'skr', brahui: 'brh', khowar: 'khw', balti: 'bft', shina: 'scl' };
+const lang = v => { const k = langKey(v); return LANG_ALIASES[k] || (k.length <= 3 ? k : k.slice(0, 2)); };
 
 const EN_FUNCTION = new Set(('the and with from this that when your you are for not is was were ' +
   'have has will would can could should into over under between through about after before ' +
@@ -30,8 +33,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.392';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.392';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.393';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.393';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {

@@ -21,12 +21,12 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=1.1.392';
-import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.392';
-import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.392';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.392';
-import { createZip } from './zip.js?v=1.1.392';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.392';
+import { LANGUAGES } from './idioma.js?v=1.1.393';
+import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.393';
+import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.393';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.393';
+import { createZip } from './zip.js?v=1.1.393';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.393';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -218,6 +218,9 @@ const WORLD_ROWS = [
  'ug|uigur|Uyghur',
  'uk|ucraniano|Ukrainian',
  'ur|urdu|Urdu',
+ 'skr|saraiki|Saraiki', 'pnb|panjabi ocidental|Western Panjabi',
+ 'brh|brahui|Brahui', 'hnd|hindko|Northern Hindko', 'khw|khowar|Khowar',
+ 'bft|balti|Balti', 'scl|shina|Shina',
  'uz|uzbeque|Uzbek',
  've|venda|Venda',
  'vi|vietnamita|Vietnamese',
@@ -462,7 +465,7 @@ const borderRest = BRAZIL_BORDER_LANGUAGES
   .sort((a, b) => a.ptName.localeCompare(b.ptName, 'pt-BR', { sensitivity: 'base' }) || a.code.localeCompare(b.code));
 // Catálogo selecionável inteiro: 37 do projeto no topo + mundo +
 // línguas indígenas do Brasil + línguas da fronteira embutidas
-// (597 contadas em teste).
+// (604 contadas em teste; +7 Paquistão skr/pnb/brh/hnd/khw/bft/scl).
 const restSorted = [...worldRest, ...brazilRest, ...borderRest].map(enrichBorder)
   .sort((a, b) => a.ptName.localeCompare(b.ptName, 'pt-BR', { sensitivity: 'base' }) || a.code.localeCompare(b.code));
 export const WORLD_LANGUAGES = [...PROJECT_LANGUAGES.map(enrichBrazil).map(enrichBorder), ...restSorted]
@@ -830,24 +833,49 @@ export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale =
     deviceMemoryGB: thermal?.deviceMemoryGB ?? globalThis.navigator?.deviceMemory,
     cores: thermal?.cores ?? globalThis.navigator?.hardwareConcurrency,
     userAgent: thermal?.userAgent ?? globalThis.navigator?.userAgent ?? '' });
-  let quality = baseQuality;
+  let quality = baseQuality, widthUsed = maxWidth, calibrationRenders = 0;
+  const sampleCache = new Map();
   if (plan.bytesPerPage) {
-    // Amostra espalhada (capa, miolo, fim) mede bytes/página por
-    // qualidade; busca binária acha a maior qualidade que cabe.
-    const idx = [...new Set([0, Math.floor(total / 2), total - 1,
-      ...Array.from({ length: plan.samplePages }, (_, k) => Math.floor(k * total / plan.samplePages))])].slice(0, plan.samplePages);
-    const measure = async q => {
+    // Ideia trazida pelo Gustavo (compressor externo, sem copiar
+    // código): orçamento KB/página e degrau de largura antes de
+    // qualidade baixa demais. Auditoria: a busca antiga renderizava
+    // a amostra de 15 até 10 vezes (150 renderizações) e esquentava.
+    // Agora amostra curta espalhada, poucas medições reaproveitadas
+    // (a página da amostra escolhida não renderiza de novo) e
+    // largura 1200→1100→1000→900 antes de qualidade abaixo de 0,40.
+    const idx = [...new Set([0, Math.floor(total / 4), Math.floor(total / 2),
+      Math.floor(total * 3 / 4), total - 1])].filter(i => i >= 0 && i < total);
+    const measure = async (q, w) => {
       let sum = 0;
-      for (const i of idx) sum += (await renderPage(i, { quality: q, grayscale, maxWidth })).bytes.length;
+      for (const i of idx) {
+        const key = `${i}|${q.toFixed(4)}|${w}`;
+        if (!sampleCache.has(key)) {
+          calibrationRenders++;
+          sampleCache.set(key, (await renderPage(i, { quality: q, grayscale, maxWidth: w })).bytes);
+        }
+        sum += sampleCache.get(key).length;
+      }
       return sum / idx.length;
     };
-    let lo = 0.3, hi = 0.92;
-    if (await measure(hi) <= plan.bytesPerPage) quality = hi;
-    else if (await measure(lo) > plan.bytesPerPage) quality = lo;
-    else { quality = lo; for (let k = 0; k < 8; k++) {
-      const mid = (lo + hi) / 2;
-      if (await measure(mid) <= plan.bytesPerPage) { quality = mid; lo = mid; } else hi = mid;
-    } }
+    const busca = async (lo, hi, w) => {
+      let best = lo;
+      for (let k = 0; k < 4; k++) {
+        const mid = (lo + hi) / 2;
+        if (await measure(mid, w) <= plan.bytesPerPage) { best = mid; lo = mid; } else hi = mid;
+      }
+      return best;
+    };
+    if (await measure(0.92, maxWidth) <= plan.bytesPerPage) quality = 0.92;
+    else if (await measure(0.4, maxWidth) <= plan.bytesPerPage)
+      quality = await busca(0.4, 0.92, maxWidth);
+    else {
+      quality = 0.4; let coube = false;
+      for (const w of [1100, 1000, 900].filter(w => w < maxWidth)) {
+        widthUsed = w;
+        if (await measure(0.4, w) <= plan.bytesPerPage) { coube = true; break; }
+      }
+      if (!coube) quality = await busca(0.3, 0.4, widthUsed);
+    }
   }
   const parts = [];
   let out = await pdfLib.PDFDocument.create(); strip(out);
@@ -868,7 +896,9 @@ export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale =
     for (let i = start; i < end; i++) {
       if (signal?.aborted) throw new Error('Parado por você. Nada foi baixado.');
       const { width, height } = src.getPage(i).getSize();
-      const img = await renderPage(i, { quality, grayscale, maxWidth });
+      const cachedSample = sampleCache.get(`${i}|${quality.toFixed(4)}|${widthUsed}`);
+      const img = cachedSample ? { bytes: cachedSample }
+        : await renderPage(i, { quality, grayscale, maxWidth: widthUsed });
       if (split && targetBytes && partPages && partBytes + img.bytes.length > targetBytes * 0.98)
         await closePart();
       const embedded = await out.embedJpg(img.bytes);
@@ -897,7 +927,10 @@ export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale =
   const after = parts.reduce((n, p) => n + p.bytes.length, 0);
   const over = targetBytes && after > targetBytes;
   return { bytes: parts[0].bytes, before, after, pages: total, level,
-    qualityUsed: quality, parts,
+    qualityUsed: quality, widthUsed, parts,
+    budget: { targetBytes, bytesPerPage: plan.bytesPerPage,
+      kbPerPage: plan.bytesPerPage ? Math.round(plan.bytesPerPage / 1024) : 0,
+      calibrationRenders },
     thermal: { state: thermalPlan.state, reason: thermalPlan.reason,
       batchSize: thermalPlan.batchSize, pauseMs: thermalPlan.pauseMs,
       temperature: null }, // calor real NÃO MEDIDO pelo navegador

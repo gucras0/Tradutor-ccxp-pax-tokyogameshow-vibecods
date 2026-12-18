@@ -99,10 +99,10 @@ assert.equal(printLang('x"><script>'), 'pt-BR');
 assert.equal(printLang(''), 'pt-BR');
 const printed = printHtml({ title: 'Book', lang: 'English',
   chapters: [{ title: 'One', text: 'Hello.' }] });
-assert.match(printed, /<html lang="en">/);
+assert.match(printed, /<html lang="en" dir="ltr">/);
 assert.match(printed, /<section class="chapter notranslate" translate="no">/);
 assert.match(printed, /<h1 class="notranslate" translate="no">Book<\/h1>/);
-assert.match(printHtml({ chapters: [] }), /<html lang="pt-BR">/);
+assert.match(printHtml({ chapters: [] }), /<html lang="pt-BR" dir="ltr">/);
 
 // ---------- 3) index.html: font shorthand não reseta o peso ----------
 const index = read('index.html');

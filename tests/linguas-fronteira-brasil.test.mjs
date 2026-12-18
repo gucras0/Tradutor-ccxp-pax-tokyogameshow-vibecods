@@ -31,7 +31,7 @@ for (const l of BRAZIL_BORDER_LANGUAGES) {
   assert.ok(WORLD_LANGUAGES.some(w => w.code === l.code && w.borderBrazil),
     `${l.code} selecionável com metadado de fronteira`);
 }
-assert.equal(WORLD_LANGUAGES.length, 597);
+assert.equal(WORLD_LANGUAGES.length, 604);
 assert.equal(new Set(WORLD_LANGUAGES.map(l => l.code)).size, WORLD_LANGUAGES.length);
 
 // Busca por língua, país e fronteira, sem acento.

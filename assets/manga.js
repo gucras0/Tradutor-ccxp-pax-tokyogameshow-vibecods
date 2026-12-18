@@ -3,22 +3,22 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.392';
-import { createZip } from './zip.js?v=1.1.392';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.392';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.392';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.393';
+import { createZip } from './zip.js?v=1.1.393';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.393';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.393';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.392';
-import { normalizeText } from './memoria.js?v=1.1.392';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.392';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.392';
+import { relevantGlossary } from './pares.js?v=1.1.393';
+import { normalizeText } from './memoria.js?v=1.1.393';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.393';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.393';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.392';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.392';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.392';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.392';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.392';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.392';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.393';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.393';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.393';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.393';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.393';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.393';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -32,7 +32,8 @@ const OCR_LANGS = [
   [/japon|日本|japanese/i, 'jpn+jpn_vert'], [/ingl|english/i, 'eng'], [/portug/i, 'por'],
   [/espanhol|español|spanish/i, 'spa'], [/franc|français/i, 'fra'], [/alem|deutsch|german/i, 'deu'],
   [/corean|한국|korean/i, 'kor'], [/chin|中文|chinese/i, 'chi_sim'], [/taiwan|台灣|繁體/i, 'chi_tra'],
-  [/russo|русск|russian/i, 'rus'], [/italian/i, 'ita'], [/árabe|arab/i, 'ara'], [/hindi|हिन्दी/i, 'hin'], [/hebra|עברית|hebrew/i, 'heb']
+  [/russo|русск|russian/i, 'rus'], [/italian/i, 'ita'], [/árabe|arab/i, 'ara'], [/hindi|हिन्दी/i, 'hin'], [/hebra|עברית|hebrew/i, 'heb'], [/urdu|اردو/i, 'urd'], [/pashto|پښتو/i, 'pus'],
+  [/sindhi|سنڌي/i, 'snd'], [/panjabi|punjabi|ਪੰਜਾਬੀ/i, 'pan'], [/saraiki|balochi|balúchi/i, 'urd']
 ];
 export function ocrLanguageFor(sourceLanguage = '') {
   if (/detectar|auto/i.test(sourceLanguage) || !sourceLanguage) return 'jpn+eng';
@@ -42,7 +43,7 @@ export function ocrLanguageFor(sourceLanguage = '') {
 // Agrupa linhas OCR (bbox {x0,y0,x1,y1}, text) em balões por proximidade.
 export function resolveDirection(direction = 'auto', sourceLanguage = '') {
   if (direction === 'rtl' || direction === 'ltr') return direction;
-  return /japon|日本|japanese|hebra|עברית|hebrew/i.test(sourceLanguage) ? 'rtl' : 'ltr';
+  return /japon|日本|japanese|hebra|עברית|hebrew|urdu|pashto|sindhi|saraiki|balochi|shahmukhi/i.test(sourceLanguage) ? 'rtl' : 'ltr';
 }
 
 // Sondagem de roteiro: kana/kanji predominante => mangá (rtl); latino => quadrinhos (ltr).
@@ -3422,7 +3423,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.392');
+      const vlm = await import('./vlm-layout.js?v=1.1.393');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

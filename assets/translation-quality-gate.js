@@ -93,6 +93,16 @@ export function translationQualityGate({ source = '', translation = '',
     return { ok: true, status: 'nao-provado', reason: 'sem-letras',
       issues: [], action: 'seguir', ...base };
   if (!dst) return fail('empty', ['Tradução vazia com fonte real.']);
+  const nums = t => (String(t).replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660)
+    .replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0)
+    .match(/\d+(?:[.,]\d+)?/g) || []).map(n => n.replace(',', '.')).sort();
+  const srcNums = nums(src), dstNums = nums(dst);
+  if (srcNums.length && /[\u0660-\u0669\u06F0-\u06F9]/.test(src + dst) && srcNums.join('|') !== dstNums.join('|'))
+    return fail('numbers-mismatch',
+      [`Números divergem: fonte ${srcNums.join(', ')} × tradução ${dstNums.join(', ') || 'nenhum'}.`]);
+  if (/\b(não|nao|nunca|jamais|not|never|no)\b/i.test(src) &&
+      /[\u0600-\u06FF]/.test(dst) && !/(نہیں|نہ|مت|نه|مه)/.test(dst))
+    return fail('negation-missing', ['Negação da fonte sem correspondente na tradução RTL.']);
   if (/<<<\/?(?:FONTE|TRADUCAO)>>>|⟦TXL*\d+⟧|\[(?:tradu[çc][ãa]o|texto traduzido)[^\]]*\]/i.test(translation))
     return fail('internal-marker', ['Marcador interno vazou na tradução.']);
 

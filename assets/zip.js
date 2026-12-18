@@ -20,7 +20,10 @@ export function createZip(files = []) {
   let offset = 0;
   for (const file of files) {
     const name = encoder.encode(file.name);
-    const data = typeof file.data === 'string' ? encoder.encode(file.data) : file.data;
+    const data = typeof file.data === 'string' ? encoder.encode(file.data)
+      : file.data instanceof ArrayBuffer ? new Uint8Array(file.data)
+      : ArrayBuffer.isView(file.data) ? new Uint8Array(file.data.buffer, file.data.byteOffset, file.data.byteLength)
+      : file.data;
     const crc = crc32(data);
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true);

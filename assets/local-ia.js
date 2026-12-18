@@ -68,7 +68,7 @@ export async function opfsStatus(nav=globalThis.navigator){
   return {available:true,usage:est?.usage??null,quota:est?.quota??null};
  }catch{ return {available:false} }
 }
-export const NLLB_CODES={'português brasileiro':'por_Latn','português':'por_Latn',inglês:'eng_Latn',espanhol:'spa_Latn',guarani:'grn_Latn',japonês:'jpn_Jpan',chinês:'zho_Hans',coreano:'kor_Hang',árabe:'arb_Arab',russo:'rus_Cyrl',ucraniano:'ukr_Cyrl',alemão:'deu_Latn',francês:'fra_Latn',italiano:'ita_Latn',hebraico:'heb_Hebr',iorubá:'yor_Latn',suaíli:'swh_Latn',amárico:'amh_Ethi',haúça:'hau_Latn',zulu:'zul_Latn',tupi:'tup_Latn'};
+export const NLLB_CODES={'português brasileiro':'por_Latn','português':'por_Latn',inglês:'eng_Latn',espanhol:'spa_Latn',guarani:'grn_Latn',japonês:'jpn_Jpan',chinês:'zho_Hans',coreano:'kor_Hang',árabe:'arb_Arab',russo:'rus_Cyrl',ucraniano:'ukr_Cyrl',alemão:'deu_Latn',francês:'fra_Latn',italiano:'ita_Latn',hebraico:'heb_Hebr',iorubá:'yor_Latn',suaíli:'swh_Latn',amárico:'amh_Ethi',haúça:'hau_Latn',zulu:'zul_Latn',tupi:'tup_Latn',urdu:'urd_Arab',pashto:'pbt_Arab',sindhi:'snd_Arab',panjabi:'pan_Guru',shahmukhi:'pnb_Arab',dari:'prs_Arab',persa:'pes_Arab'};
 export const nllbCode=name=>NLLB_CODES[String(name||'').toLowerCase()]||(/^[a-z]{3}_[A-Z][a-z]{3}$/.test(name||'')?name:null);
 export const NLLB_MODEL='Xenova/nllb-200-distilled-600M';
 // LIC-265 (Google08 Q2): pré-voo antes do degrau 1 parágrafo.

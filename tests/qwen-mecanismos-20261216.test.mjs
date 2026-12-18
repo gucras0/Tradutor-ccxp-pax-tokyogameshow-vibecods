@@ -73,7 +73,7 @@ for (const need of [
   'xml:lang="gn"',
   'alt="Porta azul aberta ao amanhecer"',
   'alt="" role="presentation"',
-  '<th scope="col">Nome</th>',
+  '<th scope="col" dir="auto">Nome</th>',
   'epub:type="landmarks"',
   'epub:type="page-list"',
   'schema:accessibilityFeature">alternativeText',

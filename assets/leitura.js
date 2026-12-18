@@ -80,7 +80,7 @@ const PRINT_LANG_NAMES={'portugues brasileiro':'pt-BR','portugues':'pt-BR',engli
  guarani:'gn',hebraico:'he',hebrew:'he',arabe:'ar',persa:'fa',japones:'ja',coreano:'ko',
  chines:'zh-CN',russo:'ru',ucraniano:'uk',holandes:'nl',nederlands:'nl',polones:'pl',
  sueco:'sv',dinamarques:'da',indonesio:'id',esperanto:'eo',turco:'tr',vietnamita:'vi',
- tailandes:'th',hindi:'hi',irlandes:'ga',javanês:'jv',javanes:'jv',afrikaans:'af'};
+ tailandes:'th',hindi:'hi',irlandes:'ga',javanês:'jv',javanes:'jv',afrikaans:'af',urdu:'ur',pashto:'ps',sindhi:'sd',panjabi:'pa',punjabi:'pa',saraiki:'skr',brahui:'brh',hindko:'hnd',khowar:'khw',balti:'bft',shina:'scl'};
 export function printLang(lang){
  const raw=String(lang||'').trim();
  if(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(raw))return raw;
@@ -91,8 +91,9 @@ export function printHtml({title='Livro traduzido',chapters=[],gutterMm=25,outsi
  const bookLang=printLang(lang||language||targetLanguage);
  // Conteúdo do livro é notranslate: embutido na página, nem o Google
  // nem o dicionário da interface retraduzem o livro já traduzido.
- const body=(chapters||[]).map((ch,i)=>`<section class="chapter notranslate" translate="no"><h2>${escapeHtml(ch.title||`Capítulo ${i+1}`)}</h2>${paragraphs(ch.text||'').map(p=>`<p>${escapeHtml(p)}</p>`).join('')}</section>`).join('\n');
- return `<!doctype html><html lang="${bookLang}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
+ const body=(chapters||[]).map((ch,i)=>`<section class="chapter notranslate" translate="no"><h2 dir="auto">${escapeHtml(ch.title||`Capítulo ${i+1}`)}</h2>${paragraphs(ch.text||'').map(p=>`<p dir="auto">${escapeHtml(p)}</p>`).join('')}</section>`).join('\n');
+ const rtl=/^(ar|fa|he|ur|ps|sd|skr|pnb|brh|hnd|khw|bft|scl)(-|$)/.test(bookLang);
+ return `<!doctype html><html lang="${bookLang}" dir="${rtl?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
 @page{size:A4;margin:${topMm}mm ${o}mm ${bottomMm}mm ${g}mm;@bottom-center{content:counter(page);font-size:9pt}}
 ${duplex?`@page:left{margin:${topMm}mm ${g}mm ${bottomMm}mm ${o}mm}
 @page:right{margin:${topMm}mm ${o}mm ${bottomMm}mm ${g}mm}`:''}

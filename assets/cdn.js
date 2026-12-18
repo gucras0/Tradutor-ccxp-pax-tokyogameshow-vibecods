@@ -331,7 +331,8 @@ export function scriptNeeds(text = '') {
   if (/[\u0980-\u09FF]/.test(t)) return 'bengali';
   if (/[\u0B80-\u0BFF]/.test(t)) return 'tamil';
   if (/[\u0E00-\u0E7F]/.test(t)) return 'thai';
-  if (/[\u0600-\u06FF\u0750-\u077F]/.test(t)) return 'arabic';
+  if (/[\u0A00-\u0A7F]/.test(t)) return 'gurmukhi';
+  if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(t)) return 'arabic';
   if (/[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/.test(t)) return 'cjk';
   if (/[\u0400-\u04FF]/.test(t)) return 'cyrillic';
   if (/[\u0100-\u024F\u1E00-\u1EFF]/.test(t)) return 'latin-ext';
@@ -349,6 +350,9 @@ const SCRIPT_FONTS = {
   'cjk-sc': ['cjkScFont', 'cjkScFont'], 'cjk-jp': ['cjkJpFont', 'cjkJpFont'],
   'cjk-kr': ['cjkKrFont', 'cjkKrFont']
 };
+// Gurmukhi reconhecido, mas sem fonte com SRI real ainda: suporte
+// declarado falso, nunca URL/hash inventado (ChatGPT-34 auditado).
+export const hasScriptFontSupport = script => script !== 'gurmukhi';
 export function cjkScript(text = '') {
   const t = String(text || '');
   if (/[\u3040-\u30FF]/.test(t)) return 'cjk-jp';

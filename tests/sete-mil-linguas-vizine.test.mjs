@@ -1,6 +1,6 @@
 // 1.1.135: teste das ~7.000 línguas (prova do André Vizine).
 // Sem rede e sem chave. Audita 100% dos metadados do catálogo ativo
-// (597 embutidas hoje; ~7.000+ quando assets/data/iso639-3-mundo.tsv
+// (604 embutidas hoje; ~7.000+ quando assets/data/iso639-3-mundo.tsv
 // existir, gerado por tools/atualizar-iso639-3.mjs da tabela oficial
 // SIL ISO 639-3 ou Glottolog CC BY 4.0), teto de tamanho no Android,
 // amostra estratificada de scripts/casos difíceis com renderização
@@ -25,7 +25,7 @@ const require7000 = process.env.REQUIRE_7000 === '1';
 
 let catalog = WORLD_LANGUAGES;
 let tsvBytes = 0;
-let modo = 'AMOSTRA_LOCAL_597 (gere assets/data/iso639-3-mundo.tsv via tools/atualizar-iso639-3.mjs p/ ~7.000+)';
+let modo = 'AMOSTRA_LOCAL_604 (gere assets/data/iso639-3-mundo.tsv via tools/atualizar-iso639-3.mjs p/ ~7.000+)';
 
 if (hasFullTsv) {
   tsvBytes = statSync(tsvPath).size;
@@ -109,7 +109,7 @@ const scriptsCobertos=[...new Set(scriptResults.map(r=>r.script))];
 const report = {
   statusBanca: metaReport.totalFailures===0&&scriptResults.length===SAMPLES.length?'APROVADO_ALCANCE_METADADOS_E_SCRIPTS':'REPROVADO',
   banca: 'André Vizine — Matriz de Alcance Multilíngue',
-  fonteOficial: hasFullTsv ? 'SIL ISO 639-3 / Glottolog TSV' : 'multilingue.js (597) + matriz de scripts',
+  fonteOficial: hasFullTsv ? 'SIL ISO 639-3 / Glottolog TSV' : 'multilingue.js (604) + matriz de scripts',
   licencaCompativelAGPL: true,
   modo,
   totalCatalogo: catalog.length,

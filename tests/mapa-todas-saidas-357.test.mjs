@@ -63,7 +63,7 @@ const categorias = [
   /createObjectURL\(file\)|createObjectURL\(new Blob\(\[html\]/, // abrir no navegador
   /diagramFileName/,                           // diagrama de estudo
   /for\(const f of files\)|deliveredExports/,  // entrega gateada acima
-  /download\(pdfName|download\(zipName/,       // multilíngue gateado
+  /download\(pdfName|download\(zipName|baixarCarimbado|download\(name,bytes,type\)/, // multilíngue gateado (helper carimba/confere)
   /result\.files/,                             // legenda + relatório
   /createUrl =|file instanceof Blob/,          // porta/prévia interna
   /JSON\.stringify\(backup/,                   // cópia de progresso

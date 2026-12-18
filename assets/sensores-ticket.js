@@ -1,4 +1,4 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.1.392';
+import { fieldRunRecord } from './campo-frio.js?v=1.1.393';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
@@ -450,11 +450,38 @@ export function estadoTicketGuardado({apagadoParts=0,incompleto=false,reparoGuar
 // não final também orientam Retomar — guardado nunca volta cru.
 const ETAPA_FINAL_OK=/pronto|conferid|gerado|baixe|baixar/i;
 const ETAPA_PROBLEMA=/parcial|incomplet|falh|erro|não terminaram|terminei os que deram|sem tradução|não traduziu|idêntic/i;
+// Campo 18/12: restaurar pintava "última etapa registrada foi …" e
+// salvar lia a tela de volta; no ciclo seguinte embrulhava de novo.
+// Desembrulhar até o miolo torna restaurar→salvar idempotente e limpa
+// mensagem já recursiva guardada, sem tocar checkpoint/contadores.
+export function normalizeSavedStage(stage=''){
+  let s=String(stage||'').trim();
+  for(let i=0;i<64;i++){
+    const antes=s;
+    s=s.replace(/^(?:Guardado \(não está rodando\):\s*)+/,'').trim();
+    if(/^última etapa registrada foi gerar arquivo;\s*aperte Retomar ou Baixar\.?$/i.test(s)) s='Gerando arquivo';
+    else if(/^última etapa registrada foi\s+"/i.test(s))
+      s=s.replace(/^última etapa registrada foi\s+"/i,'')
+        .replace(/"\s*;\s*aperte Retomar\.?$/i,'').replace(/"+$/,'').trim();
+    else s=s.replace(/;\s*aperte Retomar\.?$/i,'').trim();
+    if(s===antes) break;
+  }
+  return s;
+}
+export function normalizeRestoredDetail(detail=''){
+  const s=String(detail||'').trim();
+  const m=s.match(/\b(\d+) de (\d+) páginas prontas\b/);
+  // Relógio/página da sessão morta não continua "nesta etapa": só o
+  // contador guardado segue, para Retomar sem fingir trabalho vivo.
+  if(m&&(/nesta etapa|continuo/i.test(s)))
+    return `${m[1]} de ${m[2]} páginas prontas — guardado; aperte Retomar.`;
+  return s;
+}
 export function restoredStageLabel(stage=''){
-  const s=String(stage||'').replace(/^Guardado \(não está rodando\): /,'').trim();
+  const s=normalizeSavedStage(stage);
   const base='Guardado (não está rodando): ';
-  if(!s) return 'Guardado (não está rodando): tradução interrompida; aperte Retomar.';
-  if(/^Gerando\b/i.test(s)) return 'Guardado (não está rodando): última etapa registrada foi gerar arquivo; aperte Retomar ou Baixar.';
+  if(!s||/^tradução interrompida$/i.test(s)) return base+'tradução interrompida; aperte Retomar.';
+  if(/^Gerando\b/i.test(s)) return base+'última etapa registrada foi gerar arquivo; aperte Retomar ou Baixar.';
   if(ETAPA_FINAL_OK.test(s)&&!ETAPA_PROBLEMA.test(s)) return base+s;
   if(/^(Traduzindo|Extraindo|Corrigindo|Lendo|Visão|Neuro|Detectando|Diagramando|Conferindo|Preparando|Carregando|Continuando|Chave em espera|Livro escaneado|Arquivo \d|Pausei|Parado|A IA está|Esperando|Guardado)/i.test(s)
       ||/retomando sozinho|não respondeu/i.test(s))
@@ -484,6 +511,14 @@ export function paginaMaisVelhaQueGuardado(version='',guardado=''){
   if(!a||!b) return false;
   for(let i=0;i<3;i++){ if(a[i]!==b[i]) return a[i]<b[i]; }
   return false;
+}
+// Aba antiga não vira versão nova sozinha: publicada maior espera
+// trabalho ativo, avisa com livro/guardado carregado e só troca
+// sozinha parada e sem livro. Nunca apaga guardado/chaves.
+export function novaVersaoDecisao({atual='',publicada='',running=false,extracted=false}={}){
+  if(!paginaMaisVelhaQueGuardado(atual,publicada)) return 'igual';
+  if(running) return 'esperar';
+  return extracted?'avisar':'atualizar';
 }
 // Varredura 17/12 (#137-#140): DIAG do mangá conta páginas/balões
 // do log já existente — só números, sem texto do livro nem chave.

@@ -45,6 +45,24 @@ assert.match(r2.note, /partes/);
 const r3 = await lightenPdf(pdfLib, src, { level: 'equilibrado', renderPage });
 assert.equal(r3.qualityUsed, 0.72);
 assert.equal(r3.pages, 60);
+// Calibragem anti-calor (ideia trazida pelo Gustavo, sem copiar o
+// HTML externo): amostra curta reaproveitada, largura desce
+// 1200→1100→1000→900 antes de qualidade abaixo de 0,40.
+let renders = 0;
+const renderLargura = async (i, { quality, maxWidth }) => {
+  renders++;
+  const pad = Math.round(quality * 60000 * (maxWidth / 1200) ** 2);
+  return { bytes: new Uint8Array(Buffer.concat([tinyJpg, Buffer.alloc(pad, 0x20)])) };
+};
+const r4 = await lightenPdf(pdfLib, src, { level: 'bemleve', renderPage: renderLargura,
+  targetBytes: 900 * 1024, split: true });
+assert.equal(r4.widthUsed, 900, `degrau de largura ${r4.widthUsed}`);
+assert.equal(r4.qualityUsed, 0.4, 'qualidade não caiu abaixo de 0,40');
+assert.ok(r4.budget.calibrationRenders <= 35, `calibragem renderizou ${r4.budget.calibrationRenders}`);
+assert.ok(renders <= 60 + 35, `renderizações totais ${renders} (amostra reaproveitada)`);
+assert.equal(r4.parts.reduce((n, p) => n + p.pages, 0), 60, 'split sem perder página');
+assert.ok(r4.budget.kbPerPage > 0, 'orçamento KB/página visível');
+
 // 400–600 imagens soltas (pasta): capítulos em lotes de 60, streaming
 import { planChapters } from '../assets/manga.js';
 const imgs = Array.from({ length: 450 }, (_, i) => ({ name: `p${String(i + 1).padStart(3, '0')}.jpg` }));

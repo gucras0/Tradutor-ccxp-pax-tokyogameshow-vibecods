@@ -21,7 +21,7 @@ assert.equal(PROJECT_LANGUAGES.length, 37);
 assert.deepEqual(PROJECT_LANGUAGES.map(l => l.code), LANGUAGES.map(l => l.code));
 assert.deepEqual(WORLD_LANGUAGES.slice(0, 3).map(l => l.code), ['pt-BR', 'gn', 'en']);
 assert.deepEqual(WORLD_LANGUAGES.slice(34, 37).map(l => l.code), ['tup', 'sux', 'ms']);
-assert.equal(WORLD_LANGUAGES.length, 597, `catálogo selecionável contado: ${WORLD_LANGUAGES.length}`);
+assert.equal(WORLD_LANGUAGES.length, 604, `catálogo selecionável contado: ${WORLD_LANGUAGES.length}`);
 assert.ok(WORLD_LANGUAGES.length > 37 * 10, 'não apenas 37');
 assert.equal(new Set(WORLD_LANGUAGES.map(l => l.code)).size, WORLD_LANGUAGES.length, 'sem código duplicado');
 assert.match(CATALOG_SOURCE, /ISO 639/);
@@ -39,7 +39,7 @@ assert.equal(searchLanguages('lingua-que-nao-existe-zzz').length, 0);
 
 // Todas/nenhuma é seleção sobre o catálogo inteiro (lógica da tela).
 const selected = new Set(WORLD_LANGUAGES.map(l => l.code));
-assert.equal(selected.size, 597);
+assert.equal(selected.size, 604);
 selected.clear();
 assert.equal(selected.size, 0);
 

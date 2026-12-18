@@ -14,9 +14,9 @@
 // (../, absoluto, unidade) nunca viram arquivo da fila: ficam nomeados
 // em `ignored`. Senha e volume partido (.part2.rar/.r00) não são
 // suportados nesta rota e o erro diz isso, sem gastar fichinha.
-import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.392';
-import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.392';
-import { createZip } from './zip.js?v=1.1.392';
+import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.393';
+import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.393';
+import { createZip } from './zip.js?v=1.1.393';
 
 export const ARCHIVE_RE = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst|epub)$/i;
 export const isArchiveName = (name = '') => ARCHIVE_RE.test(String(name || ''));
@@ -444,6 +444,9 @@ async function expandInto(file, depth, prefix, budget, loaders, out) {
   }
 
   const images = [], docs = [], nested = [], others = [];
+  const motivoFora = name => /\.(docx|odt|rtf|pages)$/i.test(name) ? 'documento que ainda não traduzo; exporte PDF ou texto'
+    : /\.(tiff?|heic|avif)$/i.test(name) ? 'imagem que ainda não traduzo; converta para JPG/PNG'
+    : 'nota/outro tipo, não traduzo';
   let comicInfo = null;
   for (const entry of entries) {
     const full = prefix ? `${prefix}/${entry.path}` : entry.path;
@@ -468,7 +471,7 @@ async function expandInto(file, depth, prefix, budget, loaders, out) {
   const chosenDocs = docs.filter(d => d.group === principal);
   for (const d of docs.filter(d => d.group !== principal))
     out.ignored.push(`${d.full} (nota/outro tipo, não traduzo)`);
-  for (const name of others) out.ignored.push(name);
+  for (const name of others) out.ignored.push(`${name} (${motivoFora(name)})`);
 
   // Capítulos em pastas (cap1/001.jpg, cap2/001.jpg) são capítulos
   // separados, não um mangá só misturado.
