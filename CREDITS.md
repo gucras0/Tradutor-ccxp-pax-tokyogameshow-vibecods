@@ -22,6 +22,11 @@ decisão, autoria do produto nem responsabilidade de campo a elas.
 - OpenBookTranslation, bilingual_book_maker e Dusk Translate:
   projetos lidos para comparação; licenças e limites em
   `docs/comparacao-tradutores-livro-20261216.md`.
+- CopilotKit/aimock (MIT): documentação oficial lida em 18/12/2026
+  para a ideia de mock determinístico de API em teste (fixture,
+  journal, chaos, drift de schema); reimplementada com código
+  próprio em `tests/api-mock-local.mjs`, nenhum código copiado e
+  nenhuma dependência nova no site.
 - mirzemehdi/mangit-web (Apache-2.0) e Unheat/Kites (GPL-3.0):
   ideias gerais de detector/roteamento e fatiamento webtoon
   reimplementadas com código próprio; nenhum código/prompt copiado.
