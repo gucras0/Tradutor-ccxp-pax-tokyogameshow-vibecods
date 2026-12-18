@@ -30,8 +30,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.380';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.380';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.382';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.382';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -607,6 +607,11 @@ export function finalReadyDecision({ outs = [], failures = [] } = {}) {
     catch { reasons.push('artefato inválido'); continue; }
     if (out.project && !deliveredExportReady(out.project, [out], []))
       reasons.push('projeto/PDF não conferido na última porta');
+    // Grok-07: saída sem .project (mangá, legenda, EPUB solto)
+    // também precisa do carimbo da geração nos próprios bytes;
+    // sem carimbo ou com byte trocado, não herda Pronto.
+    if (!out.project && !deliveredArtifactStamped(out, out))
+      reasons.push('artefato sem carimbo da geração');
   }
   const unique = [...new Set(reasons)];
   return { ready: unique.length === 0, partial: unique.length > 0,

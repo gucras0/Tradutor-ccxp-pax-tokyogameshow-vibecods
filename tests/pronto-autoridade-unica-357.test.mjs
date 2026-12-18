@@ -53,18 +53,20 @@ const partial = bookProject(); partial.completion = { complete: false };
 assert.equal(finalReadyDecision({ outs: [
   { name: 'livro.pdf', data: pdf, project: partial }],
   failures: [] }).ready, false, 'projeto parcial não é Pronto');
-assert.equal(finalReadyDecision({ outs: [
-  { name: 'cap.cbz', data: new Uint8Array([80, 75, 3, 4]),
-    mangaAudit: { complete: true } }], failures: [] }).ready, true,
-  'mangá completo com CBZ conferido pode dizer Pronto');
+const mangaOut = { name: 'cap.cbz', data: new Uint8Array([80, 75, 3, 4]),
+  mangaAudit: { complete: true } };
+stampDeliveredArtifacts(mangaOut, [mangaOut]); // Grok-07
+assert.equal(finalReadyDecision({ outs: [mangaOut], failures: [] }).ready,
+  true, 'mangá completo com CBZ carimbado pode dizer Pronto');
 assert.equal(finalReadyDecision({ outs: [
   { name: 'cap.cbz', data: new Uint8Array([80, 75, 3, 4]),
     mangaAudit: { complete: false } }], failures: [] }).ready, false,
   'mangá incompleto não é Pronto');
-assert.equal(finalReadyDecision({ outs: [
-  { name: 'legenda.srt', data: new TextEncoder().encode('1\nOi'),
-    failed: 0 }], failures: [] }).ready, true,
-  'legenda sem falha e com artefato pode dizer Pronto');
+const subOut = { name: 'legenda.srt',
+  data: new TextEncoder().encode('1\nOi'), failed: 0 };
+stampDeliveredArtifacts(subOut, [subOut]); // Grok-07
+assert.equal(finalReadyDecision({ outs: [subOut], failures: [] }).ready,
+  true, 'legenda sem falha e carimbada pode dizer Pronto');
 assert.equal(finalReadyDecision({ outs: [
   { name: 'legenda.srt', data: new TextEncoder().encode('1\nOi'),
     failed: 1 }], failures: [] }).ready, false,
@@ -107,10 +109,10 @@ assert.match(app, /deliveredExportReady\(state\.project, files, wanted\)/,
   'projeto retomado consulta a decisão única antes do Pronto');
 assert.match(app, /deliveredExportReady\(project, deliveredExports, wantedFormats\)/,
   'makeBook consulta a decisão única antes de Livro pronto');
-assert.match(app, /finalReadyDecision\(\{outs:result\.files\.map/,
+assert.match(app, /finalReadyDecision\(\{outs:subtitleOuts/,
   'legenda consulta a decisão única');
 assert.match(app, /finalReadyDecision\(\{outs:result\.chapters\.map/,
   'mangá em lote consulta a decisão única');
-assert.match(app, /finalReadyDecision\(\{outs:\[\{name:'quadrinhos-traduzidos\.cbz'/,
+assert.match(app, /finalReadyDecision\(\{outs:\[mangaOut\],failures:\[\]\}\)/,
   'mangá único consulta a decisão única');
 console.log('pronto-autoridade-unica-357 OK');

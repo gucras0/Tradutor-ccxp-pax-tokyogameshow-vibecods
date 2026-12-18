@@ -3,21 +3,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.380';
-import { createZip } from './zip.js?v=1.1.380';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.380';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.380';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.382';
+import { createZip } from './zip.js?v=1.1.382';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.382';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.382';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.380';
-import { normalizeText } from './memoria.js?v=1.1.380';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.380';
+import { relevantGlossary } from './pares.js?v=1.1.382';
+import { normalizeText } from './memoria.js?v=1.1.382';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.382';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.380';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.380';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.380';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.380';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.380';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.380';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.382';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.382';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.382';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.382';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.382';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.382';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1672,8 +1672,10 @@ async function retryWeakBubble(session, source, bubble, signal = null,
   const ictx = inverted.getContext('2d'); ictx.filter = 'invert(1)'; ictx.drawImage(canvas, 0, 0);
   let best = null;
   try {
-    if (manageParameters)
-      await session.setParameters({ tessedit_pageseg_mode: '6' }).catch(() => {});
+    if (manageParameters) {
+      try { await session.setParameters({ tessedit_pageseg_mode: '6' }); }
+      catch (e) { if (e?.code === 'aborted') throw e; return false; }
+    }
     for (const variant of [canvas, inverted]) {
       if (best && best.confidence >= 75) break;
       if (best && best.confidence >= 60 && remainingMs() < budgetMs / 2) break;
@@ -1693,7 +1695,7 @@ async function retryWeakBubble(session, source, bubble, signal = null,
     inverted.width = inverted.height = 0;
     if (manageParameters)
       await session.setParameters({ tessedit_pageseg_mode: '11' },
-        { create: false }).catch(() => {});
+        { create: false }).catch(async () => { await session.terminate?.(); });
   }
   if (!best) return false;
   const { text, confidence } = best;
@@ -2999,6 +3001,21 @@ export function ocrRenderWidthForDevice(ua = globalThis.navigator?.userAgent || 
 // 1.1.203 auditoria Google (brecha real): abort/timeout durante o
 // createWorker rejeitava a espera, mas o worker nascia depois e
 // ficava vivo vazando memória. Quem nasce após parada é encerrado.
+// Grok-08: configurar o motor é obrigatório — falha de setParameters
+// não é engolida, senão o OCR roda com PSM desconhecido e a página
+// pode sair validada sem a configuração pedida.
+export async function applyOcrParameters(worker, parameters, timeoutMs, signal) {
+  try {
+    await withOcrTimeout(Promise.resolve(worker.setParameters(parameters)),
+      Math.min(10000, timeoutMs), signal, 'Configurar o motor OCR');
+  } catch (e) {
+    if (e?.code === 'aborted' || e?.code === 'ocr-timeout' || signal?.aborted) throw e;
+    throw Object.assign(new Error(
+      `Não consegui configurar o motor OCR (${e?.message || e}); ` +
+      'a página não foi lida com configuração desconhecida.'),
+      { code: 'ocr-configuracao-falhou', cause: e });
+  }
+}
 export async function makeOcrWorker(createFn, signal = null, timeoutMs = 45000) {
   const created = Promise.resolve().then(createFn);
   let delivered = false, gaveUp = false;
@@ -3012,9 +3029,9 @@ export async function makeOcrWorker(createFn, signal = null, timeoutMs = 45000) 
     w = await withOcrTimeout(created, timeoutMs, signal, 'Carregar o motor OCR');
     // setParameters também tem limite: configurar travado prendia o
     // carregamento para sempre, fora de qualquer timeout.
-    await withOcrTimeout(
-      Promise.resolve(w.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' })).catch(() => {}),
-      Math.min(10000, timeoutMs), signal, 'Configurar o motor OCR');
+    await applyOcrParameters(w,
+      { tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' },
+      timeoutMs, signal);
   } catch (e) {
     gaveUp = true;
     if (w) { try { Promise.resolve(w?.terminate?.()).catch(() => {}); } catch {} }
@@ -3178,8 +3195,7 @@ export function createMangaOcrSession({ createWorker, signal = null,
   const workers = [null];
   const makeWorker = async () => {
     const worker = await makeOcrWorker(createWorker, signal, workerTimeoutMs);
-    await withOcrTimeout(Promise.resolve(worker.setParameters(parameters)).catch(() => {}),
-      Math.min(10000, workerTimeoutMs), signal, 'Configurar o motor OCR');
+    await applyOcrParameters(worker, parameters, workerTimeoutMs, signal);
     if (signal?.aborted) {
       try { Promise.resolve(worker?.terminate?.()).catch(() => {}); } catch {}
       throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
@@ -3198,8 +3214,7 @@ export function createMangaOcrSession({ createWorker, signal = null,
     async setParameters(params, { create = true } = {}) {
       if (!workers[0] && !create) return;
       if (!workers[0]) workers[0] = await makeWorker();
-      await withOcrTimeout(workers[0].setParameters(params),
-        Math.min(10000, workerTimeoutMs), signal, 'Configurar o motor OCR');
+      await applyOcrParameters(workers[0], params, workerTimeoutMs, signal);
     },
     async terminate() {
       const worker = workers[0]; workers[0] = null;
@@ -3355,7 +3370,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.380');
+      const vlm = await import('./vlm-layout.js?v=1.1.382');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -3784,9 +3799,16 @@ export async function makeManga(files, options = {}) {
           `segunda passada em ${retries.length} balão(ões) fraco(s) da página ${pageNumber} de ${pages.length}${retryPlan.skipped ? ` (${retryPlan.skipped} ficam para conferir, sem prender o capítulo)` : ''}`);
         if (retries.length) {
           const retryStarted = Date.now();
-          await session.setParameters({ tessedit_pageseg_mode: '6' }).catch(() => {});
+          let psm6 = true;
+          try { await session.setParameters({ tessedit_pageseg_mode: '6' }); }
+          catch (e) {
+            if (e?.code === 'aborted' || options.signal?.aborted) throw e;
+            psm6 = false;
+            progress('ocr', pageNumber, pages.length,
+              'segunda passada pulada: não consegui configurar o OCR de bloco (PSM 6); os balões fracos ficam para conferir');
+          }
           try {
-            for (const [retryIndex, bubble] of retries.entries()) {
+            for (const [retryIndex, bubble] of (psm6 ? retries : []).entries()) {
               const remainingMs = retryPlan.budgetMs - (Date.now() - retryStarted);
               if (remainingMs < 3000) break;
               await heartbeat('ocr', pageNumber, pages.length,
@@ -3798,8 +3820,10 @@ export async function makeManga(files, options = {}) {
                   return false; });
             }
           } finally {
-            await session.setParameters({ tessedit_pageseg_mode: '11' },
-              { create: false }).catch(() => {});
+            // Restaurar PSM 11 falhando: encerra o worker para a
+            // próxima página nascer configurada, sem herdar PSM 6.
+            if (psm6) await session.setParameters({ tessedit_pageseg_mode: '11' },
+              { create: false }).catch(async () => { await session.terminate(); });
           }
           await guardarBaloes(bubbles);
         }

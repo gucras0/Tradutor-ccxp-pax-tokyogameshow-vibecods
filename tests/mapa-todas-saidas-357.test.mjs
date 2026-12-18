@@ -41,7 +41,7 @@ assert.match(api, /layoutOnlyBook[\s\S]{0,600}diagnostic: true/);
 
 // 5) Parcial dito, não Pronto: mangá/legenda decidem pela decisão
 // final; Roseta carimba parcial no próprio arquivo.
-assert.match(app, /finalReadyDecision\(\{outs:result\.files/);
+assert.match(app, /finalReadyDecision\(\{outs:subtitleOuts/);
 assert.match(app, /mangaAudit:result\.audit/);
 assert.match(api, /PARCIAL \/ SUSPEITA/);
 
