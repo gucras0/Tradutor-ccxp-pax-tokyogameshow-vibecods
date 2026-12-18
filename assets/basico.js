@@ -3035,9 +3035,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
   const addBooks = async added => {
     // Compactado expande na fila c/ aviso: todas as unidades (mangá).
     if (added.some(f => /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.(gz|bz2|xz|zst))$/i.test(f.name))) {
-      // Grok-08: expandZipBooks já diz cada aviso nomeado (inclusive
-      // pacote sem unidade); repetir aqui duplicava e o retorno cedo
-      // com zero unidade escondia a repetição, não o aviso.
+      // Grok-08: expandZipBooks já diz o aviso nomeado uma vez só.
       ({ files: added } =
         await (await import('./manga.js?v=1.1.382')).expandZipBooks(added, say));
       if (!added.length) return;
