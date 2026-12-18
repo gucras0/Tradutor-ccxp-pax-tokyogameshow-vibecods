@@ -14,8 +14,7 @@ const art = apiSrc.slice(apiSrc.indexOf('export async function extractPdfArt'),
 // Abrir motor/PDF com teto; quem chama cai pra PDF com texto.
 assert.match(art, /openTimeoutMs = 30000/);
 assert.match(art, /raceTimeout\(raceAbort\(loadPdfJs\(\)\), openTimeoutMs/);
-assert.match(art, /getDocument\(\{ url: objectUrl[\s\S]*?openTimeoutMs, 'abrir o PDF pra recolher arte'/);
-assert.match(art, /getDocument\(\{ data, fontExtraProperties: true \}\)\.promise\),\s*\n?\s*openTimeoutMs/);
+assert.match(art, /openPdfBlob\(pdfjsLib, input, \{ fontExtraProperties: true \}[\s\S]*?openTimeoutMs, 'abrir o PDF pra recolher arte'/);
 // Orçamento único por página: toda leitura dela dentro do prazo.
 assert.match(art, /const deadline = performance\.now\(\) \+ pageTimeoutMs/);
 for (const call of ['pdf.getPage(lp.number)', 'page.getTextContent()',

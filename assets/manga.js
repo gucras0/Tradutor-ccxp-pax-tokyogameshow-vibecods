@@ -3,22 +3,22 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.391';
-import { createZip } from './zip.js?v=1.1.391';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.391';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.391';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.392';
+import { createZip } from './zip.js?v=1.1.392';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.392';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.392';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.391';
-import { normalizeText } from './memoria.js?v=1.1.391';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.391';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.391';
+import { relevantGlossary } from './pares.js?v=1.1.392';
+import { normalizeText } from './memoria.js?v=1.1.392';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.392';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.392';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.391';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.391';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.391';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.391';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.391';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.391';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.392';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.392';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.392';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.392';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.392';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.392';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1910,7 +1910,7 @@ async function loadPages(files, signal) {
       }
     } else if (/\.pdf$/i.test(file.name)) {
       const pdfjsLib = await loadPdfJs();
-      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      const pdf = await openPdfBlob(pdfjsLib, file, {}, { signal });
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
         const base = page.getViewport({ scale: 1 });
@@ -3293,19 +3293,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   if (!pageNumbers?.length) return [];
   onProgress?.({ page: 0, index: 0, done: 0, total: pageNumbers.length, phase: 'abrindo-pdf' });
   const pdfjsLib = await loadPdfJs();
-  let pdf = null, objUrl = null;
-  if (typeof Blob !== 'undefined' && input instanceof Blob
-      && typeof URL !== 'undefined' && URL.createObjectURL) {
-    objUrl = URL.createObjectURL(input);
-    try {
-      pdf = await pdfjsLib.getDocument({ url: objUrl, rangeChunkSize: 1048576,
-        disableFontFace: true }).promise;
-    } catch { pdf = null; URL.revokeObjectURL(objUrl); objUrl = null; }
-  }
-  if (!pdf) {
-    const data = input instanceof ArrayBuffer ? input : await input.arrayBuffer();
-    pdf = await pdfjsLib.getDocument({ data, disableFontFace: true }).promise;
-  }
+  const pdf = await openPdfBlob(pdfjsLib, input, { disableFontFace: true }, { signal });
   onProgress?.({ page: 0, index: 0, done: 0, total: pageNumbers.length, phase: 'carregando-motor' });
   const Tesseract = await loadTesseract();
   const lang = /detectar|auto/i.test(sourceLanguage || '') || !sourceLanguage
@@ -3364,7 +3352,6 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
     await Promise.all(workers.map(w => { try { return withOcrTimeout(Promise.resolve(w?.terminate?.()).catch(() => {}), OCR_TERMINATE_TIMEOUT_MS, null, 'Encerrar o motor OCR').catch(() => {}); } catch { return null; } }));
     onEvent?.({ type: 'ocr-worker', phase: 'encerrado', workers: workers.length }); // 1.1.170 confirmação visível no log
     await pdf.destroy().catch(() => {});
-    if (objUrl) URL.revokeObjectURL(objUrl);
   }
 }
 
@@ -3435,7 +3422,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.391');
+      const vlm = await import('./vlm-layout.js?v=1.1.392');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

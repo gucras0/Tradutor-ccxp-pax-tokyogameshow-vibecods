@@ -7,11 +7,11 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.391';
-import { bytesToBase64 } from './zip.js?v=1.1.391';
-import { assertEgressUrl } from './qualidade.js?v=1.1.391';
-import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.391';
-import { randomFloatSync } from './aleatorio-random-org.js?v=1.1.391';
+import { loadPdfLib, PDF_WHOLE_COPY_MAX_BYTES } from './cdn.js?v=1.1.392';
+import { bytesToBase64 } from './zip.js?v=1.1.392';
+import { assertEgressUrl } from './qualidade.js?v=1.1.392';
+import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.392';
+import { randomFloatSync } from './aleatorio-random-org.js?v=1.1.392';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 // 1.1.124 página inteira: Gemini em blocos de 2 páginas (antes 10) —
@@ -225,6 +225,9 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
   assertEgressUrl(meta, mode === 'document-ai'
     ? 'https://us-documentai.googleapis.com' : 'https://generativelanguage.googleapis.com');
   const t0 = performance.now();
+  if ((input?.size || input?.byteLength || 0) > PDF_WHOLE_COPY_MAX_BYTES)
+    throw Object.assign(new Error('PDF acima de 100 MB não entra na rota IA Labs (ela copiaria o arquivo inteiro); use a leitura local por faixas ou o OCR local. Nada foi enviado.'),
+      { code: 'pdf-grande-rota-nuvem' });
   const { PDFDocument } = pdfLib || await loadPdfLib();
   const bytes = input instanceof Uint8Array ? input
     : new Uint8Array(await input.arrayBuffer());

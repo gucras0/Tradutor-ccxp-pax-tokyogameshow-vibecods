@@ -2,35 +2,35 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.391';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks, alignMixedBlocksToOcr, ocrReadingOrderBlocks, detectTextAlignment } from './layout.js?v=1.1.391';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.391';
-import { exportDocument } from './exportar.js?v=1.1.391';
-import { splitChapters } from './audiolivro.js?v=1.1.391';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey, MODEL_OPTIONS } from './providers.js?v=1.1.391';
+import { loadPdfJs, openPdfBlob, PDF_WHOLE_COPY_MAX_BYTES, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.392';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects, exactLayoutDocumentScore, chooseExactLayoutCandidate, alignSegmentsToOcrBlocks, alignMixedBlocksToOcr, ocrReadingOrderBlocks, detectTextAlignment } from './layout.js?v=1.1.392';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.392';
+import { exportDocument } from './exportar.js?v=1.1.392';
+import { splitChapters } from './audiolivro.js?v=1.1.392';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey, MODEL_OPTIONS } from './providers.js?v=1.1.392';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.391';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.391';
-import { srdSearchLinks } from './srd.js?v=1.1.391';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.391';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.391';
-import { sha256Hex } from './hash.js?v=1.1.391';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.391';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, assertDeliveredExportFiles, exportedPdfReady, pdfArtifactFingerprint, stampDeliveredArtifacts, verifyFixFailed } from './gate.js?v=1.1.391';
-import { editorialManifestFromProject, interiorPagesFromMeasurements } from './editorial-g123.js?v=1.1.391';
-export { buildCoverEditorialIR, validateCoverEditorial, planCoverComposition, validateInteriorPages, buildEditorialManifest, editorialManifestFromProject, coverEditorialIRFromOcr, interiorPagesFromMeasurements, registrarEvidenciaEditorial } from './editorial-g123.js?v=1.1.391';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.391';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.391';
-import { assertMagicGate } from './magic-gate.js?v=1.1.391';
-import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.391'; // #123/#124 rótulo por causa
-import { recordLlmFeedback, llmFeedback } from './llm-feedback.js?v=1.1.391'; // feedback LLM local, fire-and-forget
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.391';
-import { planApiBatches, apiOrchestratorSnapshot } from './api-orquestrador.js?v=1.1.391';
-import { randomFloatSync } from './aleatorio-random-org.js?v=1.1.391';
-export { planApiBatches, apiBudgetSnapshot, resumeMissingParts, suggestProviderRoute } from './api-orquestrador.js?v=1.1.391';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.392';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.392';
+import { srdSearchLinks } from './srd.js?v=1.1.392';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.392';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.392';
+import { sha256Hex } from './hash.js?v=1.1.392';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.392';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate, assertDeliveredExportFiles, exportedPdfReady, pdfArtifactFingerprint, stampDeliveredArtifacts, verifyFixFailed } from './gate.js?v=1.1.392';
+import { editorialManifestFromProject, interiorPagesFromMeasurements } from './editorial-g123.js?v=1.1.392';
+export { buildCoverEditorialIR, validateCoverEditorial, planCoverComposition, validateInteriorPages, buildEditorialManifest, editorialManifestFromProject, coverEditorialIRFromOcr, interiorPagesFromMeasurements, registrarEvidenciaEditorial } from './editorial-g123.js?v=1.1.392';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.392';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.392';
+import { assertMagicGate } from './magic-gate.js?v=1.1.392';
+import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.392'; // #123/#124 rótulo por causa
+import { recordLlmFeedback, llmFeedback } from './llm-feedback.js?v=1.1.392'; // feedback LLM local, fire-and-forget
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.392';
+import { planApiBatches, apiOrchestratorSnapshot } from './api-orquestrador.js?v=1.1.392';
+import { randomFloatSync } from './aleatorio-random-org.js?v=1.1.392';
+export { planApiBatches, apiBudgetSnapshot, resumeMissingParts, suggestProviderRoute } from './api-orquestrador.js?v=1.1.392';
 export { translationQualityGate };
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision, assertProjectExportAllowed, assertExportedPdfGate, exportedPdfReady, assertDeliveredExportFiles, deliveredExportReady, finalReadyDecision, stampDeliveredArtifacts, deliveredArtifactStamped } from './gate.js?v=1.1.391';
+export { gatePart, gateParts, completeByVerdict, exportDecision, assertProjectExportAllowed, assertExportedPdfGate, exportedPdfReady, assertDeliveredExportFiles, deliveredExportReady, finalReadyDecision, stampDeliveredArtifacts, deliveredArtifactStamped } from './gate.js?v=1.1.392';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -1781,26 +1781,16 @@ export async function extractPdfDocument(input, { textOnly = false, deferArt = f
   // arrayBuffer. Blob/File entra por URL de objeto e o PDF.js lê em
   // fluxo/faixas (rangeChunkSize) direto do disco do navegador.
   // Se o navegador não aceitar faixa em blob:, cai pra cópia única.
-  let objectUrl = null, pdf = null;
+  let pdf = null;
   const docParams = { fontExtraProperties: !textOnly && !deferArt, disableFontFace: textOnly || deferArt };
   // fontExtraProperties: sem isso o PDF.js não entrega os bytes da fonte
   // (font.data vem undefined) e a reembutição nunca acontece.
   // textOnly (referência/Aprender/biblioteca): só texto — sem arte nem
   // fontes de todas as páginas, que era o que estourava a memória no
   // Android ao subir livro de referência grande só pra ler o glossário.
-  if (typeof Blob !== 'undefined' && input instanceof Blob &&
-      typeof URL !== 'undefined' && URL.createObjectURL) {
-    objectUrl = URL.createObjectURL(input);
-    try {
-      pdf = await pdfjsLib.getDocument({ url: objectUrl, rangeChunkSize: 1048576, ...docParams }).promise;
-    } catch { pdf = null; }
-  }
-  if (!pdf) {
-    const data = input instanceof ArrayBuffer ? input
-      : input instanceof Uint8Array ? input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength)
-      : await input.arrayBuffer();
-    pdf = await pdfjsLib.getDocument({ data, ...docParams }).promise;
-  }
+  // 1.1.392: porta única por faixas (cdn.js); sem fallback de cópia
+  // inteira para Blob — arquivo grande sem faixa é erro nomeado.
+  pdf = await openPdfBlob(pdfjsLib, input, docParams, { signal });
   timings.openMs = performance.now() - t0;
   const pages = [], pageSizes = [], layoutPages = [], warnings = [], pagesWithoutArt = [];
   const fontCache = new Map(); let fontBytes = 0, artBytes = 0, artWarned = false;
@@ -1977,7 +1967,6 @@ export async function extractPdfDocument(input, { textOnly = false, deferArt = f
   }
   } finally {
     await pdf.destroy().catch(() => {});
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
   }
   if (pagesWithoutArt.length) warnings.push(
     `${pagesWithoutArt.length} ${pagesWithoutArt.length === 1 ? 'página sem arte embutida extraída' : 'páginas sem arte embutida extraída'} (${pagesWithoutArt.slice(0, 12).join(', ')}${pagesWithoutArt.length > 12 ? ', …' : ''}) — página só de texto não tem arte para recolocar; nada a fazer.`);
@@ -2018,6 +2007,11 @@ export async function extractPdfDocumentAi(input, { config, onProgress, signal,
   if (cfg) assertEgressUrl(egressMeta || { restricted, localOnly }, documentAiEndpoint(cfg));
   if (!cfg?.token) throw new Error('Document AI ligado sem configuração: cola docai:PROJETO/LOCAL/PROCESSOR:TOKEN no Avançado (token OAuth do seu Google Cloud) ou desliga o Document AI. Nada foi enviado.');
   const t0 = performance.now();
+  // 1.1.392: rota de nuvem copia o arquivo inteiro — PDF grande fica
+  // nomeado fora dela; a leitura local por faixas segue valendo.
+  if ((input?.size || input?.byteLength || 0) > PDF_WHOLE_COPY_MAX_BYTES)
+    throw Object.assign(new Error('PDF acima de 100 MB não entra na rota Document AI (ela copiaria o arquivo inteiro); use a leitura local por faixas ou o OCR local. Nada foi enviado.'),
+      { code: 'pdf-grande-rota-nuvem' });
   const { PDFDocument } = pdfLib || await loadPdfLib();
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(await input.arrayBuffer());
   const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
@@ -2074,20 +2068,9 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
   // passada (resto sai sem arte, com aviso) e progresso por página
   // terminada, fora de ordem mesmo. Quem chama cai pra PDF com texto.
   const pdfjsLib = await raceTimeout(raceAbort(loadPdfJs()), openTimeoutMs, 'abrir o motor de PDF');
-  let objectUrl = null, pdf = null;
-  if (typeof Blob !== 'undefined' && input instanceof Blob &&
-      typeof URL !== 'undefined' && URL.createObjectURL) {
-    objectUrl = URL.createObjectURL(input);
-    try { pdf = await raceTimeout(raceAbort(pdfjsLib.getDocument({ url: objectUrl, rangeChunkSize: 1048576,
-      fontExtraProperties: true }).promise), openTimeoutMs, 'abrir o PDF pra recolher arte'); }
-    catch (e) { if (signal?.aborted) { URL.revokeObjectURL(objectUrl); throw abortErr(); } pdf = null; }
-  }
-  if (!pdf) { const data = input instanceof ArrayBuffer ? input
-      : input instanceof Uint8Array ? input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength)
-      : await raceTimeout(raceAbort(input.arrayBuffer()), openTimeoutMs, 'ler o PDF pra recolher arte');
-    try { pdf = await raceTimeout(raceAbort(pdfjsLib.getDocument({ data, fontExtraProperties: true }).promise),
-      openTimeoutMs, 'abrir o PDF pra recolher arte'); }
-    catch (e) { if (objectUrl) URL.revokeObjectURL(objectUrl); throw e; } }
+  const pdf = await raceTimeout(raceAbort(
+    openPdfBlob(pdfjsLib, input, { fontExtraProperties: true }, { signal })),
+    openTimeoutMs, 'abrir o PDF pra recolher arte');
   const fontCache = new Map(), fontFileByStyle = new Map(), imageCache = new Map();
   const countedArt = new Set(); let fontBytes = 0, artBytes = 0, artWarned = false;
   const results = new Map(); let cursor = 0, deliver = 0, done = 0, finished = 0, budgetWarned = false;
@@ -2141,8 +2124,7 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
       finished++; flush(); report(lp); } };
     const lanes = Math.max(1, Math.min(2, concurrency || 2, todo.length));
     await Promise.all(Array.from({ length: lanes }, worker));
-  } finally { await pdf.destroy().catch(() => {});
-    if (objectUrl) URL.revokeObjectURL(objectUrl); }
+  } finally { await pdf.destroy().catch(() => {}); }
   return { layoutPages, warnings,
     timings: { artMs: performance.now() - t0, pages: done } };
 }
@@ -4524,7 +4506,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.391');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.392');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -5871,7 +5853,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0,
     chosen: 0, rejectedByValidator: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.391');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.392');
     const baseDocument = document;
     const vlmDocument = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
@@ -6091,7 +6073,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.391');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.392');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -6116,7 +6098,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     if ((opts.layoutMlMode === 'shadow' || opts.layoutMlMode === 'apply')
         && !opts.diplomatic && !a4Pure) {
       try {
-        const ml = await import('./diagramacao-ml.js?v=1.1.391');
+        const ml = await import('./diagramacao-ml.js?v=1.1.392');
         rOpts.layoutMl = ml.planLayoutMlPages(doc,
           opts.layoutMlExamples || [], { mode: opts.layoutMlMode,
             collectPages: opts.layoutMlCollectPages || 0,

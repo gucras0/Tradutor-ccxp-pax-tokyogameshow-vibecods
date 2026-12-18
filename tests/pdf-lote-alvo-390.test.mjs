@@ -53,9 +53,8 @@ assert.equal(chapters.length, 8, `450 imagens em ${chapters.length} lotes`);
 assert.ok(chapters.every(c => c.files.length <= 60));
 assert.equal(chapters.reduce((n, c) => n + c.files.length, 0), 450);
 
-// Limite: total da pasta pode passar de 100 MB; arquivo de imagem/
-// compactado grande entra pela rota em lotes; PDF gigante continua
-// nomeado (leitura inteira na memória travaria o aparelho).
+// Limite: total da pasta pode passar de 100 MB; imagem/compactado e
+// PDF até 300 MB entram pela rota em lotes/faixas (1.1.392).
 import { splitOversizeFiles } from '../assets/basico.js';
 const MB = 1048576;
 const split = splitOversizeFiles([
@@ -63,6 +62,6 @@ const split = splitOversizeFiles([
   { name: 'foto.jpg', size: 120 * MB },
   { name: 'livro.pdf', size: 250 * MB },
   { name: 'pequeno.pdf', size: 5 * MB }]);
-assert.deepEqual(split.ok.map(f => f.name), ['revista.cbz', 'foto.jpg', 'pequeno.pdf']);
-assert.deepEqual(split.refused.map(f => f.name), ['livro.pdf']);
+assert.deepEqual(split.ok.map(f => f.name), ['revista.cbz', 'foto.jpg', 'livro.pdf', 'pequeno.pdf']);
+assert.deepEqual(split.refused.map(f => f.name), []);
 console.log('pdf-lote-alvo-390.test OK');

@@ -8,10 +8,11 @@ const MB = 1048576;
 assert.equal(MAX_FILE_BYTES, 100 * MB);
 // exatamente 100 MB entra; 1 byte acima recusa; lote misto separa
 const at = { name: 'a.pdf', size: 100 * MB };
-const over = { name: 'grande.pdf', size: 100 * MB + 1 };
+const over = { name: 'grande.pdf', size: 300 * MB + 1 };
+const faixa = { name: 'faixa.pdf', size: 100 * MB + 1 };
 const small = { name: 'b.pdf', size: MB };
-const split = splitOversizeFiles([over, small, at]);
-assert.deepEqual(split.ok.map(f => f.name), ['b.pdf', 'a.pdf']);
+const split = splitOversizeFiles([over, faixa, small, at]);
+assert.deepEqual(split.ok.map(f => f.name), ['faixa.pdf', 'b.pdf', 'a.pdf']);
 assert.deepEqual(split.refused.map(f => f.name), ['grande.pdf']);
 assert.deepEqual(splitOversizeFiles([]), { ok: [], refused: [] });
 const pt = oversizeMessage([over], 'pt-BR');

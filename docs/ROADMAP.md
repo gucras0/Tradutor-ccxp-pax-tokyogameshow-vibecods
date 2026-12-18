@@ -1551,3 +1551,5 @@ Problema: patch completo 1.1.317 do Copilot chegou depois da v1.1.318 publicada;
 - [x] **Grupo pausado, reserva continua:** 429/5xx pausa provedor+endpoint+modelo inteiro; irmã não despacha no cooldown; reserva de outro grupo assume sem esperar; sem reserva, Retry-After manda (sem piso de 30s nem dobra na onda) e retoma sem refazer pronta — com pool, sem pool, no reparo e na cópia crua.
 - [x] **Tela nomeia a espera:** "chave X em espera; outra chave em uso" × "todas as chaves aguardando"; reparo-esperando visível.
 - [ ] **Campo frio Moto G15 da v1.1.321** (chave lotada com reserva de outra empresa: outra assume, pronta guardada, ticket depois de usar): campo NÃO PROVADO até lá; nenhum ticket fechado sem campo e palavra do Gustavo.
+
+- 18/12/2026 v1.1.392: PDF único 100–300 MB por faixas (transporte único em cdn.js, janela 1 MiB, falha nomeada sem travar); nuvem/container acima de 100 MB nomeados fora. Campo frio/calor/memória NÃO MEDIDOS.

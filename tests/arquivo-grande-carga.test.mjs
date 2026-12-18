@@ -53,7 +53,7 @@ assert.equal((await basico.glossaryFromTraining(fake, new File(['x'], 'livro.pdf
 // Código: streaming no PDF, carga sequencial, sem Promise.all na carga.
 const basicoSrc = readFileSync('assets/basico.js', 'utf8');
 const apiSrc = readFileSync('assets/api.js', 'utf8');
-assert.ok(apiSrc.includes('rangeChunkSize') && apiSrc.includes('createObjectURL'),
+assert.ok(apiSrc.includes('openPdfBlob') && apiSrc.includes('pdf-grande-rota-nuvem'),
   'PDF grande sem leitura em fluxo/faixas');
 assert.ok(!basicoSrc.includes('Promise.all(trainingFiles'), 'carga em paralelo estoura memória');
 assert.ok(basicoSrc.includes('Carga ${i + 1} de ${trainingFiles.length}'));

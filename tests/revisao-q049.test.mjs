@@ -62,19 +62,15 @@ const file = new Blob(['%PDF-fake'], { type: 'application/pdf' });
   await r.close();
 }
 
-// Blob falha: URL revogada e cai pro arrayBuffer (sem vazar blob:).
+// 1.1.392: prévia abre pela porta única openPdfBlob; sem transporte
+// no mock e arquivo pequeno, cópia única antiga, um getDocument só.
 {
   const { state, loadPdfJsFn } = mockPdfJs({ failBlob: true });
-  const revoked = [];
-  const orig = URL.revokeObjectURL;
-  URL.revokeObjectURL = u => { revoked.push(u); };
-  try {
-    const r = createPdfPreviewRenderer(file, { loadPdfJsFn });
-    assert.equal(await r.show(2, canvas()), true);
-    assert.equal(state.getDocument, 2, 'blob falhou, tentou data');
-    assert.equal(revoked.length, 1, 'blob: revogada na falha');
-    await r.close();
-  } finally { URL.revokeObjectURL = orig; }
+  const r = createPdfPreviewRenderer(file, { loadPdfJsFn });
+  assert.equal(await r.show(2, canvas()), true);
+  assert.equal(state.getDocument, 1, 'porta única, sem blob:');
+  assert.deepEqual(state.urls, [null]);
+  await r.close();
 }
 
 // close() no meio: show devolve false, documento destruído.

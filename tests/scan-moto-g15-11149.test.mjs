@@ -70,7 +70,6 @@ assert.match(basico, /ocrLocal: autoOcr/);
 const ocrRota = readFileSync(new URL('../assets/ocr-rota.js', import.meta.url), 'utf8'); // 1.1.150 extraído
 assert.match(ocrRota, /IA Labs indisponível — lendo no aparelho/);
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
-assert.match(manga, /URL\.createObjectURL\(input\)/);
-assert.match(manga, /rangeChunkSize: 1048576/);
-assert.match(manga, /URL\.revokeObjectURL\(objUrl\)/);
+assert.match(manga, /openPdfBlob\(pdfjsLib, input/);
+assert.ok(!manga.includes('input.arrayBuffer()'), 'OCR sem cópia inteira');
 console.log('scan-moto-g15-11149 ok');

@@ -125,6 +125,86 @@ export async function loadPdfJs() {
   return pdfjs;
 }
 export const loadPdfLib = () => load('pdfLib');
+// 1.1.392 (ChatGPT-33 auditado): PDF único acima de 100 MB sem copiar
+// o arquivo inteiro pra RAM. Um transporte só, reusado por todas as
+// rotas de leitura (api/basico/manga): Blob.slice em janelas de no
+// máximo 1 MiB via PDFDataRangeTransport do PDF.js 4.2.67.
+// Auditoria: erro dentro de requestDataRange NÃO rejeita a abertura
+// no PDF.js — sem resposta ele espera a faixa pra sempre. Por isso o
+// transporte expõe `failed` e openPdfBlob corre a abertura contra
+// ele, destruindo a tarefa na falha (erro nomeado, sem travar).
+// Pedido maior que a janela é fatiado em sub-janelas, nunca throw.
+// Isto limita cada leitura individual; o consumo total do parser e
+// do canvas continua NÃO MEDIDO no aparelho.
+export const PDF_RANGE_WINDOW = 1048576;
+export const PDF_WHOLE_COPY_MAX_BYTES = 100 * 1048576;
+export function createBlobPdfRangeTransport(pdfjsLib, file, { signal, onRange } = {}) {
+  const Base = pdfjsLib?.PDFDataRangeTransport;
+  if (!Base || !file || typeof file.slice !== 'function' || !Number.isFinite(file.size)) return null;
+  let fail;
+  const failed = new Promise((_, reject) => { fail = reject; });
+  failed.catch(() => {}); // quem corre contra é openPdfBlob; sem ouvinte não vira unhandled
+  const stats = { ranges: 0, maxWindow: 0, totalRead: 0 };
+  class BlobRangeTransport extends Base {
+    constructor() { super(file.size, null, false, file.name || null); }
+    async requestDataRange(begin, end) {
+      try {
+        if (signal?.aborted)
+          throw Object.assign(new Error('Leitura do PDF cancelada.'), { code: 'aborted' });
+        let at = Math.max(0, Math.floor(begin) || 0);
+        const stop = Math.min(file.size, Math.floor(end) || 0);
+        while (at < stop) {
+          if (signal?.aborted)
+            throw Object.assign(new Error('Leitura do PDF cancelada.'), { code: 'aborted' });
+          const next = Math.min(stop, at + PDF_RANGE_WINDOW);
+          const bytes = new Uint8Array(await file.slice(at, next).arrayBuffer());
+          stats.ranges++; stats.totalRead += bytes.byteLength;
+          stats.maxWindow = Math.max(stats.maxWindow, next - at);
+          this.onDataRange(at, bytes);
+          onRange?.({ begin: at, end: next, bytes: bytes.byteLength });
+          at = next;
+        }
+      } catch (cause) {
+        fail(cause?.code === 'aborted' ? cause : Object.assign(
+          new Error(`Faixa do PDF grande não leu (${begin}–${end}): ${cause?.message || cause}. Nada foi copiado inteiro; tente de novo ou divida o PDF.`),
+          { code: 'pdf-range-leitura-falhou', cause }));
+      }
+    }
+  }
+  const transport = new BlobRangeTransport();
+  transport.failed = failed;
+  transport.stats = stats;
+  return transport;
+}
+// Porta única de abertura de PDF local (Blob/File/ArrayBuffer/bytes).
+// Blob entra por faixas; cópia inteira só como reserva de arquivo
+// pequeno (<=100 MB) quando o transporte não existe. Arquivo grande
+// sem transporte é nomeado fora, nunca copiado. disableStream e
+// disableAutoFetch vêm DEPOIS dos params: quem chama não desliga.
+export async function openPdfBlob(pdfjsLib, input, params = {}, { signal, onRange } = {}) {
+  if (input instanceof ArrayBuffer || input instanceof Uint8Array) {
+    const data = input instanceof ArrayBuffer ? input
+      : input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength);
+    return pdfjsLib.getDocument({ ...params, data }).promise;
+  }
+  const range = createBlobPdfRangeTransport(pdfjsLib, input, { signal, onRange });
+  if (!range) {
+    if ((input?.size || 0) > PDF_WHOLE_COPY_MAX_BYTES)
+      throw Object.assign(new Error(
+        'PDF acima de 100 MB não abriu sem leitura por faixas neste navegador; não copiei o arquivo inteiro para a memória. Divida o PDF em partes menores e mande de novo, sem apagar o guardado.'),
+        { code: 'pdf-range-indisponivel' });
+    const data = await input.arrayBuffer();
+    return pdfjsLib.getDocument({ ...params, data }).promise;
+  }
+  const task = pdfjsLib.getDocument({ ...params, range,
+    rangeChunkSize: PDF_RANGE_WINDOW, disableStream: true, disableAutoFetch: true });
+  try {
+    return await Promise.race([task.promise, range.failed]);
+  } catch (e) {
+    try { await task.destroy?.(); } catch {}
+    throw e;
+  }
+}
 // fontkit só quando exporta PDF com fonte original p/ reembutir (lazy).
 // O dist importa 'pako' (bare): troca pelo blob do pako já conferido.
 export const loadFontkit = () => load('fontkit', mod => mod.default || mod, async bytes => {

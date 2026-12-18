@@ -39,7 +39,7 @@ export function chooseStrategy(part = {}, { engine = 'llm',
   };
 }
 
-// Anti-calor adaptativo (v1.1.391, pedido do Gustavo: "tem que dar
+// Anti-calor adaptativo (v1.1.392, pedido do Gustavo: "tem que dar
 // um jeito de não esquentar"). O navegador NÃO lê temperatura do
 // aparelho: o sinal honesto é a duração MEDIDA de cada lote neste
 // aparelho. Aparelho fraco começa com lote menor e pausa maior;
