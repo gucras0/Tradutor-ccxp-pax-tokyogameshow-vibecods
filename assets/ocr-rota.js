@@ -629,3 +629,35 @@ export function settleUncertainAfterPersist(uncertain = [], parts = [], persiste
   const clean = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim().length;
   return list.filter(n => !clean(Array.isArray(parts) ? parts[n - 1] : ''));
 }
+
+// Página mixed por região/confiança: cada região declara origem
+// (nativo/OCR/imagem), caracteres e confiança medida. Confiança
+// baixa ou região sem origem não vira texto: página UNKNOWN
+// nomeada para diagnóstico, nunca OCR silencioso.
+export function classifyMixedRegions(regions = []) {
+  const list = Array.isArray(regions) ? regions : [];
+  if (!list.length) return { kind: 'UNKNOWN', confidence: null,
+    reason: 'sem regiões medidas', regions: [] };
+  let native = 0, ocr = 0, images = 0, confSum = 0, confWeight = 0;
+  const out = [];
+  for (const r of list) {
+    const chars = Math.max(0, Number(r?.chars) || 0);
+    const conf = r?.confidence == null ? null : Number(r.confidence);
+    const origin = ['native','ocr','image'].includes(r?.origin) ? r.origin : 'unknown';
+    out.push({ ...r, origin, chars, confidence: conf });
+    if (origin === 'native') native += chars;
+    else if (origin === 'ocr') ocr += chars;
+    else if (origin === 'image') images++;
+    if (conf != null && chars > 0) { confSum += conf * chars; confWeight += chars; }
+  }
+  const confidence = confWeight ? confSum / confWeight : null;
+  if (out.some(r => r.origin === 'unknown' && r.chars > 0))
+    return { kind: 'UNKNOWN', confidence, reason: 'região com texto sem origem medida', regions: out };
+  if (confidence != null && confidence < 0.5 && ocr > 0)
+    return { kind: 'UNKNOWN', confidence, reason: 'confiança OCR abaixo de 0,5', regions: out };
+  const kind = native >= 50 && (ocr >= 50 || images > 0) ? 'MIXED'
+    : ocr >= 50 && native < 50 ? 'SCANNED'
+    : native >= 50 ? 'TEXT' : images > 0 ? 'SCANNED' : 'EMPTY';
+  return { kind, confidence, reason: 'regiões medidas', regions: out,
+    nativeChars: native, ocrChars: ocr, imageRegions: images };
+}

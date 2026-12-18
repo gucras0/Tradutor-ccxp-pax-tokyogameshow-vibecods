@@ -33,8 +33,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.396';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.396';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.397';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.397';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -628,4 +628,29 @@ export function finalReadyDecision({ outs = [], failures = [] } = {}) {
   const unique = [...new Set(reasons)];
   return { ready: unique.length === 0, partial: unique.length > 0,
     reasons: unique };
+}
+
+// Entrega física governada pela decisão: ready=false => zero
+// download de entrega, progresso <100, status nunca Pronto/baixei.
+// Diagnóstico nomeado é rota separada e não passa por aqui.
+export function deliverGatedFiles({ ready = false, files = [],
+  download = () => {}, onDelivered = () => {} } = {}) {
+  if (!ready) return { downloadCalls: 0, progress: 99,
+    status: 'Parcial — entrega barrada, não baixei a entrega. Guardado fica; diagnóstico ≠ Pronto' };
+  let downloadCalls = 0;
+  for (const f of files) { download(f.name, f.data, f.mime); downloadCalls++; onDelivered(f); }
+  return { downloadCalls, progress: 100,
+    status: `Pronto: baixei ${files.map(f => f.name).join(', ')}` };
+}
+// Audiolivro: mesma autoridade, sem gate paralelo. Valida projeto
+// conferido + bytes/mime do artefato antes do download físico.
+export function assertAudiobookDelivery(project = null, file = {}) {
+  if (!project) throw new Error('Audiolivro barrado: sem projeto conferido nesta tela; traduza ou retome o livro antes de baixar.');
+  assertProjectExportAllowed(project, { enforceExportGate: true });
+  const bytes = file?.data;
+  const len = bytes?.length ?? bytes?.byteLength ?? 0;
+  if (!len) throw new Error('Audiolivro barrado: artefato de áudio vazio; nada foi baixado.');
+  if (!/^(audio\/|text\/(plain|markdown))/.test(String(file.mime || '')))
+    throw new Error('Audiolivro barrado: tipo de artefato não reconhecido; nada foi baixado.');
+  return true;
 }

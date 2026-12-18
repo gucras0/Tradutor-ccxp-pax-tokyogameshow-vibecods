@@ -337,7 +337,7 @@ export function editorialManifestFromProject(project = {},
   const interiorPages = Array.isArray(project.interiorPages)
     ? project.interiorPages : [];
   return buildEditorialManifest({
-    cover: { ir: project.coverEditorial || null,
+    cover: { ir: project.coverEditorial || bookCoverEditorialIRFromProject(project),
       visualChecked: project.coverVisualEvidence ??
         project.coverVisualChecked ?? false,
       inPdf: project.coverInPdfEvidence ??
@@ -356,6 +356,17 @@ export function editorialManifestFromProject(project = {},
   });
 }
 
+// Capa de livro (não só mangá): blocos medidos da primeira página
+// (project.coverBlocks + dimensões) viram o mesmo CoverEditorialIR.
+// Sem medição, null nomeado no manifesto — nunca capa inventada.
+export function bookCoverEditorialIRFromProject(project = {}) {
+  const blocks = project.coverBlocks || project.cover?.blocks;
+  const width = num(project.coverWidth || project.cover?.width);
+  const height = num(project.coverHeight || project.cover?.height);
+  if (!Array.isArray(blocks) || !blocks.length || !width || !height) return null;
+  return coverEditorialIRFromOcr({ width, height, blocks,
+    artPreserved: project.coverArtPreserved === true }).ir;
+}
 // Produtor puro da capa (Qwen F4/P1): os balões que o caminho
 // real já mediu (visão/OCR: bbox x0/y0/x1/y1, texto, tradução,
 // tipo) viram CoverEditorialIR sem OCR novo, sem rede e sem

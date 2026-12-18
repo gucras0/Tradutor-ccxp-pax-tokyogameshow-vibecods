@@ -54,7 +54,7 @@ assert.ok(finalReadyDecision({outs:[{name:'x.pdf',project:{suspectParts:[1]}}]})
 console.log('auditoria rotas 395 ok');
 import { readFileSync } from 'node:fs';
 const appSrc=readFileSync(new URL('../assets/app.js',import.meta.url),'utf8');
-assert.ok(appSrc.includes('if(ready)for(const f of files)'),'retomado ready false não baixa');
+assert.ok(appSrc.includes('deliverGatedFiles({ready,files,download'),'retomado ready false não baixa');
 assert.ok(appSrc.includes('if(deliveredReady)for(const file of deliveredExports)'),'makeBook ready false não baixa');
 assert.ok(appSrc.indexOf('const mangaReady=')<appSrc.indexOf("download('quadrinhos-traduzidos.cbz'"),'mangá decide antes de baixar');
 assert.ok(appSrc.indexOf('const subtitleReady=')<appSrc.indexOf('download(out.name,subtitleOuts'),'legenda decide antes de baixar');

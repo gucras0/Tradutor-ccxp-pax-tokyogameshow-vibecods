@@ -63,12 +63,12 @@ function project(extra = {}) {
   const rota = app.slice(app.indexOf('Exportando o livro já traduzido'));
   assert.ok(
     rota.indexOf('deliveredExportReady') <
-      rota.indexOf('download(f.name,f.data,f.mime)'),
+      rota.indexOf('deliverGatedFiles'),
     'decisão final do Pronto antes do download'
   );
   assert.ok(
-    rota.indexOf('download(f.name,f.data,f.mime)') <
-      rota.indexOf("`Pronto: baixei"),
+    rota.indexOf('deliverGatedFiles') >= 0 &&
+      rota.indexOf('`Pronto: baixei') === -1,
     'Pronto não pode ser anunciado antes do download'
   );
 }

@@ -1,3 +1,11 @@
+## 1.1.397 — 2026-12-18 — prova comportamental download barrado, mixed, capa de livro
+
+- `deliverGatedFiles` no gate único governa a entrega física do retomado: ready=false => downloadCalls=0, progresso 99, status "não baixei", nunca Pronto; positivo baixa o esperado. Audiolivro valida artefato gerado (projeto conferido + bytes/mime) na mesma autoridade antes de baixar roteiro/MP3/Kokoro. ZIP parcial com conjunto esperado incompleto não baixa entrega. Multilíngue: `baixarCarimbado` com decision.ready=false retorna false sem download nem fallback ZIP, não limpa donePdfs, progresso 99 e status barrado. Teste comportamental `tests/comportamento-export-gate-397.test.mjs` (não só regex).
+- Mixed por região/confiança (`classifyMixedRegions`): origem nativo/OCR/imagem medida, confiança ponderada; confiança OCR <0,5 ou região sem origem => UNKNOWN nomeado, nunca OCR silencioso.
+- Shaping urdu com evidência determinística em teste (Presentation Forms, lam-alef, número preservado); leitura humana/RTL em campo NÃO PROVADOS, layout.js não editado.
+- Capa de livro: blocos medidos da primeira página viram o mesmo CoverEditorialIR no manifesto editorial; sem medição, null nomeado, capa nunca inventada.
+- Rollback v1.1.396 commit `7c35c133a02203c4e8f898c17df55a181a85ec93`. Campo frio NÃO PROVADO, nenhum ticket fechado.
+
 ## 1.1.396 — 2026-12-18 — mensagem falsa do retomado e buracos nomeados
 
 - Projeto retomado ready=false não baixa e agora também não diz “baixei” (evidência textual honesta). Hidratação do guardado antes do gate nas rotas não-PDF (TMX, HTML único, EPUB/MOBI). verifyFix carimba fingerprint das partes; parte editada depois barra como herdado/desatualizado (VERIFY_STALE). Downloads do audiolivro (roteiro/MP3/Kokoro) passam pelo Export Gate; ouvir continua prévia. ZIP-tudo com falha sai rotulado traduzidos-parcial.zip e sem nenhum arquivo terminado não baixa. Teste tests/buracos-396.test.mjs vermelho→verde. Rollback v1.1.395 commit 903d1a433832e43e5fee79448a0363a46c49cd1b. Campo NÃO PROVADO, nenhum ticket fechado.

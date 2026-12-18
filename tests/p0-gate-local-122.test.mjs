@@ -62,7 +62,7 @@ assert.equal((app.match(/enforceExportGate:\s*true/g) || []).length >= 2, true,
 const retomado = app.slice(app.indexOf('Exportando o livro já traduzido'));
 assert.ok(retomado.indexOf('exportBookFormats') < retomado.indexOf('download('));
 assert.ok(retomado.indexOf('deliveredExportReady') < retomado.indexOf('download('), 'decisão final antes do download');
-assert.ok(retomado.indexOf('download(') < retomado.indexOf("`Pronto: baixei"), 'Pronto só depois do download');
+assert.ok(retomado.indexOf('deliverGatedFiles') > retomado.indexOf('deliveredExportReady'), 'entrega governada depois da decisão');
 const basico = await readFile(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.ok(basico.includes('enforceExportGate: true'), 'basico entrega com gate');
 

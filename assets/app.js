@@ -1,14 +1,14 @@
 // Abertura leve: motores e CDN só sob demanda, nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.396';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.396';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.396';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.396';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.396';
-import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.396';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.396';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.397';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.397';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.397';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.397';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.397';
+import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.397';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.397';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.396`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.397`);
 // Capas/música fora do caminho crítico: interação ou 8s parado.
 const afterInteractionOrIdle=fn=>{let done=false;const go=()=>{if(done)return;done=true;fn()};
  ['pointerdown','keydown'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
@@ -95,7 +95,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- Promise.all([import('./capas.js?v=1.1.396'),import('./aleatorio-random-org.js?v=1.1.396')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
+ Promise.all([import('./capas.js?v=1.1.397'),import('./aleatorio-random-org.js?v=1.1.397')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(randomFloatSync()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -381,7 +381,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.396')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.397')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -419,7 +419,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=1.1.396').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=1.1.397').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -430,7 +430,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=1.1.396');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=1.1.397');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -458,10 +458,10 @@ function renderAudiobookCard(){
  const pitch=el('input');pitch.type='range';pitch.min='0.5';pitch.max='1.5';pitch.step='0.1';pitch.value=String(state.audioPitch??1);pitch.oninput=()=>{state.audioPitch=Number(pitch.value);withPlayer(p=>p.setPitch(state.audioPitch))};
  const scriptRow=el('div',null,'grid');
  const audiolivroGate=async()=>{const api=await load('api');if(!state.project)throw new Error('Audiolivro barrado: sem projeto conferido nesta tela; traduza ou retome o livro antes de baixar.');api.assertProjectExportAllowed(state.project,{enforceExportGate:true})};
- const script=async format=>{try{await audiolivroGate()}catch(e){state.status=e.message;render();return};const {narrationScript}=await load('audiolivro');download(`roteiro-narracao.${format}`,new TextEncoder().encode(narrationScript(state.chapters,{format})),format==='md'?'text/markdown':'text/plain')};
+ const script=async format=>{try{await audiolivroGate()}catch(e){state.status=e.message;render();return};const {narrationScript}=await load('audiolivro');const roteiro=new TextEncoder().encode(narrationScript(state.chapters,{format}));const api2=await load('api');api2.assertAudiobookDelivery(state.project,{name:`roteiro-narracao.${format}`,data:roteiro,mime:format==='md'?'text/markdown':'text/plain'});download(`roteiro-narracao.${format}`,roteiro,format==='md'?'text/markdown':'text/plain')};
  scriptRow.append(button('Roteiro de narração (.md)',()=>script('md'),'secondary'),button('Roteiro (.txt)',()=>script('txt'),'secondary'),
-  button('Voz local Kokoro sem chave (~80–330 MB)',async()=>{try{await audiolivroGate();const l=await load('local-ia');const out=await l.kokoroMp3(state.chapters,{onProgress:m=>{state.status=m;render()}});download('audiolivro-local.'+out.ext,out.bytes,out.type);state.status='Audiolivro local pronto, sem chave.'}catch(e){state.status='Parou aqui: '+e.message}render()},'secondary'),
-  button('Baixar MP3 (TTS com sua chave)',async()=>{try{await audiolivroGate();const {synthesizeMp3}=await load('audiolivro');state.status='Gerando MP3 trecho a trecho...';render();const mp3=await synthesizeMp3(state.chapters,{provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,localOnly:state.localOnly,onProgress:({chunk,total})=>{state.status=`Gerando MP3 — trecho ${chunk} de ${total}...`;render()}});download('audiolivro.mp3',mp3,'audio/mpeg');stats('mp3',{tipo:'livro',formato:'mp3'});state.status='MP3 pronto e baixado.'}catch(e){state.status=e.message}render()},'secondary'));
+  button('Voz local Kokoro sem chave (~80–330 MB)',async()=>{try{await audiolivroGate();const l=await load('local-ia');const out=await l.kokoroMp3(state.chapters,{onProgress:m=>{state.status=m;render()}});const api2=await load('api');api2.assertAudiobookDelivery(state.project,{name:'audiolivro-local.'+out.ext,data:out.bytes,mime:out.type});download('audiolivro-local.'+out.ext,out.bytes,out.type);state.status='Audiolivro local pronto, sem chave.'}catch(e){state.status='Parou aqui: '+e.message}render()},'secondary'),
+  button('Baixar MP3 (TTS com sua chave)',async()=>{try{await audiolivroGate();const {synthesizeMp3}=await load('audiolivro');state.status='Gerando MP3 trecho a trecho...';render();const mp3=await synthesizeMp3(state.chapters,{provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,localOnly:state.localOnly,onProgress:({chunk,total})=>{state.status=`Gerando MP3 — trecho ${chunk} de ${total}...`;render()}});const api2=await load('api');api2.assertAudiobookDelivery(state.project,{name:'audiolivro.mp3',data:mp3,mime:'audio/mpeg'});download('audiolivro.mp3',mp3,'audio/mpeg');stats('mp3',{tipo:'livro',formato:'mp3'});state.status='MP3 pronto e baixado.'}catch(e){state.status=e.message}render()},'secondary'));
  audio.append(now,row,el('small','Velocidade'),rate,el('small','Tom'),pitch,scriptRow,el('strong',AUDIOBOOK_WARNING));
  return audio;
 }
@@ -1758,14 +1758,18 @@ async function startMulti(){
    multiLog(`PDF único estimado em ${(estSingle.sizeBytes/1048576).toFixed(0)} MB (${estSingle.totalPages} páginas): não cabe com segurança neste aparelho. Baixando o ZIP com um PDF por língua; as traduções prontas não se perdem.`);
    multi.output='zip';
   }
+  let multiEntregaBarrada=false;
   const baixarCarimbado=async(name,bytes,type)=>{
    const api=await load('api');
    const out={name,data:bytes,failed:queue.failed.length};
    api.stampDeliveredArtifacts(out,[out]);
    api.assertDeliveredExportFiles([out],1);
    const decision=api.finalReadyDecision({outs:[out],failures:queue.failed});
-   if(!decision.ready)multiLog(`Saída parcial baixada sem selo de Pronto: ${decision.reasons?.join('; ')||'incompleta'}.`);
+   if(!decision.ready){multiEntregaBarrada=true;
+    multiLog(`Entrega multilíngue barrada, não baixei: ${decision.reasons?.join('; ')||'incompleta'}. Guardado fica; diagnóstico ≠ Pronto.`);
+    return false;}
    download(name,bytes,type);
+   return true;
   };
   if(multi.output==='single'&&queue.done.length){
    try{
@@ -1783,29 +1787,34 @@ async function startMulti(){
     const pdfName=`${base}-todas-as-linguas.pdf`;
     multiLog(`PDF único montado: ${single.pages} páginas, ${single.bookmarks} marcadores, ${(single.bytes.length/1048576).toFixed(2)} MB; baixando ${pdfName}`);
     if(single.anchoredDividers?.length)multiLog(`Divisória sem fonte que cubra o nome (${single.anchoredDividers.join(', ')}): saiu o código da língua como âncora, sem ?????; nome original fica no relatório.`);
-    await baixarCarimbado(pdfName,single.bytes,'application/pdf');
-    multi.donePdfs.clear(); // libera os pdfBytes da aba assim que sai
-    stats('exportou',{tipo:'livro',formato:'pdf-unico-multilingue'});
+    if(await baixarCarimbado(pdfName,single.bytes,'application/pdf')){
+     multi.donePdfs.clear(); // libera os pdfBytes da aba assim que sai
+     stats('exportou',{tipo:'livro',formato:'pdf-unico-multilingue'});
+    }
    }catch(e){
     multiLog(`PDF único não coube aqui (${e.message}). Baixando o ZIP com um PDF por língua; nada se perdeu.`);
     const {zipBytes}=mod.buildMultiZip({bookName:file.name,done:queue.done,report});
-    await baixarCarimbado(`${base}-varias-linguas.zip`,zipBytes,'application/zip');
-    multi.donePdfs.clear();
-    stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
+    if(await baixarCarimbado(`${base}-varias-linguas.zip`,zipBytes,'application/zip')){
+     multi.donePdfs.clear();
+     stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
+    }
    }
   }else{
    const {zipBytes}=mod.buildMultiZip({bookName:file.name,done:queue.done,report});
    const zipName=`${base}-varias-linguas.zip`;
    multiLog(`ZIP montado: ${queue.done.length} PDFs + relatório estimativa × gasto; baixando ${zipName}`);
-   await baixarCarimbado(zipName,zipBytes,'application/zip');
-   multi.donePdfs.clear(); // libera os pdfBytes da aba assim que o ZIP sai
-   stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
+   if(await baixarCarimbado(zipName,zipBytes,'application/zip')){
+    multi.donePdfs.clear(); // libera os pdfBytes da aba assim que o ZIP sai
+    stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
+   }
   }
-  state.progress=(queue.stopped||queue.failed.length)?99:100;
+  state.progress=(multiEntregaBarrada||queue.stopped||queue.failed.length)?99:100;
   const failedCount=queue.failed.filter(f=>f.reason!=='parado pela pessoa').length;
   if(cache.ocrNote)multiLog(cache.ocrNote.trim());
-  state.status=queue.stopped
-   ?`Parado: baixei a saída parcial com ${queue.done.length} prontas e o relatório das faltantes. Aperte traduzir de novo para retomar só as que faltam, sem gastar de novo nas prontas desta sessão.`
+  state.status=multiEntregaBarrada
+   ?`Parcial — entrega multilíngue barrada, não baixei: ${queue.done.length} de ${items.length} línguas prontas ficam guardadas nesta sessão; diagnóstico ≠ Pronto. Aperte traduzir de novo para retomar só as que faltam.`
+   :queue.stopped
+   ?`Parado: ${queue.done.length} prontas guardadas nesta sessão. Aperte traduzir de novo para retomar só as que faltam, sem gastar de novo nas prontas.`
    :`Baixado: ${queue.done.length} de ${items.length} línguas prontas (${failedCount} com falha no relatório, ${queue.skipped.length} já prontas puladas), com o relatório estimativa × gasto.`;
  }catch(e){
   state.status=e.code==='aborted'||state.abort?.signal.aborted
@@ -2151,8 +2160,8 @@ async function startWork(){
    const wanted=state.formats.length?state.formats:['pdf'];
    const files=api.assertDeliveredExportFiles(await api.exportBookFormats(state.project,wanted,{...pdfExportOptions(),enforceExportGate:true}),wanted.length);
    const ready=api.deliveredExportReady(state.project, files, wanted);
-   if(ready)for(const f of files){download(f.name,f.data,f.mime);stats('exportou',{tipo:'livro',formato:f.name.split('.').pop()})}
-   state.progress=ready?100:99;showStatus(`${ready?`Pronto: baixei ${files.map(f=>f.name).join(', ')}`:`Parcial — entrega barrada, não baixei a entrega: ${files.map(f=>f.name).join(', ')}. Guardado fica; diagnóstico ≠ Pronto`}. Para o seu livro, volte ao início, escolha o tipo e faça upload marcando “Traduzir”.`);
+   const entrega=api.deliverGatedFiles({ready,files,download,onDelivered:f=>stats('exportou',{tipo:'livro',formato:f.name.split('.').pop()})});
+   state.progress=entrega.progress;showStatus(`${entrega.status}. Para o seu livro, volte ao início, escolha o tipo e faça upload marcando “Traduzir”.`);
   }catch(e){showStatus('Parou aqui: '+e.message)}
   return;
  }

@@ -4,7 +4,7 @@ const app = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8');
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 // 1 mensagem falsa retomado
-assert.match(app, /não baixei a entrega/);
+assert.match(app+await import('node:fs').then(m=>m.readFileSync(new URL('../assets/gate.js',import.meta.url),'utf8')), /não baixei a entrega/);
 assert.doesNotMatch(app, /diagnóstico ≠ Pronto'\}: baixei/);
 // 2 hidratação não-PDF antes do gate
 for (const fn of ['exportTmxBook','exportSingleFileHtml','exportEbooks','exportEbookFormat','exportEbooksSerialized','exportMarkdownZip']) {
@@ -40,4 +40,4 @@ assert.match(basico,/preTranslations: jobKey \? savedParts\.get\(jobKey\)/);
 assert.match(basico,/exportTmxBook\(out\.project, \{[^}]*preTranslations: savedParts\.get\(jobKey\)/);
 assert.doesNotMatch(api,/persistedTranslations/);
 console.log('hidratacao-formato-real ok');
-assert.match(app,/state\.progress=ready\?100:99/);assert.match(app,/state\.progress=mangaReady\?100:99/);assert.match(app,/state\.progress=subtitleReady\?100:99/);console.log('progresso-barrado ok');
+assert.match(app,/state\.progress=entrega\.progress/);assert.match(app,/state\.progress=mangaReady\?100:99/);assert.match(app,/state\.progress=subtitleReady\?100:99/);console.log('progresso-barrado ok');

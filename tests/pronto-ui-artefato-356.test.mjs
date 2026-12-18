@@ -81,11 +81,9 @@ assert.ok(reexport.indexOf('download(f.name,f.data,f.mime)') <
 
 const resumed = app.slice(app.indexOf('Exportando o livro já traduzido'));
 assert.ok(resumed.indexOf('assertDeliveredExportFiles') <
-  resumed.indexOf('download(f.name,f.data,f.mime)'));
+  resumed.indexOf('deliverGatedFiles'));
 assert.ok(resumed.indexOf('deliveredExportReady(state.project, files, wanted)') <
-  resumed.indexOf('download(f.name,f.data,f.mime)'));
-assert.ok(resumed.indexOf('download(f.name,f.data,f.mime)') <
-  resumed.indexOf("ready?`Pronto: baixei"));
+  resumed.indexOf('deliverGatedFiles'));
 
 const main = app.slice(app.indexOf('const result=await makeBook(project'));
 assert.ok(main.indexOf('assertDeliveredExportFiles(result.exports') >= 0);
