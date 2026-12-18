@@ -3,21 +3,21 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.386';
-import { createZip } from './zip.js?v=1.1.386';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.386';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.386';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.387';
+import { createZip } from './zip.js?v=1.1.387';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.387';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.387';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.386';
-import { normalizeText } from './memoria.js?v=1.1.386';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.386';
+import { relevantGlossary } from './pares.js?v=1.1.387';
+import { normalizeText } from './memoria.js?v=1.1.387';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.387';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.386';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.386';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.386';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.386';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.386';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.386';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.387';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.387';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.387';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.387';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.387';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.387';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -2734,7 +2734,12 @@ export function autoPauseDecision(samples = [], { battery = null,
   if (pre.length === 3 && medianOf(pre) >= 4000)
     return { pause: true, reason: 'preprocesso-lento', recentMs: medianOf(pre) };
   const okMs = list.filter(s => !s.code && Number(s.ms) > 0).map(s => Number(s.ms));
-  if (okMs.length >= 4 && medianOf(okMs.slice(-3)) >= severeMs)
+  // Ticket #144: revista densa lê 25-32s/página desde a 1ª página,
+  // sem degradação; pausar na 4ª página nova (anunciando lote de
+  // 60) travava o Retomar em ciclos curtos. Ritmo crítico absoluto
+  // só pausa sustentado (12 páginas novas); degradação relativa
+  // abaixo continua pausando cedo.
+  if (okMs.length >= 12 && medianOf(okMs.slice(-3)) >= severeMs)
     return { pause: true, reason: 'ritmo-critico', recentMs: medianOf(okMs.slice(-3)) };
   // Frente A: 1ª página fria (motor carregando) fora da baseline —
   // ela inflava a mediana e escondia a degradação seguinte.
@@ -2763,7 +2768,8 @@ export function watchComputePressure({ onPressure = () => {},
   } catch { return { supported: false, stop() {} }; }
   return { supported: true, stop() { try { observer?.disconnect?.(); } catch {} } };
 }
-const autoPauseError = reason => Object.assign(new Error(AUTO_PAUSE_MESSAGE),
+const autoPauseError = (reason, detail = '') => Object.assign(
+  new Error(AUTO_PAUSE_MESSAGE + (detail ? ` (${detail})` : '')),
   { code: AUTO_PAUSE_CODE, reason });
 
 // LIC-295 (ZIP49): amostra de cor reduzida da página ANTES do
@@ -2903,7 +2909,7 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
     if (!(freshBatchLimit > 0) || freshDone < freshBatchLimit || cursor >= total) return;
     onProgress?.({ page, index, done, total, phase: 'auto-pausa', width,
       reason: 'lote-ocr-completo' });
-    throw autoPauseError('lote-ocr-completo');
+    throw autoPauseError('lote-ocr-completo', `${done} de ${total} páginas lidas nesta rodada`);
   };
   // 1.1.211 guarda de auto-pausa (ver autoPauseDecision acima).
   const paceSamples = [];
@@ -2925,7 +2931,7 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
     onProgress?.({ page, index, done, total, phase: 'auto-pausa', width,
       reason: decision.reason, baselineMs: decision.baselineMs || null,
       recentMs: decision.recentMs || null });
-    throw autoPauseError(decision.reason);
+    throw autoPauseError(decision.reason, `${done} de ${total} páginas lidas nesta rodada`);
   };
   const lane = async laneId => {
     while (cursor < total) {
@@ -3415,7 +3421,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.386');
+      const vlm = await import('./vlm-layout.js?v=1.1.387');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
