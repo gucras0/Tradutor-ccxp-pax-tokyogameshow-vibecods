@@ -651,6 +651,10 @@ export function classifyMixedRegions(regions = []) {
     if (conf != null && chars > 0) { confSum += conf * chars; confWeight += chars; }
   }
   const confidence = confWeight ? confSum / confWeight : null;
+  if (out.some(r => r.chars > 0 && r.confidence != null &&
+      (!Number.isFinite(r.confidence) || r.confidence < 0 || r.confidence > 1)))
+    return { kind: 'UNKNOWN', confidence: null,
+      reason: 'confiança de região inválida (fora de 0..1)', regions: out };
   if (out.some(r => r.origin === 'unknown' && r.chars > 0))
     return { kind: 'UNKNOWN', confidence, reason: 'região com texto sem origem medida', regions: out };
   if (confidence != null && confidence < 0.5 && ocr > 0)

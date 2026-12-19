@@ -1,15 +1,15 @@
 // Abertura leve: motores e CDN só sob demanda, nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.400';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.400';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.400';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.400';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.400';
-import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.400';
-import {utilityDownloadName,stripSecretsDeep,statsExportouSe,normalizeStatusText} from './saidas.js?v=1.1.400';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.400';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.401';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.401';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.401';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.401';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.401';
+import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.401';
+import {utilityDownloadName,stripSecretsDeep,statsExportouSe,normalizeStatusText} from './saidas.js?v=1.1.401';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.401';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.400`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.401`);
 // Capas/música fora do caminho crítico: interação ou 8s parado.
 const afterInteractionOrIdle=fn=>{let done=false;const go=()=>{if(done)return;done=true;fn()};
  ['pointerdown','keydown'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
@@ -96,7 +96,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- Promise.all([import('./capas.js?v=1.1.400'),import('./aleatorio-random-org.js?v=1.1.400')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
+ Promise.all([import('./capas.js?v=1.1.401'),import('./aleatorio-random-org.js?v=1.1.401')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(randomFloatSync()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -382,7 +382,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.400')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.401')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -420,7 +420,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=1.1.400').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=1.1.401').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -431,7 +431,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=1.1.400');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=1.1.401');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -1010,15 +1010,15 @@ function renderPrintCard(project){
 }
 function renderShareProjectCard(){
  const card=el('div',null,'card');
- card.append(el('strong','Compartilhar projeto em arquivo único'),
-  el('small','Um arquivo só com livro, glossário, memória e biblioteca, para outra pessoa continuar de onde você parou. ⚠ Contém o texto do livro: compartilhe só com quem pode ler. Chave de API nunca entra.'));
+ card.append(el('strong','Backup/transferência do projeto — não é entrega'),
+  el('small','Um arquivo só com livro, glossário, memória e biblioteca, para outra pessoa continuar de onde você parou. Não é livro pronto nem entrega. ⚠ Contém o texto do livro: compartilhe só com quem pode ler. Chave de API nunca entra.'));
  const row=el('div',null,'grid');
- row.append(button('Baixar projeto (.json)',async()=>{
+ row.append(button('Backup/transferência (.json) — não é entrega',async()=>{
    const leitura=await load('leitura'),m=await load('memoria');
-   download('projeto-tradutor.json',new TextEncoder().encode(leitura.exportProjectBundle({
+   download('backup-transferencia-projeto-tradutor.json',new TextEncoder().encode(leitura.exportProjectBundle({
     project:state.project,memory:await m.memoryStore.list().catch(()=>[]),library:state.library,
     type:state.type||'livro',source:state.source,target:state.target,formats:state.formats,annotations:state.annotations})),'application/json');
-   state.status='Projeto baixado num arquivo só, sem chave de API.';render();
+   state.status='Backup/transferência baixado, sem chave. Não é entrega.';render();
   },'secondary'));
  const input=el('input');input.type='file';input.accept='.json,application/json';
  input.onchange=async()=>{
@@ -2346,7 +2346,7 @@ $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
 // Nas 37 línguas, tradução própria do site (dicionário em assets/i18n);
 // só fora das 37 entra o Google Tradutor como reserva. O seletor
 // continua: trocar guarda a escolha neste aparelho.
-const PT_LABELS={"next": "Próxima página", "back": "Voltar", "lucky": "Estou com sorte", "startLearn": "Começar a aprender", "login": "Já fiz login, continuar", "statistics": "Estatísticas", "bandSite": "Website da banda", "privacy": "Privacidade (LGPD)", "playlist": "Playlist no Spotify", "soviet": "botão da união soviética", "typeLearn": "Aprender com o livro", "typeBook": "Livro de RPG", "typeManga": "Mangá", "typeComic": "Comic (quadrinhos)", "typeSubs": "Legendas", "uploads": "Uploads", "translate": "Traduzir", "reference": "Referência", "remove": "Tirar", "delete": "Apagar", "listenScreen": "Ouvir esta tela", "stopVoice": "Parar a voz", "saveOffline": "Guardar para usar offline", "exportAll": "Exportar tudo deste aparelho", "deleteAll": "Apagar tudo deste aparelho", "continueWhere": "Continuar de onde parou", "examMode": "Modo prova", "reviewNow": "Revisar agora", "askCitation": "Perguntar com citação", "check": "Conferir", "nextStep": "Próximo passo", "finish": "Terminar", "hint": "Pedir uma dica", "exampleBook": "Exemplo do próprio livro", "summaryPage": "Resumo de 1 página do passo atual", "listen": "Ouvir", "pause": "Pausar", "resume": "Continuar", "prevChapter": "Capítulo anterior", "nextChapter": "Próximo capítulo", "stop": "Parar", "exportMemory": "Exportar memória", "deleteMemory": "Apagar memória", "exportGraph": "Exportar grafo", "deleteGraph": "Apagar grafo", "saveEdit": "Salvar edição", "addNote": "Adicionar anotação", "deleteNote": "Apagar nota", "sendNotes": "Enviar notas para a IA corrigir de uma vez", "consult": "Consultar", "downloadDict": "Baixar dicionário (.md)", "printOpen": "Abrir para imprimir", "downloadProject": "Baixar projeto (.json)", "saveReference": "Guardar como referência verificável", "useReference": "Usar como referência", "saveReferences": "Guardar referências atuais", "exportLibrary": "Exportar biblioteca", "exportObsidian": "Exportar cofre Obsidian (.zip)", "exportReport": "Exportar relatório visual (HTML)", "storySkin": "skin visual novel (opcional)"};
+const PT_LABELS={"next": "Próxima página", "back": "Voltar", "lucky": "Estou com sorte", "startLearn": "Começar a aprender", "login": "Já fiz login, continuar", "statistics": "Estatísticas", "bandSite": "Website da banda", "privacy": "Privacidade (LGPD)", "playlist": "Playlist no Spotify", "soviet": "botão da união soviética", "typeLearn": "Aprender com o livro", "typeBook": "Livro de RPG", "typeManga": "Mangá", "typeComic": "Comic (quadrinhos)", "typeSubs": "Legendas", "uploads": "Uploads", "translate": "Traduzir", "reference": "Referência", "remove": "Tirar", "delete": "Apagar", "listenScreen": "Ouvir esta tela", "stopVoice": "Parar a voz", "saveOffline": "Guardar para usar offline", "exportAll": "Exportar tudo deste aparelho", "deleteAll": "Apagar tudo deste aparelho", "continueWhere": "Continuar de onde parou", "examMode": "Modo prova", "reviewNow": "Revisar agora", "askCitation": "Perguntar com citação", "check": "Conferir", "nextStep": "Próximo passo", "finish": "Terminar", "hint": "Pedir uma dica", "exampleBook": "Exemplo do próprio livro", "summaryPage": "Resumo de 1 página do passo atual", "listen": "Ouvir", "pause": "Pausar", "resume": "Continuar", "prevChapter": "Capítulo anterior", "nextChapter": "Próximo capítulo", "stop": "Parar", "exportMemory": "Exportar memória", "deleteMemory": "Apagar memória", "exportGraph": "Exportar grafo", "deleteGraph": "Apagar grafo", "saveEdit": "Salvar edição", "addNote": "Adicionar anotação", "deleteNote": "Apagar nota", "sendNotes": "Enviar notas para a IA corrigir de uma vez", "consult": "Consultar", "downloadDict": "Baixar dicionário (.md)", "printOpen": "Abrir para imprimir", "downloadProject": "Backup/transferência (.json) — não é entrega", "saveReference": "Guardar como referência verificável", "useReference": "Usar como referência", "saveReferences": "Guardar referências atuais", "exportLibrary": "Exportar biblioteca", "exportObsidian": "Exportar cofre Obsidian (.zip)", "exportReport": "Exportar relatório visual (HTML)", "storySkin": "skin visual novel (opcional)"};
 let ptMap={};
 function paintLanguage(){
  const sl=$('stats-link');if(sl)sl.textContent=t('statistics','Estatísticas');

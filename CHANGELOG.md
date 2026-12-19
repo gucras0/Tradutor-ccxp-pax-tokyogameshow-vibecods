@@ -1,3 +1,11 @@
+## 1.1.401 — 2026-12-18 — campo mock completo, qualidade números/negação, mixed/capa confiança
+
+- Qualidade determinística: número trocado barra em qualquer algarismo (antes só com dígito arábico-índico); negação sumida barra também en/es/pt→pt, não só destino RTL. Não é banca humana.
+- Mixed: confiança de região inválida/fora de 0..1 vira UNKNOWN nomeado, nunca TEXT. Capa: bloco importante com confiança <0,5/inválida não compõe, pede revisão humana.
+- Projeto JSON é backup/transferência: botão, arquivo `backup-transferencia-projeto-tradutor.json` e status dizem não é entrega nem livro pronto; sem gate e nunca Pronto.
+- Campo mock completo em teste (barrado 0 download/99/sem Pronto, liberado 1), RTL Paquistão, acessibilidade/segurança estruturais. Teste `tests/campo-mock-roadmap-401.test.mjs` vermelho→verde no clone.
+- Rollback v1.1.400 commit `5d40ab93764a57376f4d13b8ea230e0f507c554a`. Campo frio/qualidade humana/capa visual/RTL humano/p44/calor/CI GitHub/Paquistão real NÃO PROVADOS, nenhum ticket fechado.
+
 ## 1.1.400 — 2026-12-18 — F22 prova física por formato, RTL Paquistão, acessibilidade
 
 - F22: última porta reabre/confere artefato por formato — EPUB (mimetype/container/OPF), DOCX, CBZ com imagem, ZIP sem caminho inseguro, MOBI BOOKMOBI, texto UTF-8 com marcador, imagem/áudio por assinatura; formato desconhecido ou falso não baixa nem vira Pronto. Fixtures falsas de PK nos testes viraram artefatos reais.

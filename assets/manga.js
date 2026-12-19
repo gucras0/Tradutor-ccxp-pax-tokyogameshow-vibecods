@@ -3,22 +3,22 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.400';
-import { createZip } from './zip.js?v=1.1.400';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.400';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.400';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.401';
+import { createZip } from './zip.js?v=1.1.401';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.401';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.401';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.400';
-import { normalizeText } from './memoria.js?v=1.1.400';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.400';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.400';
+import { relevantGlossary } from './pares.js?v=1.1.401';
+import { normalizeText } from './memoria.js?v=1.1.401';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.401';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.401';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.400';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.400';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.400';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.400';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.400';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.400';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.401';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.401';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.401';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.401';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.401';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.401';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -3423,7 +3423,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.400');
+      const vlm = await import('./vlm-layout.js?v=1.1.401');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

@@ -99,12 +99,20 @@ export function translationQualityGate({ source = '', translation = '',
     .replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0)
     .match(/\d+(?:[.,]\d+)?/g) || []).map(n => n.replace(',', '.')).sort();
   const srcNums = nums(src), dstNums = nums(dst);
-  if (srcNums.length && /[\u0660-\u0669\u06F0-\u06F9]/.test(src + dst) && srcNums.join('|') !== dstNums.join('|'))
+  const big = a => a.filter(n => Math.abs(Number(n)) >= 100);
+  if ((/[\u0660-\u0669\u06F0-\u06F9]/.test(src + dst) &&
+       srcNums.length && srcNums.join('|') !== dstNums.join('|')) ||
+      (base.sourceLanguage && big(srcNums).length && big(srcNums).join('|') !== big(dstNums).join('|')))
     return fail('numbers-mismatch',
       [`Números divergem: fonte ${srcNums.join(', ')} × tradução ${dstNums.join(', ') || 'nenhum'}.`]);
-  if (/\b(não|nao|nunca|jamais|not|never|no)\b/i.test(src) &&
-      /[\u0600-\u06FF]/.test(dst) && !/(نہیں|نہ|مت|نه|مه)/.test(dst))
-    return fail('negation-missing', ['Negação da fonte sem correspondente na tradução RTL.']);
+  const srcNeg = base.sourceLanguage === 'en' ? /\b(not|never|no|none|nobody|nothing)\b/i
+    : base.sourceLanguage === 'es' ? /\b(no|nunca|jamás|jamas|nadie|nada)\b/i
+    : base.sourceLanguage === 'pt' ? /\b(não|nao|nunca|jamais|nem|ninguém|ninguem|nada)\b/i
+    : /\b(não|nao|nunca|jamais|nem|not|never)\b/i;
+  const dstNeg = /(نہیں|نہ|مت|نه|مه)/.test(dst) ||
+    /\b(não|nao|nunca|jamais|jamás|jamas|nem|not|never|no|none|nobody|nothing|nadie|nada|ninguém|ninguem)\b/i.test(dst);
+  if (base.targetLanguage !== 'gn' && srcNeg.test(src) && !dstNeg)
+    return fail('negation-missing', ['Negação da fonte sem correspondente na tradução.']);
   if (/<<<\/?(?:FONTE|TRADUCAO)>>>|⟦TXL*\d+⟧|\[(?:tradu[çc][ãa]o|texto traduzido)[^\]]*\]/i.test(translation))
     return fail('internal-marker', ['Marcador interno vazou na tradução.']);
 

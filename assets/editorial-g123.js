@@ -56,8 +56,9 @@ export function buildCoverEditorialIR({ width = 0, height = 0,
       // asterisco): original preservado, não é falta de tradução
       // e nunca é apagado pela composição (Qwen F2).
       invariant: b?.invariant === true,
-      confidence: Number.isFinite(Number(b?.confidence))
-        ? Number(b.confidence) : null,
+      confidence: b?.confidence != null && b?.confidence !== '' && Number.isFinite(Number(b?.confidence))
+        ? (Number(b.confidence) > 1 && Number(b.confidence) <= 100
+            ? Number(b.confidence) / 100 : Number(b.confidence)) : null,
       style: { fontFamily: String(b?.style?.fontFamily || ''),
         weight: num(b?.style?.weight) || 400,
         color: String(b?.style?.color || ''),
@@ -90,6 +91,10 @@ export function validateCoverEditorial(ir = {}) {
     if (String(b.text || '').trim() && !b.invariant &&
         !String(b.translation || '').trim())
       errors.push(`${b.id} (${b.role}) sem tradução editorial`);
+    if (b.important !== false && b.confidence != null &&
+        (!Number.isFinite(Number(b.confidence)) ||
+         Number(b.confidence) < 0.5 || Number(b.confidence) > 1))
+      errors.push(`${b.id} (${b.role}) confiança baixa/inválida: revisão humana antes de compor a capa`);
     if (!String(b.text || '').trim() &&
         !String(b.translation || '').trim())
       errors.push(`${b.id} (${b.role}) bloco sem texto medido`);
