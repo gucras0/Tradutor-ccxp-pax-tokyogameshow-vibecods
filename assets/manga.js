@@ -3,24 +3,24 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.411';
-import { createZip } from './zip.js?v=1.1.411';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.411';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.411';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.412';
+import { createZip } from './zip.js?v=1.1.412';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.412';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.412';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.411';
-import { normalizeText } from './memoria.js?v=1.1.411';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.411';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.411';
+import { relevantGlossary } from './pares.js?v=1.1.412';
+import { normalizeText } from './memoria.js?v=1.1.412';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.412';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.412';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.411';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.411';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.411';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.411';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.411';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.411';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.411';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.411';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.412';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.412';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.412';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.412';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.412';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.412';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.412';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.412';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1817,9 +1817,28 @@ export function layoutMangaShapeText(text, box, measure, options = {}) {
   const pad = options.pad ?? Math.max(8, box.width * 0.07);
   const innerW = Math.max(20, box.width - pad * 2);
   const innerH = Math.max(16, box.height - pad * 2);
-  const words = String(text || '').replace(/\s+/g, ' ').trim()
+  const rawWords = String(text || '').replace(/\s+/g, ' ').trim()
     .split(' ').filter(Boolean);
+  // ZIP90: palavra longa em balão vertical estreito condenava a
+  // fala a nota com japonês intacto. Hifeniza só a palavra que
+  // não cabe na maior fatia, como legenda já fazia.
+  const wordsFor = size => {
+    const maxW = Math.max(20, innerW);
+    const out = [];
+    for (const w of rawWords) {
+      let rest = w;
+      while (measure(rest, size) > maxW) {
+        let cut = rest.length - 1;
+        while (cut > 3 && measure(rest.slice(0, cut) + '-', size) > maxW) cut--;
+        if (cut <= 3) break;
+        out.push(rest.slice(0, cut) + '-'); rest = rest.slice(cut);
+      }
+      out.push(rest);
+    }
+    return out;
+  };
   const wrapShape = size => {
+    const words = wordsFor(size);
     // Número de linhas muda a largura de cada uma: tenta n=1,2,3…
     // até a quebra produzir exatamente n linhas dentro da forma.
     for (let n = 1; n <= 12; n++) {
@@ -1852,25 +1871,29 @@ export function layoutMangaShapeText(text, box, measure, options = {}) {
     Math.max(min, Math.min(40, box.height / 2.2, box.width / 3));
   const fitsAt = size => {
     const lines = wrapShape(size);
-    return lines && lines.length * size * 1.25 <= innerH ? lines : null;
+    if (!lines) return null;
+    if (lines.length * size * 1.25 <= innerH) return { lines, lh: 1.25 };
+    // ZIP90: entrelinha curta salva fala sem baixar fonte de 12.
+    if (lines.length * size * 1.12 <= innerH) return { lines, lh: 1.12 };
+    return null;
   };
   let lo = min, hi = Math.floor(max), best = null;
   while (lo <= hi) {
     const size = (lo + hi) >> 1;
     const lines = fitsAt(size);
-    if (lines) { best = { size, lines }; lo = size + 1; }
+    if (lines) { best = { size, lines: lines.lines, lh: lines.lh }; lo = size + 1; }
     else hi = size - 1;
   }
   if (best) {
-    const lineH = best.size * 1.25;
+    const lineH = best.size * (best.lh || 1.25);
     return { size: best.size, lines: best.lines, fits: true, lineH,
       startY: box.y + box.height / 2 -
         ((best.lines.length - 1) * lineH) / 2,
       centerX: box.x + box.width / 2 };
   }
-  return { size: min, lines: words, fits: false, reason: 'nao-coube',
+  return { size: min, lines: rawWords, fits: false, reason: 'nao-coube',
     lineH: min * 1.25,
-    startY: box.y + box.height / 2 - ((words.length - 1) * min * 1.25) / 2,
+    startY: box.y + box.height / 2 - ((rawWords.length - 1) * min * 1.25) / 2,
     centerX: box.x + box.width / 2 };
 }
 
@@ -2564,8 +2587,8 @@ export function layoutMangaLegendText(text, box, measure, options = {}) {
   const max = Math.floor(options.maxFont ?? Math.max(min, Math.min(34, box.height / 2)));
   for (let size = max; size >= min; size--) {
     const lines = wrap(size);
-    if (lines && lines.length * size * 1.15 <= innerH) {
-      const lineH = size * 1.15;
+    if (lines && lines.length * size * 1.08 <= innerH) {
+      const lineH = size * (lines.length * size * 1.15 <= innerH ? 1.15 : 1.08);
       return { size, lines, fits: true, lineH,
         startY: box.y + box.height / 2 - ((lines.length - 1) * lineH) / 2,
         centerX: box.x + box.width / 2 };
@@ -3887,7 +3910,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.411');
+      const vlm = await import('./vlm-layout.js?v=1.1.412');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

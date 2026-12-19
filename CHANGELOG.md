@@ -1,3 +1,7 @@
+## 1.1.412 — 2026-12-19 — campo ZIP90 v410: palavra longa hifeniza, entrelinha curta
+
+ZIP90 campo v1.1.410 (2 páginas, 42 balões, incompleto honesto, 3 falas e 10 legendas em nota): fala em balão vertical estreito hifeniza só a palavra que não cabe e usa entrelinha curta sem baixar fonte de 12; legenda longa usa entrelinha curta sem baixar de 10. Texto exatamente no lugar removido, sem nota/caixa branca quando cabe. Detector/QC seguem barrando nomeando página/balão. Chaves/guardado intactos, nenhum ticket fechado, campo frio NÃO PROVADO.
+
 ## 1.1.411 — 2026-12-19 — campo ZIP89: legenda recompila no lugar, sem nota branca
 
 ZIP89 v410 (2 páginas, 42 balões, incompleto honesto): legenda longa sobre foto recompila no lugar com fonte legível até 10, entrelinha curta e hifenização só da palavra que não cabe; fala com anel variado mas máscara uniforme e borda aprovada pinta sem caixa branca/nota; caixa gigante com linhas separadas pinta sobre o letreiro real; detector sombra vira falha nomeada barrando completo; QC nomeia balão por página e invariante 27 não barra. Chaves/guardado intactos, nenhum ticket fechado, campo frio NÃO PROVADO.
