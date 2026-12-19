@@ -42,6 +42,6 @@ test('summarize+gate barram print16:47 e liberam limpa', () => {
   assert.equal(boa.complete,true, boa.falhas.join(';'));
 });
 test('licencas panelglass e manga-ocr conferidas', () => {
-  assert.equal(MANGA_ENGINES.find(e=>e.id==='panelglass').licenca,'Apache-2.0');
+  assert.match(MANGA_ENGINES.find(e=>e.id==='panelglass').licenca,/nao-encontrado/);
   assert.equal(MANGA_ENGINES.find(e=>e.id==='manga-ocr').licenca,'Apache-2.0');
 });

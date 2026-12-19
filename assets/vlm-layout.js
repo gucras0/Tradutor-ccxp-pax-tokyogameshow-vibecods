@@ -7,9 +7,10 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.1.410';
-import { AI_PROVIDERS } from './providers.js?v=1.1.410';
-import { recordLlmFeedback } from './llm-feedback.js?v=1.1.410'; // feedback LLM local, fire-and-forget
+import { assertEgressUrl } from './qualidade.js?v=1.1.411';
+import { AI_PROVIDERS } from './providers.js?v=1.1.411';
+import { isMangaInvariant } from './manga-invariante.js?v=1.1.411';
+import { recordLlmFeedback } from './llm-feedback.js?v=1.1.411'; // feedback LLM local, fire-and-forget
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'
@@ -340,27 +341,7 @@ const mangaNorm = t => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, 
 const mangaMeaningful = t => /[\p{L}\p{N}]/u.test(String(t || ''));
 // Campo 17/12 06:04: número/ano/página/copyright igual não é eco;
 // fala/título/rótulo chamado de onomatopeia volta p/ fala/legenda.
-const mangaInvariant = (text, type = '') => {
-  const t = String(text || '').trim();
-  if (!t) return false;
-  // Veredito v408: alinhar com manga.js — placa/código e título
-  // latino curto em legenda/titulo também são invariantes aqui.
-  if (/\d/.test(t) && (!/\p{L}/u.test(t) ||
-      /^(?:©|\(c\))\s*\d{4}\b/i.test(t) ||
-      /^\d{1,3}[- ]?[A-Za-z]{1,2}$/.test(t) ||
-      /^[A-Za-z]{1,2}[- ]?\d{1,3}$/.test(t) ||
-      /^[A-Za-z]{2,6}[- ]\d{1,4}[A-Za-z]?$/.test(t) ||
-      /^[A-Za-z]-\d{1,4}[A-Za-z]$/.test(t))) return true;
-  if ((type === 'titulo' || type === 'legenda') && t.length <= 40 &&
-      t.split(/\s+/).length <= 5 &&
-      !/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff]/.test(t) &&
-      /[A-Za-z]/.test(t)) {
-    if (type === 'titulo') return true;
-    const letras = t.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
-    return !!letras && letras === letras.toUpperCase();
-  }
-  return false;
-};
+const mangaInvariant = (text, type = '') => isMangaInvariant({ text, type });
 const mangaClassifyType = (text, translation, type) => {
   if (mangaInvariant(text, type)) return 'legenda';
   if (type !== 'onomatopeia') return type;

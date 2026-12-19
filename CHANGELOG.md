@@ -1,3 +1,7 @@
+## 1.1.411 — 2026-12-19 — campo ZIP89: legenda recompila no lugar, sem nota branca
+
+ZIP89 v410 (2 páginas, 42 balões, incompleto honesto): legenda longa sobre foto recompila no lugar com fonte legível até 10, entrelinha curta e hifenização só da palavra que não cabe; fala com anel variado mas máscara uniforme e borda aprovada pinta sem caixa branca/nota; caixa gigante com linhas separadas pinta sobre o letreiro real; detector sombra vira falha nomeada barrando completo; QC nomeia balão por página e invariante 27 não barra. Chaves/guardado intactos, nenhum ticket fechado, campo frio NÃO PROVADO.
+
 ## 1.1.410 — 2026-12-19 — veredito v409: pixels reais, QC no gate
 
 Escolha A pixels primeiro: planMangaRedraw usa quadro interno 90% do interior provado e cleaner flat/inpaint com máscara só de tinta; Espelho ONU testa colisão e cai em margem estendida sem pintar arte; QC resíduo/JBC/recompilada e QC de pixels da saída ligados em summarizeMangaAudit e gate.js barrando Pronto nomeando página/balão; detector leve varre página desenhada. Licenças Panelglass e manga-ocr conferidas Apache-2.0, nenhum código copiado. Chaves/guardado intactos, nenhum ticket fechado, campo frio NÃO PROVADO.
