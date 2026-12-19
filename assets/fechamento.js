@@ -1,4 +1,4 @@
-// Fechamento v1.1.404 — prioridade absoluta é terminar o Tradutor.
+// Fechamento v1.1.405 — prioridade absoluta é terminar o Tradutor.
 // Complemento leve só entra mapeado à rota própria já existente;
 // resto é roadmap e não desvia. Terceiro só com licença compatível,
 // crédito e teste; código do Gustavo pode copiar. Nada copiado aqui.

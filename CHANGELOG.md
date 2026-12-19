@@ -1,3 +1,9 @@
+## 1.1.405 — 2026-12-19 — status-card renderizado nunca Pronto barrado
+
+- Teste lógico + texto renderizado `.status-card`: export barrado/parcial (progresso 99) nunca mostra Pronto na UI, mesmo com status interno errado; Pronto só com decisão final ready. Patch de chaves descartado por decisão do Gustavo: KEYS_STORAGE, Salvar/Apagar/restauração/pool ficam como estão.
+- Tela amarrada ao gate.js (`gateScreen`): 100% não basta para #etapa Pronto, #detalhe sem PDF validado com entrega barrada, #progresso sem estado visual pronto com gate negativo; testes negativos separados lógico/#etapa/#detalhe/cartão. Chaves intactas.
+- Campo frio NÃO PROVADO; nenhum ticket fechado. Rollback v1.1.404 commit `67662e9571a16cf7d05bc1db8cb1f05158b0ca90`.
+
 ## 1.1.404 — 2026-12-19 — Paperless-ngx: arquivo buscável termina o Tradutor
 
 - Ideias do Paperless-ngx (GPL-3.0, conferido) reimplementadas em código próprio AGPL, nada copiado e nenhum servidor pesado no Moto G15: biblioteca local vira arquivo buscável com OCR/texto extraído, etiquetas automáticas determinísticas, tipo de documento, correspondente e busca ranqueada no texto inteiro com filtros `tag:x tipo:y de:z` e trecho destacado.
