@@ -1,4 +1,8 @@
-## 1.1.401 — 2026-12-18 — campo mock completo, qualidade números/negação, mixed/capa confiança
+## 1.1.402 — 2026-12-18 — link de mangá autorizado: detectar, escolher, CBZ ou traduzir
+
+- Colar link da série/capítulo autorizado, confirmar direito, detectar capítulos/páginas quando CORS permitir, escolher, baixar CBZ verificado ou usar na tradução. Sem lista pirata, sem contornar login/paywall/CAPTCHA; CORS é erro nomeado.
+
+## 1.1.402 — 2026-12-18 — campo mock completo, qualidade números/negação, mixed/capa confiança
 
 - Qualidade determinística: número trocado barra em qualquer algarismo (antes só com dígito arábico-índico); negação sumida barra também en/es/pt→pt, não só destino RTL. Não é banca humana.
 - Mixed: confiança de região inválida/fora de 0..1 vira UNKNOWN nomeado, nunca TEXT. Capa: bloco importante com confiança <0,5/inválida não compõe, pede revisão humana.
