@@ -1,3 +1,8 @@
+# Changelog
+
+## 1.1.414 — 2026-12-19 — campo ZIP92: transparência no desenho real
+
+ZIP92 v413: 44 páginas, 570 balões, 4 sem tradução p.39, 43 falas + 58 legendas em nota, Schli em vez de Shuri. Correção: mangaBackdropFillStyle ligado em drawBubble (legenda/nota/fala sem interior refinado semitransparente alpha 0.32, halo, arte visível, sem caixa opaca; limpeza de tinta sempre tentada), caixa vertical estreita alarga transparente centrada na âncora do quadrinho, forma até 40 linhas, marca/domínio latino invariante (X(Twitter)/OP.com/Instagram), シュリ→Shuri determinístico, QC pós-remoção conta zonas de nota. Teste tests/zip92-414.test.mjs pixel real amostrado ZIP92 + página limpa. Guardado/chaves intactos; nenhum ticket fechado; campo frio NÃO PROVADO.
 ## 1.1.413 — 2026-12-19 — campo ZIP91 v412: detector revisao, overlay removido, transparencia
 
 ZIP91 campo v1.1.412 (49 paginas, 493 baloes, 68 chamadas visao, 1 sem traducao, detector sombra 87 regioes, QC pixels muitas paginas, overlay paginas 43/45/48): detector calibra arte sem padrao de letreiro como fraca nomeada e fala forte vira revisao nomeada por pagina/regiao para reler/traduzir ou confirmar arte, sem liberar residuo; QC final conta zona ja pintada/rodape como cobertura e continua barrando fora dela; nota com traducao remove japones do letreiro antes da nota (recompilar JBC), sem traducao preserva original; legenda/nota sobre arte com fundo transparente/semitransparente e halo legivel, arte visivel embaixo, sem caixa branca opaca, balao limpo recompilado. Chaves/guardado intactos, nenhum ticket fechado, campo frio NAO PROVADO.

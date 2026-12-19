@@ -13,6 +13,11 @@ export function isMangaTitleInvariant(bubble = {}) {
 }
 export function isMangaInvariantText(text = '') {
   const t = String(text || '').trim();
+  // ZIP92 p.39: marca/dominio latino igual ao original (X(Twitter),
+  // OP.com, Instagram, LINE) e invariante, nao sem-traducao.
+  if (/^[A-Za-z][A-Za-z0-9]*\.[A-Za-z]{2,}$/.test(t) ||
+      /^[A-Za-z]\s?[（(][A-Za-z]+[）)]$/.test(t) ||
+      /^(?:Instagram|LINE|YouTube|Twitter|Facebook|TikTok|WhatsApp|Telegram|Discord|Spotify|Netflix|Google|Apple|Microsoft|Amazon)$/.test(t)) return true;
   if (!t || !/\d/.test(t)) return false;
   if (!/\p{L}/u.test(t)) return true;
   if (/^\d{1,3}[- ]?[A-Za-z]{1,2}$/.test(t) ||
