@@ -3,22 +3,22 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.408';
-import { createZip } from './zip.js?v=1.1.408';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.408';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.408';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.409';
+import { createZip } from './zip.js?v=1.1.409';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.409';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.409';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.408';
-import { normalizeText } from './memoria.js?v=1.1.408';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.408';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.408';
+import { relevantGlossary } from './pares.js?v=1.1.409';
+import { normalizeText } from './memoria.js?v=1.1.409';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.409';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.409';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.408';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.408';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.408';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.408';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.408';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.408';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.409';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.409';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.409';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.409';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.409';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.409';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -161,9 +161,16 @@ const normEcho = text => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]
 // Só título, só alfabeto latino sem script da origem, curto.
 export function isMangaTitleInvariant(bubble = {}) {
   const t = String(bubble.text || '').trim();
-  return bubble.type === 'titulo' && !!t && t.length <= 40 &&
-    !/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff]/.test(t) &&
-    /[A-Za-z]/.test(t) && t.split(/\s+/).length <= 5;
+  if (!t || t.length > 40 || t.split(/\s+/).length > 5) return false;
+  if (/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff]/.test(t)) return false;
+  if (!/[A-Za-z]/.test(t)) return false;
+  if (bubble.type === 'titulo') return true;
+  // Veredito v408: visão classifica título/placa como legenda.
+  // Legenda latina curta em caixa alta (ONE PIECE, EXIT) é título/
+  // placa; legenda comum com minúscula continua precisando traduzir.
+  if (bubble.type !== 'legenda') return false;
+  const letras = t.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
+  return !!letras && letras === letras.toUpperCase();
 }
 export function isMangaInvariantText(text = '') {
   const t = String(text || '').trim();
@@ -173,6 +180,10 @@ export function isMangaInvariantText(text = '') {
   // não SEM TRADUÇÃO. Rótulo só com palavra segue não-invariante.
   if (/^\d{1,3}[- ]?[A-Za-z]{1,2}$/.test(t) ||
       /^[A-Za-z]{1,2}[- ]?\d{1,3}$/.test(t)) return true;
+  // Veredito v408: código de placa/sala (ROOM 204, B-12F), ancorado
+  // inteiro — fala comum com número no meio não entra.
+  if (/^[A-Za-z]{2,6}[- ]\d{1,4}[A-Za-z]?$/.test(t) ||
+      /^[A-Za-z]-\d{1,4}[A-Za-z]$/.test(t)) return true;
   return /^(?:©|\(c\))\s*\d{4}\b/i.test(t);
 }
 // Campo 15:50: visão partiu a fala final e repetiu o sufixo como
@@ -182,19 +193,24 @@ export function mangaDuplicateSuffix(prev = {}, bubble = {}) {
   const norm = t => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   const pt = norm(prev.text), bt = norm(bubble.text);
   const pr = norm(prev.translation), br = norm(bubble.translation);
-  return !!bt && bt.length >= 3 && pt.length > bt.length && pt.endsWith(bt) &&
-    !!br && pr.length > br.length && pr.endsWith(br);
+  if (!bt || pt.length <= bt.length || !pt.endsWith(bt)) return false;
+  if (pt === bt) return false; // fala repetida legítima não some
+  // Veredito v408: sufixo curto conta; tradução pode fechar com
+  // pontuação/caixa diferente — norm já tira pontuação.
+  return bt.length >= 2 && !!br && pr.length > br.length &&
+    (pr.endsWith(br) || pr.includes(br));
 }
 // Campo 15:50: 9月 é setembro (mês 9), não "9 de Setembro".
 export function fixMangaMonthTranslation(source = '', translation = '') {
-  const m = String(source || '').trim().match(/^(\d{1,2})月$/);
+  const m = String(source || '').trim().match(/^(\d{1,2})月[.!?。…]*$/);
   if (!m) return translation;
   const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
     'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   const nome = meses[Number(m[1]) - 1];
   if (!nome) return translation;
-  return new RegExp(`^${Number(m[1])} de ${nome}$`, 'i').test(String(translation || '').trim())
-    ? nome : translation;
+  const tr = String(translation || '').trim();
+  const mm = tr.match(new RegExp(`^${Number(m[1])} de ${nome}([.!?…]*)$`, 'i'));
+  return mm ? nome + (mm[1] || '') : translation;
 }
 
 // Classificação determinística (mesmo campo): a visão chamou fala,
@@ -303,6 +319,240 @@ export function mangaVisionCacheDecision(hit = {}) {
 // sujavam painéis — sem tradução, o desenho pintava o próprio OCR
 // japonês por cima da arte. Pintar só tradução de verdade em balão
 // plausível; caixa implausível vira notinha; lixo/eco preserva.
+// Decisão Gustavo 16:16: Espelho da ONU é bilíngue lado a lado.
+// Original fica intacto ancorado no retângulo exato dele; tradução
+// vai ao lado, mesmo tamanho, sem máscara/apagar referência. Sem
+// espaço ao lado na página: estado nomeado, nunca sobrepor arte.
+// Modo normal é outro: português exatamente no retângulo removido.
+
+// Scanlator leve (ideias conferidas 19/12, nenhum código copiado):
+// Panelglass/LemonMTL/Koharu/s-translator/comic-text-detector —
+// forma/quadro interno do balão separado da caixa do letreiro,
+// máscara só do letreiro, flat fill primeiro e inpaint só onde há
+// arte, SFX fica, QC contra original. Modelo pesado NÃO baixa
+// sozinho no Moto G15. Regra Gustavo: tudo cabe no balãozinho.
+export function mangaInnerFrame(bbox = {}, ratio = 0.9) {
+  const w = Math.max(0, (bbox.x1 ?? 0) - (bbox.x0 ?? 0));
+  const h = Math.max(0, (bbox.y1 ?? 0) - (bbox.y0 ?? 0));
+  const mx = w * (1 - ratio) / 2, my = h * (1 - ratio) / 2;
+  return { x: (bbox.x0 ?? 0) + mx, y: (bbox.y0 ?? 0) + my,
+    width: w * ratio, height: h * ratio };
+}
+export function mangaCleanerChoice({ background = 'flat', artBehind = false } = {}) {
+  return artBehind || background === 'arte' ? 'inpaint-so-na-arte' : 'flat-fill';
+}
+// QC carro-chefe japonês: resíduo japonês sem tradução/invariante/
+// SFX preservado barra Pronto nomeando onde sobrou.
+export function mangaJapaneseResidueQC(bubbles = []) {
+  const sobrou = [];
+  for (const [i, b] of bubbles.entries()) {
+    const original = String(b?.text || b?.original || '');
+    if (!/[\u3040-\u30ff\u4e00-\u9fff]/.test(original)) continue;
+    if (b?.invariant || b?.preserved || b?.type === 'sfx' ||
+        b?.action === 'preserve' || b?.action === 'espelho') continue;
+    const traducao = String(b?.translation || '').trim();
+    if (!traducao || /[\u3040-\u30ff]/.test(traducao) ||
+        b?.action === 'note' || b?.complete === false)
+      sobrou.push({ indice: i, tipo: b?.type || 'sem-tipo',
+        motivo: !traducao ? 'japones-sem-traducao' : 'japones-residuo-na-entrega',
+        bbox: b?.bbox || null });
+  }
+  return { ok: sobrou.length === 0, sobrou,
+    estado: sobrou.length ? 'incompleto-residuo-japones' : 'sem-residuo-japones' };
+}
+
+
+// Gustavo 16:22: recompilar, não overlay. Página nova limpa:
+// japonês removido da arte (máscara) e português redesenhado
+// dentro do balão; capítulo inteiro CBZ/PDF recompilado.
+// Overlay com japonês embaixo é barrado nomeado.
+export function mangaRecompiledPageQC(bubbles = []) {
+  const overlay = [];
+  for (const [i, b] of bubbles.entries()) {
+    if (b?.invariant || b?.preserved || b?.type === 'sfx' ||
+        b?.action === 'preserve' || b?.action === 'espelho') continue;
+    const temJapones = /[\u3040-\u30ff\u4e00-\u9fff]/.test(String(b?.text || ''));
+    if (!temJapones) continue;
+    const removido = b?.maskApplied === true || (Array.isArray(b?.maskRects) && b.maskRects.length > 0);
+    if (!removido) overlay.push({ indice: i, tipo: b?.type || 'sem-tipo',
+      motivo: 'overlay-japones-embaixo-sem-remocao' });
+  }
+  return { ok: overlay.length === 0, overlay,
+    estado: overlay.length ? 'barrado-overlay-sem-recompilar' : 'pagina-recompilada-limpa' };
+}
+
+
+// Gustavo 16:24: recompilação completa até do título/logo, arte
+// refeita pela IA/API da pessoa. Rota OPCIONAL Nano Banana/Gemini
+// image: chave da pessoa, teto duro, mesmo tamanho/proporção,
+// máscara onde a API aceitar, QC rejeita se mudar arte/proporção
+// ou sobrar japonês; fallback local balão. Sem chave/teto: não
+// chama, não gasta. Autoauditoria permanente: ciclo registrar ->
+// corrigir -> testar -> campo dele, até palavra dele; nunca
+// declarar perfeito sem campo.
+export function planNanoBananaRecompile({ hasKey = false, teto = 0,
+  gasto = 0, width = 0, height = 0, targetLanguage = 'português' } = {}) {
+  if (!hasKey) return { ok: false, estado: 'sem-chave-da-pessoa', fallback: 'local-balao' };
+  if (!(teto > 0) || gasto >= teto)
+    return { ok: false, estado: 'teto-atingido-ou-sem-teto', fallback: 'local-balao' };
+  return { ok: true, estado: 'pronto-para-chamar-com-chave-da-pessoa',
+    width, height, mesmoTamanho: true,
+    prompt: `Recompile esta página inteira traduzida para ${targetLanguage}, ` +
+      'inclusive título/logo e placas, removendo todo texto original e ' +
+      'redesenhando o traduzido no mesmo lugar, mesmo tamanho e proporção ' +
+      'da página, preservando arte, screentone e personagens sem mudar ' +
+      'conteúdo; SFX desenhado fica com asterisco e nota no rodapé.' };
+}
+export function qcNanoBananaRecompile({ width = 0, height = 0,
+  outWidth = 0, outHeight = 0, residuoJapones = 0,
+  arteMudou = false } = {}) {
+  const motivos = [];
+  if (outWidth !== width || outHeight !== height) motivos.push('proporcao-ou-tamanho-mudou');
+  if (residuoJapones > 0) motivos.push('residuo-japones');
+  if (arteMudou) motivos.push('arte-mudou');
+  return { ok: motivos.length === 0, motivos,
+    estado: motivos.length ? 'rejeitado-qc-fallback-local' : 'aceito-qc-campo-nao-provado' };
+}
+export const AUTOAUDITORIA_PERMANENTE = Object.freeze({
+  ciclo: ['registrar-queixa', 'conferir-no-codigo', 'corrigir-clone',
+    'teste-vermelho-verde', 'publicar', 'campo-frio-dele', 'repetir'],
+  perfeitoSoComPalavraDele: true });
+
+
+// Ecossistema de APIs (Gustavo 16:25-16:27): sempre procurar
+// alternativa gratuita; opção visível por provedor; ticket por
+// opção registra provedor/modo/erro sanitizado p/ saber qual
+// funciona em campo. Preço/limite só conferido, nunca inventado.
+export const RECOMPILE_PROVIDERS = Object.freeze([
+  { id: 'local-balao', nome: 'Local balão (grátis)', funcao: 'recompilar-balao',
+    custo: 'gratis', chaveDaPessoa: false, estado: 'disponivel-local',
+    conferidoEm: '2026-12-19' },
+  { id: 'gemma', nome: 'Gemma leitura/tradução', funcao: 'ler-traduzir-visao-texto',
+    custo: 'gratis-open-ou-chave-pessoa', chaveDaPessoa: true,
+    estado: 'nao-recompila-imagem', conferidoEm: '2026-12-19' },
+  { id: 'nano-banana', nome: 'Nano Banana recompilação', funcao: 'recompilar-pagina-inteira',
+    custo: 'api-paga-por-imagem-sem-free-tier', chaveDaPessoa: true,
+    estado: 'opcional-com-teto', conferidoEm: '2026-12-19' },
+  { id: 'qwen-image-edit', nome: 'Qwen-Image-Edit', funcao: 'recompilar-pagina-inteira',
+    custo: 'endpoint-da-pessoa-apache-2.0', chaveDaPessoa: true,
+    estado: 'pesado-servidor-nao-moto-g15', conferidoEm: '2026-12-19' },
+  { id: 'flux-klein', nome: 'FLUX.2 klein 4B', funcao: 'recompilar-pagina-inteira',
+    custo: 'endpoint-da-pessoa-apache-2.0', chaveDaPessoa: true,
+    estado: 'pesado-servidor-nao-moto-g15', conferidoEm: '2026-12-19' },
+]);
+
+export const VIDEO_PROVIDERS = Object.freeze([
+  { id: 'gemini-omni-flash', nome: 'Gemini Omni Flash 1.2 vídeo',
+    funcao: 'video-filme-manga-3-a-15s', custo: 'api-paga-chave-pessoa-teto',
+    chaveDaPessoa: true, estado: 'fora-da-cascata-de-pagina',
+    conferidoEm: '2026-12-19' },
+  { id: 'happyone', nome: 'HappyWan/HappyOne vídeo',
+    funcao: 'video-ate-45s-70-referencias', custo: 'api-paga-por-segundo-chave-pessoa-teto',
+    chaveDaPessoa: true, estado: 'fora-da-cascata-de-pagina-alternativa-omni',
+    conferidoEm: '2026-12-19' },
+]);
+
+export function providerTicketRecord({ provider = '', modo = '', erro = '' } = {}) {
+  const limpo = String(erro).replace(/[A-Za-z0-9_\-]{24,}/g, '[removido]').slice(0, 300);
+  return { provedor: String(provider).slice(0, 60), modo: String(modo).slice(0, 60),
+    erroSanitizado: limpo, botao: 'Não funcionou? Clique aqui',
+    estado: 'registrado-local-sem-fingir-envio' };
+}
+// Padrão Antigravity /swarm clean-room (docs oficiais Google
+// antigravity.google/docs/swarm, código fechado NÃO copiado):
+// coordenador não executa, trabalhadores nomeados sem colisão,
+// brief fronteira/pronto, verificador 1 por 2-4, monitor
+// anti-silêncio, quadro vivo, cota pausa sem retry, Parar visível.
+export const SWARM_BOARD_RULES = Object.freeze({
+  coordenadorExecuta: false, verificadorPorTrabalhadores: '1-por-2-a-4',
+  monitorAntiSilencio: true, cotaPausaSemRetry: true, pararVisivel: true,
+  fonte: 'antigravity.google/docs/swarm', codigoGoogleCopiado: false });
+
+
+// Gustavo 16:28: um botão e tudo funciona; travou, vai pro
+// próximo. Cascata ordenada por prova/grátis: primeira é a
+// provada em teste e grátis (local-balao); resto NÃO PROVADO
+// nomeado. Falha/cota/trava avança sem retry infinito, estado
+// nomeado por degrau, Parar visível, guardado preservado,
+// ticket registra degrau que funcionou/falhou. Ticket de campo
+// pode promover/rebaixar ordem; sem prova não declara funciona.
+export function orderProvidersByProof(providers = RECOMPILE_PROVIDERS, field = {}) {
+  const score = p => (field[p.id] === 'funcionou-campo' ? 0 :
+    p.id === 'local-balao' ? 1 : field[p.id] === 'falhou-campo' ? 9 : 5);
+  return [...providers].sort((a, b) => score(a) - score(b))
+    .map(p => ({ ...p, prova: field[p.id] || (p.id === 'local-balao'
+      ? 'provado-teste-gratis' : 'NAO-PROVADO') }));
+}
+export async function runProviderCascade(steps = [], { signal } = {}) {
+  const registro = [];
+  for (const step of steps) {
+    if (signal?.aborted) { registro.push({ id: step.id, estado: 'parado-pela-pessoa' });
+      return { ok: false, estado: 'parado', registro, guardadoPreservado: true }; }
+    try {
+      const out = await step.run();
+      registro.push({ id: step.id, estado: 'funcionou' });
+      return { ok: true, id: step.id, out, registro, guardadoPreservado: true };
+    } catch (e) {
+      const cota = /429|quota|cota/i.test(String(e?.message || e));
+      registro.push({ id: step.id,
+        estado: cota ? 'cota-pausa-sem-retry-proximo' : 'falhou-proximo',
+        erro: String(e?.message || e).slice(0, 200) });
+    }
+  }
+  return { ok: false, estado: 'cascata-esgotada-ticket', registro,
+    guardadoPreservado: true, botao: 'Não funcionou? Clique aqui' };
+}
+
+
+// Padrão JBC (Gustavo 16:36, campo ZIP87 v408: 16 balões, 5 nota,
+// japonês sobrando, português sobre arte): pipeline do começo —
+// apagar fala japonesa, reconstruir arte/retícula (nunca quadro
+// branco feio sobre arte), português centralizado dentro do
+// balão, fonte indica voz/emoção/volume, onomatopeia fica em kana
+// na arte com legenda pequena numerada só no rodapé. QC barra.
+export function mangaJbcQc(bubbles = []) {
+  const problemas = [];
+  for (const [i, b] of bubbles.entries()) {
+    if (b?.type === 'sfx' || b?.preserved) {
+      if (!b?.rodapeNota) problemas.push({ indice: i, motivo: 'onomatopeia-sem-legenda-rodape' });
+      continue;
+    }
+    if (b?.invariant) continue;
+    if (!String(b?.translation || '').trim())
+      problemas.push({ indice: i, motivo: 'balao-sem-traducao' });
+    if (b?.action === 'note')
+      problemas.push({ indice: i, motivo: 'fala-em-nota-fora-do-balao' });
+    if (b?.sobreArte) problemas.push({ indice: i, motivo: 'portugues-sobre-arte' });
+    if (b?.quadroBrancoSobreArte)
+      problemas.push({ indice: i, motivo: 'quadro-branco-sobre-arte' });
+  }
+  return { ok: problemas.length === 0, problemas,
+    estado: problemas.length ? 'incompleto-padrao-jbc' : 'padrao-jbc-ok-campo-nao-provado' };
+}
+export const COLORIZE_OPTION = Object.freeze({ id: 'colorir-manga',
+  nome: 'Colorir mangá', cascata: ['local-balao', 'nano-banana', 'qwen-image-edit', 'flux-klein'],
+  preservaOriginalPB: true, chaveDaPessoa: true, tetoObrigatorio: true,
+  qc: 'arte-e-texto-no-balao', ticketPorOpcao: true });
+
+export const MANGA_ENGINES = Object.freeze([
+  { id: 'mangit', licenca: 'Apache-2.0', uso: 'detector/mascara/typeset ideia' },
+  { id: 'koharu-lemonmtl', licenca: 'Apache-2.0', uso: 'balao-90-auto-fit ideia' },
+  { id: 'panelglass', licenca: 'open-source-conferir', uso: 'forma-balao ideia' },
+  { id: 'manga-colorizer', licenca: 'GPL-3.0', uso: 'colorir-livro ideia' },
+  { id: 'cobra', licenca: 'Apache-2.0', uso: 'referencia-cor' }]);
+export function planMangaEspelhoOnu(bubble = {}, { pageWidth = 1000, pageHeight = 1400 } = {}) {
+  const b = bubble.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
+  const width = Math.max(0, b.x1 - b.x0), height = Math.max(0, b.y1 - b.y0);
+  const anchor = { x: b.x0, y: b.y0, width, height };
+  const direita = b.x1 + 8 + width <= pageWidth;
+  const esquerda = b.x0 - 8 - width >= 0;
+  if (!width || !height || (!direita && !esquerda))
+    return { action: 'espelho-sem-espaco', reason: 'espelho-onu-sem-espaco-ao-lado',
+      maskRects: [], anchor, box: null, originalPreserved: true };
+  return { action: 'espelho', reason: 'espelho-onu-lado-a-lado',
+    maskRects: [], anchor, originalPreserved: true,
+    box: { x: direita ? b.x1 + 8 : b.x0 - 8 - width, y: b.y0, width, height } };
+}
 export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 1400, cover = false, targetLanguage = '' } = {}) {
   const bbox = bubble.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
   const width = Math.max(0, bbox.x1 - bbox.x0), height = Math.max(0, bbox.y1 - bbox.y0);
@@ -3464,7 +3714,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.408');
+      const vlm = await import('./vlm-layout.js?v=1.1.409');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -4095,7 +4345,8 @@ export async function makeManga(files, options = {}) {
     enforceGlossaryNames(corrected.texts[i], options.glossary || [])); });
   // Duplicata-sufixo não conta duas vezes nem vira incompleto.
   for (let i = 1; i < all.length; i++) {
-    if (all[i].page === all[i - 1].page && mangaDuplicateSuffix(all[i - 1], all[i])) {
+    if ([1, 2, 3].some(k => i - k >= 0 && all[i].page === all[i - k].page &&
+        mangaDuplicateSuffix(all[i - k], all[i]))) {
       all[i].duplicate = true;
       if (all[i].untranslated) { all[i].untranslated = false; stats.untranslated--; }
       all[i].needsTranslation = false;

@@ -1,3 +1,7 @@
+## 1.1.409 — 2026-12-19 — veredito v408: invariante, OCR subfases, balãozinho
+
+Veredito externo conferido no clone: invariante alinhado manga.js×vlm-layout.js (título latino curto em legenda maiúscula, códigos ROOM 204/B-12F), mês com pontuação, duplicata até 3 balões atrás sem apagar fala legítima. OCR 287p: subfases nomeadas reais (baixando-motor/renderizando/preprocessando/salvando/cache/parando), nunca "lendo" antes de ler, Parando imediato encerrando motor até 5s com pronto guardado, ritmo só páginas novas da rodada, aviso documento longo lotes de 60/pausas/persisted nomeado. Decisão Gustavo 16:16: português exatamente no retângulo removido, tudo dentro do balãozinho, auto-fit quadro interno; Espelho da ONU é bilíngue lado a lado sem apagar original nesse modo. Carro-chefe japonês: QC de resíduo japonês barra Pronto nomeando onde sobrou; scanlator leve (Panelglass/LemonMTL-Koharu/s-translator/comic-text-detector como ideia, licenças no relatório, nenhum código copiado, modelo pesado não baixa sozinho no Moto G15). Chaves/guardado intactos, nenhum ticket fechado, campo frio NÃO PROVADO.
+
 ## 1.1.408 — 2026-12-19 — campo 15:50/ZIP84: placa, duplicata, mês
 
 Prova de campo (2 páginas, 22 balões; ZIP84/85/86 idênticos, prova única): placa curta dígito+letra (2-B) é invariante preservado, não SEM TRADUÇÃO; fala duplicada/partida em sufixo não conta duas vezes nem incompleta; N月 é mês (Setembro), não dia do mês. Título em nota por tipografia segue nomeado para conferir. Chaves/guardado intactos, nenhum ticket fechado, campo frio NÃO PROVADO.
