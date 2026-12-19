@@ -24,14 +24,16 @@ const baixa = layoutBubble('Romance é uma boa sorte grande', { x: 0, y: 0, widt
 assert.ok(!baixa.fits || baixa.lines.length * baixa.size * 1.25 <= 70,
   `linhas cabem na altura: ${baixa.lines.length}x${baixa.size}`);
 
-// Balão vertical curto também alarga (antes só tradução > 14 letras).
+// ZIP83 campo: alargar jogava o português fora do balão. Caixa
+// exata manda: texto encaixa dentro da caixa original+respiro.
 const plan = planMangaRedraw(
   { text: 'x', translation: 'Bem-vindo~!', vision: true, confidence: 90,
     bbox: { x0: 1100, y0: 100, x1: 1190, y1: 420 },
     lineBoxes: [{ x0: 1100, y0: 100, x1: 1190, y1: 420 }] },
   { pageWidth: 1350, pageHeight: 1920, targetLanguage: 'português brasileiro' });
 assert.equal(plan.action, 'paint');
-assert.ok(plan.box.width >= 190, `caixa alargou p/ palavra inteira: ${plan.box.width}`);
+assert.ok(plan.box.width <= 90 + 48 && plan.box.x >= 1100 - 24 &&
+  plan.box.x + plan.box.width <= 1190 + 24, `caixa exata sem vazar: ${JSON.stringify(plan.box)}`);
 assert.ok(plan.box.x + plan.box.width <= 1350, 'dentro da página');
 
 // Sobreposição: retângulos que se cruzam são detectados; nota procura

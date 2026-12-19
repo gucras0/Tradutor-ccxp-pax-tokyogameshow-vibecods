@@ -1,6 +1,6 @@
 // Boot externo do Tradutor: nenhum script inline no index.html,
 // para a CSP não precisar de 'unsafe-inline' em script-src.
-const version = new URL(import.meta.url).searchParams.get('v') || '1.1.406';
+const version = new URL(import.meta.url).searchParams.get('v') || '1.1.407';
 const imp = n => import('./basico.js?v=' + version + (n ? '&retry=' + n : ''));
 imp(0).catch(() => imp(1)).catch(async () => {
   try {

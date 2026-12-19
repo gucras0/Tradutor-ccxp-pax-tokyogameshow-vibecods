@@ -74,8 +74,8 @@ const outSingle = await makeManga([], { pages: [page], pdf: false,
     sleepImpl: async ms => { waits.push(ms); } } });
 assert.equal(outSingle.stats.visionPages, 1, 'chave única também recupera do 429');
 assert.ok(waits.some(ms => ms >= 6000), 'esperou o Retry-After: ' + waits.join(','));
-// Redesenho: caixa da visão é apertada no letreiro vertical; o
-// português horizontal precisa de largura sem alargar a máscara.
+// Redesenho ZIP83: português dentro da caixa exata do balão
+// vertical, sem vazar; máscara apaga o letreiro inteiro.
 const redrawPlan = planMangaRedraw({ text: '待ってください、もう少しだけ',
   translation: 'Espera, por favor, só mais um pouquinho.',
   type: 'fala', vision: true, confidence: 94,
@@ -83,7 +83,9 @@ const redrawPlan = planMangaRedraw({ text: '待ってください、もう少し
   lineBoxes: [{ x0: 800, y0: 200, x1: 950, y1: 650 }] },
   { pageWidth: 1350, pageHeight: 1920, targetLanguage: 'português brasileiro' });
 assert.equal(redrawPlan.action, 'paint');
-assert.ok(redrawPlan.box.width >= 300,
-  'caixa de texto alarga p/ português: ' + redrawPlan.box.width);
-assert.ok(redrawPlan.maskRects[0].width < 220, 'máscara segue apertada no letreiro');
+assert.ok(redrawPlan.box.width <= 150 + 48 && redrawPlan.box.x >= 800 - 24 &&
+  redrawPlan.box.x + redrawPlan.box.width <= 950 + 24,
+  'caixa exata sem vazar: ' + JSON.stringify(redrawPlan.box));
+assert.ok(redrawPlan.maskRects.some(r => r.x <= 800 && r.x + r.width >= 950),
+  'máscara cobre o letreiro inteiro');
 console.log('visao-429-ritmo-rotacao-346 ok');
