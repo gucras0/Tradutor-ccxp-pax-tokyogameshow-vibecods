@@ -33,6 +33,11 @@ const CORE_ESSENTIAL = ['.', 'index.html', 'manifest.webmanifest',
   v('assets/campo-frio.js'), v('assets/llm-feedback.js'),
   v('assets/translation-quality-gate.js'), v('assets/patch-394.js'), v('assets/api-orquestrador.js'),
   v('assets/editorial-g123.js'), v('assets/aleatorio-random-org.js'),
+  // 1.1.406 campo: fecho de abertura inteiro junto no install
+  // (no-store), para não misturar módulo novo com velho na propagação.
+  v('assets/saidas.js'), v('assets/app.js'), v('assets/acessibilidade.js'),
+  v('assets/biblioteca.js'), v('assets/idioma.js'), v('assets/privacidade.js'),
+  v('assets/tipos.js'),
   'assets/icon-192.svg', 'assets/icon-512.svg'];
 const CORE = CORE_ESSENTIAL;
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários

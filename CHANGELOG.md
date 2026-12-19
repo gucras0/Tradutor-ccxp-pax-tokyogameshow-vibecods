@@ -1,3 +1,7 @@
+## 1.1.406 — 2026-12-19 — campo: saidas.js velho na propagação não derruba o app
+
+Falha de campo real (print 14:45): index/basico novos com saidas.js velho sem `gateScreen`; import nomeado derrubou a abertura. Correção: namespace import com fallback local equivalente em basico.js/app.js (ready continua vindo de finalReadyDecision/gate.js; bloqueado nunca Pronto), fecho de abertura inteiro no CORE_ESSENTIAL do sw.js, teste simulando saidas.js velho. Chaves e guardado intactos. Nenhum ticket fechado; campo frio NÃO PROVADO até o aparelho dele abrir a 406.
+
 ## 1.1.405 — 2026-12-19 — status-card renderizado nunca Pronto barrado
 
 - Teste lógico + texto renderizado `.status-card`: export barrado/parcial (progresso 99) nunca mostra Pronto na UI, mesmo com status interno errado; Pronto só com decisão final ready. Patch de chaves descartado por decisão do Gustavo: KEYS_STORAGE, Salvar/Apagar/restauração/pool ficam como estão.

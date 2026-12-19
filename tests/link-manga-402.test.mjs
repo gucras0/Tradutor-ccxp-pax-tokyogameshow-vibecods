@@ -41,7 +41,8 @@ const [index, basico, ci] = await Promise.all([
 for (const id of ['link-manga-url', 'link-manga-direito', 'link-manga-detectar',
   'link-manga-baixar', 'link-manga-traduzir'])
   assert.ok(index.includes('lm') && basico.includes('mount'), id);
-assert.match(basico, /link-manga\.js\?v=1\.1\.404/);
+const V=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
+assert.match(basico, new RegExp('link-manga\\.js\\?v='+V.replaceAll('.','\\.')));
 assert.match(ci, /link-manga\.js/);
 console.log(JSON.stringify({ imagens: 2, capitulos: 2, cbzPaginas: out.pages,
   cors: 'nomeado', paywall: 'nomeado', captcha: 'nomeado' }));

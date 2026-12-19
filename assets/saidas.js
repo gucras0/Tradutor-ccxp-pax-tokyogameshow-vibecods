@@ -50,3 +50,23 @@ export function normalizeStatusText(text=''){
  return String(text||'').normalize('NFC').replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g,'');
 }
 export function statusTemPronto(text=''){return /\bPronto\b/.test(normalizeStatusText(text))}
+// Texto renderizado do .status-card: export barrado/parcial nunca
+// mostra Pronto na UI, mesmo se o status interno vier errado.
+export function renderStatusCardText({status='',ready=false,progress=null}={}){
+ const text=normalizeStatusText(status);
+ if(ready)return text;
+ if(statusTemPronto(text)||progress===99)
+  return 'Parcial — entrega barrada; o guardado ficou para Retomar só o que falta.';
+ return text;
+}
+// Tela amarrada à autoridade gate.js: ready vem de finalReadyDecision/
+// deliveredExportReady/exportedPdfReady, nunca de pct. 100% não basta.
+export function gateScreen({stage='',detail='',pct=0,ready=false}={}){
+ const clean=s=>normalizeStatusText(s)
+  .replace(/\b(Pronto|Ready|Listo|Pronta|Done|Fertig|Prêt|Pronto!)\b!?/gi,'Parcial')
+  .replace(/PDF validado/gi,'PDF para conferir');
+ if(ready)return{etapa:normalizeStatusText(stage),detalhe:normalizeStatusText(detail),
+  barra:Math.min(100,Math.max(0,pct)),prontoVisual:true};
+ return{etapa:clean(stage)||'Parcial — entrega barrada',detalhe:clean(detail),
+  barra:Math.min(99,Math.max(0,pct)),prontoVisual:false};
+}
