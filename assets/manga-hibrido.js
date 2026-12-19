@@ -98,7 +98,7 @@ export function detectMangaBubbleCandidates(data, W, H, {
         x1: Math.min(W, (x1 + 1) * step), y1: Math.min(H, (y1 + 1) * step) },
       shape: fill >= 0.9 ? 'retangular' : fill >= 0.6 ? 'oval' : 'irregular',
       orientation, fill: Number(fill.toFixed(3)),
-      inkRatio: Number(inkRatio.toFixed(4)),
+      inkRatio: Number(inkRatio.toFixed(4)), inkRuns: { col: colRuns, row: rowRuns },
       coreInkRatio: Number(coreInkRatio.toFixed(4)),
       pageWidth: W, pageHeight: H,
       detector: 'sem-modelo-sombra' });
@@ -150,6 +150,15 @@ export function shadowCandidateWeakness(candidate = {}) {
   if (candidate.inkRatio != null &&
       (candidate.inkRatio < 0.008 || candidate.inkRatio > 0.42))
     reasons.push('tinta-fora-da-faixa-de-letreiro');
+  // ZIP91: 87 regioes sombra em 49 paginas — janela/roupa/painel
+  // claro cercado tem tinta sem padrao de letreiro (poucas faixas
+  // de tinta). Fala japonesa tem varias colunas/linhas de glifo.
+  // Fraca sai nomeada para revisao, nunca some nem libera forte.
+  const runs = candidate.inkRuns;
+  if (runs && (runs.col || 0) + (runs.row || 0) < 3)
+    reasons.push('tinta-sem-padrao-de-letreiro');
+  if (candidate.coreInkRatio != null && candidate.coreInkRatio > 0.3)
+    reasons.push('tinta-densa-de-arte');
   return reasons;
 }
 
@@ -161,9 +170,11 @@ export function shadowCandidateWeakness(candidate = {}) {
 // só o letreiro, bem menor que o interior claro do candidato, então
 // IoU sozinho não casa — sobreposição sobre a menor caixa e centro
 // do letreiro dentro do candidato também casam.
-export function compareDetectorCoverage(candidates = [], bubbles = []) {
+export function compareDetectorCoverage(candidates = [], bubbles = [], { zones = [] } = {}) {
   const boxes = (bubbles || []).map(b => b?.bbox).filter(Boolean);
-  const matchedCandidate = c => boxes.some(b =>
+  const zoneBoxes = (zones || []).filter(Boolean).map(z =>
+    z.x0 != null ? z : { x0: z.x, y0: z.y, x1: z.x + z.width, y1: z.y + z.height });
+  const matchedCandidate = c => [...boxes, ...zoneBoxes].some(b =>
     iou(c.bbox, b) >= 0.12 ||
     overlapArea(c.bbox, b) >= Math.min(boxArea(c.bbox), boxArea(b)) * 0.25 ||
     centerInside(b, c.bbox) || centerInside(c.bbox, b));
@@ -173,7 +184,7 @@ export function compareDetectorCoverage(candidates = [], bubbles = []) {
     if (matchedCandidate(c)) { matched++; continue; }
     const shadowReasons = shadowCandidateWeakness(c);
     if (shadowReasons.length) weakMissed.push({ ...c, shadowReasons });
-    else missed.push(c);
+    else missed.push({ ...c, revisao: 'revisar-ou-reler-regiao', acaoSugerida: 'reler-regiao-e-traduzir-ou-confirmar-arte' });
   }
   return { shadow: true, candidates: (candidates || []).length,
     matched, missed, weakMissed };

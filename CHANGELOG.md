@@ -1,3 +1,7 @@
+## 1.1.413 — 2026-12-19 — campo ZIP91 v412: detector revisao, overlay removido, transparencia
+
+ZIP91 campo v1.1.412 (49 paginas, 493 baloes, 68 chamadas visao, 1 sem traducao, detector sombra 87 regioes, QC pixels muitas paginas, overlay paginas 43/45/48): detector calibra arte sem padrao de letreiro como fraca nomeada e fala forte vira revisao nomeada por pagina/regiao para reler/traduzir ou confirmar arte, sem liberar residuo; QC final conta zona ja pintada/rodape como cobertura e continua barrando fora dela; nota com traducao remove japones do letreiro antes da nota (recompilar JBC), sem traducao preserva original; legenda/nota sobre arte com fundo transparente/semitransparente e halo legivel, arte visivel embaixo, sem caixa branca opaca, balao limpo recompilado. Chaves/guardado intactos, nenhum ticket fechado, campo frio NAO PROVADO.
+
 ## 1.1.412 — 2026-12-19 — campo ZIP90 v410: palavra longa hifeniza, entrelinha curta
 
 ZIP90 campo v1.1.410 (2 páginas, 42 balões, incompleto honesto, 3 falas e 10 legendas em nota): fala em balão vertical estreito hifeniza só a palavra que não cabe e usa entrelinha curta sem baixar fonte de 12; legenda longa usa entrelinha curta sem baixar de 10. Texto exatamente no lugar removido, sem nota/caixa branca quando cabe. Detector/QC seguem barrando nomeando página/balão. Chaves/guardado intactos, nenhum ticket fechado, campo frio NÃO PROVADO.
