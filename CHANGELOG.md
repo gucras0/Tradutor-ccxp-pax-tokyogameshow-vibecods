@@ -1,3 +1,15 @@
+## 1.1.404 — 2026-12-19 — Paperless-ngx: arquivo buscável termina o Tradutor
+
+- Ideias do Paperless-ngx (GPL-3.0, conferido) reimplementadas em código próprio AGPL, nada copiado e nenhum servidor pesado no Moto G15: biblioteca local vira arquivo buscável com OCR/texto extraído, etiquetas automáticas determinísticas, tipo de documento, correspondente e busca ranqueada no texto inteiro com filtros `tag:x tipo:y de:z` e trecho destacado.
+- TaxHacker (MIT, conferido) também entra como ideia reimplementada: recibo/nota/fatura ganha campos financeiros locais determinísticos (tipo, data, total, moeda, imposto) do texto já extraído, sem IA/rede e sem inventar campo ausente.
+- Catálogo OCR conferido (`assets/ocr-catalogo.js`): dots.ocr/PaddleOCR/Chandra/OpenDataLoader/GLM-OCR/Unlimited-OCR/SoMark/Surya/Koharu com licença e peso nomeados; Libre Manga NÃO IDENTIFICADO. No Moto G15 só OCR local leve e candidato PaddleOCR tiny para provar em campo; modelo pesado nunca baixa no aparelho, só nuvem com chave da pessoa.
+- Mangá por link: prévia antes de baixar — pessoa vê arquivo, páginas (miniaturas preguiçosas, máx. 12) e capítulos, e escolhe Baixar CBZ, Usar para traduzir ou Não baixar; detecção não baixa nada.
+- Referência IsManga/plugin de balão (interface proprietária, nada copiado): prévia com modo página/webtoon-vertical (tocar miniatura abre largura total) e tradução direto no balão via Google ou IA da pessoa na rota existente.
+- Fechamento (`assets/fechamento.js`): PDFMathTranslate/FluentRead/Mangayomi-Mihon/Cicada-WhisperLiveKit/conversão leitor-CBZ-PDF-MOBI mapeados às rotas próprias leves; Hy-MT2 offline 440 MB Apache-2.0 só opcional gated, calor NÃO MEDIDO, sem download automático; OpenToonz/Wechaty/LivLiv/Fabric/LiveContainer/3D/DeepCode/Zword roadmap; MVT só referência de segurança.
+- Colagem externa auditada (referência, não fato provado): Tolmach/KazKozDev AGPL-3.0, TranslateBooksWithLLMs/hydropix AGPL-3.0, epub-translator/oomol MIT, translate-book/deusyu MIT — só ideias mapeadas às rotas próprias, sem Ollama pesado obrigatório no celular, nada copiado.
+- Sem texto extraído é estado nomeado `sem-texto-ocr`, nunca fingido buscável. Guardado antigo sem etiquetas continua entrando; exportar/importar preserva metadados; nada do guardado/chaves é apagado.
+- Teste novo `tests/paperless-404.test.mjs` vermelho→verde no clone isolado. Campo frio Moto G15/OCR real/qualidade/Paquistão NÃO PROVADOS; nenhum ticket fechado. Rollback v1.1.403 commit `b5d029b8e9d15449858f280a73cbd0aec5486b82`.
+
 ## 1.1.403 — 2026-12-19 — terminar: escapes fechados com prova
 
 - NEUTRA não vaza p/ parte vizinha; verifyFix inconsistente barra; p44 com FAIL nunca Pronto; capa confiança ausente barra e plano barrado não desenha; tofu medido sem glyph barra mesmo com cobertura declarada.

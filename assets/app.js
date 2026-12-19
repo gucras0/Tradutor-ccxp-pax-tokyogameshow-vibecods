@@ -1,15 +1,15 @@
 // Abertura leve: motores e CDN só sob demanda, nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.403';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.403';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.403';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.403';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.403';
-import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.403';
-import {utilityDownloadName,stripSecretsDeep,statsExportouSe,normalizeStatusText} from './saidas.js?v=1.1.403';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.403';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.404';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.404';
+import {library,makeItem,searchLibrary,searchSemantic,archiveSearch,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.404';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.404';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.404';
+import {classificarEsperaIa} from './sensores-ticket.js?v=1.1.404';
+import {utilityDownloadName,stripSecretsDeep,statsExportouSe,normalizeStatusText} from './saidas.js?v=1.1.404';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.404';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.403`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.404`);
 // Capas/música fora do caminho crítico: interação ou 8s parado.
 const afterInteractionOrIdle=fn=>{let done=false;const go=()=>{if(done)return;done=true;fn()};
  ['pointerdown','keydown'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
@@ -96,7 +96,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- Promise.all([import('./capas.js?v=1.1.403'),import('./aleatorio-random-org.js?v=1.1.403')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
+ Promise.all([import('./capas.js?v=1.1.404'),import('./aleatorio-random-org.js?v=1.1.404')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(randomFloatSync()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -340,13 +340,13 @@ function renderUploads(){
  // Biblioteca local: referências salvas no IndexedDB deste navegador.
  const lib=el('div',null,'library');
  lib.append(el('strong',`Biblioteca local (${state.library.length})`),
-  el('small','Seus livros de referência ficam aqui, neste aparelho, para a próxima tradução não começar do zero. Busque, use de novo, apague quando quiser — nada sai do seu celular. ⚠ Só um aviso: limpar os dados do site apaga a biblioteca junto, então exporte para guardar.'));
- const search=el('input');search.type='search';search.placeholder='Procurar um termo ou livro…';search.value=state.libraryQuery;
+  el('small','Arquivo buscável neste aparelho: OCR/texto extraído, etiquetas automáticas, tipo e busca no texto inteiro (filtros tag:x tipo:y de:z). Nada sai do seu celular. ⚠ Limpar os dados do site apaga a biblioteca junto, então exporte para guardar.'));
+ const search=el('input');search.type='search';search.placeholder='Buscar no arquivo… (tag:x tipo:y de:z)';search.value=state.libraryQuery;
  search.oninput=debounce(()=>{state.libraryQuery=search.value;renderUploads();const n=document.querySelector('.library input[type=search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}});
  lib.append(search);
- for(const {item,snippet} of (state.libraryQuery.trim()?searchSemantic(state.library,state.libraryQuery):searchLibrary(state.library,state.libraryQuery))){
+ for(const {item,snippet} of (state.libraryQuery.trim()?(archiveSearch(state.library,state.libraryQuery).length?archiveSearch(state.library,state.libraryQuery):searchSemantic(state.library,state.libraryQuery)):searchLibrary(state.library,state.libraryQuery))){
   const row=el('div',null,'upload-row');
-  row.append(noTranslate(el('span',item.name)),noTranslate(el('small',snippet)));
+  row.append(noTranslate(el('span',item.name)),noTranslate(el('small',[(item.tags||[]).map(t=>'#'+t).join(' '),item.docType||'',item.correspondent||'',item.archive?.estado||(item.text?.trim()?'buscavel':'sem-texto-ocr'),item.finance?.total!=null?('total '+(item.finance.moeda||'')+' '+item.finance.total):'',item.finance?.data||''].filter(Boolean).join(' · '))),noTranslate(el('small',snippet)));
   row.append(button('Usar como referência',()=>{if(!state.files.some(x=>x.libraryId===item.id))state.files.push({file:new File([item.text],item.name.replace(/\.pdf$/i,'')+'.txt',{type:'text/plain'}),role:'referencia',libraryId:item.id,libraryText:item.text});render()},'secondary'),
    button('Apagar',async()=>{await library.remove(item.id).catch(()=>{});state.library=state.library.filter(x=>x.id!==item.id);render()},'secondary'));
   lib.append(row);
@@ -382,7 +382,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.403')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.404')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -420,7 +420,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=1.1.403').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=1.1.404').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -431,7 +431,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=1.1.403');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=1.1.404');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));

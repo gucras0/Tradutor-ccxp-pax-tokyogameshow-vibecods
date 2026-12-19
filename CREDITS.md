@@ -1,5 +1,7 @@
 # Créditos — pessoas e IAs que entraram na dança
 
+Gustavo é o autor do código dele: o copia-e-cola dele é o que faz funcionar e o que se entrega. Código de terceiro só entra com licença compatível e crédito; ideia sem licença compatível se reimplementa.
+
 Gustavo decide o sentido, o alcance e as escolhas do produto. As
 pessoas e IAs abaixo auditaram, sugeriram, revisaram ou ajudaram a
 implementar em rodadas registradas no diário; citar não transfere
@@ -39,3 +41,6 @@ decisão, autoria do produto nem responsabilidade de campo a elas.
 Quem faltar nesta lista entra com registro no diário, sem apagar
 quem já participou. Campo frio, falante de guarani e pessoa de
 fora continuam sendo provas humanas, não crédito de IA.
+- Paperless-ngx (GPL-3.0): ideias de arquivo buscável, OCR, etiquetas, tipo/correspondente e busca ranqueada reimplementadas com código próprio AGPL na v1.1.404; nenhum código copiado.
+- vas3k/TaxHacker (MIT): ideias de campos de recibo/nota reimplementadas localmente na v1.1.404; nenhum código copiado.
+- KazKozDev/Tolmach (AGPL-3.0), hydropix/TranslateBooksWithLLMs (AGPL-3.0), oomol/epub-translator (MIT), deusyu/translate-book (MIT): ideias auditadas e mapeadas na v1.1.404; nenhum código copiado.

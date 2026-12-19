@@ -161,6 +161,15 @@ export async function buildCbzFromLink({ title = 'manga-link', pages = [],
   return { name: safe + '.cbz', bytes: cbz, pages: files.length - 1, chapters: groups.length };
 }
 
+// Prévia antes de baixar: a pessoa vê o arquivo/páginas e escolhe
+// baixar, usar para traduzir ou não baixar. Nada baixa na detecção.
+export function previewModel(found={}){
+ const images=found.images||[],chapters=found.chapters||[];
+ return{titulo:found.title||'Link autorizado',paginas:images.length,capitulos:chapters.length,
+  miniaturas:images.slice(0,12),restantes:Math.max(0,images.length-12),
+  opcoes:['baixar-cbz','usar-para-traduzir','nao-baixar'],
+  modos:['pagina','webtoon-vertical','balao-google','balao-ia']};
+}
 // UI preguiçosa: abertura continua enxuta; controles nascem aqui.
 export function mount({ addBooks }) {
   const box = document.getElementById('lm');
@@ -171,9 +180,10 @@ export function mount({ addBooks }) {
     '<input id="link-manga-url" type="url" inputmode="url" placeholder="https://site-autorizado/serie" aria-label="Link de mangá autorizado">' +
     '<label class=check><input id="link-manga-direito" type="checkbox"> Tenho direito de baixar este mangá</label>' +
     '<button id="link-manga-detectar" class=mini>Detectar capítulos/páginas</button>' +
-    '<div id="link-manga-lista"></div><p id="link-manga-status" class=nota aria-live="polite"></p>' +
+    '<div id="link-manga-previa"></div><div id="link-manga-lista"></div><p id="link-manga-status" class=nota aria-live="polite"></p>' +
     '<button id="link-manga-baixar" class=mini hidden>Baixar CBZ escolhido</button> ' +
-    '<button id="link-manga-traduzir" class=mini hidden>Usar CBZ para traduzir</button>');
+    '<button id="link-manga-traduzir" class=mini hidden>Usar CBZ para traduzir</button> ' +
+    '<button id="link-manga-nao-baixar" class=mini hidden>Não baixar</button>');
   const $ = id => document.getElementById(id);
   let found = null;
   const status = msg => { $('link-manga-status').textContent = msg; };
@@ -187,10 +197,19 @@ export function mount({ addBooks }) {
         l.className = 'check'; const c = document.createElement('input');
         c.type = 'checkbox'; c.checked = true; c.dataset.kind = kind; c.value = value;
         l.append(c, document.createTextNode(label)); list.append(l); };
+      const pv=previewModel(found);const box2=$('link-manga-previa');box2.textContent='';
+      const head=document.createElement('p');head.className='nota';
+      head.textContent=`Prévia (página ou webtoon-vertical; tradução direto no balão via Google ou IA da pessoa na rota de traduzir):  ${pv.titulo} — ${pv.paginas} página(s), ${pv.capitulos} capítulo(s). Veja antes: baixar é escolha sua.`;
+      box2.append(head);
+      for(const src of pv.miniaturas){const img=document.createElement('img');
+        img.src=src;img.loading='lazy';img.referrerPolicy='no-referrer';img.alt='Página do mangá (prévia)';
+        img.style.cssText='width:72px;height:auto;margin:2px;border-radius:6px';img.dataset.modo='webtoon-vertical';img.onclick=()=>{const w=img.style.width==='100%';img.style.width=w?'72px':'100%';img.style.display=w?'':'block'};box2.append(img);}
+      if(pv.restantes){const more=document.createElement('p');more.className='nota';
+        more.textContent=`+ ${pv.restantes} página(s) sem miniatura para não esquentar o celular.`;box2.append(more);}
       if (found.images.length) mk(`Páginas desta página (${found.images.length})`, '', 'pages');
       for (const ch of found.chapters) mk(ch.label, ch.url, 'chapter');
       $('link-manga-baixar').hidden = false;
-      $('link-manga-traduzir').hidden = false;
+      $('link-manga-traduzir').hidden = false; $('link-manga-nao-baixar').hidden = false;
       status(`${found.title || 'Link'}: ${found.chapters.length} capítulo(s), ` +
         `${found.images.length} página(s) aqui. Escolha e baixe o CBZ ou use para traduzir.`);
     } catch (e) { found = null; status(e.message || String(e)); }
@@ -204,6 +223,11 @@ export function mount({ addBooks }) {
         .map(c => ({ url: c.value, label: c.parentElement.textContent })),
       onProgress: ({ done, total }) => status(`Baixando página ${done} de ${total}…`) });
   };
+  $('link-manga-nao-baixar').addEventListener('click', () => {
+    found=null; $('link-manga-previa').textContent=''; $('link-manga-lista').textContent='';
+    $('link-manga-baixar').hidden=true; $('link-manga-traduzir').hidden=true;
+    $('link-manga-nao-baixar').hidden=true; status('Não baixado. Nada foi baixado nem guardado.');
+  });
   $('link-manga-baixar').addEventListener('click', async () => {
     try { const out = await build(); const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([out.bytes],
