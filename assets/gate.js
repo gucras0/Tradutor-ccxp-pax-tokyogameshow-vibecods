@@ -33,8 +33,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.409';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.409';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.410';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.410';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -714,6 +714,8 @@ export function finalReadyDecision({ outs = [], failures = [] } = {}) {
     const mangaAudit = out.mangaAudit || out.audit;
     if (mangaAudit && mangaAudit.complete !== true)
       reasons.push('mangá incompleto');
+    if (mangaAudit?.qc && mangaAudit.qc.ok !== true)
+      reasons.push('mangá QC resíduo/JBC/pixels barrado');
     if (/\.cbz$/i.test(out.name || '') && !mangaAudit && !out.project)
       reasons.push('mangá sem auditoria');
     if (!out.data) { reasons.push('artefato ainda não gerado'); if (out.project && (out.project.suspectParts?.length || out.project.pendingRepair?.length || out.project.verifyFix?.ok === false || out.project.completion?.complete === false)) reasons.push('projeto/PDF não conferido na última porta'); continue; }

@@ -77,7 +77,7 @@ assert.equal(esp.box.width, 80); assert.equal(esp.box.height, 150);
 assert.ok(esp.box.x >= 188, 'tradução ao lado, sem apagar original');
 const semEspaco = planMangaEspelhoOnu({ bbox: { x0: 0, y0: 0, x1: 1000, y1: 200 } },
   { pageWidth: 1000, pageHeight: 1400 });
-assert.equal(semEspaco.action, 'espelho-sem-espaco');
+assert.equal(semEspaco.action, 'espelho-margem');
 // Modo normal: caixa contida no retângulo original+respiro, sem vazar.
 const normal = planMangaRedraw({ text: '待て', translation: 'Espera, não lute!!!',
   type: 'fala', vision: true, bbox: { x0: 100, y0: 50, x1: 140, y1: 200 },
