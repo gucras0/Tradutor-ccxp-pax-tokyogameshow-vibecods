@@ -3,22 +3,22 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.407';
-import { createZip } from './zip.js?v=1.1.407';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.407';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.407';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.408';
+import { createZip } from './zip.js?v=1.1.408';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.408';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.408';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.407';
-import { normalizeText } from './memoria.js?v=1.1.407';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.407';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.407';
+import { relevantGlossary } from './pares.js?v=1.1.408';
+import { normalizeText } from './memoria.js?v=1.1.408';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.408';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.408';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.407';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.407';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.407';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.407';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.407';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.407';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.408';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.408';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.408';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.408';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.408';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.408';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -169,7 +169,32 @@ export function isMangaInvariantText(text = '') {
   const t = String(text || '').trim();
   if (!t || !/\d/.test(t)) return false;
   if (!/\p{L}/u.test(t)) return true;
+  // Campo 15:50: placa curta dígito+letra (2-B, 3P) é invariante,
+  // não SEM TRADUÇÃO. Rótulo só com palavra segue não-invariante.
+  if (/^\d{1,3}[- ]?[A-Za-z]{1,2}$/.test(t) ||
+      /^[A-Za-z]{1,2}[- ]?\d{1,3}$/.test(t)) return true;
   return /^(?:©|\(c\))\s*\d{4}\b/i.test(t);
+}
+// Campo 15:50: visão partiu a fala final e repetiu o sufixo como
+// balão novo — mesma frase contada duas vezes. Sufixo normalizado
+// do texto E da tradução do balão anterior é duplicata nomeada.
+export function mangaDuplicateSuffix(prev = {}, bubble = {}) {
+  const norm = t => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const pt = norm(prev.text), bt = norm(bubble.text);
+  const pr = norm(prev.translation), br = norm(bubble.translation);
+  return !!bt && bt.length >= 3 && pt.length > bt.length && pt.endsWith(bt) &&
+    !!br && pr.length > br.length && pr.endsWith(br);
+}
+// Campo 15:50: 9月 é setembro (mês 9), não "9 de Setembro".
+export function fixMangaMonthTranslation(source = '', translation = '') {
+  const m = String(source || '').trim().match(/^(\d{1,2})月$/);
+  if (!m) return translation;
+  const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+    'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const nome = meses[Number(m[1]) - 1];
+  if (!nome) return translation;
+  return new RegExp(`^${Number(m[1])} de ${nome}$`, 'i').test(String(translation || '').trim())
+    ? nome : translation;
 }
 
 // Classificação determinística (mesmo campo): a visão chamou fala,
@@ -285,6 +310,7 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
   const translation = String(bubble.translation || '').trim();
   const preserve = reason => ({ action: 'preserve', reason, maskRects: [], box: null });
   const note = reason => ({ action: 'note', reason, maskRects: [], box: null });
+  if (bubble.duplicate) return preserve('duplicata-sufixo-preservada');
   if (!meaningfulText(translation)) return preserve('reticencias-ou-sem-texto');
   if (!meaningfulText(bubble.text)) return preserve('ocr-sem-texto');
   if (isMangaTitleInvariant(bubble) &&
@@ -3438,7 +3464,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.407');
+      const vlm = await import('./vlm-layout.js?v=1.1.408');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -4065,7 +4091,16 @@ export async function makeManga(files, options = {}) {
   }
   const corrected = applyConcordance(all.map(b => b.translation), options.glossary || []);
   if (corrected.corrections.length) report.push(correctionsReport(corrected.corrections), '');
-  all.forEach((b, i) => { b.translation = enforceGlossaryNames(corrected.texts[i], options.glossary || []); });
+  all.forEach((b, i) => { b.translation = fixMangaMonthTranslation(b.text,
+    enforceGlossaryNames(corrected.texts[i], options.glossary || [])); });
+  // Duplicata-sufixo não conta duas vezes nem vira incompleto.
+  for (let i = 1; i < all.length; i++) {
+    if (all[i].page === all[i - 1].page && mangaDuplicateSuffix(all[i - 1], all[i])) {
+      all[i].duplicate = true;
+      if (all[i].untranslated) { all[i].untranslated = false; stats.untranslated--; }
+      all[i].needsTranslation = false;
+    }
+  }
   report.push(`Lote: ${stats.bubbles} balões, ${stats.aiCalls} chamada(s) à sua IA, ${stats.cached} reaproveitado(s) da memória/cache${stats.untranslated ? `, ${stats.untranslated} sem tradução para conferir` : ''}.`, '');
   // 3) Desenho página a página: recarrega a imagem, desenha, codifica
   // os bytes e solta o canvas. Nenhum canvas vivo acumula no lote.
