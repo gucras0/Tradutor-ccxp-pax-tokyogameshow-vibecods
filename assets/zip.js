@@ -15,6 +15,17 @@ function crc32(bytes) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 export function createZip(files = []) {
+  if (files.length > 65535) throw new Error('ZIP barrado: arquivos demais p/ ZIP clássico (sem ZIP64); divida em lotes.');
+  const seenNames = new Set();
+  for (const f of files) {
+    const n = String(f?.name || '');
+    if (!n || n.startsWith('/') || n.includes('\\') || n.split('/').includes('..'))
+      throw new Error('ZIP barrado: nome inseguro: ' + n);
+    if (seenNames.has(n)) throw new Error('ZIP barrado: nome duplicado: ' + n);
+    seenNames.add(n);
+    const len = typeof f.data === 'string' ? f.data.length : (f.data?.byteLength ?? f.data?.length ?? 0);
+    if (len > 0xffffffff) throw new Error('ZIP barrado: arquivo grande demais p/ ZIP clássico (sem ZIP64): ' + n);
+  }
   const encoder = new TextEncoder();
   const chunks = [], central = [];
   let offset = 0;
@@ -231,7 +242,25 @@ export function verifyZipEntries(zipBytes, expectedNames = []) {
     const nameLen = view.getUint16(pos + 28, true);
     const extraLen = view.getUint16(pos + 30, true);
     const commentLen = view.getUint16(pos + 32, true);
-    names.push(dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen)));
+    const name = dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+    if (!name || name.startsWith('/') || name.includes('\\') || name.split('/').includes('..'))
+      throw new Error('ZIP barrado: nome inseguro ao reabrir: ' + name);
+    const method = view.getUint16(pos + 10, true);
+    const crc = view.getUint32(pos + 16, true);
+    const compSize = view.getUint32(pos + 20, true);
+    const localOff = view.getUint32(pos + 42, true);
+    if (localOff + 30 > bytes.length || view.getUint32(localOff, true) !== 0x04034b50)
+      throw new Error('ZIP barrado: cabeçalho local corrompido: ' + name);
+    const lNameLen = view.getUint16(localOff + 26, true);
+    const lExtraLen = view.getUint16(localOff + 28, true);
+    const lName = dec.decode(bytes.subarray(localOff + 30, localOff + 30 + lNameLen));
+    if (lName !== name) throw new Error('ZIP barrado: nome local diverge do central: ' + name);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    if (dataStart + compSize > bytes.length)
+      throw new Error('ZIP barrado: dados truncados: ' + name);
+    if (method === 0 && crc32(bytes.subarray(dataStart, dataStart + compSize)) !== crc)
+      throw new Error('ZIP barrado: CRC diverge (dado corrompido): ' + name);
+    names.push(name);
     pos += 46 + nameLen + extraLen + commentLen;
   }
   const expected = [...expectedNames].sort(), got = [...names].sort();

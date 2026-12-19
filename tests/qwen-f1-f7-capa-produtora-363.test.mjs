@@ -13,13 +13,13 @@ import {
 
 const capa = blocks => buildCoverEditorialIR({
   width: 959, height: 1400, art: { preserved: true }, blocks });
-const titulo = { role: 'titulo', text: '週刊少年',
+const titulo = { role: 'titulo', confidence: 0.9, text: '週刊少年',
   translation: 'Shonen Semanal', x: 90, y: 60, w: 780, h: 150 };
 
 // F2: bloco com texto sem tradução barra mesmo important:false, e
 // o plano nunca emite clean-region sem draw-text do mesmo bloco.
 const orfao = capa([titulo,
-  { role: 'chamada', text: '新連載!', translation: '',
+  { role: 'chamada', confidence: 0.9, text: '新連載!', translation: '',
     important: false, x: 90, y: 1150, w: 500, h: 90 }]);
 assert.equal(validateCoverEditorial(orfao).ok, false,
   'texto sem tradução não passa por important:false');
@@ -44,7 +44,7 @@ assert.ok(!planoInv.ops.some(o => o.blockId === 'cover-block-002' &&
 
 // F2: tradução que não cabe não apaga o original antes de falhar.
 const apertada = capa([titulo,
-  { role: 'chamada', text: '新連載!', x: 90, y: 1150, w: 60, h: 20,
+  { role: 'chamada', confidence: 0.9, text: '新連載!', x: 90, y: 1150, w: 60, h: 20,
     translation: 'Uma chamada editorial muito longa demais' }]);
 const planoApertado = planCoverComposition(apertada);
 assert.equal(planoApertado.ok, false);
@@ -55,7 +55,7 @@ assert.ok(!planoApertado.ops.some(o =>
 // F3: sobreposição usa o envelope girado, não o retângulo cru.
 const girados = capa([
   { ...titulo, x: 300, y: 100, w: 400, h: 80, rotation: 45 },
-  { role: 'chamada', text: '新連載!', translation: 'Nova série!',
+  { role: 'chamada', confidence: 0.9, text: '新連載!', translation: 'Nova série!',
     x: 300, y: 320, w: 400, h: 80, rotation: -45 }]);
 assert.match(validateCoverEditorial(girados).errors.join(' '),
   /sobrep/, 'envelopes girados que se cruzam barram');
@@ -70,7 +70,7 @@ const produzido = coverEditorialIRFromOcr({
     { type: 'titulo', text: '週刊少年', translation: 'Shonen Semanal',
       bbox: { x0: 90, y0: 60, x1: 870, y1: 210 }, confidence: 92 },
     { type: 'legenda', text: '新連載!', translation: 'Nova série!',
-      bbox: { x0: 90, y0: 1150, x1: 590, y1: 1240 } },
+      bbox: { x0: 90, y0: 1150, x1: 590, y1: 1240 }, confidence: 88 },
     { type: 'onomatopeia', text: 'ドン!', translation: 'estrondo',
       bbox: { x0: 100, y0: 600, x1: 400, y1: 720 } },
   ] });

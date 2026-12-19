@@ -26,7 +26,7 @@ assert.equal(validateInteriorPages([{ ...pagina, chars: 0,
 // E5: tradução sem texto medido não passa na capa.
 const semFonte = buildCoverEditorialIR({ width: 959, height: 1400,
   art: { preserved: true }, blocks: [
-    { role: 'titulo', text: '', translation: 'Título inventado',
+    { role: 'titulo', confidence: 0.9, text: '', translation: 'Título inventado',
       x: 90, y: 60, w: 780, h: 150 }] });
 assert.equal(validateCoverEditorial(semFonte).ok, false);
 assert.match(validateCoverEditorial(semFonte).errors.join(' '),
@@ -36,7 +36,7 @@ assert.match(validateCoverEditorial(semFonte).errors.join(' '),
 // nomeado completo e código ok.
 const capaOk = buildCoverEditorialIR({ width: 959, height: 1400,
   art: { preserved: true }, blocks: [
-    { role: 'titulo', text: '週刊少年', translation: 'Shonen Semanal',
+    { role: 'titulo', confidence: 0.9, text: '週刊少年', translation: 'Shonen Semanal',
       x: 90, y: 60, w: 780, h: 150 }] });
 const registro = { por: 'Gustavo', quando: '2026-12-17',
   fingerprint: '123:abc' };

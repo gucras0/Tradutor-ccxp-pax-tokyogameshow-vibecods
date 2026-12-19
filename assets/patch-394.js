@@ -87,5 +87,5 @@ export function paginaImpossivel44(r = {}) {
     'classificacao=' + v(r.classificacao), 'unicode=' + v(r.unicode),
     'capa=' + v(r.capa), 'rtl=' + v(r.rtl), 'pdfReaberto=' + v(r.pdfReaberto),
     'fingerprint=' + v(r.fingerprint), 'gate=' + v(r.gate),
-    'Pronto=' + (r.gate === 'PASS' && r.pdfReaberto === 'PASS' && r.fingerprint === 'PASS' ? 'SIM' : 'NAO')].join('\n');
+    'Pronto=' + (['classificacao','unicode','capa','rtl','pdfReaberto','fingerprint','gate'].every(k => r[k] === 'PASS') ? 'SIM' : 'NAO')].join('\n');
 }

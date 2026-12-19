@@ -41,7 +41,39 @@ export async function kokoroMp3(chapters,{onProgress,voice='pf_dora'}={}){
  }
  // WAV concatenado simples quando MP3 local não está disponível: o
  // chamador nomeia pelo tipo devolvido, sem fingir MP3.
- return {bytes:concatBytes(parts),type:'audio/wav',ext:'wav'};
+ return {bytes:mergeWavParts(parts),type:'audio/wav',ext:'wav'};
+}
+// 403: WAVs completos concatenados só tocavam o 1º trecho (cada um
+// com cabeçalho RIFF). Funde os chunks data num WAV só, mesmo fmt.
+export function mergeWavParts(parts = []) {
+  const parsed = parts.filter(p => p?.length).map(p => {
+    const v = new DataView(p.buffer, p.byteOffset, p.byteLength);
+    if (p.length < 44 || v.getUint32(0, false) !== 0x52494646)
+      throw new Error('audiolivro: trecho sem cabeçalho WAV (RIFF); não junto fingindo.');
+    let fmt = null, data = null;
+    for (let pos = 12; pos + 8 <= p.length;) {
+      const id = String.fromCharCode(p[pos], p[pos+1], p[pos+2], p[pos+3]);
+      const size = v.getUint32(pos + 4, true);
+      if (id === 'fmt ') fmt = p.subarray(pos + 8, pos + 8 + size);
+      if (id === 'data') data = p.subarray(pos + 8, Math.min(p.length, pos + 8 + size));
+      pos += 8 + size + (size % 2);
+    }
+    if (!fmt || !data) throw new Error('audiolivro: WAV sem fmt/data; não junto fingindo.');
+    return { fmt, data };
+  });
+  if (!parsed.length) throw new Error('audiolivro: nenhum trecho de voz gerado.');
+  const fmt0 = parsed[0].fmt;
+  for (const p of parsed)
+    if (p.fmt.length !== fmt0.length || p.fmt.some((b, i) => b !== fmt0[i]))
+      throw new Error('audiolivro: trechos WAV com formato diferente; não junto fingindo.');
+  const dataLen = parsed.reduce((n, p) => n + p.data.length, 0);
+  const out = new Uint8Array(44 + dataLen), v = new DataView(out.buffer);
+  const tag = (pos, s) => { for (let i = 0; i < 4; i++) out[pos + i] = s.charCodeAt(i); };
+  tag(0, 'RIFF'); v.setUint32(4, 36 + dataLen, true); tag(8, 'WAVE');
+  tag(12, 'fmt '); v.setUint32(16, 16, true); out.set(fmt0.subarray(0, 16), 20);
+  tag(36, 'data'); v.setUint32(40, dataLen, true);
+  let at = 44; for (const p of parsed) { out.set(p.data, at); at += p.data.length; }
+  return out;
 }
 function concatBytes(parts){const total=parts.reduce((n,p)=>n+p.length,0);const out=new Uint8Array(total);let at=0;for(const p of parts){out.set(p,at);at+=p.length}return out}
 export async function loadWebLlm({onProgress}={}){

@@ -1,8 +1,17 @@
+## 1.1.403 — 2026-12-19 — terminar: escapes fechados com prova
+
+- NEUTRA não vaza p/ parte vizinha; verifyFix inconsistente barra; p44 com FAIL nunca Pronto; capa confiança ausente barra e plano barrado não desenha; tofu medido sem glyph barra mesmo com cobertura declarada.
+- ZIP reaberto confere CRC/cabeçalho local/nome; criar ZIP barra duplicado/inseguro. Audiolivro Kokoro funde WAV num cabeçalho só.
+- Sanitizador único log/ticket/relay: Together 64hex, Bedrock ABSK, Vertex ya29 e prefixos novos removidos; SHA só fica rotulado.
+- Multilíngue: markDone/memória só depois do download; lote só pulado não é 100%; ZIP de documentos com falha/OCR falho mantém guardado; diagnóstico/parcial nunca Pronto.
+- Colar chaves por espaço/rótulo/dedup com prefixo; modelo local volta no Retomar; apagar chaves pede confirmação.
+- Campo frio/qualidade/Paquistão/Kindle/guarani NÃO PROVADOS; nenhum ticket fechado. Rollback v1.1.402 commit `fd6e22d82f15159f09a6104e34b67c2015016ff5`.
+
 ## 1.1.402 — 2026-12-18 — link de mangá autorizado: detectar, escolher, CBZ ou traduzir
 
 - Colar link da série/capítulo autorizado, confirmar direito, detectar capítulos/páginas quando CORS permitir, escolher, baixar CBZ verificado ou usar na tradução. Sem lista pirata, sem contornar login/paywall/CAPTCHA; CORS é erro nomeado.
 
-## 1.1.402 — 2026-12-18 — campo mock completo, qualidade números/negação, mixed/capa confiança
+## 1.1.401 — 2026-12-18 — campo mock completo, qualidade números/negação, mixed/capa confiança
 
 - Qualidade determinística: número trocado barra em qualquer algarismo (antes só com dígito arábico-índico); negação sumida barra também en/es/pt→pt, não só destino RTL. Não é banca humana.
 - Mixed: confiança de região inválida/fora de 0..1 vira UNKNOWN nomeado, nunca TEXT. Capa: bloco importante com confiança <0,5/inválida não compõe, pede revisão humana.

@@ -13,12 +13,12 @@ const capaBoa = () => buildCoverEditorialIR({
   width: 959, height: 1400,
   art: { preserved: true, cleanedRegions: [{ x: 90, y: 60, w: 780, h: 150 }] },
   blocks: [
-    { role: 'titulo', text: '週刊少年', translation: 'Shonen Semanal',
+    { role: 'titulo', confidence: 0.9, text: '週刊少年', translation: 'Shonen Semanal',
       x: 90, y: 60, w: 780, h: 150, hierarchy: 1,
       style: { weight: 900, color: '#d00', outline: '#fff', align: 'center' } },
-    { role: 'chamada', text: '新連載!', translation: 'Nova série!',
+    { role: 'chamada', confidence: 0.9, text: '新連載!', translation: 'Nova série!',
       x: 90, y: 1150, w: 500, h: 90, hierarchy: 2 },
-    { role: 'credito', text: '集英社', translation: 'Editora',
+    { role: 'credito', confidence: 0.9, text: '集英社', translation: 'Editora',
       x: 700, y: 1300, w: 200, h: 50, hierarchy: 3 },
   ],
 });

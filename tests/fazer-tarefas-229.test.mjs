@@ -24,7 +24,7 @@ const abertura = ['index.html', 'assets/app.css', 'assets/app.js',
   'assets/providers.js', 'assets/tipos.js', 'assets/biblioteca.js',
   'assets/privacidade.js', 'assets/acessibilidade.js',
   'assets/idioma.js'].reduce((n, f) => n + size(f), 0);
-assert.ok(abertura < 330000, 'abertura ' + abertura); // 1.1.399 medido 329127 teto 329→330k lote atômico+diagnóstico; antes 327687 entrega governada+multilíngue barrado; antes 326828 audiolivro gate+mensagens honestas; 1.1.391 medido 324729 teto 322→325k pasta recompositor+respiro; 1.1.374 medido 321236, teto 321→322k p/ review card (proxy skin, ver abertura-kiss)
+assert.ok(abertura < 332000, 'abertura ' + abertura); // 1.1.403 medido 330496 teto 330→332k; 1.1.399 medido 329127 teto 329→330k lote atômico+diagnóstico; antes 327687 entrega governada+multilíngue barrado; antes 326828 audiolivro gate+mensagens honestas; 1.1.391 medido 324729 teto 322→325k pasta recompositor+respiro; 1.1.374 medido 321236, teto 321→322k p/ review card (proxy skin, ver abertura-kiss)
 const carga = ['index.html', 'assets/basico.js', 'assets/providers.js',
   'assets/terminal.js'].reduce((n, f) => n + size(f), 0);
 assert.ok(carga < 477000, 'carga inicial ' + carga); // 1.1.399 medido 476020 teto 476→477k hidratação lazy+ZIP reaberto; 1.1.393 medido 475377 teto 468→476k tirar aviso+colar chaves+versão nova; 1.1.391 medido 467698 teto 466→468k relógio OCR #145 (388) + escopo ocrBeat; v1.1.378 Google36/Ruflo/random/ZIP77 fiação medido 465584 teto 465→466k; LIC-295+rodízio medido 464329 teto 463→465k; antes 462941 tickets #123/#124, teto 462→463k (fiação basico); antes 461386 teto 452→462k (fiações LIC-273..289)

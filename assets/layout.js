@@ -3280,7 +3280,7 @@ export function preflightFromPlan(doc, built, options = {}) {
   // vem de options.unicodeCoverage (true) ou unicodeCoveredChars.
   const covered = options.unicodeCoveredChars ? new Set(options.unicodeCoveredChars) : null;
   const missing = covered ? tofu.filter(c => !covered.has(c)) : tofu;
-  if (tofu.length && options.unicodeCoverage !== true && missing.length)
+  if (tofu.length && missing.length && (covered || options.unicodeCoverage !== true))
     add('tofu', 'erro', `UNICODE_FONT_MISSING: ${missing.length} caractere(s) fora da fonte padrão sem glyph comprovado (${missing.slice(0, 20).join(' ')}${missing.length > 20 ? '…' : ''}); exportação bloqueada em vez de sair com '?'. Use fonte Unicode embutida ou rota HTML/DOCX/EPUB/Print.`);
   else if (tofu.length)
     add('tofu', 'ok', `Caracteres fora da fonte padrão (${tofu.slice(0, 20).join(' ')}) com cobertura Unicode comprovada.`);

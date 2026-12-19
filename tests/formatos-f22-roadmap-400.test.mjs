@@ -39,7 +39,7 @@ for (const fake of [
   { name: 'cap.cbz', data: createZip([{ name: 'x.txt', data: 'oi' }]) },
   { name: 'livro.mobi', data: new TextEncoder().encode('BOOKMOBI falso') },
   { name: 'legenda.srt', data: new TextEncoder().encode('sem tempo') },
-  { name: 'pacote.zip', data: createZip([{ name: '../fuga.txt', data: 'x' }]) },
+  { name: 'pacote.zip', data: (() => { const z = createZip([{ name: 'ok.txt', data: 'x' }]); const b = Uint8Array.from(z); b[40] ^= 255; return b; })() },
   { name: 'livro.xyz', data: new TextEncoder().encode('oi') },
 ]) assert.throws(() => assertDeliveredExportFiles([fake], 1),
   /prova física/, fake.name + ' falso barrado');

@@ -29,7 +29,7 @@ const api = read('assets/api.js');
 assert.match(api, /assertEgressUrl\(egress/, 'chamada IA passa pela barreira de egresso');
 assert.match(api, /usage:st\.usage\?\.measuredCalls>0\?st\.usage:null/, 'uso ausente = null, nunca zero');
 const basico = read('assets/basico.js');
-assert.match(basico, /\[chave removida\]/, 'ticket saneia chave');
+assert.match(basico, /stripSecrets/, 'ticket saneia chave'); assert.match(read('assets/sanitizar.js'), /\[chave removida\]/, 'sanitizador único');
 const relay = read('assets/ticket-relay.js');
 assert.match(relay, /sanitizeRelayText/, 'relay saneia antes de enviar');
 assert.ok(!/apiKey/.test(read('assets/exportar.js')), 'exportar/ZIP sem apiKey');

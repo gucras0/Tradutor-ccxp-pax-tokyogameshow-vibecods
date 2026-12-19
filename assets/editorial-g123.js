@@ -91,9 +91,10 @@ export function validateCoverEditorial(ir = {}) {
     if (String(b.text || '').trim() && !b.invariant &&
         !String(b.translation || '').trim())
       errors.push(`${b.id} (${b.role}) sem tradução editorial`);
-    if (b.important !== false && b.confidence != null &&
+    if (b.important !== false && String(b.text || '').trim() && !b.invariant &&
+        (b.confidence == null ||
         (!Number.isFinite(Number(b.confidence)) ||
-         Number(b.confidence) < 0.5 || Number(b.confidence) > 1))
+         Number(b.confidence) < 0.5 || Number(b.confidence) > 1)))
       errors.push(`${b.id} (${b.role}) confiança baixa/inválida: revisão humana antes de compor a capa`);
     if (!String(b.text || '').trim() &&
         !String(b.translation || '').trim())
@@ -139,6 +140,7 @@ export function planCoverComposition(ir = {}) {
   const verdict = validateCoverEditorial(ir);
   const ops = [{ type: 'preserve-art' }];
   const errors = [...verdict.errors];
+  if (!verdict.ok) return { ok: false, errors, ops };
   for (const b of ir.blocks || []) {
     const r = rectOf(b);
     if (b.invariant) {

@@ -1,7 +1,8 @@
 # STATUS — local × publicada × campo (Sala de Agentes e Tradutor)
 
-## Estado atual — 2026-12-18 America/Sao_Paulo (esta seção manda; abaixo é histórico)
+## Estado atual — 2026-12-19 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.403 nesta publicação** — terminar: escapes fechados (NEUTRA, verifyFix, p44, capa, tofu, ZIP CRC, WAV, sanitizador único, markDone pós-download). Tickets 87 abertos #145 nenhum fechado. Rollback v1.1.402 `fd6e22d82f15159f09a6104e34b67c2015016ff5`. `1.1.403` sha256 local de `assets/basico.js`: `7b58be90516b2daf162a19f97a8957712a3ae5f51afd0c79f456a5a680927e42`. Campo NÃO PROVADO.
 - **Tradutor v1.1.402 nesta publicação** — link de mangá autorizado (detectar capítulos/páginas com CORS, escolher, baixar CBZ verificado ou traduzir; sem contornar login/paywall/CAPTCHA). Tickets 87 abertos #145 nenhum fechado. Rollback v1.1.401 `edda2efb58845aa80f32908327713ceec8ebd15b`. `1.1.402` sha256 local de `assets/basico.js`: `efd04b185d2cc39f23992925a95c3f73c0af806e066d5584b714fb4686b90af4`. Campo NÃO PROVADO.
 - **Tradutor v1.1.400 nesta publicação** — F22 prova física por formato na última porta, RTL Paquistão na UI, acessibilidade barra. Tickets 87 abertos #145 nenhum fechado. Rollback v1.1.399 `6da92c7355f57d90956973c4a3e6e0d2418bb692`. `1.1.400` sha256 local de `assets/basico.js`: `7df406987720e73e515027c26c5c496b157b0847b52b6d3468d4a0915637a97b`. Campo NÃO PROVADO.
 - **Tradutor v1.1.399 nesta publicação** — auditoria 4 rotas, F03 audiolivro físico (cabeçalho+fingerprint), F07 hidratação não-PDF, F08 verifyFix A→B, F09 ZIP conjunto, F04 mixed, F05 urdu, F06 capa IR, F10 tofu, F11 p44 fixture. Tickets 87 abertos #145 nenhum fechado. Rollback v1.1.398 `60a7503519f303d665c9d301184d69e9693c4a66`. `1.1.399` sha256 local de `assets/basico.js`: `b3edcd5e6ea5b375833d87fd00cf71d3bb08a340b2ee0e35abc2ba24102dc15a`. Campo NÃO PROVADO.

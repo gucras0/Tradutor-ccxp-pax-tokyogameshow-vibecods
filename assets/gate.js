@@ -33,8 +33,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.402';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.402';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.403';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.403';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -99,7 +99,7 @@ export const gateTextHash = (source = '', translation = '') => {
 export function gateParts(parts = [], options = {}) {
   const legit = new Set(options.legitEmpty || []);
   const neutral = new Set(options.neutralIndexes || []);
-  return (parts || []).map((part, i) => neutral.has(i) || neutral.has(i + 1)
+  return (parts || []).map((part, i) => neutral.has(i)
     ? { index: i + 1, verdict: 'NEUTRA', reasons: ['parte sem IA declarada'],
         textHash: gateTextHash(part?.source || '', part?.translation || '') }
     : {
@@ -157,9 +157,9 @@ export const partsFingerprint = (parts = []) => {
 export const verifyFixFailed = verifyFix => {
   if (verifyFix == null) return false;
   if (verifyFix === false) return true;
-  if (verifyFix.ok !== false) return false;
   if ((verifyFix.missingParts || []).length) return true;
   if ((verifyFix.pendingRepair || []).length) return true;
+  if (verifyFix.ok !== false) return false;
   const issues = verifyFix.issues || [];
   if (!issues.length) return true;
   return issues.some(i => VERIFY_CRITICAL.test(String(i)));
@@ -670,6 +670,14 @@ export function deliveredExportReady(project = {}, files = [], formats = []) {
       return false;
     if (project?.gateComplete === false ||
         project?.gateComplete?.complete === false) return false;
+    if (project?.verifyFix === false || project?.verifyFix?.ok === false ||
+        verifyFixFailed(project?.verifyFix)) return false;
+    if ((project?.ocrFailed || []).length) return false;
+    for (const fmt of formats || []) {
+      const ext = '.' + String(fmt).toLowerCase().replace(/^\./, '');
+      if (!files.some(f => String(f?.name || '').toLowerCase().endsWith(ext)))
+        return false;
+    }
     assertDeliveredExportFiles(files,
       formats?.length ? formats.length : files.length);
     if (assertProjectExportAllowed(project,
@@ -693,12 +701,14 @@ export function finalReadyDecision({ outs = [], failures = [] } = {}) {
   const collect = out => {
     if (!out) return;
     units.push(out);
-    for (const extra of out.extras || [])
-      if (extra?.project || extra?.mangaAudit || extra?.audit || extra?.failed ||
-          extra?.failures?.length) collect(extra);
+    for (const extra of out.extras || []) collect(extra);
   };
   for (const out of outs || []) collect(out);
   for (const out of units) {
+    if (out.diagnostic || out.partial === true || out.complete === false)
+      reasons.push('saída parcial/diagnóstico não é entrega');
+    if ((out.project?.ocrFailed || []).length)
+      reasons.push('página OCR falhou/não lida');
     if (out.failures?.length) reasons.push('unidade do arquivo falhou');
     if (out.failed) reasons.push('lote sem tradução');
     const mangaAudit = out.mangaAudit || out.audit;

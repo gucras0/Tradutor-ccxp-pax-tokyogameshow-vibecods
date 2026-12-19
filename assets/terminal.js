@@ -1,3 +1,4 @@
+import { stripSecrets } from './sanitizar.js?v=1.1.403';
 // Terminal/ETA/log pt/en. Nada aqui faz rede; log nunca leva chave
 // nem texto do livro, só metadados fechados.
 export const termLang = lang =>
@@ -150,15 +151,10 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
 }
 // Cópia do log: cerca contra chave/token colado por acidente.
 export function sanitizeLogText(text = '') {
-  return String(text || '')
-    .replace(/\b(?:gateway|nec|azure|vertex|watson|watsonx|cloudflare|qwen|bailian|tencent|huawei|oracle|bedrock|docai|gemini|claude|chatgpt|openai|openrouter|deepseek|mistral|groq|xai|nvidia|cerebras|sambanova|github|huggingface|custom):[^\s]+/gi, '[chave]')
-    .replace(/\b(?:sk(?:-proj)?|AIza|AQ\.|nvapi-|gsk_|hf_|xai-|cskb-|csk-|github_pat_)[\w.-]{4,}/g, '[chave]')
-    .replace(/\b(?:api[_-]?key|chave|token|senha|password)\s*[:=]\s*[^\s,;]+/gi, '[chave]')
-    .replace(/bearer\s+[\w.-]+/gi, 'bearer [chave]')
+  return stripSecrets(text, '[chave]')
     .replace(/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, '[e-mail]')
     .replace(/https?:\/\/\S+/g, '[link]')
     .replace(/["“”']?[\wÀ-ÿ][\wÀ-ÿ .()-]*\.(?:pdf|epub|mobi|cbz|zip|txt|md|docx|srt|vtt|ass|png|jpe?g|webp|csv|tsv|tmx|tbx|xlf|xliff)["“”']?/gi, '[arquivo]')
-    .replace(/\b[A-Za-z0-9_-]{32,}\b/g, '[token]')
     .slice(0, 30000);
 }
 // etapa + erros. Entrada é lista fechada de campos (allowlist):
