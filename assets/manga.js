@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.425';
-import { createZip } from './zip.js?v=1.1.425';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.425';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.425';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.426';
+import { createZip } from './zip.js?v=1.1.426';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.426';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.426';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.425';
-import { normalizeText } from './memoria.js?v=1.1.425';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.425';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.425';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.425'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.426';
+import { normalizeText } from './memoria.js?v=1.1.426';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.426';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.426';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.426'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.425';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.425';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.425';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.425';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.425';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.425';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.425';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.425';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.426';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.426';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.426';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.426';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.426';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.426';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.426';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.426';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -364,6 +364,34 @@ export function mangaJapaneseResidueQC(bubbles = []) {
 }
 
 
+
+// Codigo externo auditado v426: QC residuo com arte
+// preservada/invariante/mascara isentos, sem liberar residuo
+// real (sem traducao, kana na traducao, nota sem mascara).
+export function qcResiduoJapones(bubbles = []) {
+  const sobrou = [];
+  for (const [i, b] of bubbles.entries()) {
+    const original = String(b?.text || b?.original || '');
+    if (!/[\u3040-\u30ff\u4e00-\u9fff]/.test(original)) continue;
+    const traducao = String(b?.translation || '').trim();
+    if (b?.invariant || isMangaInvariantText(original) ||
+        b?.type === 'sfx' || b?.type === 'onomatopeia') continue;
+    if (isArtePreservada(b) && traducao && !b?.untranslated &&
+        !/[\u3040-\u30ff]/.test(traducao)) continue;
+    const mascara = b?.maskApplied === true ||
+      (Array.isArray(b?.maskRects) && b.maskRects.length > 0);
+    if (mascara && traducao && !b?.untranslated &&
+        !/[\u3040-\u30ff]/.test(traducao) && b?.action !== 'note') continue;
+    if (!traducao || b?.untranslated || /[\u3040-\u30ff]/.test(traducao) ||
+        b?.action === 'note' || !mascara)
+      sobrou.push({ indice: i, tipo: b?.type || 'sem-tipo',
+        motivo: !traducao || b?.untranslated ? 'japones-sem-traducao'
+          : 'japones-residuo-na-entrega', bbox: b?.bbox || null });
+  }
+  return { ok: sobrou.length === 0, sobrou,
+    estado: sobrou.length ? 'incompleto-residuo-japones' : 'sem-residuo-japones' };
+}
+
 // Gustavo 16:22: recompilar, não overlay. Página nova limpa:
 // japonês removido da arte (máscara) e português redesenhado
 // dentro do balão; capítulo inteiro CBZ/PDF recompilado.
@@ -384,6 +412,25 @@ export function mangaRecompiledPageQC(bubbles = []) {
     estado: overlay.length ? 'barrado-overlay-sem-recompilar' : 'pagina-recompilada-limpa' };
 }
 
+
+
+// Codigo externo auditado v426: qcRecompilada — overlay sem
+// mascara barra; arte preservada/invariante/SFX isentos.
+export function qcRecompilada(bubbles = []) {
+  const overlay = [];
+  for (const [i, b] of bubbles.entries()) {
+    if (!/[\u3040-\u30ff\u4e00-\u9fff]/.test(String(b?.text || ''))) continue;
+    if (b?.invariant || isMangaInvariantText(b?.text) || b?.preserved ||
+        b?.type === 'sfx' || b?.type === 'onomatopeia' ||
+        isArtePreservada(b) || b?.action === 'preserve' || b?.action === 'espelho') continue;
+    const mascara = b?.maskApplied === true ||
+      (Array.isArray(b?.maskRects) && b.maskRects.length > 0);
+    if (!mascara) overlay.push({ indice: i, tipo: b?.type || 'sem-tipo',
+      motivo: 'overlay-japones-embaixo-sem-remocao' });
+  }
+  return { ok: overlay.length === 0, overlay,
+    estado: overlay.length ? 'barrado-overlay-sem-recompilar' : 'pagina-recompilada-limpa' };
+}
 
 // Gustavo 16:24: recompilação completa até do título/logo, arte
 // refeita pela IA/API da pessoa. Rota OPCIONAL Nano Banana/Gemini
@@ -629,6 +676,65 @@ export function mangaJbcQc(bubbles = []) {
   return { ok: problemas.length === 0, problemas,
     estado: problemas.length ? 'incompleto-padrao-jbc' : 'padrao-jbc-ok-campo-nao-provado' };
 }
+
+// Codigo externo auditado v426: motivos em que a arte fica
+// intacta (nao pinta por cima) e mascara com fallback bbox.
+export const ARTE_PRESERVADA_REASONS = Object.freeze([
+  'titulo-arte-preservada','caixa-gigante-arte-intacta',
+  'onomatopeia-asterisco-rodape','invariante-preservado',
+  'titulo-invariante-preservado','ocr-lixo-na-arte',
+  'sem-traducao-arte-intacta','duplicado-na-pagina',
+  'espelho-onu-sem-espaco-livre','espelho-onu-sem-caixa',
+  'ocr-confianca-baixa','tipografia-nao-coube-ou-fundo-variado',
+  'texto-fora-do-letreiro','reticencias-ou-sem-texto']);
+export function isArtePreservada(bubbleOrReason = {}) {
+  const reason = typeof bubbleOrReason === 'string'
+    ? bubbleOrReason : (bubbleOrReason.redrawReason || bubbleOrReason.reason || '');
+  return ARTE_PRESERVADA_REASONS.includes(reason) ||
+    (typeof bubbleOrReason === 'object' && bubbleOrReason.redraw === 'preserve');
+}
+export function gerarMaskRects(bubble = {}, pageWidth = 1000, pageHeight = 1400, padding = 12) {
+  const boxes = (bubble.lineBoxes?.length ? bubble.lineBoxes : [bubble.bbox])
+    .filter(b => b && [b.x0,b.y0,b.x1,b.y1].every(Number.isFinite));
+  return boxes.map(b => ({ x: Math.max(0, b.x0 - padding),
+    y: Math.max(0, b.y0 - padding),
+    width: Math.min(pageWidth, b.x1 + padding) - Math.max(0, b.x0 - padding),
+    height: Math.min(pageHeight, b.y1 + padding) - Math.max(0, b.y0 - padding) }));
+}
+
+// Codigo externo auditado v426: qcJbc com arte preservada.
+// Titulo/caixa gigante/onomatopeia com rodape nao viram
+// fala-em-nota nem portugues-sobre-arte; fala sem traducao
+// continua barrando.
+export function qcJbc(bubbles = []) {
+  const ajustados = bubbles.map(b => {
+    if (!isArtePreservada(b)) return b;
+    // Teste externo v426: nota de fala/legenda real nao libera
+    // JBC so por arte preservada; so titulo/onomatopeia/SFX.
+    if ((b.type === 'fala' || b.type === 'legenda') && b.action === 'note')
+      return b;
+    if ((b.type === 'sfx' || b.type === 'onomatopeia') && !b.rodapeNota) return b;
+    return { ...b, action: b.action === 'note' ? 'preserve' : b.action,
+      sobreArte: false, quadroBrancoSobreArte: false,
+      invariant: b.type === 'sfx' || b.type === 'onomatopeia' ? b.invariant : true,
+      rodapeNota: b.rodapeNota || (b.type === 'onomatopeia' ? true : b.rodapeNota) };
+  });
+  return mangaJbcQc(ajustados);
+}
+
+// Patch auditoria baloes 1,2,35,36: noteBox ao lado do bbox,
+// preso na pagina; titulo/onomatopeia preservados nao barram,
+// legenda/fala tipografia nota NAO libera Pronto (qcJbc).
+export function mangaNoteBox(bubble = {}, pageWidth = 1000, pageHeight = 1400) {
+  const b = bubble.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
+  const width = Math.min(320, Math.max(120, (b.x1 - b.x0) * 1.4));
+  const height = Math.max(44, Math.min(160, (b.y1 - b.y0) * 1.2));
+  let x = b.x1 + 12;
+  if (x + width > pageWidth) x = Math.max(0, b.x0 - width - 12);
+  const y = Math.max(0, Math.min(pageHeight - height, b.y0));
+  return { x, y, width: Math.min(width, pageWidth), height };
+}
+export const noteBox = mangaNoteBox;
 // ZIP91 overlay paginas 43/45/48: nota com traducao nao pode
 // deixar japones embaixo. Remove so a tinta do letreiro antes da
 // nota; sem traducao nao apaga (pessoa precisa ver o original).
@@ -639,12 +745,7 @@ export function mangaNoteCleanPlan(bubble = {}, pageWidth = 1000, pageHeight = 1
       bubble.type === 'onomatopeia' || bubble.type === 'sfx')
     return { removeOriginal: false, maskRects: [],
       estado: 'original-preservado-sem-traducao-ou-sfx' };
-  const boxes = (bubble.lineBoxes?.length ? bubble.lineBoxes : [bubble.bbox])
-    .filter(b => b && [b.x0,b.y0,b.x1,b.y1].every(Number.isFinite));
-  const maskRects = boxes.map(b => ({ x: Math.max(0, b.x0 - 10),
-    y: Math.max(0, b.y0 - 10),
-    width: Math.min(pageWidth, b.x1 + 10) - Math.max(0, b.x0 - 10),
-    height: Math.min(pageHeight, b.y1 + 10) - Math.max(0, b.y0 - 10) }));
+  const maskRects = gerarMaskRects(bubble, pageWidth, pageHeight, 12);
   return { removeOriginal: maskRects.length > 0, maskRects,
     estado: 'remover-japones-antes-da-nota-recompilar' };
 }
@@ -773,6 +874,24 @@ export function mangaPixelResidueQC(data, W, H, { zones = [], minPixels = 24 } =
   }
   return { ok: sobrou.length === 0, sobrou: sobrou.slice(0, 20),
     estado: sobrou.length ? 'incompleto-residuo-pixel' : 'sem-residuo-pixel' };
+}
+
+
+// Codigo externo auditado v426: qcPixels com regioes
+// conhecidas isentas e detector sombra como revisao nomeada;
+// tinta real fora de zona continua barrando.
+export function qcPixels(data, W, H, { regioesConhecidas = [], zones = null,
+  detectorSombra = [], minPixels = 24 } = {}) {
+  const conhecidas = zones || regioesConhecidas;
+  const base = mangaPixelResidueQC(data, W, H, { zones: conhecidas, minPixels });
+  const revisao = (detectorSombra || []).map((r, i) => ({
+    indice: i, x: r?.x ?? null, y: r?.y ?? null,
+    width: r?.width ?? null, height: r?.height ?? null,
+    motivo: 'detector-sombra-revisao-nomeada' }));
+  const sobrou = [...base.sobrou, ...revisao];
+  return { ok: sobrou.length === 0, sobrou, revisao,
+    estado: revisao.length && base.ok ? 'revisao-detector-sombra'
+      : base.estado };
 }
 
 // Colorido local grátis (Gustavo: selecionou, sai colorido):
@@ -1040,6 +1159,38 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
     innerFrame, maskMode: 'tinta',
     cleaner: mangaCleanerChoice({ background: bubble.background || 'flat',
       artBehind: !!bubble.artBehind || ['legenda','titulo'].includes(bubble.type) }), pageWidth, pageHeight };
+}
+
+
+// Codigo externo auditado v426: decidirRedraw titulo/adaptar/
+// nota sobre planMangaRedraw. Nota de fala continua barrando
+// JBC, salvo arte preservada (qcJbc).
+export function decidirRedraw(bubble = {}, opts = {}) {
+  const plan = planMangaRedraw(bubble, opts);
+  const decisao = plan.action === 'paint' ? 'adaptar-no-lugar'
+    : plan.action === 'note' ? 'nota'
+    : (bubble.type === 'titulo' || /titulo/.test(plan.reason || ''))
+      ? 'titulo-preservado' : 'preservar-arte';
+  return { ...plan, decisao,
+    barraJbc: plan.action === 'note' && bubble.type === 'fala' &&
+      !isArtePreservada({ ...bubble, redrawReason: plan.reason }) };
+}
+
+
+// Codigo externo auditado v426: qcOk agrega QC; detector
+// revisao/fracos sao metadado nomeado, detector sem balao
+// barra. Nunca libera Pronto falso.
+export function qcOk({ residuo = null, jbc = null, recompilada = null,
+  pixels = [], detectorSemBalao = 0, detectorRevisao = [],
+  detectorFracos = 0 } = {}) {
+  const pixelFalhas = (pixels || []).filter(q => q && q.ok === false);
+  const ok = !!(residuo?.ok && jbc?.ok && recompilada?.ok &&
+    !pixelFalhas.length && !detectorSemBalao);
+  return { ok, pixelFalhas: pixelFalhas.length,
+    detectorSemBalao: detectorSemBalao || 0,
+    detectorRevisao: detectorRevisao || [],
+    detectorFracos: detectorFracos || 0,
+    estado: ok ? 'qc-ok-campo-nao-provado' : 'qc-barrado-pronto' };
 }
 
 // Rota OCR por língua, sem baixar modelo novo por padrão: japonês tem
@@ -4343,7 +4494,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.425');
+      const vlm = await import('./vlm-layout.js?v=1.1.426');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

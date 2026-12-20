@@ -25,6 +25,12 @@ export function isMangaInvariantText(text = '') {
   // Parcial1 v416: balao so pontuacao (…!! / !!!) e invariante
   // preservado, nao sem-traducao (3 falsos na pagina de 19).
   if (t && !/[\p{L}\p{N}]/u.test(t)) return true;
+  // Parcial14 v425: 11 sem traducao eram simbolo da arte
+  // (circled 7/8/9, prolongamento sozinho, SS/N/k solto):
+  // invariante preservado, nao balao vazio nem residuo.
+  if (/^[\u2460-\u2473\u24ea\u2776-\u277f]+$/u.test(t)) return true;
+  if (/^[ー～~]+$/u.test(t)) return true;
+  if (/^([A-Za-z])\1?$/.test(t)) return true;
   // ZIP92 p.39: marca/dominio latino igual ao original (X(Twitter),
   // OP.com, Instagram, LINE) e invariante, nao sem-traducao.
   if (/^[A-Za-z][A-Za-z0-9]*\.[A-Za-z]{2,}$/.test(t) ||

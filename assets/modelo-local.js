@@ -544,6 +544,32 @@ export async function estadoCacheHyMt3({ root = null, nav = globalThis.navigator
   return { estado: 'nao-baixado', baixado: false, texto: 'Tencent Hy-MT3 ainda nao baixado neste aparelho.' };
 }
 
+
+// v426 campo 14:24: Chrome "Ah, nao!" pagina caiu apos Hy.
+// Barreira de memoria ANTES de carregar: G15 4 GB nao aguenta
+// n_ctx 8192 + KV f16 (estimativa 2338 MB). Perfil fraco:
+// n_ctx 1024, batch 64, KV q8_0, sem warmup, 1 paralelo.
+// Quant menor oficial Tencent nao existe (so Q4_K_M/Q8_0 no
+// repo oficial); comunitario menor nao entra sem pinos/hash.
+// Marcador de carga: se a aba cair, proxima abertura sabe e
+// reduz n_ctx para 512 em vez de repetir o crash.
+export function barreiraMemoriaHyMt3({ deviceMemory = null, caiuAntes = false } = {}) {
+  const mem = Number(deviceMemory) || null;
+  if (mem && mem <= 2) return { ok: false, estado: 'memoria-insuficiente',
+    texto: 'Tencent Hy-MT3 nao carrega: aparelho com ' + mem + ' GB nao cabe o modelo de 1,348 GB — erro nomeado antes do crash, fallback Gemini le/Smol traduz, guardado intacto.' };
+  const fraco = !mem || mem <= 4;
+  const nCtx = caiuAntes ? 512 : (fraco ? 1024 : 8192);
+  return { ok: true, estado: caiuAntes ? 'reduzido-apos-queda' : (fraco ? 'perfil-fraco-4gb' : 'perfil-forte'),
+    nCtx, nBatch: fraco || caiuAntes ? 64 : 512, nUbatch: fraco || caiuAntes ? 64 : 512,
+    cacheTypeK: fraco || caiuAntes ? 'q8_0' : 'f16', cacheTypeV: fraco || caiuAntes ? 'q8_0' : 'f16',
+    warmup: false, nParallel: 1, contBatching: false,
+    texto: 'Barreira de memoria Hy-MT3: n_ctx ' + nCtx + ', batch ' + (fraco || caiuAntes ? 64 : 512) +
+      ', KV ' + (fraco || caiuAntes ? 'q8_0' : 'f16') + (caiuAntes ? ' (reduzido: aba caiu na carga anterior)' : '') +
+      ' — erro nomeado antes de derrubar a aba.' };
+}
+export function marcadorCargaHyMt3(store) {
+  try { return JSON.parse(store?.getItem?.('tradutor-hy-mt3-carregando') || 'null'); } catch { return null; }
+}
 export async function acionarHyMt3(pinta, versao = '', deps = {}) {
   pinta(estadoBotaoHyMt3('toque').texto, 'preparando');
   try {
@@ -559,13 +585,20 @@ export async function acionarHyMt3(pinta, versao = '', deps = {}) {
         { downloadMB: Math.ceil(HY_MT3_PINOS.q4Bytes / 1048576) }, deps.nav);
       if (espaco.ok === false) throw new Error('sem espaço/cota para 1,348 GB do Hy-MT3 — nada baixado, guardado intacto');
     }
+    const caiuAntes = !!marcadorCargaHyMt3(deps.store || globalThis.localStorage);
+    const barreira = barreiraMemoriaHyMt3({ deviceMemory: deps.deviceMemory ?? globalThis.navigator?.deviceMemory, caiuAntes });
+    if (!barreira.ok) throw new Error(barreira.texto);
+    pinta(barreira.texto, barreira.estado);
+    try { (deps.store || globalThis.localStorage)?.setItem?.('tradutor-hy-mt3-carregando', JSON.stringify({ versao, nCtx: barreira.nCtx })); } catch {}
     pinta(estadoBotaoHyMt3('baixando').texto, 'baixando');
-    const motor = await carregarMotorHyMt3Wllama({ pinta, ...deps });
+    const motor = await carregarMotorHyMt3Wllama({ pinta, perfil: barreira, ...deps });
+    try { (deps.store || globalThis.localStorage)?.removeItem?.('tradutor-hy-mt3-carregando'); } catch {}
     const texto = estadoBotaoHyMt3('rodando').texto + ' n_ctx ' + motor.nCtx +
       ', threads ' + motor.nThreads + ', hash pinado ' + HY_MT3_PINOS.q4Sha256.slice(0, 12) + '…';
     try { sessionStorage.setItem('tradutor-hy-mt3-ativo', '1'); } catch {} // patch externo v423 auditado
     pinta(texto, 'rodando'); return texto;
   } catch (err) {
+    try { (deps.store || globalThis.localStorage)?.removeItem?.('tradutor-hy-mt3-carregando'); } catch {}
     try { sessionStorage.removeItem('tradutor-hy-mt3-ativo'); } catch {}
     const texto = estadoBotaoHyMt3('erro', { erro: err?.message || err }).texto;
     pinta(texto, 'erro nomeado');
@@ -678,6 +711,18 @@ export async function espacoModeloLocal(modelo, nav = globalThis.navigator) {
       motivo: freeBytes >= neededBytes ? 'folga' : 'sem-espaco' };
   } catch { return { ok: null, freeBytes: null, neededBytes,
     persisted: null }; }
+}
+// v426: modelos locais nao funcionavam no G15. Local leve
+// primeiro: SmolLM2 135M (~198 MB) em aparelho <=4 GB; sem
+// WebGPU/shader-f16 erro nomeado, nunca silencio nem crash.
+export function planoLocalLeveG15({ deviceMemory = null, webgpuOk = null } = {}) {
+  const mem = Number(deviceMemory) || null;
+  const modelo = (!mem || mem <= 4) ? modeloLocalPorId('smollm2-135m-instruct') : MODELO_LOCAL_PADRAO;
+  return { modeloId: modelo.id, nome: modelo.nome, downloadMB: modelo.downloadMB,
+    estado: webgpuOk === false ? 'erro-nomeado-sem-webgpu' : 'leve-primeiro',
+    texto: webgpuOk === false
+      ? modelo.nome + ' nao roda: navegador sem WebGPU/shader-f16 — erro nomeado, nada baixado, fallback Gemini/local-balao, log nomeia quem trabalhou.'
+      : modelo.nome + ' leve primeiro neste aparelho (~' + modelo.downloadMB + ' MB), Hy pesado depois; log nomeia quem trabalhou.' };
 }
 export async function prepararTradutorLocal({ localModelId, localRestricted=false, localConfirmed=false, localClient=null, language, glossary, signal, onStage=()=>{}, nav=globalThis.navigator }={}) {
   const modelo = modeloLocalPorId(localModelId);
@@ -878,13 +923,13 @@ function hyPedido(msg, { pinta = () => {}, timeoutMs = HY_TIMEOUT_SEM_PROGRESSO_
     hyWorker.postMessage({ ...msg, id });
   });
 }
-export async function carregarMotorHyMt3Wllama({ pinta = () => {}, agora = () => Date.now(),
+export async function carregarMotorHyMt3Wllama({ pinta = () => {}, perfil = null, agora = () => Date.now(),
   crossOriginIsolated = globalThis.crossOriginIsolated,
   hardwareConcurrency = globalThis.navigator?.hardwareConcurrency || 1, ...deps } = {}) {
   if (motorHyMt3) return motorHyMt3;
   const nThreads = crossOriginIsolated ? Math.max(1, Math.min(8, hardwareConcurrency - 1 || 1)) : 1;
   pinta('Tencent Hy-MT3 carregando em Worker separado — pagina livre, Parar visivel, timer/barra aqui.', 'carregando');
-  const r = await hyPedido({ tipo: 'carregar', pinos: HY_MT3_PINOS, nThreads }, { pinta, ...deps });
+  const r = await hyPedido({ tipo: 'carregar', pinos: HY_MT3_PINOS, nThreads, perfil: perfil || barreiraMemoriaHyMt3({ deviceMemory: globalThis.navigator?.deviceMemory }) }, { pinta, ...deps });
   motorHyMt3 = { worker: true, nCtx: r.nCtx, nThreads: r.nThreads, estado: 'rodando', hashPinado: HY_MT3_PINOS.q4Sha256 };
   return motorHyMt3;
 }

@@ -52,6 +52,8 @@ const INVENTARIO = [
   ['basico.js', "localStorage.setItem('tradutor-ticket-hy-mt3'", 'relato ticket Hy-MT3: falha perde só o relato local, estado visível segue na tela'],
   ['modelo-local.js', "sessionStorage.setItem('tradutor-hy-mt3-ativo'", 'flag sessao Hy: falha so nao reutiliza motor'],
   ['modelo-local.js', "sessionStorage.removeItem('tradutor-hy-mt3-ativo')", 'flag sessao Hy erro: falha so mantem flag'],
+  ['modelo-local.js', "setItem?.('tradutor-hy-mt3-carregando'", 'marcador carga Hy: falha so nao reduz apos queda'],
+  ['modelo-local.js', "removeItem?.('tradutor-hy-mt3-carregando')", 'limpeza marcador Hy: falha reduz proxima carga, guardado intacto'],
   ['diagramacao-ml.js', 'storage?.setItem(ML_STORE_KEY', 'cache-treino-ml: falha só perde exemplos medidos, padrão manda'],
 ];
 const PERSIST = /localStorage|setItem|idbOp|store\.(put|delete|clear)|saveAll|resumeStore\.save|library\.save|queueStore|graphStore|sessionStore/;

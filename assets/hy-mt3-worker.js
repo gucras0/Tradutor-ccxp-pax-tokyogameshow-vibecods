@@ -72,7 +72,7 @@ async function arquivoLocalConferido(id, pinos) {
   return final;
 }
 self.onmessage = async e => {
-  const { id, tipo, pinos, texto, lingua, glossario, nThreads } = e.data || {};
+  const { id, tipo, pinos, texto, lingua, glossario, nThreads, perfil } = e.data || {};
   try {
     if (tipo === 'carregar') {
       const arquivo = await arquivoLocalConferido(id, pinos);
@@ -81,8 +81,10 @@ self.onmessage = async e => {
       const base = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@' + pinos.wllamaVersao + '/esm/';
       const mod = await import(base + 'index.js');
       motor = new mod.Wllama({ default: base + 'wasm/wllama.wasm' }, { parallelDownloads: 3 });
-      await motor.loadModel([arquivo], { n_ctx: pinos.nCtx, n_threads: nThreads || 1 });
-      post({ id, tipo: 'pronto', nCtx: pinos.nCtx, nThreads: nThreads || 1, hashConferido: true });
+      const pf = perfil || {};
+      post({ id, tipo: 'fase', fase: 'barreira-memoria', texto: 'Tencent Hy-MT3 barreira de memoria: n_ctx ' + (pf.nCtx || 1024) + ', KV ' + (pf.cacheTypeK || 'q8_0') + ' — carregando sem derrubar a aba.' });
+      await motor.loadModel([arquivo], { n_ctx: pf.nCtx || 1024, n_batch: pf.nBatch || 64, n_ubatch: pf.nUbatch || 64, n_threads: nThreads || 1, cache_type_k: pf.cacheTypeK || 'q8_0', cache_type_v: pf.cacheTypeV || 'q8_0', warmup: false, n_parallel: 1, cont_batching: false });
+      post({ id, tipo: 'pronto', nCtx: (perfil?.nCtx || 1024), nThreads: nThreads || 1, hashConferido: true });
       return;
     }
     if (tipo === 'traduzir') {
