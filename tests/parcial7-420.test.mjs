@@ -35,7 +35,7 @@ import { estadoDownloadModelo, registroParaleloCascata } from '../assets/modelo-
 // pronto/erro e registro nomeado de quem trabalhou na cascata.
 test('estado download por modelo bytes progresso pronto erro', () => {
   const b = estadoDownloadModelo('SmolLM2 360M', { estado: 'baixando', baixados: 104857600, total: 220200960 });
-  assert.match(b.texto, /SmolLM2 360M/); assert.match(b.texto, /100/); assert.match(b.texto, /%/);
+  assert.match(b.texto, /SmolLM2 360M/); assert.match(b.texto, /100 MB/); assert.match(b.texto, /\(47%\)/); // Coin v420: 100 casa MB, porcentagem exata 47
   assert.match(estadoDownloadModelo('Tencent Hy-MT3', { estado: 'nao-baixado' }).texto, /não baixou.*0 bytes/i);
   assert.match(estadoDownloadModelo('SmolLM2 360M', { estado: 'pronto', total: 220200960 }).texto, /pronto/i);
   assert.match(estadoDownloadModelo('Tencent Hy-MT3', { estado: 'erro', erro: 'sem endpoint' }).texto, /erro.*sem endpoint/i);

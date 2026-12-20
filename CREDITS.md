@@ -47,3 +47,5 @@ fora continuam sendo provas humanas, não crédito de IA.
 - KazKozDev/Tolmach (AGPL-3.0), hydropix/TranslateBooksWithLLMs (AGPL-3.0), oomol/epub-translator (MIT), deusyu/translate-book (MIT): ideias auditadas e mapeadas na v1.1.404; nenhum código copiado.
 - Tencent Hy-MT3: leitor/tradutor japones primeiro nas opcoes da cascata desde a v1.1.418 por escolha da pessoa; licenca Apache-2.0 conferida na fonte oficial (Tencent-Hunyuan/Hy-MT3 LICENSE.txt, sem restricoes adicionais); nenhum codigo/modelo copiado ou baixado nesta rodada.
 - Tencent WeVisOne-VL e Youtu-Parsing: registrados primeiro nas opcoes da cascata na v1.1.418 por escolha da pessoa; licenca conferir antes de copiar qualquer codigo/modelo, nenhum codigo/modelo copiado ou baixado nesta rodada.
+
+- wllama (ngxson/wllama, Xuan Son Nguyen) — MIT, WebAssembly binding for llama.cpp; plano Hy-MT3 OPFS, nenhum codigo/modelo copiado ou baixado nesta rodada.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.421 — 2026-12-20 — parcial8 + ticket151: branco cobre japones, auditoria quem trabalhou
+
+Parcial8 v419 (11 baloes, fala 11 nota+residuo): branco semitransparente nao cobria o japones vivo. Cobertura opaca da cor amostrada so sobre o letreiro removido, arte ao redor visivel, portugues transparente com halo; nota sem limpeza tambem cobre o letreiro antes da nota. Logs parcial8 provedor gemini/modelo gemini-3.5-flash-lite, modelo local NAO acusado: auditoria.json ganha quemTrabalhou e modeloLocal usadoDeVerdade pelas partes, sem fingir local. Ticket151 Hy-MT3 erro nomeado/SmolLM2 estado/paralelo seguem visiveis. Autoauditoria: aprender que transparencia nao pode deixar original vivo e log sem quem trabalhou nao prova modelo. Guardado/chaves intactos, nenhum ticket fechado, campo frio NAO PROVADO.
+
 ## 1.1.420 — 2026-12-20 — parcial7 v419 + Coin v418: wording RAM + licenca Tencent oficial
 
 Parcial7 v419 (14 baloes, fala 9 nota+residuo, legenda 13 "80ジレルバ!" nota+residuo): som katakana com lixo OCR numerico vira onomatopeia asterisco+rodape JBC; segunda chance ancora exata vale tambem com interior refinado. Coin v418: Pages serve o card real, nota vizinho fechado em geometria, balao 15 render NAO PROVADO. Wording corrigido: RAM Boost/multithreading a medir no aparelho (nao medido), sem fingir medicao. Licenca Tencent Hy-MT3 conferida na fonte oficial Tencent-Hunyuan/Hy-MT3 LICENSE.txt: Apache-2.0 sem restricoes adicionais; WeVisOne-VL/Youtu-Parsing seguem licenca conferir. Gustavo: Hy-MT3 nao baixou e nao sabe se SmolLM2 baixou/paralelo — estado por modelo com bytes/progresso/pronto/erro visivel e registro paralelo da cascata nomeando quem trabalhou/errou/espera. Nenhum codigo/modelo copiado ou baixado, guardado/chaves intactos, nenhum ticket fechado, campo frio NAO PROVADO.

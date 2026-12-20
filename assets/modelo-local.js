@@ -693,3 +693,38 @@ export function ligarApagarCacheLocal({ $, say, confirmFn = confirm, cliente = n
     catch (e) { say('Não apaguei o cache: ' + (e?.message || e)); }
   });
 }
+
+// Parcial8: logs acusavam gemini, modelo local nao acusado.
+// Auditoria nomeia quem trabalhou de verdade pelas partes.
+export function registroQuemTrabalhouAudit({ provider = '', model = '',
+  localOn = false, localModelId = '', parts = [], keyStats = [] } = {}) {
+  const locais = parts.filter(p => p?.origin === 'local-llm');
+  const quem = [];
+  if (provider) quem.push(provider + (model ? '/' + model : '') + ' trabalhou');
+  for (const k of keyStats) if (k?.provider && !quem.some(q => q.startsWith(k.provider)))
+    quem.push(k.provider + (k.model ? '/' + k.model : '') + ' trabalhou');
+  if (locais.length) quem.push('local-llm/' +
+    (locais[0].translationModel || localModelId) + ' trabalhou em ' +
+    locais.length + ' parte(s)');
+  return { quemTrabalhou: quem,
+    modeloLocal: { ligado: !!localOn, escolhido: localModelId || null,
+      usadoDeVerdade: locais.length > 0, partesLocais: locais.length } };
+}
+
+// Proposta Madame: wllama MIT (conferido) Hy-MT3 1.8B Q4 1348432160 bytes (1,348GB)
+// OPFS progress/hash/revision, single-thread honesto no Pages sem
+// COOP/COEP (passo 2), timer/percentil/barra crescendo download.
+export function planoHyMt3Wllama({ baixados = 0, total = 1348432160,
+  decorridoMs = 0, crossOriginIsolated = false } = {}) {
+  const pct = total > 0 ? Math.min(100, Math.floor(baixados / total * 100)) : 0;
+  const barra = '█'.repeat(Math.round(pct / 5)) + '░'.repeat(20 - Math.round(pct / 5));
+  const seg = Math.floor(decorridoMs / 1000);
+  return { motor: 'wllama', licenca: 'MIT', modelo: 'Hy-MT3-1.8B-Q4',
+    totalBytes: total, baixados, percentil: pct, barra,
+    timer: Math.floor(seg / 60) + 'min' + String(seg % 60).padStart(2, '0') + 's',
+    cache: 'OPFS', conferir: 'hash+revision antes de rodar',
+    threads: crossOriginIsolated ? 'multi-thread COOP/COEP' : 'single-thread honesto (Pages sem COOP/COEP, passo 2)',
+    estado: baixados >= total && total > 0 ? 'pronto-conferir-hash' : 'baixando-ou-nao-baixado',
+    texto: 'Tencent Hy-MT3 via wllama ' + barra + ' ' + pct + '% · timer ' +
+      Math.floor(seg / 60) + 'min' + String(seg % 60).padStart(2, '0') + 's' };
+}
