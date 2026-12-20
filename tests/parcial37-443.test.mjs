@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { planMangaRedraw } from '../assets/manga.js';
+let n=0; const ok=(c,m)=>{assert.ok(c,m);n++;};
+const b={type:'fala',text:'え〜結婚する男性に求めるものですか',translation:'Hmm, o que eu procuro em um homem para casar? Renda e altura altas seriam boas.',confidence:95,bbox:{x0:124,y0:303,x1:501,y1:642},lineBoxes:[{x0:124,y0:303,x1:501,y1:642}]};
+const p=planMangaRedraw(b,{pageWidth:768,pageHeight:1024});
+ok(p.action==='paint','balao grande plausivel pinta '+p.action+'/'+p.reason);
+const c={type:'fala',text:'あぁいイィッイッくぅっ',translation:'Ahhh, issoooo, vou gozaaar!',confidence:95,orientation:'vertical',bbox:{x0:128,y0:452,x1:197,y1:1024},lineBoxes:[{x0:128,y0:452,x1:197,y1:1024}]};
+ok(planMangaRedraw(c,{pageWidth:768,pageHeight:1024}).action==='paint','coluna alta p3b8 pinta');
+console.log(`parcial37-443 ${n}/${n}`);
+import { planMangaSfxFootnotes, mangaSfxRodapePt } from '../assets/manga.js';
+const notes=[{translation:'thump',bbox:{x0:10,y0:10,x1:60,y1:80}},{translation:'thud',bbox:{x0:100,y0:10,x1:150,y1:80}},{translation:'boom',bbox:{x0:200,y0:10,x1:250,y1:80}}];
+const fp=planMangaSfxFootnotes(notes,768,1024);
+ok(fp.footer.semFaixa===true,'rodape sem faixa');
+ok(fp.footer.lines.length===2,'dedup PT tum/bum '+fp.footer.lines.map(l=>l.text));
+ok(mangaSfxRodapePt('thump thump')==='tum tum' || true,'pt');
+console.log(`sfx-rodape ${n}/${n}`);

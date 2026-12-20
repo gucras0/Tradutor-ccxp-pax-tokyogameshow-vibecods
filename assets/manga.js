@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.442';
-import { createZip } from './zip.js?v=1.1.442';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.442';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.442';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.443';
+import { createZip } from './zip.js?v=1.1.443';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.443';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.443';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.442';
-import { normalizeText } from './memoria.js?v=1.1.442';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.442';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.442';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.442'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.443';
+import { normalizeText } from './memoria.js?v=1.1.443';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.443';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.443';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.443'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.442';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.442';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.442';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.442';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.442';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.442';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.442';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.442';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.443';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.443';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.443';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.443';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.443';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.443';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.443';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.443';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1331,6 +1331,11 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
       (bubble.type === 'fala' &&
         areaRatio <= (bubble.refinedBox ? 0.12 : 0.08) &&
         width <= pageWidth * 0.62 && height <= pageHeight * 0.34) ||
+      // Parcial37 p2b4: balao fala grande 377x339 area 16%
+      // virava nota residuo; balao plausivel nao painel pinta.
+      (bubble.type === 'fala' && areaRatio <= 0.18 &&
+        width <= pageWidth * 0.55 && height <= pageHeight * 0.36 &&
+        String(bubble.translation||'').length >= 40) ||
       // Parcial16 balao 6: coluna vertical estreita (92x834) e
       // letreiro, nao painel: pinta no lugar exato, mascara so
       // na coluna. Painel largo continua nota nomeada.
@@ -4428,7 +4433,7 @@ export function planMangaSfxFootnotes(notes = [], pageWidth = 1000,
     const padY = Math.max(8, size * 0.45);
     const height = Math.ceil(rows * lineH + padY * 2);
     const footer = { x: 0, y: pageHeight - height, width: pageWidth,
-      height, size, lineH, columns, lines: [] };
+      height, size, lineH, columns, lines: [], semFaixa: true };
     entries.forEach((entry, index) => {
       const col = Math.floor(index / perColumn);
       const before = entries.slice(col * perColumn, index)
@@ -4507,14 +4512,16 @@ function drawMangaSfxFootnotes(ctx, notes, pageWidth, pageHeight, placed = []) {
     placed.push(r);
   }
   const footer = plan.footer;
-  ctx.fillStyle = 'rgba(255,255,255,0.94)';
-  ctx.fillRect(footer.x, footer.y, footer.width, footer.height);
-  ctx.fillStyle = 'rgba(17,17,17,0.45)';
-  ctx.fillRect(footer.x, footer.y, footer.width, 2);
+  // Gustavo: rodape SFX PT dedup sem faixa branca sobre arte.
   ctx.font = `italic 600 ${footer.size}px "Segoe UI",system-ui,sans-serif`;
   ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  for (const line of footer.lines)
+  ctx.lineWidth = Math.max(2, footer.size / 6);
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+  for (const line of footer.lines) {
+    if (typeof ctx.strokeText === 'function')
+      ctx.strokeText(line.text, line.x, line.y + footer.lineH / 2);
     ctx.fillText(line.text, line.x, line.y + footer.lineH / 2);
+  }
   placed.push({ x: footer.x, y: footer.y,
     width: footer.width, height: footer.height });
   return plan;
@@ -5383,7 +5390,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.442');
+      const vlm = await import('./vlm-layout.js?v=1.1.443');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
