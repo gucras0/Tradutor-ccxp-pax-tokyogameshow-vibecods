@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.432 — 2026-12-20 — parcial20: vizinho OCR sobreposto nao veta ancora
+
+Parcial20 v431 (1p/80 baloes OCR/2 sem traducao ocr-lixo, residuo 5/18/23/24/28/52/77, Gemini trabalhou, Smol escolhido nao usado, leitura-incompleta honesta): caixas OCR sobrepostas vetavam fala curta traduzida na ancora exata e ela virava nota com japones vivo. Vizinho que cobre/sobrepoe a propria ancora nao veta; vizinho fora da ancora continua vetando invasao, pintura colocada continua vetando. Guardado/chaves intactos, tickets 94 abertos #152 nenhum fechado, campo frio v432 NAO PROVADO.
+
 ## 1.1.431 — 2026-12-20 — parcial19 campo frio: titulo coluna estreita pinta, leitura honesta
 
 Parcial19 v430 campo frio (1p/7 baloes/0 sem traducao, Gemini trabalhou, Smol escolhido nao usado, segunda leitura declarou completa mas residuo balao 1, Gustavo: horrivel faltando): titulo em coluna vertical estreita (47x1474) virava nota caixa-gigante com japones vivo — agora pinta no lugar exato JBC com mascara so na coluna, painel largo segue nota. Leitura completa honesta: residuo ou fraco do detector sem correspondente declara leitura-incompleta e barra Pronto, nunca completa com faltando. Local leve/Hy Worker sem cair seguem. Guardado/chaves intactos, tickets 94 abertos #152 nenhum fechado, campo frio v431 NAO PROVADO.
