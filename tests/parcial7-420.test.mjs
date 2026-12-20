@@ -20,7 +20,7 @@ test('parcial7 balao13 katakana com lixo numerico e onomatopeia', () => {
 
 test('parcial7 fala9 ancora exata mesmo refinada', () => {
   const src = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
-  assert.match(src, /if \(!fitted && shape && letteringAnchor\)/);
+  assert.match(src, /if \(!fitted && letteringAnchor/);
   const anchor = { x: 354.6, y: 701.96, width: 372.8, height: 346.08 };
   const fit = fitMangaSpeechExactAnchor(anchor,
     'Princesa Shuli… Os Tenryuubitos violam a dignidade humana ……!!',

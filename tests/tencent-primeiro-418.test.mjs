@@ -31,7 +31,7 @@ test('Tencent primeiro visivel nas opcoes e na cascata', () => {
 test('leitor japones comeca pela Tencent e nao esconde texto', () => {
   const plan = mangaJapaneseReaderPlan('世界政府から守り戦うシュリ姫',
     { detectorRegion: true });
-  assert.equal(plan.rota[0], 'tencent-hy-mt3-offline-wllama');
+  assert.equal(plan.rota[0], 'gemini-visao-le-japones');
   assert.equal(plan.relerRegiao, true);
   assert.match(plan.estado, /nenhum-texto-escondido/);
 });

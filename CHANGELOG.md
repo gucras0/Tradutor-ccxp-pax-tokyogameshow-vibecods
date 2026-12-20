@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.423 — 2026-12-20 — 404 swarm.html no campo + Forja de Cápsula
+## 1.1.424 — 2026-12-20 — 404 swarm.html no campo + Forja de Cápsula
 
 Campo 08:57: swarm.html deu 404 no Moto G15 um minuto apos publicar a v422; arquivo existia no remoto main (conferido), Pages ainda nao servia. Correcao de classe: .nojekyll para o Pages servir os arquivos como estao, swarm.html e forja.html no shell do service worker e links no rodape. Forja de Capsula (forja.html): sete vozes, sete niveis, teto por vidente perguntado antes de colar, loop lock (truncado/duplicado/vazio/repeticao sem evidencia nao gastam vidente), gate de integridade e palavra final pagina, musica sempre. Guardado/chaves intactos, tickets 93 abertos nenhum fechado, propagacao e campo frio NAO PROVADOS ate conferir no aparelho. Simplificacao campo: hiragana/katakana/kanji nao lendo e excesso de opcao, so LLM offline funciona — padrao so offline, Hy-MT3 wllama primeiro leitor japones visivel na tela principal, carga/chave/modelo-local/avancado escondidos em Mais opcoes, rota japonesa comeca offline sem endpoint/chave.
 

@@ -50,6 +50,8 @@ const INVENTARIO = [
   ['basico.js', "localStorage.removeItem('tradutor-tempo-v1')", 'poda histórico tempo no apagar guardado'],
   ['basico.js', "localStorage.setItem('tradutor-aviso-guardado-tirado'", 'preferência aviso tirado: falha só mostra o aviso de novo, guardado intacto'],
   ['basico.js', "localStorage.setItem('tradutor-ticket-hy-mt3'", 'relato ticket Hy-MT3: falha perde só o relato local, estado visível segue na tela'],
+  ['modelo-local.js', "sessionStorage.setItem('tradutor-hy-mt3-ativo'", 'flag sessao Hy: falha so nao reutiliza motor'],
+  ['modelo-local.js', "sessionStorage.removeItem('tradutor-hy-mt3-ativo')", 'flag sessao Hy erro: falha so mantem flag'],
   ['diagramacao-ml.js', 'storage?.setItem(ML_STORE_KEY', 'cache-treino-ml: falha só perde exemplos medidos, padrão manda'],
 ];
 const PERSIST = /localStorage|setItem|idbOp|store\.(put|delete|clear)|saveAll|resumeStore\.save|library\.save|queueStore|graphStore|sessionStore/;

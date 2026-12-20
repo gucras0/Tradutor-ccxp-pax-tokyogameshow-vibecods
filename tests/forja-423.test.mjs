@@ -8,7 +8,7 @@ test('404 swarm: .nojekyll e swarm.html no shell e no rodapé', () => {
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)), '.nojekyll existe p/ Pages servir arquivo como está');
   const swarm = read('swarm.html');
   assert.match(swarm, /Swarm Mission Control/);
-  assert.match(swarm, /v1\.1\.423/);
+  assert.match(swarm, /v1\.1\.424/);
   assert.match(swarm, /forja\.html/);
   assert.match(swarm, /Música sempre/);
   const sw = read('sw.js');
@@ -17,13 +17,13 @@ test('404 swarm: .nojekyll e swarm.html no shell e no rodapé', () => {
   const index = read('index.html');
   assert.match(index, /href="swarm\.html"/);
   assert.match(index, /href="forja\.html"/);
-  assert.match(index, /v1\.1\.423/);
+  assert.match(index, /v1\.1\.424/);
 });
 
 test('forja de cápsula: sete vozes, sete níveis, teto, loop lock, pagina', () => {
   const forja = read('forja.html');
   assert.match(forja, /Forja de Cápsula/);
-  assert.match(forja, /v1\.1\.423/);
+  assert.match(forja, /v1\.1\.424/);
   for (const v of ['Guardião', 'Trabalhadora', 'Revisora', 'Adversária', 'Bibliotecária', 'Observador', 'Integradora'])
     assert.match(forja, new RegExp(v));
   for (const n of ['Fato', 'Mecanismo', 'Causa', 'Consequência', 'Alternativa', 'Risco', 'Decisão'])
@@ -40,16 +40,16 @@ test('forja de cápsula: sete vozes, sete níveis, teto, loop lock, pagina', () 
 });
 
 test('versão 423 única nos arquivos de código', () => {
-  assert.equal(read('versao.txt').trim(), '1.1.423');
-  assert.equal(JSON.parse(read('package.json')).version, '1.1.423');
+  assert.equal(read('versao.txt').trim(), '1.1.424');
+  assert.equal(JSON.parse(read('package.json')).version, '1.1.424');
 });
 
 import { mangaJapaneseReaderPlan, orderProvidersByProof } from '../assets/manga.js';
 test('japonês: Hy-MT3 offline primeiro, opções escondidas', () => {
   for (const t of ['ひらがな', 'カタカナ', '漢字']) {
     const plan = mangaJapaneseReaderPlan(t, { detectorRegion: true });
-    assert.equal(plan.rota[0], 'tencent-hy-mt3-offline-wllama', t);
-    assert.equal(plan.padrao, 'offline-so-llm-local');
+    assert.equal(plan.rota[0], 'gemini-visao-le-japones', t); assert.match(plan.quemTraduz,/hy-mt3-worker/);
+    assert.equal(plan.padrao, 'gemini-le-hy-traduz-worker');
   }
   const ordered = orderProvidersByProof();
   assert.equal(ordered[0].id, 'tencent-hy-mt3');

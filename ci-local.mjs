@@ -82,6 +82,7 @@ const EGRESS_ALLOW=[
   ['basico.js',/fetch\('versao\.txt'/,'versão publicada do próprio site, sem texto do livro/chave'],
   ['link-manga.js',/fetchImpl = fetch/,'link de mangá autorizado colado pela pessoa, sem chave/guardado, CORS/login/CAPTCHA nomeados sem contorno'],
   ['modelo-local.js',/fetchImpl\(HY_MT3_PINOS\.url\)/,'download Hy-MT3 publico pinado so por escolha da pessoa, sem livro/chave/guardado'],
+  ['hy-mt3-worker.js',/fetch\(pinos\.url\)/,'download Hy-MT3 pinado bytes/SHA so por escolha, sem livro/chave'],
   ['catalogo-7000.js',/fetchImpl\('assets\/data\/iso639-3-mundo\.tsv/,'catálogo ISO 639-3 do próprio site, preguiçoso ao marcar várias línguas, sem texto do livro'],
 ];
 step('soberania: fetch só no ponto único', () => {

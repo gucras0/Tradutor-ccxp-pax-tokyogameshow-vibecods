@@ -35,17 +35,18 @@ test('download real stream timer barra bytes conferidos', async () => {
   assert.match(pintas.join(' '), /timer/);
 });
 
-test('motor wllama loadModel progress hash n_ctx scheduler', async () => {
-  const pintas = []; let args = null;
-  class FakeWllama { constructor(paths, opts) { this.paths = paths; this.opts = opts; }
-    async loadModelFromUrl(url, opts) { args = { url, opts, paths: this.paths };
-      opts.progressCallback({ loaded: 674216080, total: 1348432160 }); } }
+test('motor wllama em Worker separado progress n_ctx scheduler', async () => {
+  const pintas = []; let msg = null;
+  class FakeWorker { postMessage(m) { msg = m;
+      this.onmessage({ data: { id: m.id, tipo: 'progresso', loaded: 674216080, total: 1348432160, decorridoMs: 1000 } });
+      this.onmessage({ data: { id: m.id, tipo: 'pronto', nCtx: 8192, nThreads: m.nThreads } }); }
+    terminate() {} }
   const r = await carregarMotorHyMt3Wllama({ pinta: t => pintas.push(t),
-    WllamaClass: FakeWllama, crossOriginIsolated: false, hardwareConcurrency: 8 });
-  assert.match(args.url, /02969629/); assert.equal(args.opts.n_ctx, 8192);
-  assert.equal(args.opts.n_threads, 1); assert.match(args.paths.default, /@wllama\/wllama@4.1.0/);
-  assert.match(pintas.join(' '), /50%/); assert.equal(r.estado, 'rodando');
-  assert.equal(r.hashPinado, HY_MT3_PINOS.q4Sha256);
+    WorkerImpl: FakeWorker, crossOriginIsolated: false, hardwareConcurrency: 8 });
+  assert.equal(msg.tipo, 'carregar'); assert.equal(msg.pinos.nCtx, 8192);
+  assert.equal(msg.nThreads, 1); assert.match(msg.pinos.url, /02969629/);
+  assert.match(pintas.join(' '), /50%/); assert.match(pintas.join(' '), /Worker separado/);
+  assert.equal(r.estado, 'rodando'); assert.equal(r.hashPinado, HY_MT3_PINOS.q4Sha256);
 });
 
 test('prompt oficial Terminology e parteLocal catalogo', () => {
@@ -63,7 +64,7 @@ test('prompt oficial Terminology e parteLocal catalogo', () => {
 test('swarm mission control sanitizado musica sempre', () => {
   const html = readFileSync(new URL('../swarm.html', import.meta.url), 'utf8');
   assert.match(html, /Swarm Mission Control/); assert.match(html, /sete vozes/);
-  assert.match(html, /Música sempre/); assert.match(html, /v1.1.423/);
+  assert.match(html, /Música sempre/); assert.match(html, /v1.1.424/);
   assert.doesNotMatch(html, /sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}/);
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(index, /swarm\.html/);

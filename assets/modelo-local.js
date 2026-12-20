@@ -517,7 +517,7 @@ export function estadoBotaoHyMt3(acao = 'toque', { erro = '' } = {}) {
     texto: 'Tencent Hy-MT3 rodando primeiro na cascata — leitor de japonês ativo neste aparelho/endpoint.' };
   if (acao === 'erro') return { ...base, estado: 'erro-nomeado',
     texto: 'Tencent Hy-MT3 não rodou: ' + (limpo || 'erro sem detalhe') +
-      ' — cai para o próximo da cascata sem travar e sem perder o guardado.' };
+      ' — cai para Gemini le japones, Smol/local-balao traduz, sem travar e sem perder o guardado.' };
   if (acao === 'desligado') return { ...base, estado: 'desligado',
     texto: 'Tencent Hy-MT3 desligado por sua escolha — próximo da cascata assume, nada baixou.' };
   return { ...base, estado: 'toque-recebido',
@@ -538,8 +538,10 @@ export async function acionarHyMt3(pinta, versao = '', deps = {}) {
     const motor = await carregarMotorHyMt3Wllama({ pinta, ...deps });
     const texto = estadoBotaoHyMt3('rodando').texto + ' n_ctx ' + motor.nCtx +
       ', threads ' + motor.nThreads + ', hash pinado ' + HY_MT3_PINOS.q4Sha256.slice(0, 12) + '…';
+    try { sessionStorage.setItem('tradutor-hy-mt3-ativo', '1'); } catch {} // patch externo v423 auditado
     pinta(texto, 'rodando'); return texto;
   } catch (err) {
+    try { sessionStorage.removeItem('tradutor-hy-mt3-ativo'); } catch {}
     const texto = estadoBotaoHyMt3('erro', { erro: err?.message || err }).texto;
     pinta(texto, 'erro nomeado');
     try { localStorage.setItem('tradutor-ticket-hy-mt3', JSON.stringify({
@@ -808,50 +810,62 @@ export async function baixarHyMt3Real({ pinta = () => {}, fetchImpl = globalThis
 }
 
 // Motor REAL wllama 4.1.0 (MIT): import pinado jsDelivr so no
-// toque/confirmacao, loadModelFromUrl da revision pinada com
+// toque/confirmacao, download pinado bytes/SHA no Worker com
 // progressCallback -> timer/percentual/barra no botao, OPFS do
 // wllama retoma, n_ctx 8192, scheduler threads: multi so com
 // crossOriginIsolated (COOP/COEP), senao 1 honesto no Pages.
 // Total do progress conferido contra bytes pinados; SHA-256
 // pinado registrado (hash do arquivo servido NAO MEDIDO aqui).
-let motorHyMt3 = null;
-export async function carregarMotorHyMt3Wllama({ pinta = () => {},
-  importFn = u => import(/* @vite-ignore */ u), WllamaClass = null,
-  agora = () => Date.now(), crossOriginIsolated = globalThis.crossOriginIsolated,
-  hardwareConcurrency = globalThis.navigator?.hardwareConcurrency || 1 } = {}) {
-  const inicio = agora();
-  const base = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@' + HY_MT3_PINOS.wllamaVersao + '/esm/';
-  const mod = WllamaClass ? { Wllama: WllamaClass } : await importFn(base + 'index.js');
+let motorHyMt3 = null, hyWorker = null, hySeq = 0;
+const hyPendentes = new Map();
+export const HY_TIMEOUT_SEM_PROGRESSO_MS = 120000;
+export function pararHyMt3(motivo = 'parado pela pessoa (Parar Hy-MT3)') {
+  const w = hyWorker; hyWorker = null; motorHyMt3 = null;
+  try { w?.terminate?.(); } catch {}
+  for (const [, pend] of hyPendentes) { clearTimeout(pend.timer); pend.reject(new Error(motivo + ' — pagina livre, guardado intacto, fallback Gemini/Smol/local-balao')); }
+  hyPendentes.clear();
+  return { estado: 'parado', texto: 'Tencent Hy-MT3 parado — pagina livre, guardado intacto.' };
+}
+function hyPedido(msg, { pinta = () => {}, timeoutMs = HY_TIMEOUT_SEM_PROGRESSO_MS, WorkerImpl = globalThis.Worker, workerUrl = null } = {}) {
+  return new Promise((resolve, reject) => {
+    if (!hyWorker) {
+      if (typeof WorkerImpl !== 'function') { reject(new Error('navegador sem Web Worker — Hy-MT3 nao roda na pagina principal (travaria); fallback Gemini/Smol/local-balao')); return; }
+      hyWorker = new WorkerImpl(workerUrl || new URL('./hy-mt3-worker.js?v=' + (new URL(import.meta.url).searchParams.get('v') || 'dev'), import.meta.url), { type: 'module' });
+      hyWorker.onmessage = e => {
+        const m = e.data || {}; const pend = hyPendentes.get(m.id); if (!pend) return;
+        if (m.tipo === 'progresso') { pend.renova(); pend.pinta(planoHyMt3Wllama({ baixados: m.loaded, total: HY_MT3_PINOS.q4Bytes, decorridoMs: m.decorridoMs || 0 }).texto + ' · Worker separado, pagina livre · Parar visivel', 'baixando'); return; }
+        hyPendentes.delete(m.id); clearTimeout(pend.timer);
+        if (m.tipo === 'erro') pend.reject(new Error(m.erro)); else pend.resolve(m);
+      };
+      hyWorker.onerror = e => pararHyMt3('Hy-MT3 worker quebrou: ' + (e?.message || 'erro sem detalhe'));
+    }
+    const id = ++hySeq;
+    const pend = { resolve, reject, pinta, timer: null,
+      renova() { clearTimeout(pend.timer); pend.timer = setTimeout(() => pararHyMt3('Hy-MT3 timeout nomeado: ' + Math.round(timeoutMs/1000) + 's sem progresso, sem retry infinito'), timeoutMs); } };
+    hyPendentes.set(id, pend); pend.renova();
+    hyWorker.postMessage({ ...msg, id });
+  });
+}
+export async function carregarMotorHyMt3Wllama({ pinta = () => {}, agora = () => Date.now(),
+  crossOriginIsolated = globalThis.crossOriginIsolated,
+  hardwareConcurrency = globalThis.navigator?.hardwareConcurrency || 1, ...deps } = {}) {
+  if (motorHyMt3) return motorHyMt3;
   const nThreads = crossOriginIsolated ? Math.max(1, Math.min(8, hardwareConcurrency - 1 || 1)) : 1;
-  const wllama = new mod.Wllama({ default: base + 'wasm/wllama.wasm' },
-    { parallelDownloads: 3 });
-  await wllama.loadModelFromUrl(HY_MT3_PINOS.url, {
-    n_ctx: HY_MT3_PINOS.nCtx, n_threads: nThreads,
-    progressCallback: ({ loaded, total }) => {
-      if (total && total !== HY_MT3_PINOS.q4Bytes)
-        throw new Error('Hy-MT3 total divergente do pino: ' + total + ' de ' + HY_MT3_PINOS.q4Bytes);
-      pinta(planoHyMt3Wllama({ baixados: loaded, total: HY_MT3_PINOS.q4Bytes,
-        decorridoMs: agora() - inicio, crossOriginIsolated }).texto, 'baixando');
-    } });
-  motorHyMt3 = wllama;
-  return { wllama, nCtx: HY_MT3_PINOS.nCtx, nThreads,
-    estado: 'rodando', hashPinado: HY_MT3_PINOS.q4Sha256 };
+  pinta('Tencent Hy-MT3 carregando em Worker separado — pagina livre, Parar visivel, timer/barra aqui.', 'carregando');
+  const r = await hyPedido({ tipo: 'carregar', pinos: HY_MT3_PINOS, nThreads }, { pinta, ...deps });
+  motorHyMt3 = { worker: true, nCtx: r.nCtx, nThreads: r.nThreads, estado: 'rodando', hashPinado: HY_MT3_PINOS.q4Sha256 };
+  return motorHyMt3;
 }
 export function promptOficialHyMt3(texto, { lingua = 'português brasileiro', glossario = '' } = {}) {
   const termos = glossario ? '\nTerminology:\n' + glossario : '';
   return 'Translate the following text to ' + lingua +
     ', only output the translated result.' + termos + '\n\n' + texto;
 }
-export async function traduzirHyMt3(texto, { lingua = 'português brasileiro', glossario = '' } = {}) {
-  if (!motorHyMt3) throw new Error('Hy-MT3 ainda não carregado neste aparelho');
-  const r = await motorHyMt3.createChatCompletion({
-    messages: [{ role: 'user', content: promptOficialHyMt3(texto, { lingua, glossario }) }],
-    temperature: 0.7, top_p: 0.6, top_k: 20, repeat_penalty: 1.05 });
-  return r.choices[0].message.content;
+export async function traduzirHyMt3(texto, { lingua = 'português brasileiro', glossario = '', ...deps } = {}) {
+  if (!motorHyMt3) throw new Error('Hy-MT3 ainda não carregado neste aparelho — fallback Gemini/Smol/local-balao');
+  const r = await hyPedido({ tipo: 'traduzir', texto, lingua, glossario }, deps);
+  return r.texto;
 }
-
-// parteLocal: parte traduzida pelo Hy-MT3 acusa origem/modelo
-// no guardado/auditoria (quemTrabalhou), nunca fingindo outro.
 export async function traduzirParteLocalHyMt3(part, opts = {}) {
   part.translation = await traduzirHyMt3(part.source, opts);
   part.origin = 'local-llm'; part.translationEngine = 'local-llm';

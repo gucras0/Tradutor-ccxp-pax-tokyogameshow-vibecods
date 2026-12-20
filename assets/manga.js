@@ -3,24 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.423';
-import { createZip } from './zip.js?v=1.1.423';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.423';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.423';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.424';
+import { createZip } from './zip.js?v=1.1.424';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.424';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.424';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.423';
-import { normalizeText } from './memoria.js?v=1.1.423';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.423';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.423';
+import { relevantGlossary } from './pares.js?v=1.1.424';
+import { normalizeText } from './memoria.js?v=1.1.424';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.424';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.424';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.424'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.423';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.423';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.423';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.423';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.423';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.423';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.423';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.423';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.424';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.424';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.424';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.424';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.424';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.424';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.424';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.424';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -229,6 +230,10 @@ export function isOcrGarbage(bubble = {}) {
   const text = String(bubble.text || '').trim();
   const alnum = normEcho(text);
   if (!alnum) return true;
+  // Parcial11 v423: 13 baloes sem traducao eram kana/kanji solto ou
+  // confianca baixa descartados sem tentar. Japones de verdade vai
+  // para a IA traduzir; lixo e so simbolo/sem letra.
+  if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(text)) return false;
   if (bubble.confidence != null && bubble.confidence < 35) return true;
   if (alnum.length <= 1 && (bubble.confidence == null || bubble.confidence < 85)) return true;
   return false;
@@ -582,6 +587,21 @@ export async function runProviderCascade(steps = [], { signal } = {}) {
 // branco feio sobre arte), português centralizado dentro do
 // balão, fonte indica voz/emoção/volume, onomatopeia fica em kana
 // na arte com legenda pequena numerada só no rodapé. QC barra.
+// QC semantico JBC: numero e negacao do original nao somem na
+// traducao; nome/glossario conferidos fora. Nao promete JBC.
+export function mangaSemanticQC(bubbles = []) {
+  const problemas = [];
+  for (const [i, b] of bubbles.entries()) {
+    const orig = String(b?.text || ''), trad = String(b?.translation || '');
+    if (!trad || b?.untranslated || b?.invariant) continue;
+    for (const n of orig.match(/\d+/g) || [])
+      if (!trad.includes(n)) problemas.push({ indice: i, motivo: 'numero-sumiu-' + n });
+    if (/ない|ません|ぬ|ず/.test(orig) && !/\b(não|nao|nunca|nem|sem)\b/i.test(trad))
+      problemas.push({ indice: i, motivo: 'negacao-nao-conferida' });
+  }
+  return { ok: problemas.length === 0, problemas,
+    estado: problemas.length ? 'revisar-semantica' : 'semantica-ok-campo-nao-provado' };
+}
 export function mangaJbcQc(bubbles = []) {
   const problemas = [];
   for (const [i, b] of bubbles.entries()) {
@@ -1057,9 +1077,14 @@ export function mangaJapaneseReaderPlan(text = '', { detectorRegion = false } = 
     // Gustavo campo: hiragana/katakana/kanji nao lendo e excesso
     // de opcao; so LLM offline funciona. Padrao offline: Hy-MT3
     // wllama no aparelho primeiro; visao/endpoint escondidos.
-    padrao: 'offline-so-llm-local',
-    rota: ['tencent-hy-mt3-offline-wllama', 'tesseract-jpn-vertical',
-      'manga-ocr-opcional', 'visao-ia-pessoa-escondida'],
+    padrao: 'gemini-le-hy-traduz-worker',
+    // Auditoria v423 honesta: Hy-MT3 NAO le imagem, traduz texto.
+    // Quem le japones: visao Gemini da pessoa (funcionando campo)
+    // ou Tesseract jpn vertical reserva. Hy traduz em Worker.
+    quemLe: 'gemini-visao-ou-tesseract-jpn-vertical',
+    quemTraduz: 'tencent-hy-mt3-worker-ou-smol-local-balao',
+    rota: ['gemini-visao-le-japones', 'tesseract-jpn-vertical-reserva',
+      'tencent-hy-mt3-offline-wllama-worker-traduz', 'smol-local-balao-fallback'],
     detectorRegion, relerRegiao: detectorRegion,
     estado: temCjk || detectorRegion
       ? 'reler-traduzir-nenhum-texto-escondido' : 'sem-cjk-detectado',
@@ -3113,15 +3138,15 @@ export function fitMangaSpeechExactAnchor(box, translation, pageWidth,
   const cx = anchor.x + anchor.width / 2;
   const cy = anchor.y + anchor.height / 2;
   const candidates = [];
-  for (const wf of [1, 1.3, 1.6, 1.9, 2.2]) {
-    for (const hf of [1, 1.25, 1.5]) {
+  for (const wf of [1, 1.3, 1.6, 1.9, 2.2, 2.6, 3]) {
+    for (const hf of [1, 1.25, 1.5, 1.9]) {
       const width = Math.min(pageWidth - 12, box.width * wf);
       const height = Math.min(pageHeight - 12, box.height * hf);
       const cand = { x: Math.max(6, Math.min(pageWidth - width - 6, cx - width / 2)),
         y: Math.max(6, Math.min(pageHeight - height - 6, cy - height / 2)),
         width, height };
       const layout = layoutMangaLegendText(translation, cand, measure,
-        { pad: Math.max(6, cand.width * 0.04), minFont: 12, maxFont: 22 });
+        { pad: Math.max(6, cand.width * 0.04), minFont: 10, maxFont: 22 });
       if (!layout.fits) continue;
       const tw = Math.max(...layout.lines.map(l => measure(l, layout.size)), 1);
       const textRect = { x: layout.centerX - tw / 2,
@@ -3183,7 +3208,7 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     } : { avoidRects: neighbors, shape, textRectOk,
       legend: ['legenda','titulo'].includes(bubble.type),
       anchor: letteringAnchor, letteringRejections, transparent: !bubble.refinedBox });
-  if (!fitted && shape && letteringAnchor) {
+  if (!fitted && letteringAnchor && bubble.type !== 'onomatopeia') {
     // Parcial3 balao 11 + parcial7 fala 9: segunda chance transparente na ancora
     // exata antes de virar nota com residuo (vizinho obstaculo).
     fitted = fitMangaSpeechExactAnchor(plan.box, bubble.translation,
@@ -4279,7 +4304,7 @@ export async function makeManga(files, options = {}) {
   let direction = resolveDirection(options.direction, options.sourceLanguage);
   const probe = (!options.direction || options.direction === 'auto') && (/detectar|auto/i.test(options.sourceLanguage || '') || !options.sourceLanguage);
   const cache = options.cache || new Map();
-  const stats = { pages: pages.length, bubbles: 0, aiCalls: 0, cached: 0,
+  const stats = { pages: pages.length, bubbles: 0, aiCalls: 0, localCalls: 0, cached: 0,
     untranslated: 0, ocrFailures: 0, ocrTimeouts: 0, ocrCachedPages: 0,
     visionCalls: 0, visionPages: 0, visionCachedPages: 0,
     visionFailures: 0, visionRejected: 0, visionRejectedReasons: {}, visionSalvaged: 0, visionSalvagedReasons: {}, visionDeclined: 0, visionNoTextPages: 0,
@@ -4297,7 +4322,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.423');
+      const vlm = await import('./vlm-layout.js?v=1.1.424');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -4801,6 +4826,14 @@ export async function makeManga(files, options = {}) {
   // glossário que aparece no lote (nome e onomatopeia mandam).
   for (let i = 0; i < pageBubbles.length; i++) pageBubbles[i] ||= [];
   const all = pageBubbles.flat();
+  let localTranslate = null;
+  if (options.localModelId === 'hy-mt3-1.8b-q4') {
+    progress('modelo-local', 1, pages.length, 'Hy-MT3 Worker traduz baloes, Gemini/Tesseract leu');
+    localTranslate = await prepararTradutorLocal({ localModelId: 'hy-mt3-1.8b-q4',
+      localRestricted: !!options.localRestricted, localConfirmed: !!options.localConfirmed,
+      language: options.targetLanguage || 'português brasileiro', glossary: options.glossary || [],
+      signal: options.signal, onStage: (f, pct, d) => progress('modelo-local', 1, pages.length, f + ' ' + (d || '')) });
+  }
   const validTranslation = (bubble, translated) => {
     if (!meaningfulText(translated)) return false;
     if ((isMangaInvariantText(bubble.text) || isMangaTitleInvariant(bubble)) &&
@@ -4852,7 +4885,13 @@ export async function makeManga(files, options = {}) {
       .join('; ');
     const prompt = bubbleTranslationPrompt(batch, { kind, sourceLanguage: options.sourceLanguage, targetLanguage: options.targetLanguage, glossaryText, sworn: options.sworn, contextText });
     let items = null;
-    try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt, part: batch[0]?.page || 1, total: pages.length }), batch.length); } catch (e) { if (e?.code === 'aborted' || options.signal?.aborted) throw e; /* relatório avisa */ }
+    try {
+      if (localTranslate) { items = [];
+        for (const bubble of batch) { const t = await localTranslate(bubble.text);
+          items.push({ text: String(t || '').trim(), type: bubble.type || 'fala' }); stats.localCalls++; }
+      } else { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt, part: batch[0]?.page || 1, total: pages.length }), batch.length); }
+    } catch (e) { if (e?.code === 'aborted' || options.signal?.aborted) throw e;
+      if (localTranslate) report.push('Hy-MT3 local falhou pagina ' + (batch[0]?.page || 1) + ': ' + (e?.message || e) + ' — fallback nomeado, sem fingir'); }
     batch.forEach((b, i) => {
       const translated = items?.[i]?.text || '';
       // Reticências não são tradução de fala com texto: original fica
@@ -4935,7 +4974,7 @@ export async function makeManga(files, options = {}) {
       all[i].needsTranslation = false;
     }
   }
-  report.push(`Lote: ${stats.bubbles} balões, ${stats.aiCalls} chamada(s) à sua IA, ${stats.cached} reaproveitado(s) da memória/cache${stats.untranslated ? `, ${stats.untranslated} sem tradução para conferir` : ''}.`, '');
+  report.push(`Lote: ${stats.bubbles} balões, ${stats.aiCalls} chamada(s) à sua IA, ${stats.localCalls || 0} local Hy-MT3, ${stats.cached} reaproveitado(s) da memória/cache${stats.untranslated ? `, ${stats.untranslated} sem tradução para conferir` : ''}.`, '');
   // 3) Desenho página a página: recarrega a imagem, desenha, codifica
   // os bytes e solta o canvas. Nenhum canvas vivo acumula no lote.
   const outPages = [];
