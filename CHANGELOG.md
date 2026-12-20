@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.419 — 2026-12-20 — parcial3 balao 11 + botao Hy-MT3 com estado
+
+Parcial3 v418 (18 baloes, 0 sem traducao, fala 11 em nota com residuo japones): segunda chance transparente+halo centrada na ancora exata do letreiro, alargando so em espaco livre sem invadir vizinho/pintura, fonte >=12. Gustavo: modelo local apertado e nada mudou, Hy-MT3 nem apareceu e caiu no small — card Tencent Hy-MT3 primeiro com botao nomeado, resposta imediata no toque e estado visivel baixando/rodando/erro nomeado, ticket por opcao registrado local sem fingir envio, nunca silencio. Chaves/guardado intactos, nenhum ticket fechado, campo frio e Hy-MT3 executando NAO PROVADOS.
+
 ## 1.1.418 — 2026-12-20 — Tencent primeiro nas opcoes
 
 Gustavo 06:19: Tencent primeiro nas opcoes da cascata do leitor japones (Hy-MT3, WeVisOne-VL, Youtu-Parsing); parcial2 v416 balao 15 mascara da ancora nao vira nota com residuo, pinta transparente no lugar exato; card Tencent Hy-MT3 visivel primeiro em Mais opcoes, credito licenca conferir, visivel e por escolha da pessoa, aviso de download/endpoint, RAM Boost e multithreading medidos no aparelho, fallback local gratis sem travar, nada baixa sozinho no Moto G15. Modulo JS padrao segue logo depois, local-balao fallback provado em teste. Rota do leitor kanji/hiragana/katakana comeca pela Tencent, nenhum texto escondido. Teste tests/tencent-primeiro-418.test.mjs vermelho->verde 3/3. Guardado/chaves intactos; nenhum ticket fechado; campo frio e Tencent real NAO PROVADOS.

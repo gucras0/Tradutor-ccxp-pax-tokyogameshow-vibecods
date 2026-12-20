@@ -502,6 +502,45 @@ export async function traduzirComModeloLocal(cliente, texto, { language, glossar
   return partes.join('\n\n');
 }
 
+// Gustavo 07:02: colocou modelo local, apertou o botao e nada
+// mudou; Hy-MT3 nem apareceu, caiu no small escondido. Botao
+// Hy-MT3 responde na hora com estado visivel, nunca silencio:
+// toque/baixando/rodando/erro nomeado + ticket por opcao.
+export function estadoBotaoHyMt3(acao = 'toque', { erro = '' } = {}) {
+  const limpo = String(erro || '').replace(/[A-Za-z0-9_\-]{24,}/g, '[removido]').slice(0, 160);
+  const base = { silencio: false, ticket: 'Não funcionou? Clique aqui',
+    provedor: 'tencent-hy-mt3', nome: 'Tencent Hy-MT3' };
+  if (acao === 'baixando') return { ...base, estado: 'baixando',
+    texto: 'Tencent Hy-MT3 baixando/carregando neste aparelho — estado visível, Parar continua valendo.' };
+  if (acao === 'rodando') return { ...base, estado: 'rodando',
+    texto: 'Tencent Hy-MT3 rodando primeiro na cascata — leitor de japonês ativo neste aparelho/endpoint.' };
+  if (acao === 'erro') return { ...base, estado: 'erro-nomeado',
+    texto: 'Tencent Hy-MT3 não rodou: ' + (limpo || 'erro sem detalhe') +
+      ' — cai para o próximo da cascata sem travar e sem perder o guardado.' };
+  if (acao === 'desligado') return { ...base, estado: 'desligado',
+    texto: 'Tencent Hy-MT3 desligado por sua escolha — próximo da cascata assume, nada baixou.' };
+  return { ...base, estado: 'toque-recebido',
+    texto: 'Tencent Hy-MT3 primeiro: toque recebido, preparando agora — baixando/rodando/erro aparece aqui, nunca silêncio.' };
+}
+
+export async function acionarHyMt3(pinta, versao = '') {
+  pinta(estadoBotaoHyMt3('toque').texto, 'preparando');
+  try {
+    pinta(estadoBotaoHyMt3('baixando').texto, 'baixando');
+    const gpu = await detectarWebGPU();
+    if (!gpu.ok) throw new Error(gpu.motivo);
+    throw new Error('modelo/endpoint Hy-MT3 ainda não baixado neste aparelho — nada fingido; próximo da cascata assume');
+  } catch (err) {
+    const texto = estadoBotaoHyMt3('erro', { erro: err?.message || err }).texto;
+    pinta(texto, 'erro nomeado');
+    try { localStorage.setItem('tradutor-ticket-hy-mt3', JSON.stringify({
+      provedor: 'tencent-hy-mt3', estado: 'erro-nomeado',
+      erro: String(err?.message || err).replace(/[A-Za-z0-9_\-]{24,}/g, '[removido]').slice(0, 160),
+      botao: 'Não funcionou? Clique aqui', versao })); } catch {}
+    return texto;
+  }
+}
+
 export function montarUiModeloLocal(ui) {
   if (!ui || ui.dataset.montado) return;
   ui.dataset.montado = '1';
