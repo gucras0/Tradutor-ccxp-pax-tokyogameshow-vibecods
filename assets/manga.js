@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.436';
-import { createZip } from './zip.js?v=1.1.436';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.436';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.436';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.437';
+import { createZip } from './zip.js?v=1.1.437';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.437';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.437';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.436';
-import { normalizeText } from './memoria.js?v=1.1.436';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.436';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.436';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.436'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.437';
+import { normalizeText } from './memoria.js?v=1.1.437';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.437';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.437';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.437'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.436';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.436';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.436';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.436';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.436';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.436';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.436';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.436';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.437';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.437';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.437';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.437';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.437';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.437';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.437';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.437';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1060,6 +1060,30 @@ export function planMangaEspelhoOnu(bubble = {}, { pageWidth = 1000, pageHeight 
     maskRects: [], anchor, originalPreserved: true, box,
     extendedWidth: pageWidth + 16 + width };
 }
+// Parcial27 capa: OCR fragmentou chamada/logo em caixinhas
+// lixo (Re, 3Y, id) pintadas/nota sobre arte. Fragmento curto
+// misto/tiny nao pinta nem vira nota; marca legitima intacta,
+// QC capa nomeia, agrupar chamada inteira na visao.
+export function mangaCapaFragmentoDecision(bubble = {}) {
+  const b = bubble.bbox || {};
+  const w = Math.max(0, (b.x1 || 0) - (b.x0 || 0));
+  const h = Math.max(0, (b.y1 || 0) - (b.y0 || 0));
+  const tr = String(bubble.translation || '').trim();
+  const orig = String(bubble.text || '');
+  const misto = /[\u3040-\u30ff\u4e00-\u9fff]/.test(orig) &&
+    /[A-Za-z0-9]/.test(orig);
+  const fragmento = ['fala','legenda'].includes(bubble.type) &&
+    tr.length <= 3 && (h < 36 || w < 60) &&
+    (misto || h < 20 || (bubble.confidence != null && bubble.confidence < 70));
+  return { fragmento, estado: fragmento ?
+    'fragmento-capa-nao-pintar' : 'nao-fragmento' };
+}
+export function mangaQcCapaFragmentos(bubbles = []) {
+  const fragmentos = (bubbles || []).filter(b =>
+    mangaCapaFragmentoDecision(b).fragmento).length;
+  return { fragmentos, ok: fragmentos === 0,
+    estado: fragmentos ? 'capa-fragmentos-ocr-revisar' : 'capa-sem-fragmento' };
+}
 export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 1400, cover = false, targetLanguage = '' } = {}) {
   const bbox = bubble.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
   const width = Math.max(0, bbox.x1 - bbox.x0), height = Math.max(0, bbox.y1 - bbox.y0);
@@ -1076,6 +1100,8 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
   if (isMangaInvariantText(bubble.text) &&
       normEcho(translation) === normEcho(bubble.text))
     return preserve('invariante-preservado');
+  if (mangaCapaFragmentoDecision(bubble).fragmento)
+    return preserve('fragmento-capa-nao-pintar');
   if (bubble.untranslated) return preserve('sem-traducao-arte-intacta');
   if (mangaPlaceholderRejeitado(translation))
     return preserve('placeholder-rejeitado');
@@ -5178,7 +5204,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.436');
+      const vlm = await import('./vlm-layout.js?v=1.1.437');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
