@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.439';
-import { createZip } from './zip.js?v=1.1.439';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.439';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.439';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.440';
+import { createZip } from './zip.js?v=1.1.440';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.440';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.440';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.439';
-import { normalizeText } from './memoria.js?v=1.1.439';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.439';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.439';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.439'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.440';
+import { normalizeText } from './memoria.js?v=1.1.440';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.440';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.440';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.440'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.439';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.439';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.439';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.439';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.439';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.439';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.439';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.439';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.440';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.440';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.440';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.440';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.440';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.440';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.440';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.440';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -100,7 +100,13 @@ export function groupBubbles(lines = [], pageWidth = 1000, direction = 'rtl', pa
   }
   for (const b of bubbles) {
     // Texto vertical japonês: colunas da direita para a esquerda; horizontal: cima→baixo.
-    const vertical = b.lines.some(l => (l.bbox.y1 - l.bbox.y0) > (l.bbox.x1 - l.bbox.x0) * 2);
+    const bw = b.bbox.x1 - b.bbox.x0, bh = b.bbox.y1 - b.bbox.y0;
+    // Parcial30: OCR horizontal fatiou coluna vertical em linhas
+    // curtas empilhadas; caixa alta/estreita com varias linhas e
+    // coluna vertical, junta sem espacos (direita->esquerda).
+    const vertical = b.lines.some(l => (l.bbox.y1 - l.bbox.y0) > (l.bbox.x1 - l.bbox.x0) * 2) ||
+      (bh > bw * 1.35 && b.lines.length >= 3 &&
+       /[\u3040-\u30ff\u4e00-\u9fff]/.test(b.lines.map(l=>l.text).join('')));
     b.lines.sort((a, c) => vertical ? c.bbox.x0 - a.bbox.x0 : a.bbox.y0 - c.bbox.y0);
     b.text = b.lines.map(l => l.text).join(vertical ? '' : ' ').replace(/\s+/g, ' ').trim();
     const confs = b.lines.map(l => l.confidence).filter(c => c != null);
@@ -1111,6 +1117,35 @@ export function mangaQcCapaFragmentos(bubbles = []) {
 // sobre arte (Olhar/Montanha/Domi/Soft/Bi/Re). Fragmento nao
 // pinta nem vira nota: preserva nomeado, revisao barra Pronto,
 // agrupamento de fala e groupBubbles antes da traducao.
+// Parcial30 v439: visao 0 chamadas, OCR horizontal fragmentou
+// baloes verticais (25 fragmento preservado, 29 CJK sem
+// correspondente, 1 sem traducao). Escore nomeia releitura
+// vertical (PSM 5 / jpn_vert) antes de preservar fragmento.
+export function mangaOcrVerticalScore(bubbles = []) {
+  const bs = (bubbles || []).filter(b =>
+    /[\u3040-\u30ff\u4e00-\u9fff]/.test(String(b.text || '')));
+  const fragmentados = bs.filter(b => {
+    const tokens = String(b.text || '').trim().split(/\s+/).filter(Boolean);
+    const soltos = tokens.filter(t =>
+      t.replace(/[^\u3040-\u30ff\u4e00-\u9fff]/g, '').length <= 2).length;
+    const bb = b.bbox || {};
+    const pequeno = (bb.x1 - bb.x0) < 90 && (bb.y1 - bb.y0) < 55;
+    const cjk = (String(b.text || '').match(/[\u3040-\u30ff\u4e00-\u9fff]/g) || []).length;
+    return (tokens.length >= 4 && soltos >= 3) ||
+      (b.confidence != null && b.confidence < 55 && tokens.length >= 3) ||
+      // Parcial31: fragmentos curtos (1-3 CJK, caixa pequena)
+      // tambem sao coluna fatiada, nao fala inteira.
+      (pequeno && cjk <= 3 && (b.confidence == null || b.confidence < 80));
+  }).length;
+  return { total: bs.length, fragmentados,
+    ratio: bs.length ? fragmentados / bs.length : 0 };
+}
+export function mangaLeituraVerticalDecision(bubbles = []) {
+  const score = mangaOcrVerticalScore(bubbles);
+  const reler = score.fragmentados >= 4 && score.ratio >= 0.35;
+  return { reler, ...score, estado: reler ?
+    'releitura-vertical-necessaria' : 'leitura-vertical-ok' };
+}
 export function mangaFragmentoOcrDecision(bubble = {}) {
   const orig = String(bubble.text || '').trim();
   const tr = String(bubble.translation || '').trim();
@@ -5331,7 +5366,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.439');
+      const vlm = await import('./vlm-layout.js?v=1.1.440');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -5837,6 +5872,33 @@ export async function makeManga(files, options = {}) {
             lineByKey.set(key, line);
         }
         let bubbles = groupBubbles([...lineByKey.values()], canvas.width, direction, canvas.height);
+        // Parcial30: fragmentacao vertical alta reler pagina em
+        // bloco vertical (PSM 5); aceita so se escore melhorar,
+        // guardado/chaves intactos, falha nomeada sem derrubar.
+        if (direction === 'rtl' && mangaLeituraVerticalDecision(bubbles).reler) {
+          try {
+            progress('ocr', pageNumber, pages.length,
+              `releitura vertical da página ${pageNumber} de ${pages.length} — balões verticais fragmentados`);
+            await session.setParameters({ tessedit_pageseg_mode: '5' });
+            const dv = await heartbeat('ocr', pageNumber, pages.length,
+              'releitura vertical dos balões',
+              () => session.recognize(pre.canvas, 30000));
+            const linhasV = scaleLines((dv.lines || []).map(l =>
+              ({ text: l.text, bbox: l.bbox, confidence: l.confidence })), pre.scale);
+            const bubblesV = groupBubbles(linhasV, canvas.width, direction, canvas.height);
+            if (bubblesV.length && mangaOcrVerticalScore(bubblesV).fragmentados <
+                mangaOcrVerticalScore(bubbles).fragmentados) {
+              bubbles = bubblesV;
+              stats.segundaLeituraBaloes += bubblesV.length;
+            } else stats.segundaLeituraFalhas++;
+          } catch (e2) {
+            if (e2?.code === 'aborted' || options.signal?.aborted) throw e2;
+            stats.segundaLeituraFalhas++;
+          } finally {
+            await session.setParameters({ tessedit_pageseg_mode: '11' },
+              { create: false }).catch(async () => { await session.terminate(); });
+          }
+        }
         // Segunda leitura OCR v430: tinta cercada sem balão volta
         // como recorte ampliado ao Tesseract jpn vertical; balão
         // novo entra ou falha nomeada barra Pronto no QC.

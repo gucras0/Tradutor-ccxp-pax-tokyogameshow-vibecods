@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.1.439 — 2026-12-20 — parcial29 capa chamada sem nota overlay, fragmento OCR
+## 1.1.440 — 2026-12-20 — parcial30 balao vertical fragmentado OCR
+
+Parcial30 v439 (1p, Gemini texto trabalhou, Smol escolhido nao usado, visao 0 chamadas, OCR 42 baloes, 25 fragmento preservado, 29 CJK sem correspondente, 1 sem traducao, Pronto barrado): OCR horizontal fatiou colunas verticais em tokens soltos e fragmento preservado deixou japones vivo. Correcao: escore fragmentacao vertical nomeia releitura, pagina relida em bloco vertical PSM 5/jpn_vert aceita so se escore melhorar, coluna fatiada empilhada agrupada vertical sem espacos, fala vertical limpa pinta, SFX rodape PT mantido. Teste parcial30-440 7/7. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 98 abertos #156 nenhum fechado, campo frio v440 NAO PROVADO.
+
+## 1.1.440 — 2026-12-20 — parcial29 capa chamada sem nota overlay, fragmento OCR
 
 Auditoria campo v438 (Gemini trabalhou, Smol escolhido nao usado, pagina1 86 baloes, 14 fala nota + 2 legenda nota capa-preservada, 16 residuo, 4 overlay, Pronto barrado) e parcial29 pagina manga fragmentos Olhar/Montanha/Domi/Ouvir/Soft/Bi/Re pintados/nota sobre arte, residuo balao, SFX rodape. Causa: pagina manga comum titulo=0 virava capa e fala caia em nota; fragmento OCR lixo virava palavra solta. Correcao: capa provavel exige titulo editorial >=3, capa chamada nunca nota fala/legenda (pinta mascara glifo/clone se confiante/recuperada, senao preserva nomeado, marca diff zero), pintura capa que nao coube preserva nomeado sem nota, fragmento OCR marcado/solto palavra solta nao pinta nem nota, QC capa nota overlay, agrupar fala groupBubbles mantido. Teste parcial29-439 30/30. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 98 abertos #156 nenhum fechado, campo frio v439 NAO PROVADO.
 

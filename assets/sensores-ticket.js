@@ -1,4 +1,4 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.1.439';
+import { fieldRunRecord } from './campo-frio.js?v=1.1.440';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
