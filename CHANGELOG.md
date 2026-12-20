@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.417 — 2026-12-20 — campo parcial1 v416: ancora exata, pontuacao invariante
+
+Parcial1 v416: 1 pagina, 19 baloes, 3 sem traducao eram so pontuacao (…!! / !!!) invariante preservado contado como falta; fala balao 15 em nota deslocada sobre arte, QC JBC nomeou balao 13 (indice deslocado pelo filtro), portugues fora do lugar removido (Gustavo 05:53). Correcao: pontuacao sozinha invariante na fonte unica; nota de fala mora centrada na ancora exata do quadrinho removido transparente com original limpo antes, vizinho segue obstaculo; fit exige cobertura >=50% da ancora do letreiro (mangaAnchorOverlap); QC JBC nomeia balao original sem deslocar indice. Modulo JS padrao cascata segue. Teste tests/parcial1-417.test.mjs vermelho->verde 3/3. Guardado/chaves intactos; nenhum ticket fechado; campo frio NAO PROVADO.
+
 ## 1.1.416 — 2026-12-20 — campo parcial v415: fala transparente no lugar + modulo JS opt-in
 
 Parcial v415: 1 pagina, 15 baloes, falas 9 e 11 em nota (tipografia-nao-coube-ou-fundo-variado), residuo japones/JBC fala fora do balao, QC pixels 4 tintas sem balao, Pronto barrado honesto. Correcao: fala sem interior refinado sobre fundo variado com regua de borda aprovada e sem colisao com vizinho pinta transparente+halo no lugar exato (arte visivel embaixo, japones limpo antes), nunca nota com japones vivo; sem regua de borda segue nota nomeada. Gustavo 04:02 modulo JS vukidrock/manga-translator (MIT, vanilla JS, ONNX Runtime Web, RT-DETR v2 deteccao balao, Tesseract.js OCR, LaMa manga inpainting, Transformers.js, modelos ~11MB+~60MB) entra como PADRAO primeiro da cascata com fallback local gratis sem travar, licenca/credito registrados, download SO por escolha da pessoa, nunca baixa sozinho no Moto G15, nenhum codigo/modelo copiado. Teste tests/parcial-416.test.mjs vermelho->verde 4/4 pixel. Guardado/chaves intactos; nenhum ticket fechado; campo frio NAO PROVADO.

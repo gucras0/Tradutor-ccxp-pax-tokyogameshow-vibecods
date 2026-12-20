@@ -112,6 +112,6 @@ test('manga-translator JS: opcao cascata opt-in com credito', () => {
   assert.equal(semModelo.travar, false);
   assert.match(semModelo.aviso, /71MB|11MB/);
   const comModelo = planMangaTranslatorJs({ modelosBaixados: true });
-  assert.equal(comModelo.usar, true);
+  assert.equal(comModelo.usar, false); // Coin v416: executor ONNX so plano, declarado
   assert.equal(comModelo.motor, 'onnx-rt-detr-lama');
 });

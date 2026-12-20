@@ -22,6 +22,9 @@ export function isMangaTitleInvariant(bubble = {}) {
 }
 export function isMangaInvariantText(text = '') {
   const t = String(text || '').trim();
+  // Parcial1 v416: balao so pontuacao (…!! / !!!) e invariante
+  // preservado, nao sem-traducao (3 falsos na pagina de 19).
+  if (t && !/[\p{L}\p{N}]/u.test(t)) return true;
   // ZIP92 p.39: marca/dominio latino igual ao original (X(Twitter),
   // OP.com, Instagram, LINE) e invariante, nao sem-traducao.
   if (/^[A-Za-z][A-Za-z0-9]*\.[A-Za-z]{2,}$/.test(t) ||
