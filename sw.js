@@ -44,7 +44,7 @@ const CORE = CORE_ESSENTIAL;
 // das 37 línguas, cenas e motores de CDN versionados. Vídeo e música
 // ficam de fora — pesados e de rede, dito na tela.
 const SHELL = [...CORE, 'docs/termos-e-privacidade.md', 'docs/termos-e-privacidade.en.md',
-  'docs/suporte-sla.md', 'docs/suporte-sla.en.md', 'funcionalidades.html', 'formulario-falante.html', 'validar.html', 'swarm.html', 'agpl.html', 'licenca.html', 'conformidade-agpl.html', 'THIRD-PARTY-LICENSES.md', 'LICENSE', 'contrato-ticket.html', v('assets/app.css'),
+  'docs/suporte-sla.md', 'docs/suporte-sla.en.md', 'funcionalidades.html', 'formulario-falante.html', 'validar.html', 'swarm.html', 'forja.html', 'agpl.html', 'licenca.html', 'conformidade-agpl.html', 'THIRD-PARTY-LICENSES.md', 'LICENSE', 'contrato-ticket.html', v('assets/app.css'),
   ...MODULES.map(name => v(`assets/${name}.js`)),
   ...LANGUAGES.map(code => v(`assets/i18n/${code}.json`)),
   v('assets/data/iso639-3-mundo.tsv'), 'assets/icon-maskable-512.svg', v('assets/logo-rubiks-cube-human-rights.svg'),

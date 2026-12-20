@@ -118,8 +118,8 @@ assert.ok(!rec.erroSanitizado.includes('abcdefghijklmnopqrstuvwxyz'));
 assert.equal(SWARM_BOARD_RULES.coordenadorExecuta, false);
 assert.equal(SWARM_BOARD_RULES.codigoGoogleCopiado, false);
 assert.equal(orderProvidersByProof()[0].id, 'tencent-hy-mt3');
-assert.equal(orderProvidersByProof()[3].id, 'manga-translator-js');
-assert.equal(orderProvidersByProof()[4].id, 'local-balao');
+assert.equal(orderProvidersByProof()[1].id, 'local-balao'); // v423 so offline
+assert.equal(orderProvidersByProof()[2].id, 'manga-translator-js');
 const casc = await runProviderCascade([
   { id: 'a', run: async () => { throw new Error('429 quota'); } },
   { id: 'b', run: async () => 'ok' }]);

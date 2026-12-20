@@ -12,11 +12,11 @@ test('Tencent primeiro visivel nas opcoes e na cascata', () => {
   assert.deepEqual(RECOMPILE_PROVIDERS.slice(0, 3).map(p => p.id),
     ['tencent-hy-mt3', 'tencent-wevisone-vl', 'tencent-youtu-parsing']);
   const ordered = orderProvidersByProof();
+  // v423 Gustavo: padrao so offline; Hy-MT3 primeiro, local depois,
+  // resto escondido em Mais opcoes.
   assert.deepEqual(ordered.slice(0, 3).map(p => p.id),
-    ['tencent-hy-mt3', 'tencent-wevisone-vl', 'tencent-youtu-parsing']);
-  assert.equal(ordered[3].id, 'manga-translator-js');
-  assert.equal(ordered[4].id, 'local-balao');
-  for (const p of ordered.slice(0, 3)) {
+    ['tencent-hy-mt3', 'local-balao', 'manga-translator-js']);
+  for (const p of RECOMPILE_PROVIDERS.slice(0, 3)) {
     assert.equal(p.primeiroNasOpcoes, true, p.id);
     assert.equal(p.escolhaDaPessoa, true, p.id);
     assert.equal(p.downloadSoPorEscolha, true, p.id);
@@ -31,7 +31,7 @@ test('Tencent primeiro visivel nas opcoes e na cascata', () => {
 test('leitor japones comeca pela Tencent e nao esconde texto', () => {
   const plan = mangaJapaneseReaderPlan('世界政府から守り戦うシュリ姫',
     { detectorRegion: true });
-  assert.equal(plan.rota[0], 'tencent-hy-mt3-endpoint-pessoa');
+  assert.equal(plan.rota[0], 'tencent-hy-mt3-offline-wllama');
   assert.equal(plan.relerRegiao, true);
   assert.match(plan.estado, /nenhum-texto-escondido/);
 });

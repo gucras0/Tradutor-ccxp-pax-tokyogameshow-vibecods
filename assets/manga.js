@@ -3,24 +3,24 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.422';
-import { createZip } from './zip.js?v=1.1.422';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.422';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.422';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.423';
+import { createZip } from './zip.js?v=1.1.423';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.423';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.423';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.422';
-import { normalizeText } from './memoria.js?v=1.1.422';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.422';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.422';
+import { relevantGlossary } from './pares.js?v=1.1.423';
+import { normalizeText } from './memoria.js?v=1.1.423';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.423';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.423';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.422';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.422';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.422';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.422';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.422';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.422';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.422';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.422';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.423';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.423';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.423';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.423';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.423';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.423';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.423';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.423';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -420,9 +420,9 @@ export const AUTOAUDITORIA_PERMANENTE = Object.freeze({
 // travar; modulo JS padrao segue logo depois, local gratis
 // e o fallback provado em teste. Campo Tencent NAO PROVADO.
 export const RECOMPILE_PROVIDERS = Object.freeze([
-  { id: 'tencent-hy-mt3', nome: 'Tencent Hy-MT3 leitor/tradutor',
-    funcao: 'ler-kanji-kana-corrigir-ocr-traduzir-102-linguas',
-    custo: 'endpoint-da-pessoa', chaveDaPessoa: true, primeiroNasOpcoes: true,
+  { id: 'tencent-hy-mt3', nome: 'Tencent Hy-MT3 offline leitor japonês',
+    funcao: 'ler-hiragana-katakana-kanji-corrigir-ocr-traduzir-offline',
+    custo: 'offline-wllama-download-escolha', chaveDaPessoa: false, offline: true, primeiroNasOpcoes: true,
     escolhaDaPessoa: true, downloadSoPorEscolha: true,
     baixaSozinhoMotoG15: false, fallback: 'local-balao', travar: false,
     avisoDownload: 'Tencent primeiro por escolha da pessoa: baixar/endpoint so com seu toque, RAM Boost e multithreading a medir no aparelho (nao medido); sem escolha cai no local gratis sem travar.',
@@ -548,10 +548,8 @@ export function orderProvidersByProof(providers = RECOMPILE_PROVIDERS, field = {
   // em teste. Falha de campo rebaixa qualquer um.
   const score = p => (field[p.id] === 'falhou-campo' ? 9 :
     p.id === 'tencent-hy-mt3' ? 0 :
-    p.id === 'tencent-wevisone-vl' ? 1 :
-    p.id === 'tencent-youtu-parsing' ? 2 :
-    p.id === 'manga-translator-js' ? 3 :
-    p.id === 'local-balao' ? 4 :
+    p.id === 'local-balao' ? 1 :
+    p.id === 'manga-translator-js' ? 2 :
     field[p.id] === 'funcionou-campo' ? 5 : 6);
   return [...providers].sort((a, b) => score(a) - score(b))
     .map(p => ({ ...p, prova: field[p.id] || (p.id === 'local-balao'
@@ -1056,12 +1054,16 @@ export function mangaJapaneseReaderPlan(text = '', { detectorRegion = false } = 
   };
   const temCjk = scripts.hiragana || scripts.katakana || scripts.kanji;
   return { scripts, temCjk,
-    rota: ['tencent-hy-mt3-endpoint-pessoa', 'visao-ia-pessoa',
-      'manga-ocr-opcional', 'tesseract-jpn-vertical'],
+    // Gustavo campo: hiragana/katakana/kanji nao lendo e excesso
+    // de opcao; so LLM offline funciona. Padrao offline: Hy-MT3
+    // wllama no aparelho primeiro; visao/endpoint escondidos.
+    padrao: 'offline-so-llm-local',
+    rota: ['tencent-hy-mt3-offline-wllama', 'tesseract-jpn-vertical',
+      'manga-ocr-opcional', 'visao-ia-pessoa-escondida'],
     detectorRegion, relerRegiao: detectorRegion,
     estado: temCjk || detectorRegion
       ? 'reler-traduzir-nenhum-texto-escondido' : 'sem-cjk-detectado',
-    pesadoForaMotoG15: ['manga-ocr-opcional', 'tencent-hy-mt3-endpoint-pessoa'] };
+    pesadoForaMotoG15: ['manga-ocr-opcional'] };
 }
 
 // Contexto que os editores de mangá dão à tradução: página, ordem,
@@ -4295,7 +4297,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.422');
+      const vlm = await import('./vlm-layout.js?v=1.1.423');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

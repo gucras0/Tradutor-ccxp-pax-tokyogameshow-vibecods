@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+
+const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+
+test('404 swarm: .nojekyll e swarm.html no shell e no rodapé', () => {
+  assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)), '.nojekyll existe p/ Pages servir arquivo como está');
+  const swarm = read('swarm.html');
+  assert.match(swarm, /Swarm Mission Control/);
+  assert.match(swarm, /v1\.1\.423/);
+  assert.match(swarm, /forja\.html/);
+  assert.match(swarm, /Música sempre/);
+  const sw = read('sw.js');
+  assert.match(sw, /'swarm\.html'/);
+  assert.match(sw, /'forja\.html'/);
+  const index = read('index.html');
+  assert.match(index, /href="swarm\.html"/);
+  assert.match(index, /href="forja\.html"/);
+  assert.match(index, /v1\.1\.423/);
+});
+
+test('forja de cápsula: sete vozes, sete níveis, teto, loop lock, pagina', () => {
+  const forja = read('forja.html');
+  assert.match(forja, /Forja de Cápsula/);
+  assert.match(forja, /v1\.1\.423/);
+  for (const v of ['Guardião', 'Trabalhadora', 'Revisora', 'Adversária', 'Bibliotecária', 'Observador', 'Integradora'])
+    assert.match(forja, new RegExp(v));
+  for (const n of ['Fato', 'Mecanismo', 'Causa', 'Consequência', 'Alternativa', 'Risco', 'Decisão'])
+    assert.match(forja, new RegExp(n));
+  assert.match(forja, /DECISAO-GUSTAVO/);
+  assert.match(forja, /teto/i);
+  assert.match(forja, /loop lock/i);
+  assert.match(forja, /TRUNCADO/);
+  assert.match(forja, /pagina/);
+  assert.match(forja, /Música sempre/);
+  assert.match(forja, /swarm\.html/);
+  assert.doesNotMatch(forja, /sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}/);
+  assert.doesNotMatch(forja, /fonts\.googleapis/);
+});
+
+test('versão 423 única nos arquivos de código', () => {
+  assert.equal(read('versao.txt').trim(), '1.1.423');
+  assert.equal(JSON.parse(read('package.json')).version, '1.1.423');
+});
+
+import { mangaJapaneseReaderPlan, orderProvidersByProof } from '../assets/manga.js';
+test('japonês: Hy-MT3 offline primeiro, opções escondidas', () => {
+  for (const t of ['ひらがな', 'カタカナ', '漢字']) {
+    const plan = mangaJapaneseReaderPlan(t, { detectorRegion: true });
+    assert.equal(plan.rota[0], 'tencent-hy-mt3-offline-wllama', t);
+    assert.equal(plan.padrao, 'offline-so-llm-local');
+  }
+  const ordered = orderProvidersByProof();
+  assert.equal(ordered[0].id, 'tencent-hy-mt3');
+  assert.equal(ordered[0].offline, true);
+  assert.equal(ordered[0].chaveDaPessoa, false);
+  const index = read('index.html');
+  const main = index.slice(index.indexOf('<main>'), index.indexOf('<footer>'));
+  const mais = main.indexOf('id="mais-opcoes"');
+  const principal = main.slice(0, mais), recolhido = main.slice(mais);
+  for (const id of ['id="livro"', 'id="lingua"', 'id="traduzir"', 'tencent-hy-mt3-card'])
+    assert.ok(principal.includes(id), id + ' na tela principal');
+  for (const id of ['id="carga"', 'id="chave"', 'id="modelo-local-ui"', 'id="avancado"'])
+    assert.ok(recolhido.includes(id) && !principal.includes(id), id + ' escondido em Mais opções');
+  assert.match(principal, /Hy-MT3 offline/);
+  assert.match(principal, /hiragana, katakana, kanji/);
+});

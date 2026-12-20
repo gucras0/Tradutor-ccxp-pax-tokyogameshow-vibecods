@@ -79,7 +79,7 @@ test('leitor kanji kana chines rota cascata', () => {
   assert.ok(plan.rota.includes('tesseract-jpn-vertical'));
   for (const id of ['tencent-hy-mt3','tencent-wevisone-vl','tencent-youtu-parsing']) {
     const prov = RECOMPILE_PROVIDERS.find(p => p.id === id);
-    assert.ok(prov, id); assert.equal(prov.chaveDaPessoa, true);
+    assert.ok(prov, id); assert.equal(prov.chaveDaPessoa, id !== 'tencent-hy-mt3'); // v423 Hy-MT3 offline sem chave
     assert.match(prov.estado, /medir.*g15/);
     assert.match(prov.estado, id === 'tencent-hy-mt3' ? /apache-2.0-fonte-oficial/ : /conferir/);
   }

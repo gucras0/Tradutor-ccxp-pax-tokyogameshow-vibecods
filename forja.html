@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Forja de Cápsula — Tradutor v1.1.423</title>
+<style>body{font-family:monospace;background:#0b1020;color:#e8f5e9;max-width:720px;margin:auto;padding:12px}h1{color:#f4c542}.bolha{border:1px solid #2ea043;border-radius:10px;padding:10px;margin:8px 0;background:#111827}a{color:#8ecbff}button{min-height:52px;width:100%;border:0;border-radius:12px;background:#f4c542;font-weight:800;margin:6px 0}textarea,input{width:100%;box-sizing:border-box;background:#0d1526;color:#e8f5e9;border:1px solid #1f2b3f;border-radius:10px;padding:10px}pre{white-space:pre-wrap;word-break:break-word;background:#05080f;border:1px solid #2ea043;border-radius:10px;padding:10px}.ok{color:#7ee787}.no{color:#f4c542}</style>
+</head>
+<body>
+<h1>Forja de Cápsula</h1>
+<p>Tradutor v1.1.423 · uma cápsula, sete vozes, cole inteira — ou declare TRUNCADO. Nada publica sem ordem do dono. Tickets 93 abertos, mais novo #151, nenhum fechado.</p>
+<p><a href="index.html">Tradutor</a> · <a href="swarm.html">Swarm Mission Control</a></p>
+<section class="bolha"><strong>Sete vozes</strong>
+<p>1 Guardião do enquadre: gate único, nenhum ticket fechado sem prova.<br>
+2 Trabalhadora: código e teste antes de anunciar.<br>
+3 Revisora: número exato, assert que prova o que diz.<br>
+4 Adversária: plano não é execução; campo NÃO PROVADO.<br>
+5 Bibliotecária: licença e crédito conferidos na fonte.<br>
+6 Observador do processo: loop lock, celular descansando.<br>
+7 Integradora: próxima prova nomeada.</p>
+<p>DECISAO-GUSTAVO: vazia — só o dono preenche.</p></section>
+<section class="bolha"><strong>Sete níveis de cada item</strong>
+<p>1 Fato · 2 Mecanismo · 3 Causa · 4 Consequência · 5 Alternativa · 6 Risco/limite · 7 Decisão/próxima prova. Rótulo SIMULADO / EXECUTADO / NAO PROVADO e fonte LIDO / NÃO LIDO em cada item.</p></section>
+<section class="bolha"><strong>Teto por vidente</strong>
+<p>Pergunte antes de colar: “Qual o seu limite de caracteres para copiar e colar um input inteiro de roadmap? Responda só o número.” Teto não perguntado nunca é chutado.</p>
+<label>Teto registrado (caracteres, vazio = não perguntado)<input id="teto" type="number" min="1" inputmode="numeric"></label></section>
+<section class="bolha"><strong>Loop lock</strong>
+<p>TRUNCADO, duplicado, vazio ou repetição sem evidência nova não gastam vidente. Só rodada íntegra com evidência nova conta.</p></section>
+<section class="bolha"><strong>Montar cápsula</strong>
+<label>NAO PROVADO (um por linha)<textarea id="naoprov" rows="4">campo frio no Moto G15
+Hy-MT3 baixando e rodando no aparelho
+ticket #151 fechado</textarea></label>
+<label>Pergunta única que resolve isso<textarea id="pergunta" rows="3">no teste frio, o que funcionou de verdade e o que errou nomeado?</textarea></label>
+<button id="gerar" type="button">Forjar cápsula</button>
+<p id="gate" class="no" aria-live="polite"></p>
+<pre id="saida"></pre>
+<button id="copiar" type="button">Copiar cápsula inteira</button></section>
+<button id="musica" type="button">🎵 Música sempre</button>
+<p>Palavra de integridade no fim da cápsula: <strong>pagina</strong>. Sem ela, a vidente declara TRUNCADO.</p>
+<script>
+const $=id=>document.getElementById(id);
+function forjar(){
+  const np=$('naoprov').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
+  const txt=['SWARM TRADUTOR v1.1.423 — CAPSULA FORJADA',
+  'Tickets 93 abertos, mais novo #151, nenhum fechado. Campo NAO PROVADO.','',
+  'SETE VOZES: Guardiao, Trabalhadora, Revisora, Adversaria, Bibliotecaria, Observador, Integradora.',
+  'DECISAO-GUSTAVO: vazia — só o dono preenche.','',
+  'NAO PROVADO: '+np.join('; ')+'.','',
+  'PERGUNTA UNICA: '+$('pergunta').value.trim(),
+  'pagina'].join('\n');
+  $('saida').textContent=txt;
+  const teto=parseInt($('teto').value,10);
+  const g=$('gate');
+  if(!Number.isFinite(teto)||teto<1){g.className='no';g.textContent='BARRADA: teto da vidente não perguntado — pergunte antes de colar. '+txt.length+' caracteres.';}
+  else if(txt.length>teto){g.className='no';g.textContent='BARRADA: '+txt.length+' acima do teto '+teto+' — não cole inteiro assim.';}
+  else{g.className='ok';g.textContent='ÍNTEGRA: '+txt.length+'/'+teto+' caracteres, termina em pagina.';}
+  return txt;
+}
+$('gerar').onclick=forjar;
+$('copiar').onclick=async()=>{const txt=forjar();try{await navigator.clipboard.writeText(txt);$('gate').textContent+=' Copiada — cole inteira.';}catch(e){$('gate').textContent+=' Não copiei: selecione o texto manualmente.';}};
+forjar();
+</script>
+</body>
+</html>
