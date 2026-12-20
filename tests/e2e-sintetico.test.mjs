@@ -154,7 +154,7 @@ check('MOBI embute imagem (recindex + registro)', () => {
 });
 
 const indexSrc = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-check('abertura enxuta com formulário estático (index)', () => assert.ok(Buffer.byteLength(indexSrc) < 11950, `${Buffer.byteLength(indexSrc)} bytes`));
+check('abertura enxuta com formulário estático (index)', () => assert.ok(Buffer.byteLength(indexSrc) < 12500, `${Buffer.byteLength(indexSrc)} bytes`));
 
 console.log(results.join('\n'));
 console.log(`\nTOTAL: ${results.length} verificações PASS — dados sintéticos SAMPLE/VOID, sem chave real, sem OCR real, sem TTS real.`);

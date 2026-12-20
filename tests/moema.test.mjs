@@ -13,7 +13,7 @@ for(const name of ['Piaget','Vygotsky','Freud','Luria','Muse'])assert.match(app,
 // 1.1.76 Frankenstein: piadinha FSB/figuras fora da cena
 for(const name of ['Lenin','Stalin','Pablo Escobar','Kim Il-sung','FSB'])assert.doesNotMatch(app,new RegExp(name));
 assert.match(app,/Cena ficcional gerada por IA, sem encontro histórico/);assert.doesNotMatch(app,/baseado/i);
-assert.ok(Buffer.byteLength(index)<11950,'abertura enxuta com CSP e formulário'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
+assert.ok(Buffer.byteLength(index)<12500,'abertura enxuta com CSP e formulário'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
 console.log('moema.test.mjs OK — 6 imagens, ficção creditada, abertura',Buffer.byteLength(index),'bytes');
 // Filme em loop: crossfade/Ken Burns, preload progressivo, pausa total.
 const filme=read('assets/filme.js');

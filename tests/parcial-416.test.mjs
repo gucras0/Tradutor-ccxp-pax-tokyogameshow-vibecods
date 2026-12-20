@@ -104,8 +104,9 @@ test('manga-translator JS: opcao cascata opt-in com credito', () => {
   // cascata; sem modelos baixados nao trava: avisa tamanho,
   // pede escolha e cai para o local gratis.
   const ordered = orderProvidersByProof();
-  assert.equal(ordered[0].id, 'manga-translator-js');
-  assert.equal(ordered[1].id, 'local-balao');
+  assert.equal(ordered[0].id, 'tencent-hy-mt3'); // Gustavo 06:19 Tencent primeiro
+  assert.equal(ordered[3].id, 'manga-translator-js');
+  assert.equal(ordered[4].id, 'local-balao');
   const semModelo = planMangaTranslatorJs({});
   assert.equal(semModelo.usar, false);
   assert.equal(semModelo.fallback, 'local-balao');

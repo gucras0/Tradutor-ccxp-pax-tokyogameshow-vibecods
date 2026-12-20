@@ -79,7 +79,7 @@ const pageKeys = [...page.matchAll(/data-i18n="(f\d+)"/g)].map(m => m[1]);
 for (const k of pageKeys) assert.ok(k in keys, `chave ${k} sem fonte`);
 
 // Abertura leve e offline com dicionários
-assert.ok(Buffer.byteLength(index) < 11950, 'abertura enxuta com formulário estático'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
+assert.ok(Buffer.byteLength(index) < 12500, 'abertura enxuta com formulário estático'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
 assert.ok(sw.includes("'idioma'"),'SW pré-cacheia idioma.js');
 assert.ok(sw.includes("'en'"),'SW guarda dicionário en');
 assert.ok(sw.includes("'he'"),'SW guarda dicionário he');

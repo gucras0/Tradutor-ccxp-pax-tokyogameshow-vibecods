@@ -45,3 +45,4 @@ fora continuam sendo provas humanas, não crédito de IA.
 - vukidrock/manga-translator (MIT): modulo JS vanilla/ONNX Runtime Web (RT-DETR v2 deteccao de balao, Tesseract.js OCR, LaMa manga inpainting, Transformers.js) registrado como opcao opt-in da cascata na v1.1.417, modelos ~11MB+~60MB so por escolha da pessoa; nenhum codigo/modelo copiado ou baixado nesta rodada.
 - vas3k/TaxHacker (MIT): ideias de campos de recibo/nota reimplementadas localmente na v1.1.404; nenhum código copiado.
 - KazKozDev/Tolmach (AGPL-3.0), hydropix/TranslateBooksWithLLMs (AGPL-3.0), oomol/epub-translator (MIT), deusyu/translate-book (MIT): ideias auditadas e mapeadas na v1.1.404; nenhum código copiado.
+- Tencent Hy-MT3, WeVisOne-VL e Youtu-Parsing: leitor/tradutor japones registrado primeiro nas opcoes da cascata na v1.1.418 por escolha da pessoa; licenca conferir antes de copiar qualquer codigo/modelo, nenhum codigo/modelo copiado ou baixado nesta rodada.

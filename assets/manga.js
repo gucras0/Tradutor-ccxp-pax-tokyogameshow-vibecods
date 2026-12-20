@@ -3,24 +3,24 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.417';
-import { createZip } from './zip.js?v=1.1.417';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.417';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.417';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.418';
+import { createZip } from './zip.js?v=1.1.418';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.418';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.418';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.417';
-import { normalizeText } from './memoria.js?v=1.1.417';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.417';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.417';
+import { relevantGlossary } from './pares.js?v=1.1.418';
+import { normalizeText } from './memoria.js?v=1.1.418';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.418';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.418';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.417';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.417';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.417';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.417';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.417';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.417';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.417';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.417';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.418';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.418';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.418';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.418';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.418';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.418';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.418';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.418';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -409,7 +409,42 @@ export const AUTOAUDITORIA_PERMANENTE = Object.freeze({
 // alternativa gratuita; opção visível por provedor; ticket por
 // opção registra provedor/modo/erro sanitizado p/ saber qual
 // funciona em campo. Preço/limite só conferido, nunca inventado.
+// Gustavo 06:19: Tencent primeiro nas opcoes da cascata do
+// leitor japones (RAM Boost/multithreading), visivel e por
+// escolha da pessoa, aviso de download, fallback local sem
+// travar; modulo JS padrao segue logo depois, local gratis
+// e o fallback provado em teste. Campo Tencent NAO PROVADO.
 export const RECOMPILE_PROVIDERS = Object.freeze([
+  { id: 'tencent-hy-mt3', nome: 'Tencent Hy-MT3 leitor/tradutor',
+    funcao: 'ler-kanji-kana-corrigir-ocr-traduzir-102-linguas',
+    custo: 'endpoint-da-pessoa', chaveDaPessoa: true, primeiroNasOpcoes: true,
+    escolhaDaPessoa: true, downloadSoPorEscolha: true,
+    baixaSozinhoMotoG15: false, fallback: 'local-balao', travar: false,
+    avisoDownload: 'Tencent primeiro por escolha da pessoa: baixar/endpoint so com seu toque, RAM Boost e multithreading medidos no aparelho; sem escolha cai no local gratis sem travar.',
+    estado: 'versao-final-sem-capar-medir-tamanho-ram-tempo-g15-licenca-apache-conferir-nao-provado',
+    conferidoEm: '2026-12-20' },
+  { id: 'tencent-wevisone-vl', nome: 'Tencent WeVisOne-VL OCR localizacao',
+    funcao: 'ocr-com-localizacao-ancora', custo: 'endpoint-da-pessoa',
+    chaveDaPessoa: true, primeiroNasOpcoes: true,
+    escolhaDaPessoa: true, downloadSoPorEscolha: true,
+    baixaSozinhoMotoG15: false, fallback: 'local-balao', travar: false,
+    avisoDownload: 'Tencent primeiro por escolha da pessoa: baixar/endpoint so com seu toque, RAM Boost e multithreading medidos no aparelho; sem escolha cai no local gratis sem travar.',
+    estado: 'versao-final-sem-capar-medir-g15-licenca-conferir-nao-provado',
+    conferidoEm: '2026-12-20' },
+  { id: 'tencent-youtu-parsing', nome: 'Tencent Youtu-Parsing',
+    funcao: 'parse-documento-imagem', custo: 'endpoint-da-pessoa',
+    chaveDaPessoa: true, primeiroNasOpcoes: true,
+    escolhaDaPessoa: true, downloadSoPorEscolha: true,
+    baixaSozinhoMotoG15: false, fallback: 'local-balao', travar: false,
+    avisoDownload: 'Tencent primeiro por escolha da pessoa: baixar/endpoint so com seu toque, RAM Boost e multithreading medidos no aparelho; sem escolha cai no local gratis sem travar.',
+    estado: 'versao-final-sem-capar-medir-g15-licenca-conferir-nao-provado',
+    conferidoEm: '2026-12-20' },
+  { id: 'manga-translator-js', nome: 'Manga Translator JS (RT-DETR+LaMa)',
+    funcao: 'detectar-balao-ocr-inpaint-local',
+    custo: 'gratis-mit-modelos-71mb-download-escolha',
+    chaveDaPessoa: false,
+    estado: 'padrao-download-escolha-nao-provado-campo',
+    conferidoEm: '2026-12-20' },
   { id: 'local-balao', nome: 'Local balão (grátis)', funcao: 'recompilar-balao',
     custo: 'gratis', chaveDaPessoa: false, estado: 'disponivel-local',
     conferidoEm: '2026-12-19' },
@@ -425,37 +460,6 @@ export const RECOMPILE_PROVIDERS = Object.freeze([
   { id: 'flux-klein', nome: 'FLUX.2 klein 4B', funcao: 'recompilar-pagina-inteira',
     custo: 'endpoint-da-pessoa-apache-2.0', chaveDaPessoa: true,
     estado: 'pesado-servidor-nao-moto-g15', conferidoEm: '2026-12-19' },
-  // Gustavo 06:02 Tencent leitor: Hy-MT3 (102 linguas, japones,
-  // corrige OCR de imagem, Apache conferir), WeVisOne-VL (OCR com
-  // localizacao), Youtu-Parsing. Catalogo/opcao endpoint da pessoa,
-  // pesado fora do Moto G15, licenca/credito conferir, NAO PROVADO.
-  { id: 'tencent-hy-mt3', nome: 'Tencent Hy-MT3 leitor/tradutor',
-    funcao: 'ler-kanji-kana-corrigir-ocr-traduzir-102-linguas',
-    custo: 'endpoint-da-pessoa', chaveDaPessoa: true,
-    estado: 'versao-final-sem-capar-medir-tamanho-ram-tempo-g15-licenca-apache-conferir-nao-provado',
-    conferidoEm: '2026-12-20' },
-  { id: 'tencent-wevisone-vl', nome: 'Tencent WeVisOne-VL OCR localizacao',
-    funcao: 'ocr-com-localizacao-ancora', custo: 'endpoint-da-pessoa',
-    chaveDaPessoa: true,
-    estado: 'versao-final-sem-capar-medir-g15-licenca-conferir-nao-provado',
-    conferidoEm: '2026-12-20' },
-  { id: 'tencent-youtu-parsing', nome: 'Tencent Youtu-Parsing',
-    funcao: 'parse-documento-imagem', custo: 'endpoint-da-pessoa',
-    chaveDaPessoa: true,
-    estado: 'versao-final-sem-capar-medir-g15-licenca-conferir-nao-provado',
-    conferidoEm: '2026-12-20' },
-  // Gustavo 04:02: modulo JS vukidrock/manga-translator (MIT,
-  // vanilla JS, ONNX Runtime Web): RT-DETR v2 deteccao de balao,
-  // Tesseract.js OCR, LaMa manga inpainting, Transformers.js.
-  // Modelos ~11MB deteccao + ~60MB inpainting: download SO por
-  // escolha da pessoa, nunca baixa sozinho no Moto G15; entra na
-  // cascata depois do local gratis, prova de campo pendente.
-  { id: 'manga-translator-js', nome: 'Manga Translator JS (RT-DETR+LaMa)',
-    funcao: 'detectar-balao-ocr-inpaint-local',
-    custo: 'gratis-mit-modelos-71mb-download-escolha',
-    chaveDaPessoa: false,
-    estado: 'padrao-download-escolha-nao-provado-campo',
-    conferidoEm: '2026-12-20' },
 ]);
 // Gustavo 04:13: modulo JS como padrao (Muse nao corrigindo
 // sozinha). Padrao nao e download forcado: sem modelos no
@@ -534,13 +538,16 @@ export const SWARM_BOARD_RULES = Object.freeze({
 // ticket registra degrau que funcionou/falhou. Ticket de campo
 // pode promover/rebaixar ordem; sem prova não declara funciona.
 export function orderProvidersByProof(providers = RECOMPILE_PROVIDERS, field = {}) {
-  // Gustavo 04:13: manga-translator-js padrao primeiro (gratis,
-  // MIT); local-balao e o fallback gratis provado em teste.
-  // Falha de campo rebaixa qualquer um; prova segue nomeada.
+  // Gustavo 06:19: Tencent primeiro nas opcoes; modulo JS
+  // padrao logo depois; local-balao fallback gratis provado
+  // em teste. Falha de campo rebaixa qualquer um.
   const score = p => (field[p.id] === 'falhou-campo' ? 9 :
-    p.id === 'manga-translator-js' ? 0 :
-    p.id === 'local-balao' ? 1 :
-    field[p.id] === 'funcionou-campo' ? 2 : 5);
+    p.id === 'tencent-hy-mt3' ? 0 :
+    p.id === 'tencent-wevisone-vl' ? 1 :
+    p.id === 'tencent-youtu-parsing' ? 2 :
+    p.id === 'manga-translator-js' ? 3 :
+    p.id === 'local-balao' ? 4 :
+    field[p.id] === 'funcionou-campo' ? 5 : 6);
   return [...providers].sort((a, b) => score(a) - score(b))
     .map(p => ({ ...p, prova: field[p.id] || (p.id === 'local-balao'
       ? 'provado-teste-gratis' : 'NAO-PROVADO') }));
@@ -648,6 +655,23 @@ export function mangaFalaTransparenteDecision({ type = '', refinedBox = false,
     return { paint: false, backdrop: 'nota-sem-regua-de-borda',
       reason: 'fundo-variado-sem-regua-de-borda' };
   return { paint: true, backdrop: 'semitransparente-halo' };
+}
+
+// Parcial2 v416 balao 15: mascara da propria ancora (395x412)
+// passava 161px2 do teto de 8% da pagina e a fala virava nota
+// com residuo japones, mesmo cabendo no lugar exato. Teto da
+// ancora transparente = 14% (mesmo do interior refinado);
+// mascara gigante de verdade segue barrada nomeada.
+export function mangaMaskUnionDecision(maskUnion, pageWidth, pageHeight,
+  { refinedBox = false } = {}) {
+  if (!maskUnion) return { paint: true, estado: 'sem-mascara' };
+  const area = maskUnion.width * maskUnion.height;
+  const teto = pageWidth * pageHeight * 0.14;
+  if (area > teto || maskUnion.height > pageHeight * 0.42)
+    return { paint: false, estado: 'mascara-gigante-arte-intacta' };
+  return { paint: true,
+    estado: refinedBox ? 'mascara-interior-refinado'
+      : 'mascara-ancora-transparente-no-lugar' };
 }
 
 // Gustavo 18:08: guardar localizacao de cada quadrinho
@@ -1018,8 +1042,8 @@ export function mangaJapaneseReaderPlan(text = '', { detectorRegion = false } = 
   };
   const temCjk = scripts.hiragana || scripts.katakana || scripts.kanji;
   return { scripts, temCjk,
-    rota: ['visao-ia-pessoa', 'manga-ocr-opcional',
-      'tesseract-jpn-vertical', 'tencent-hy-mt3-endpoint-pessoa'],
+    rota: ['tencent-hy-mt3-endpoint-pessoa', 'visao-ia-pessoa',
+      'manga-ocr-opcional', 'tesseract-jpn-vertical'],
     detectorRegion, relerRegiao: detectorRegion,
     estado: temCjk || detectorRegion
       ? 'reler-traduzir-nenhum-texto-escondido' : 'sem-cjk-detectado',
@@ -3124,9 +3148,11 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     height: Math.max(...plan.maskRects.map(r => r.y + r.height)) -
       Math.min(...plan.maskRects.map(r => r.y)),
   } : null;
-  if (maskUnion && (maskUnion.width * maskUnion.height >
-        pageWidth * pageHeight * (bubble.refinedBox ? 0.14 : 0.08) ||
-      maskUnion.height > pageHeight * 0.42)) return false;
+  if (!mangaMaskUnionDecision(maskUnion, pageWidth, pageHeight,
+      { refinedBox: !!bubble.refinedBox }).paint) {
+    bubble.paintRejectReason = 'mascara-gigante-arte-intacta';
+    return false;
+  }
   const maskBg = maskUnion
     ? (sampler || createMangaPageSampler(ctx))(maskUnion.x, maskUnion.y, maskUnion.width, maskUnion.height)
     : null;
@@ -4208,7 +4234,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.417');
+      const vlm = await import('./vlm-layout.js?v=1.1.418');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

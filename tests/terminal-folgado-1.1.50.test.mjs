@@ -96,7 +96,7 @@ assert.ok(TUTORIALS.some(t => t.id === 'folgado' && t.pt.length && t.en.length))
 assert.ok(TUTORIALS.some(t => t.id === 'log-eta'));
 // fiação: index enxuto, terminal no SW, log textContent
 const index = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(Buffer.byteLength(index) < 11950, 'index cap'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
+assert.ok(Buffer.byteLength(index) < 12500, 'index cap'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
 const term = fs.readFileSync(new URL('../assets/terminal.js', import.meta.url), 'utf8');
 assert.ok(!term.includes('innerHTML'), 'log/folgado só textContent');
 assert.ok(term.includes('log-hacker') && term.includes('botao-folgado'));

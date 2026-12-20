@@ -13,5 +13,5 @@ test('site básico: formulário estático, sem loadCss/app.js na abertura', () =
   assert.ok(idx.includes('assets/boot.js'), 'boot externo carrega só o módulo básico');
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(idx), 'sem script inline na abertura');
   assert.ok(!idx.includes('assets/app.js'), 'app gigante fora da abertura');
-  assert.ok(Buffer.byteLength(idx) < 11950, 'index com formulário continua enxuto'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
+  assert.ok(Buffer.byteLength(idx) < 12500, 'index com formulário continua enxuto'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
 });

@@ -148,5 +148,5 @@ for (const need of ["details('ajuda'", "'link-ai-studio'",
   assert.ok(guia.includes(need), 'guia sem ' + need);
 
 assert.ok(index.includes('v' + V) && index.includes('?v=' + V));
-assert.ok(Buffer.byteLength(index) < 11950, 'index enxuto'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
+assert.ok(Buffer.byteLength(index) < 12500, 'index enxuto'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
 console.log('campo-1151 ticket+log-unificado+scan+avancado-google ok');

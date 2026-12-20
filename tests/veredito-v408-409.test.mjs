@@ -110,15 +110,16 @@ assert.equal(qcNanoBananaRecompile({ width: 800, height: 1200, outWidth: 800, ou
 assert.equal(qcNanoBananaRecompile({ width: 800, height: 1200, outWidth: 800, outHeight: 1200 }).ok, true);
 assert.equal(AUTOAUDITORIA_PERMANENTE.perfeitoSoComPalavraDele, true);
 assert.deepEqual(RECOMPILE_PROVIDERS.map(p => p.id),
-  ['local-balao','gemma','nano-banana','qwen-image-edit','flux-klein','tencent-hy-mt3','tencent-wevisone-vl','tencent-youtu-parsing','manga-translator-js']);
-assert.equal(RECOMPILE_PROVIDERS[0].custo, 'gratis');
+  ['tencent-hy-mt3','tencent-wevisone-vl','tencent-youtu-parsing','manga-translator-js','local-balao','gemma','nano-banana','qwen-image-edit','flux-klein']);
+assert.equal(RECOMPILE_PROVIDERS[0].id, 'tencent-hy-mt3'); // Gustavo 06:19 Tencent primeiro
 const rec = providerTicketRecord({ provider: 'nano-banana', modo: 'recompilar',
   erro: 'falha chave abcdefghijklmnopqrstuvwxyz123456' });
 assert.ok(!rec.erroSanitizado.includes('abcdefghijklmnopqrstuvwxyz'));
 assert.equal(SWARM_BOARD_RULES.coordenadorExecuta, false);
 assert.equal(SWARM_BOARD_RULES.codigoGoogleCopiado, false);
-assert.equal(orderProvidersByProof()[0].id, 'manga-translator-js');
-assert.equal(orderProvidersByProof()[1].id, 'local-balao');
+assert.equal(orderProvidersByProof()[0].id, 'tencent-hy-mt3');
+assert.equal(orderProvidersByProof()[3].id, 'manga-translator-js');
+assert.equal(orderProvidersByProof()[4].id, 'local-balao');
 const casc = await runProviderCascade([
   { id: 'a', run: async () => { throw new Error('429 quota'); } },
   { id: 'b', run: async () => 'ok' }]);
