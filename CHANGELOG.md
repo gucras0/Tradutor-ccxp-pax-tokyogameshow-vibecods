@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.1.424 — 2026-12-20 — 404 swarm.html no campo + Forja de Cápsula
+## 1.1.425 — 2026-12-20 — parcial13: respiracao onomatopeia + rodape nao bloqueia fala
+
+Parcial13 v424 (1p/15 baloes/0 sem traducao, residuo baloes 6 e 13 barrando Pronto): respiracao desenhada kana repetida vira onomatopeia JBC asterisco+rodape (arte intacta, sem nota sobre o rosto); faixa de rodape reservada encolhe a extensao medida do texto e nao bloqueia mais pintura/limpeza de fala no fim da pagina (balao 13 pinta na ancora exata). Quem trabalhou: modelo local escolhido nao usado fica nomeado no log (estado escolhido-nao-usado), Gemini acusado quando trabalhou. Hy-MT3 segue em Worker separado sem travar a pagina. Campo 13:59 tela branca nos 100% do download e baixava toda vez: SHA-256 agora em fluxo (memoria fixa, nunca 1,35 GB inteiro na aba), cache OPFS final ou .part conferido reusado sem baixar de novo, estado ja-baixado visivel, fases nomeadas 100%->hash->motor, erro nomeado sem tela branca, guardado intacto. Guardado/chaves intactos, tickets abertos sem prova de campo, nenhum fechado, campo frio NAO PROVADO.
+
+## 1.1.424 — 2026-12-20 — Hy-MT3 em Worker, pagina nunca trava
+
+Campo 09:31 Hy-MT3 travava a pagina ao carregar: Worker separado, Parar visivel, timeout nomeado sem retry, download pinado OPFS timer/percentual/barra bytes+SHA-256, arquivo local no wllama. Parcial11 kana/kanji solto traduz, ancora exata. Tickets 94 abertos #152 nenhum fechado, campo frio NAO PROVADO.
+
+## 1.1.423 — 2026-12-20 — 404 swarm.html no campo + Forja de Cápsula
 
 Campo 08:57: swarm.html deu 404 no Moto G15 um minuto apos publicar a v422; arquivo existia no remoto main (conferido), Pages ainda nao servia. Correcao de classe: .nojekyll para o Pages servir os arquivos como estao, swarm.html e forja.html no shell do service worker e links no rodape. Forja de Capsula (forja.html): sete vozes, sete niveis, teto por vidente perguntado antes de colar, loop lock (truncado/duplicado/vazio/repeticao sem evidencia nao gastam vidente), gate de integridade e palavra final pagina, musica sempre. Guardado/chaves intactos, tickets 93 abertos nenhum fechado, propagacao e campo frio NAO PROVADOS ate conferir no aparelho. Simplificacao campo: hiragana/katakana/kanji nao lendo e excesso de opcao, so LLM offline funciona — padrao so offline, Hy-MT3 wllama primeiro leitor japones visivel na tela principal, carga/chave/modelo-local/avancado escondidos em Mais opcoes, rota japonesa comeca offline sem endpoint/chave.
 

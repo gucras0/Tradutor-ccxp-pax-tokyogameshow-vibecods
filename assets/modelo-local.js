@@ -1,3 +1,4 @@
+import { sha256ArquivoEmFluxo } from './sha256-incremental.js';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -524,16 +525,40 @@ export function estadoBotaoHyMt3(acao = 'toque', { erro = '' } = {}) {
     texto: 'Tencent Hy-MT3 primeiro: toque recebido, preparando agora — baixando/rodando/erro aparece aqui, nunca silêncio.' };
 }
 
+// v425 campo: Hy ja baixado mas baixava toda vez. Estado visivel
+// do cache OPFS (final ou .part com tamanho exato); hash em fluxo
+// confere no Worker antes de rodar, so baixa se faltar/divergir.
+export async function estadoCacheHyMt3({ root = null, nav = globalThis.navigator } = {}) {
+  try {
+    const dir = root || await nav?.storage?.getDirectory?.();
+    if (!dir) return { estado: 'sem-opfs', baixado: false, texto: 'Tencent Hy-MT3: navegador sem OPFS, cache nao guardado.' };
+    for (const nome of ['hy-mt3-1.8b-q4_k_m.gguf', 'hy-mt3-1.8b-q4_k_m.gguf.part']) {
+      try {
+        const f = await (await dir.getFileHandle(nome)).getFile();
+        if (f.size === HY_MT3_PINOS.q4Bytes)
+          return { estado: 'ja-baixado', baixado: true, arquivo: nome, bytes: f.size,
+            texto: 'Tencent Hy-MT3 ja baixado neste aparelho (' + f.size + ' bytes) — reusar sem baixar de novo, SHA-256 conferido em fluxo antes de rodar.' };
+      } catch {}
+    }
+  } catch {}
+  return { estado: 'nao-baixado', baixado: false, texto: 'Tencent Hy-MT3 ainda nao baixado neste aparelho.' };
+}
+
 export async function acionarHyMt3(pinta, versao = '', deps = {}) {
   pinta(estadoBotaoHyMt3('toque').texto, 'preparando');
   try {
+    const cache = await estadoCacheHyMt3(deps);
+    if (cache.baixado) pinta(cache.texto, 'ja-baixado');
     const confirmar = deps.confirmar || globalThis.confirm;
-    if (typeof confirmar === 'function' && !confirmar(
-      'Baixar Tencent Hy-MT3 1.8B Q4_K_M: 1348432160 bytes (1,348 GB) neste aparelho? Timer, percentual e barra mostram o download.'))
+    if (typeof confirmar === 'function' && !confirmar(cache.baixado
+      ? 'Tencent Hy-MT3 ja baixado neste aparelho. Reusar sem baixar de novo? SHA-256 conferido em fluxo e motor carrega no Worker, pagina livre.'
+      : 'Baixar Tencent Hy-MT3 1.8B Q4_K_M: 1348432160 bytes (1,348 GB) neste aparelho? Timer, percentual e barra mostram o download.'))
       { pinta(estadoBotaoHyMt3('desligado').texto, 'desligado'); return estadoBotaoHyMt3('desligado').texto; }
-    const espaco = await espacoModeloLocal(
-      { downloadMB: Math.ceil(HY_MT3_PINOS.q4Bytes / 1048576) }, deps.nav);
-    if (espaco.ok === false) throw new Error('sem espaço/cota para 1,348 GB do Hy-MT3 — nada baixado, guardado intacto');
+    if (!cache.baixado) {
+      const espaco = await espacoModeloLocal(
+        { downloadMB: Math.ceil(HY_MT3_PINOS.q4Bytes / 1048576) }, deps.nav);
+      if (espaco.ok === false) throw new Error('sem espaço/cota para 1,348 GB do Hy-MT3 — nada baixado, guardado intacto');
+    }
     pinta(estadoBotaoHyMt3('baixando').texto, 'baixando');
     const motor = await carregarMotorHyMt3Wllama({ pinta, ...deps });
     const texto = estadoBotaoHyMt3('rodando').texto + ' n_ctx ' + motor.nCtx +
@@ -726,9 +751,15 @@ export function registroQuemTrabalhouAudit({ provider = '', model = '',
   if (locais.length) quem.push('local-llm/' +
     (locais[0].translationModel || localModelId) + ' trabalhou em ' +
     locais.length + ' parte(s)');
+  // Parcial13: escolhido nao e usado. Sem parte local, o log nomeia
+  // o escolhido como nao usado, sem fingir que ele trabalhou.
+  else if (localOn && localModelId)
+    quem.push(localModelId + ' escolhido, nao usado');
   return { quemTrabalhou: quem,
     modeloLocal: { ligado: !!localOn, escolhido: localModelId || null,
-      usadoDeVerdade: locais.length > 0, partesLocais: locais.length } };
+      usadoDeVerdade: locais.length > 0, partesLocais: locais.length,
+      estado: locais.length ? 'usado'
+        : (localOn && localModelId ? 'escolhido-nao-usado' : 'desligado') } };
 }
 
 // Pinos Madame v422 (LIDO API HF/npm): wllama MIT Xuan Son
@@ -796,7 +827,7 @@ export async function baixarHyMt3Real({ pinta = () => {}, fetchImpl = globalThis
   let hashVerificado = false;
   if (fileHandle?.getFile) {
     const arquivo = await fileHandle.getFile();
-    const hash = await sha256Hex(await arquivo.arrayBuffer());
+    const hash = await sha256ArquivoEmFluxo(arquivo); // fluxo: 1,35 GB inteiro na memoria derrubava a aba (tela branca 100%)
     if (hash !== shaEsperado)
       throw new Error('SHA-256 Hy-MT3 divergiu do pino — arquivo OPFS não executa');
     hashVerificado = true;
@@ -833,7 +864,8 @@ function hyPedido(msg, { pinta = () => {}, timeoutMs = HY_TIMEOUT_SEM_PROGRESSO_
       hyWorker = new WorkerImpl(workerUrl || new URL('./hy-mt3-worker.js?v=' + (new URL(import.meta.url).searchParams.get('v') || 'dev'), import.meta.url), { type: 'module' });
       hyWorker.onmessage = e => {
         const m = e.data || {}; const pend = hyPendentes.get(m.id); if (!pend) return;
-        if (m.tipo === 'progresso') { pend.renova(); pend.pinta(planoHyMt3Wllama({ baixados: m.loaded, total: HY_MT3_PINOS.q4Bytes, decorridoMs: m.decorridoMs || 0 }).texto + ' · Worker separado, pagina livre · Parar visivel', 'baixando'); return; }
+        if (m.tipo === 'fase') { pend.renova(); pend.pinta(m.texto || ('Tencent Hy-MT3 ' + m.fase), m.fase); return; }
+        if (m.tipo === 'progresso') { pend.renova(); pend.pinta(planoHyMt3Wllama({ baixados: m.loaded, total: HY_MT3_PINOS.q4Bytes, decorridoMs: m.decorridoMs || 0 }).texto + (m.fase === 'conferindo-hash' ? ' · conferindo SHA-256 em fluxo' : '') + ' · Worker separado, pagina livre · Parar visivel', m.fase || 'baixando'); return; }
         hyPendentes.delete(m.id); clearTimeout(pend.timer);
         if (m.tipo === 'erro') pend.reject(new Error(m.erro)); else pend.resolve(m);
       };

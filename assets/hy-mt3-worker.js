@@ -1,43 +1,74 @@
 // Hy-MT3 em Worker separado (v424 campo 09:31 travava pagina).
-// Fluxo obrigatorio: preflight -> download pinado OPFS -> bytes
-// exatos -> SHA-256 pinado -> arquivo local -> wllama loadModel.
-// Nunca loadModelFromUrl direto sem conferir bytes/SHA.
+// Fluxo: cache OPFS conferido (reusa, nao baixa de novo) ->
+// download pinado -> bytes exatos -> SHA-256 em fluxo -> arquivo
+// local -> wllama loadModel. Nunca loadModelFromUrl direto.
+// v425 campo 13:59: tela branca nos 100% e baixava toda vez.
+// Causas: hash com arrayBuffer() inteiro de 1,35 GB estourava a
+// aba; move() falhando em silencio deixava so .part e a proxima
+// vez baixava tudo de novo. Agora hash em fluxo (memoria fixa),
+// cache aceita final OU .part conferido, fases nomeadas na tela.
+import { sha256ArquivoEmFluxo } from './sha256-incremental.js';
 let motor = null;
 const post = m => self.postMessage(m);
-async function sha256Hex(buf) {
-  const h = await crypto.subtle.digest('SHA-256', buf);
-  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+const NOME = 'hy-mt3-1.8b-q4_k_m.gguf';
+async function cacheConferido(id, pinos, root) {
+  for (const nome of [NOME, NOME + '.part']) {
+    try {
+      const fh = await root.getFileHandle(nome);
+      const f = await fh.getFile();
+      if (f.size !== pinos.q4Bytes) continue;
+      post({ id, tipo: 'fase', fase: 'ja-baixado-conferindo-hash',
+        texto: 'Tencent Hy-MT3 ja baixado neste aparelho — conferindo SHA-256 em fluxo, sem baixar de novo.' });
+      const hash = await sha256ArquivoEmFluxo(f, {
+        onProgresso: lidos => post({ id, tipo: 'progresso', loaded: lidos,
+          total: pinos.q4Bytes, fase: 'conferindo-hash' }) });
+      if (hash === pinos.q4Sha256) return f;
+      post({ id, tipo: 'fase', fase: 'hash-divergiu-baixar-de-novo',
+        texto: 'Tencent Hy-MT3 cache com SHA-256 divergente — baixando de novo, guardado intacto.' });
+    } catch {}
+  }
+  return null;
 }
 async function arquivoLocalConferido(id, pinos) {
   const root = await navigator.storage.getDirectory();
-  const nome = 'hy-mt3-1.8b-q4_k_m.gguf';
-  try {
-    const fh = await root.getFileHandle(nome);
-    const f = await fh.getFile();
-    if (f.size === pinos.q4Bytes && await sha256Hex(await f.arrayBuffer()) === pinos.q4Sha256)
-      return f;
-  } catch {}
+  const reusado = await cacheConferido(id, pinos, root);
+  if (reusado) return reusado;
   const resp = await fetch(pinos.url);
   if (!resp.ok || !resp.body?.getReader)
     throw new Error('download Hy-MT3 falhou: HTTP ' + (resp.status || 'sem-resposta'));
-  const fh = await root.getFileHandle(nome + '.part', { create: true });
+  const fh = await root.getFileHandle(NOME + '.part', { create: true });
   const writable = await fh.createWritable();
   const reader = resp.body.getReader(); let baixados = 0; const inicio = Date.now();
+  let ultimoPost = 0;
   for (;;) {
     const { done, value } = await reader.read(); if (done) break;
     baixados += value.byteLength; await writable.write(value);
-    post({ id, tipo: 'progresso', loaded: baixados, total: pinos.q4Bytes, decorridoMs: Date.now() - inicio });
+    const agora = Date.now();
+    if (agora - ultimoPost >= 250 || baixados >= pinos.q4Bytes) {
+      ultimoPost = agora;
+      post({ id, tipo: 'progresso', loaded: baixados, total: pinos.q4Bytes,
+        decorridoMs: agora - inicio, fase: 'baixando' });
+    }
   }
   await writable.close();
   if (baixados !== pinos.q4Bytes)
     throw new Error('download Hy-MT3 bytes divergem: ' + baixados + ' de ' + pinos.q4Bytes + ' — nao executa');
+  post({ id, tipo: 'fase', fase: 'conferindo-hash',
+    texto: 'Tencent Hy-MT3 100% baixado — conferindo SHA-256 em fluxo, pagina livre, Parar visivel.' });
   const part = await fh.getFile();
-  const hash = await sha256Hex(await part.arrayBuffer());
+  const hash = await sha256ArquivoEmFluxo(part, {
+    onProgresso: lidos => post({ id, tipo: 'progresso', loaded: lidos,
+      total: pinos.q4Bytes, fase: 'conferindo-hash' }) });
   if (hash !== pinos.q4Sha256)
-    throw new Error('SHA-256 Hy-MT3 divergiu do pino — arquivo nao executa');
-  try { await fh.move(nome); } catch {}
-  const final = await (await root.getFileHandle(nome).catch(() => fh)).getFile();
-  post({ id, tipo: 'progresso', loaded: baixados, total: pinos.q4Bytes, decorridoMs: Date.now() - inicio, hashConferido: true });
+    throw new Error('SHA-256 Hy-MT3 divergiu do pino — arquivo nao executa, guardado intacto');
+  // move() pode nao existir/falhar: .part conferido e cache valido
+  // (cacheConferido aceita), nunca baixar de novo por isso.
+  try { await fh.move(NOME); } catch {}
+  let final = part;
+  try { final = await (await root.getFileHandle(NOME)).getFile(); } catch {}
+  if (final.size !== pinos.q4Bytes) final = part;
+  post({ id, tipo: 'fase', fase: 'hash-conferido-carregando-motor',
+    texto: 'Tencent Hy-MT3 SHA-256 conferido — carregando motor no Worker, pagina livre.' });
   return final;
 }
 self.onmessage = async e => {
@@ -45,6 +76,8 @@ self.onmessage = async e => {
   try {
     if (tipo === 'carregar') {
       const arquivo = await arquivoLocalConferido(id, pinos);
+      post({ id, tipo: 'fase', fase: 'carregando-motor',
+        texto: 'Tencent Hy-MT3 carregando motor wllama no Worker — pagina livre, Parar visivel.' });
       const base = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@' + pinos.wllamaVersao + '/esm/';
       const mod = await import(base + 'index.js');
       motor = new mod.Wllama({ default: base + 'wasm/wllama.wasm' }, { parallelDownloads: 3 });
