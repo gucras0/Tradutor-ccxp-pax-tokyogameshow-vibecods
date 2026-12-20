@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.427 — 2026-12-20 — parcial13: respiracao onomatopeia + rodape nao bloqueia fala
+## 1.1.428 — 2026-12-20 — parcial13: respiracao onomatopeia + rodape nao bloqueia fala
 
 Parcial13 v424 (1p/15 baloes/0 sem traducao, residuo baloes 6 e 13 barrando Pronto): respiracao desenhada kana repetida vira onomatopeia JBC asterisco+rodape (arte intacta, sem nota sobre o rosto); faixa de rodape reservada encolhe a extensao medida do texto e nao bloqueia mais pintura/limpeza de fala no fim da pagina (balao 13 pinta na ancora exata). Quem trabalhou: modelo local escolhido nao usado fica nomeado no log (estado escolhido-nao-usado), Gemini acusado quando trabalhou. Hy-MT3 segue em Worker separado sem travar a pagina. Campo 13:59 tela branca nos 100% do download e baixava toda vez: SHA-256 agora em fluxo (memoria fixa, nunca 1,35 GB inteiro na aba), cache OPFS final ou .part conferido reusado sem baixar de novo, estado ja-baixado visivel, fases nomeadas 100%->hash->motor, erro nomeado sem tela branca, guardado intacto. Guardado/chaves intactos, tickets abertos sem prova de campo, nenhum fechado, campo frio NAO PROVADO.
 

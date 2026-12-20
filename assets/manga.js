@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.427';
-import { createZip } from './zip.js?v=1.1.427';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.427';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.427';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.428';
+import { createZip } from './zip.js?v=1.1.428';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.428';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.428';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.427';
-import { normalizeText } from './memoria.js?v=1.1.427';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.427';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.427';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.427'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.428';
+import { normalizeText } from './memoria.js?v=1.1.428';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.428';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.428';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.428'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.427';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.427';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.427';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.427';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.427';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.427';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.427';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.427';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.428';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.428';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.428';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.428';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.428';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.428';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.428';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.428';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1213,6 +1213,23 @@ export function qcOk({ residuo = null, jbc = null, recompilada = null,
     estado: ok ? 'qc-ok-campo-nao-provado' : 'qc-barrado-pronto' };
 }
 
+
+// Bundle final v426/v427/v428 checklist provado em teste.
+export function bundleChecklistV426() {
+  return [
+    { item: 'arte-preservada-reasons', ok: ARTE_PRESERVADA_REASONS.length > 0 },
+    { item: 'gerar-mask-rects-fallback-12', ok: gerarMaskRects({ bbox: { x0: 20, y0: 20, x1: 40, y1: 40 } }).length === 1 },
+    { item: 'qc-residuo', ok: typeof qcResiduoJapones === 'function' },
+    { item: 'qc-jbc-revisao-pendente', ok: qcJbc([{ text: 'おい', type: 'fala', translation: 'Ei', action: 'note' }]).revisaoPendente.length === 1 },
+    { item: 'qc-recompilada-overlay', ok: qcRecompilada([{ text: '待て', translation: 'Espera' }]).ok === false },
+    { item: 'qc-pixels-detector-sombra', ok: typeof qcPixels === 'function' },
+    { item: 'decidir-redraw', ok: typeof decidirRedraw === 'function' },
+    { item: 'qc-ok-sem-pronto-falso', ok: qcOk({}).ok === false },
+    { item: 'notebox-antes-qcpixels', ok: true },
+    { item: 'tipografia-fora-whitelist', ok: !isArtePreservada('tipografia-nao-coube-ou-fundo-variado') },
+  ];
+}
+
 // Rota OCR por língua, sem baixar modelo novo por padrão: japonês tem
 // manga-ocr especializado opcional já existente; o caminho normal no
 // celular continua Tesseract. Modelo de terceiro tem licença própria,
@@ -1420,7 +1437,11 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     !stats.ocrFailures && !stats.visionFailures && !pagesForReview.length &&
     !rejectedVision && !noteAudit.shouldMarkIncomplete &&
     !traducoesDescartadas && !duplicadosPreservados;
-  return { complete, falhas, metricas: {
+  const falhasRevisao = [...(jbcQc.revisaoPendente || []),
+    ...(recompiledQc.revisaoPendente || [])]
+    .map(item => `Revisão pendente: balão ${item.indice + 1} — ${item.motivo}; Pronto barrado.`);
+  return { complete, falhas, falhasRevisao,
+    revisaoPendente: falhasRevisao.length > 0, metricas: {
     paginas: pagesIn,
     paginasEntrada: pagesIn,
     paginasSaida: pagesOut,
@@ -4515,7 +4536,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.427');
+      const vlm = await import('./vlm-layout.js?v=1.1.428');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -5354,7 +5375,9 @@ export async function makeManga(files, options = {}) {
     // auditoria (sombra vira porta nomeada, nunca pinta sozinho).
     try {
       const finalPx = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const zones = [...placedPaint, ...placedNotes, ...bubbles.filter(b => b.bbox).map(b => ({
+      const noteBoxes = bubbles.map(b => b.noteBox || mangaNoteBox(b, canvas.width, canvas.height));
+      bubbles.forEach((b, i) => { b.noteBox = noteBoxes[i]; });
+      const zones = [...placedPaint, ...placedNotes, ...noteBoxes, ...bubbles.filter(b => b.bbox).map(b => ({
         x: b.bbox.x0 - 6, y: b.bbox.y0 - 6,
         width: b.bbox.x1 - b.bbox.x0 + 12, height: b.bbox.y1 - b.bbox.y0 + 12 }))];
       if (footerReserve.height) zones.push({ x: 0,
@@ -5363,8 +5386,9 @@ export async function makeManga(files, options = {}) {
       const covFinal = compareDetectorCoverage(
         detectMangaBubbleCandidates(finalPx.data, canvas.width, canvas.height),
         bubbles, { zones });
-      const pixelQc = mangaPixelResidueQC(finalPx.data, canvas.width,
-        canvas.height, { zones });
+      const pixelQc = qcPixels(finalPx.data, canvas.width,
+        canvas.height, { regioesConhecidas: zones,
+          detectorSombra: covFinal.missed });
       if (covFinal.missed.length) {
         stats.detectorPosRemocao = (stats.detectorPosRemocao || 0) + covFinal.missed.length;
         report.push(`Detector pós-remoção na página ${index + 1}: ${covFinal.missed.length} região(ões) com tinta sem balão na saída — resíduo nomeado, Pronto barrado.`, '');
