@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.1.430 — 2026-12-20 — leitura completa: segunda leitura de região sem balão
+## 1.1.431 — 2026-12-20 — parcial19 campo frio: titulo coluna estreita pinta, leitura honesta
 
-Gustavo: resultado ruim, ainda coisas não lidas. Região de tinta cercada sem balão não é mais só relatório: detector planeja recorte ampliado e relê (visão da pessoa no caminho Gemini, Tesseract jpn vertical no OCR de reserva), balão novo entra dedup no lugar exato, falha/sem tradução barra Pronto pelo QC de leitura completa. Prompt da visão varre quadrante a quadrante hiragana/katakana/kanji sem pular. Local leve/Hy Worker sem cair seguem. Guardado/chaves intactos, tickets 94 abertos #152 nenhum fechado, campo frio NAO PROVADO.
+Parcial19 v430 campo frio (1p/7 baloes/0 sem traducao, Gemini trabalhou, Smol escolhido nao usado, segunda leitura declarou completa mas residuo balao 1, Gustavo: horrivel faltando): titulo em coluna vertical estreita (47x1474) virava nota caixa-gigante com japones vivo — agora pinta no lugar exato JBC com mascara so na coluna, painel largo segue nota. Leitura completa honesta: residuo ou fraco do detector sem correspondente declara leitura-incompleta e barra Pronto, nunca completa com faltando. Local leve/Hy Worker sem cair seguem. Guardado/chaves intactos, tickets 94 abertos #152 nenhum fechado, campo frio v431 NAO PROVADO.
 
 ## 1.1.429 — 2026-12-20 — parcial16: coluna estreita pinta no lugar exato
 
