@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.1.432 — 2026-12-20 — parcial20: vizinho OCR sobreposto nao veta ancora
+## 1.1.433 — 2026-12-20 — parcial21: fracas relidas, prova local sem baixar
+
+Parcial21 v432 (0 sem traducao, sem residuo, segunda leitura 3 regioes/3 falhas/0 novos + 5 fracas, Gemini trabalhou, Smol escolhido nao usado): fracas nunca entravam na segunda leitura e recorte confirmado arte/ja traduzido contava falha. Fortes+fracas agrupam em recortes teto 4GB, duplicado/noText confirma, silencio segue falha, fraca confirmada sai do QC. Botao Prova local (sem baixar): criterios Hy wllama MIT+Apache-2.0 risco 4GB, WebLLM/SmolLM2 135M Apache-2.0 leve, Transformers WASM Apache-2.0 reserva, Tesseract Apache-2.0 le, Gemini nuvem nao e prova local; mede WebGPU/shader-f16/memoria/Worker/OPFS/espaco, zero download. Guardado/chaves intactos, tickets 94 abertos #152 nenhum fechado, campo frio v433 NAO PROVADO.
+
+## 1.1.433 — 2026-12-20 — parcial20: vizinho OCR sobreposto nao veta ancora
 
 Parcial20 v431 (1p/80 baloes OCR/2 sem traducao ocr-lixo, residuo 5/18/23/24/28/52/77, Gemini trabalhou, Smol escolhido nao usado, leitura-incompleta honesta): caixas OCR sobrepostas vetavam fala curta traduzida na ancora exata e ela virava nota com japones vivo. Vizinho que cobre/sobrepoe a propria ancora nao veta; vizinho fora da ancora continua vetando invasao, pintura colocada continua vetando. Guardado/chaves intactos, tickets 94 abertos #152 nenhum fechado, campo frio v432 NAO PROVADO.
 
