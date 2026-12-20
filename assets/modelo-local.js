@@ -541,6 +541,39 @@ export async function acionarHyMt3(pinta, versao = '') {
   }
 }
 
+// Gustavo: Hy-MT3 nao baixou e ele nao sabe se o SmolLM2 baixou
+// nem se trabalhou em paralelo. Estado visivel por modelo com
+// bytes/progresso/pronto/erro; cascata paralela nomeia quem
+// trabalhou, quem errou e quem espera. Nunca silencio.
+export function estadoDownloadModelo(nome, { estado = 'nao-baixado', baixados = 0, total = 0, erro = '' } = {}) {
+  const mb = b => (b / 1048576).toFixed(b >= 10485760 ? 0 : 1).replace('.', ',') + ' MB';
+  const limpo = String(erro || '').replace(/[A-Za-z0-9_\-]{24,}/g, '[removido]').slice(0, 160);
+  if (estado === 'baixando') {
+    const pct = total > 0 ? Math.min(100, Math.floor(baixados / total * 100)) : null;
+    return { estado, silencio: false, texto: nome + ' baixando: ' + mb(baixados) +
+      (total > 0 ? ' de ' + mb(total) + ' (' + pct + '%)' : ' baixados, total ainda nao informado pelo navegador') + '.' };
+  }
+  if (estado === 'pronto') return { estado, silencio: false,
+    texto: nome + ' pronto neste aparelho' + (total > 0 ? ' (' + mb(total) + ' baixados)' : '') + '.' };
+  if (estado === 'erro') return { estado: 'erro-nomeado', silencio: false,
+    texto: nome + ' erro: ' + (limpo || 'erro sem detalhe') + ' — baixados ' + mb(baixados) + '.' };
+  return { estado: 'nao-baixado', silencio: false,
+    texto: nome + ' não baixou ainda: 0 bytes neste aparelho.' };
+}
+export function registroParaleloCascata(itens = []) {
+  const partes = itens.map(i => i.nome + ': ' + i.estado);
+  return 'Cascata em paralelo — ' + (partes.join(' · ') || 'nenhum trabalhador nomeado ainda') + '.';
+}
+
+// Gustavo: colocar quais modelos estao disponiveis, lista
+// visivel Hy-MT3, SmolLM2 etc com tamanho e estado download.
+export function listaModelosDisponiveis(estados = {}) {
+  const linha = (nome, mb, estado) => nome + ' — ~' + mb + ' MB — ' +
+    estadoDownloadModelo(nome, estados[nome] || { estado: estado || 'nao-baixado' }).texto;
+  return ['Tencent Hy-MT3 — tamanho a conferir na fonte oficial — ' + estadoDownloadModelo('Tencent Hy-MT3', estados['Tencent Hy-MT3'] || { estado: 'nao-baixado' }).texto,
+    ...MODELOS_LOCAIS.map(m => linha(m.nome, m.downloadMB))];
+}
+
 export function montarUiModeloLocal(ui) {
   if (!ui || ui.dataset.montado) return;
   ui.dataset.montado = '1';
@@ -548,7 +581,9 @@ export function montarUiModeloLocal(ui) {
     '<label class=check><input id="modelo-local" type="checkbox"> Modelo local ligado</label>' +
     '<select id="modelo-local-escolhido" aria-label="Modelo local">' +
     MODELOS_LOCAIS.map(m => `<option value="${m.id}">${m.nome} — ${m.porte}, ~${m.downloadMB} MB; ${m.aparelho}</option>`).join('') +
-    '</select><p class=nota>Desligado por padrão: nada baixa sem confirmar tamanho. Depois traduz offline, sem chave/fichinha; qualidade abaixo de IA grande, confira nomes/números/glossário. Um modelo por vez; aparelho fraco pode esquentar ou fechar a aba (moto g15 sem prova).</p>' +
+    '</select><p class=nota id="modelo-local-estado" aria-live="polite"></p>' +
+    '<details><summary>Modelos disponíveis (tamanho e estado)</summary><ul id="modelo-local-lista">' +
+    listaModelosDisponiveis().map(l => '<li>' + l + '</li>').join('') + '</ul></details><p class=nota>Desligado por padrão: nada baixa sem confirmar tamanho. Depois traduz offline, sem chave/fichinha; qualidade abaixo de IA grande, confira nomes/números/glossário. Um modelo por vez; aparelho fraco pode esquentar ou fechar a aba (moto g15 sem prova).</p>' +
     '<button id="modelo-local-apagar" class=mini type=button>Apagar cache do modelo local</button>';
   const box = ui.querySelector('#modelo-local');
   const btn = ui.querySelector('#modelo-local-botao');
@@ -564,6 +599,13 @@ export function montarUiModeloLocal(ui) {
     paint();
   });
   box.addEventListener('change', paint);
+  const sel = ui.querySelector('#modelo-local-escolhido');
+  const est = ui.querySelector('#modelo-local-estado');
+  const paintEstado = () => { const m = modeloLocalPorId(sel?.value);
+    if (est && m) est.textContent = estadoDownloadModelo(m.nome, { estado: 'nao-baixado' }).texto +
+      ' Tamanho estimado ~' + m.downloadMB + ' MB; ao baixar, bytes/progresso/pronto/erro aparecem aqui.'; };
+  sel?.addEventListener('change', paintEstado);
+  paintEstado();
   paint();
 }
 

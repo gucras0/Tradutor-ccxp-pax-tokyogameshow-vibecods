@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.420 — 2026-12-20 — parcial7 v419 + Coin v418: wording RAM + licenca Tencent oficial
+
+Parcial7 v419 (14 baloes, fala 9 nota+residuo, legenda 13 "80ジレルバ!" nota+residuo): som katakana com lixo OCR numerico vira onomatopeia asterisco+rodape JBC; segunda chance ancora exata vale tambem com interior refinado. Coin v418: Pages serve o card real, nota vizinho fechado em geometria, balao 15 render NAO PROVADO. Wording corrigido: RAM Boost/multithreading a medir no aparelho (nao medido), sem fingir medicao. Licenca Tencent Hy-MT3 conferida na fonte oficial Tencent-Hunyuan/Hy-MT3 LICENSE.txt: Apache-2.0 sem restricoes adicionais; WeVisOne-VL/Youtu-Parsing seguem licenca conferir. Gustavo: Hy-MT3 nao baixou e nao sabe se SmolLM2 baixou/paralelo — estado por modelo com bytes/progresso/pronto/erro visivel e registro paralelo da cascata nomeando quem trabalhou/errou/espera. Nenhum codigo/modelo copiado ou baixado, guardado/chaves intactos, nenhum ticket fechado, campo frio NAO PROVADO.
+
 ## 1.1.419 — 2026-12-20 — parcial3 balao 11 + botao Hy-MT3 com estado
 
 Parcial3 v418 (18 baloes, 0 sem traducao, fala 11 em nota com residuo japones): segunda chance transparente+halo centrada na ancora exata do letreiro, alargando so em espaco livre sem invadir vizinho/pintura, fonte >=12. Gustavo: modelo local apertado e nada mudou, Hy-MT3 nem apareceu e caiu no small — card Tencent Hy-MT3 primeiro com botao nomeado, resposta imediata no toque e estado visivel baixando/rodando/erro nomeado, ticket por opcao registrado local sem fingir envio, nunca silencio. Chaves/guardado intactos, nenhum ticket fechado, campo frio e Hy-MT3 executando NAO PROVADOS.

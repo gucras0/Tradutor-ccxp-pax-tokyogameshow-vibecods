@@ -75,7 +75,8 @@ test('card Tencent Hy-MT3 visivel primeiro nas opcoes', async () => {
   assert.match(index, /RAM Boost/);
   const credits = readFileSync(new URL('../CREDITS.md', import.meta.url), 'utf8');
   assert.match(credits, /Tencent Hy-MT3/);
-  assert.match(credits, /licenca.*conferir/i);
+  assert.match(credits, /Apache-2\.0 conferida na fonte oficial/);
+  assert.match(credits, /licenca conferir/);
 });
 test('nota nao sobrepoe vizinho obstaculo', () => {
   const bbox = { x0: 65, y0: 1152, x1: 416, y1: 1503 };

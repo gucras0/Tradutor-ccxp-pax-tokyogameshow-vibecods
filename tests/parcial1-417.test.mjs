@@ -81,7 +81,7 @@ test('leitor kanji kana chines rota cascata', () => {
     const prov = RECOMPILE_PROVIDERS.find(p => p.id === id);
     assert.ok(prov, id); assert.equal(prov.chaveDaPessoa, true);
     assert.match(prov.estado, /medir.*g15/);
-    assert.match(prov.estado, /conferir/);
+    assert.match(prov.estado, id === 'tencent-hy-mt3' ? /apache-2.0-fonte-oficial/ : /conferir/);
   }
 });
 

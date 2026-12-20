@@ -3,24 +3,24 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.419';
-import { createZip } from './zip.js?v=1.1.419';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.419';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.419';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.420';
+import { createZip } from './zip.js?v=1.1.420';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.420';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.420';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.419';
-import { normalizeText } from './memoria.js?v=1.1.419';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.419';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.419';
+import { relevantGlossary } from './pares.js?v=1.1.420';
+import { normalizeText } from './memoria.js?v=1.1.420';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.420';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.420';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.419';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.419';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.419';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.419';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.419';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.419';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.419';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.419';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.420';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.420';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.420';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.420';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.420';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.420';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.420';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.420';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -206,6 +206,11 @@ export function classifyMangaBubbleType(bubble = {}) {
   const translation = String(bubble.translation || '').trim();
   const type = bubble.type || 'fala';
   if (isMangaInvariantText(text)) return 'legenda';
+  // Parcial7 v419 balao 13: som desenhado em katakana com lixo OCR
+  // numerico na frente ("80ジレルバ!") virou legenda em nota com
+  // residuo; e onomatopeia JBC (asterisco+rodape), arte intacta.
+  if (type === 'legenda' && /^\d*[\u30a0-\u30ffー~!！]{2,10}$/.test(text.replace(/\s/g, '')))
+    return 'onomatopeia';
   if (type !== 'onomatopeia') return type;
   if (/\d/.test(text) || /[A-Za-z]{2,}/.test(text)) return 'legenda';
   const kanji = /[\u4e00-\u9fff]/.test(text);
@@ -420,15 +425,15 @@ export const RECOMPILE_PROVIDERS = Object.freeze([
     custo: 'endpoint-da-pessoa', chaveDaPessoa: true, primeiroNasOpcoes: true,
     escolhaDaPessoa: true, downloadSoPorEscolha: true,
     baixaSozinhoMotoG15: false, fallback: 'local-balao', travar: false,
-    avisoDownload: 'Tencent primeiro por escolha da pessoa: baixar/endpoint so com seu toque, RAM Boost e multithreading medidos no aparelho; sem escolha cai no local gratis sem travar.',
-    estado: 'versao-final-sem-capar-medir-tamanho-ram-tempo-g15-licenca-apache-conferir-nao-provado',
+    avisoDownload: 'Tencent primeiro por escolha da pessoa: baixar/endpoint so com seu toque, RAM Boost e multithreading a medir no aparelho (nao medido); sem escolha cai no local gratis sem travar.',
+    estado: 'versao-final-sem-capar-medir-tamanho-ram-tempo-g15-licenca-apache-2.0-fonte-oficial-nao-provado-campo',
     conferidoEm: '2026-12-20' },
   { id: 'tencent-wevisone-vl', nome: 'Tencent WeVisOne-VL OCR localizacao',
     funcao: 'ocr-com-localizacao-ancora', custo: 'endpoint-da-pessoa',
     chaveDaPessoa: true, primeiroNasOpcoes: true,
     escolhaDaPessoa: true, downloadSoPorEscolha: true,
     baixaSozinhoMotoG15: false, fallback: 'local-balao', travar: false,
-    avisoDownload: 'Tencent primeiro por escolha da pessoa: baixar/endpoint so com seu toque, RAM Boost e multithreading medidos no aparelho; sem escolha cai no local gratis sem travar.',
+    avisoDownload: 'Tencent primeiro por escolha da pessoa: baixar/endpoint so com seu toque, RAM Boost e multithreading a medir no aparelho (nao medido); sem escolha cai no local gratis sem travar.',
     estado: 'versao-final-sem-capar-medir-g15-licenca-conferir-nao-provado',
     conferidoEm: '2026-12-20' },
   { id: 'tencent-youtu-parsing', nome: 'Tencent Youtu-Parsing',
@@ -436,7 +441,7 @@ export const RECOMPILE_PROVIDERS = Object.freeze([
     chaveDaPessoa: true, primeiroNasOpcoes: true,
     escolhaDaPessoa: true, downloadSoPorEscolha: true,
     baixaSozinhoMotoG15: false, fallback: 'local-balao', travar: false,
-    avisoDownload: 'Tencent primeiro por escolha da pessoa: baixar/endpoint so com seu toque, RAM Boost e multithreading medidos no aparelho; sem escolha cai no local gratis sem travar.',
+    avisoDownload: 'Tencent primeiro por escolha da pessoa: baixar/endpoint so com seu toque, RAM Boost e multithreading a medir no aparelho (nao medido); sem escolha cai no local gratis sem travar.',
     estado: 'versao-final-sem-capar-medir-g15-licenca-conferir-nao-provado',
     conferidoEm: '2026-12-20' },
   { id: 'manga-translator-js', nome: 'Manga Translator JS (RT-DETR+LaMa)',
@@ -3167,8 +3172,8 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     } : { avoidRects: neighbors, shape, textRectOk,
       legend: ['legenda','titulo'].includes(bubble.type),
       anchor: letteringAnchor, letteringRejections, transparent: !bubble.refinedBox });
-  if (!fitted && shape && !bubble.refinedBox && letteringAnchor) {
-    // Parcial3 balao 11: segunda chance transparente na ancora
+  if (!fitted && shape && letteringAnchor) {
+    // Parcial3 balao 11 + parcial7 fala 9: segunda chance transparente na ancora
     // exata antes de virar nota com residuo (vizinho obstaculo).
     fitted = fitMangaSpeechExactAnchor(plan.box, bubble.translation,
       pageWidth, pageHeight, placed, measure,
@@ -4280,7 +4285,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.419');
+      const vlm = await import('./vlm-layout.js?v=1.1.420');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
