@@ -42,5 +42,6 @@ Quem faltar nesta lista entra com registro no diário, sem apagar
 quem já participou. Campo frio, falante de guarani e pessoa de
 fora continuam sendo provas humanas, não crédito de IA.
 - Paperless-ngx (GPL-3.0): ideias de arquivo buscável, OCR, etiquetas, tipo/correspondente e busca ranqueada reimplementadas com código próprio AGPL na v1.1.404; nenhum código copiado.
+- vukidrock/manga-translator (MIT): modulo JS vanilla/ONNX Runtime Web (RT-DETR v2 deteccao de balao, Tesseract.js OCR, LaMa manga inpainting, Transformers.js) registrado como opcao opt-in da cascata na v1.1.416, modelos ~11MB+~60MB so por escolha da pessoa; nenhum codigo/modelo copiado ou baixado nesta rodada.
 - vas3k/TaxHacker (MIT): ideias de campos de recibo/nota reimplementadas localmente na v1.1.404; nenhum código copiado.
 - KazKozDev/Tolmach (AGPL-3.0), hydropix/TranslateBooksWithLLMs (AGPL-3.0), oomol/epub-translator (MIT), deusyu/translate-book (MIT): ideias auditadas e mapeadas na v1.1.404; nenhum código copiado.

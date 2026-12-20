@@ -3,24 +3,24 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.415';
-import { createZip } from './zip.js?v=1.1.415';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.415';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.415';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.416';
+import { createZip } from './zip.js?v=1.1.416';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.416';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.416';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.415';
-import { normalizeText } from './memoria.js?v=1.1.415';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.415';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.415';
+import { relevantGlossary } from './pares.js?v=1.1.416';
+import { normalizeText } from './memoria.js?v=1.1.416';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.416';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.416';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.415';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.415';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.415';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.415';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.415';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.415';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.415';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.415';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.416';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.416';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.416';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.416';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.416';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.416';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.416';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.416';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -425,7 +425,35 @@ export const RECOMPILE_PROVIDERS = Object.freeze([
   { id: 'flux-klein', nome: 'FLUX.2 klein 4B', funcao: 'recompilar-pagina-inteira',
     custo: 'endpoint-da-pessoa-apache-2.0', chaveDaPessoa: true,
     estado: 'pesado-servidor-nao-moto-g15', conferidoEm: '2026-12-19' },
+  // Gustavo 04:02: modulo JS vukidrock/manga-translator (MIT,
+  // vanilla JS, ONNX Runtime Web): RT-DETR v2 deteccao de balao,
+  // Tesseract.js OCR, LaMa manga inpainting, Transformers.js.
+  // Modelos ~11MB deteccao + ~60MB inpainting: download SO por
+  // escolha da pessoa, nunca baixa sozinho no Moto G15; entra na
+  // cascata depois do local gratis, prova de campo pendente.
+  { id: 'manga-translator-js', nome: 'Manga Translator JS (RT-DETR+LaMa)',
+    funcao: 'detectar-balao-ocr-inpaint-local',
+    custo: 'gratis-mit-modelos-71mb-download-escolha',
+    chaveDaPessoa: false,
+    estado: 'padrao-download-escolha-nao-provado-campo',
+    conferidoEm: '2026-12-20' },
 ]);
+// Gustavo 04:13: modulo JS como padrao (Muse nao corrigindo
+// sozinha). Padrao nao e download forcado: sem modelos no
+// aparelho, avisa o tamanho (~71MB), pede a escolha da pessoa
+// e cai para o local gratis sem travar nem gastar chamada.
+export function planMangaTranslatorJs({ modelosBaixados = false,
+  escolhaPessoa = false } = {}) {
+  if (modelosBaixados) return { usar: true, motor: 'onnx-rt-detr-lama',
+    estado: 'padrao-modelos-no-aparelho', travar: false };
+  return { usar: false, motor: 'onnx-rt-detr-lama',
+    estado: escolhaPessoa ? 'baixando-por-escolha-da-pessoa'
+      : 'aguardando-escolha-download',
+    aviso: 'Modelos do motor padrao: ~11MB deteccao + ~60MB ' +
+      'inpainting (~71MB). Baixar so se voce escolher; sem baixar, ' +
+      'o local gratis traduz agora.',
+    fallback: 'local-balao', travar: false };
+}
 
 export const VIDEO_PROVIDERS = Object.freeze([
   { id: 'gemini-omni-flash', nome: 'Gemini Omni Flash 1.2 vídeo',
@@ -463,8 +491,13 @@ export const SWARM_BOARD_RULES = Object.freeze({
 // ticket registra degrau que funcionou/falhou. Ticket de campo
 // pode promover/rebaixar ordem; sem prova não declara funciona.
 export function orderProvidersByProof(providers = RECOMPILE_PROVIDERS, field = {}) {
-  const score = p => (field[p.id] === 'funcionou-campo' ? 0 :
-    p.id === 'local-balao' ? 1 : field[p.id] === 'falhou-campo' ? 9 : 5);
+  // Gustavo 04:13: manga-translator-js padrao primeiro (gratis,
+  // MIT); local-balao e o fallback gratis provado em teste.
+  // Falha de campo rebaixa qualquer um; prova segue nomeada.
+  const score = p => (field[p.id] === 'falhou-campo' ? 9 :
+    p.id === 'manga-translator-js' ? 0 :
+    p.id === 'local-balao' ? 1 :
+    field[p.id] === 'funcionou-campo' ? 2 : 5);
   return [...providers].sort((a, b) => score(a) - score(b))
     .map(p => ({ ...p, prova: field[p.id] || (p.id === 'local-balao'
       ? 'provado-teste-gratis' : 'NAO-PROVADO') }));
@@ -559,6 +592,20 @@ export function mangaBackdropFillStyle(bubble = {}, bg = {}) {
 export function mangaCompositeOverArt(rgb = [255,255,255], alpha = 0.32, base = 255) {
   return rgb.map(v => Math.round(base * alpha + v * (1 - alpha)));
 }
+// Parcial campo v415 (balões 9/11): fala sem interior refinado
+// sobre fundo variado virava nota com japonês vivo, mesmo com
+// transparência+halo e candidata já aprovada pela régua de borda
+// e sem colisão com vizinho. Fundo variado é exatamente o caso da
+// transparência (arte visível embaixo); nota só sem régua de borda.
+export function mangaFalaTransparenteDecision({ type = '', refinedBox = false,
+  boxSpread = 0, maskSpread = 0, borderChecked = false } = {}) {
+  if (refinedBox) return { paint: true, backdrop: 'interior-refinado' };
+  if (type !== 'fala') return { paint: true, backdrop: 'semitransparente-halo' };
+  if ((boxSpread > 110 || maskSpread > 110) && !borderChecked)
+    return { paint: false, backdrop: 'nota-sem-regua-de-borda',
+      reason: 'fundo-variado-sem-regua-de-borda' };
+  return { paint: true, backdrop: 'semitransparente-halo' };
+}
 
 // Gustavo 18:08: guardar localizacao de cada quadrinho
 // substituido e todas informacoes da primeira leitura. Ancora =
@@ -650,7 +697,11 @@ export const MANGA_ENGINES = Object.freeze([
   { id: 'panelglass', licenca: 'nao-encontrado-conferir', uso: 'forma-balao ideia' },
   { id: 'manga-ocr', licenca: 'Apache-2.0', uso: 'ocr-japones-opcional-ideia' },
   { id: 'manga-colorizer', licenca: 'GPL-3.0', uso: 'colorir-livro ideia' },
-  { id: 'cobra', licenca: 'Apache-2.0', uso: 'referencia-cor' }]);
+  { id: 'cobra', licenca: 'Apache-2.0', uso: 'referencia-cor' },
+  { id: 'vukidrock-manga-translator', licenca: 'MIT',
+    uso: 'RT-DETR v2 deteccao balao + Tesseract.js OCR + LaMa manga inpainting + Transformers.js (vanilla JS, ONNX Runtime Web), credito vukidrock/manga-translator',
+    modelos: '~11MB deteccao + ~60MB inpainting',
+    downloadSoPorEscolha: true, baixaSozinhoMotoG15: false }]);
 export function planMangaEspelhoOnu(bubble = {}, { pageWidth = 1000, pageHeight = 1400, obstacles = [] } = {}) {
   const b = bubble.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
   const width = Math.max(0, b.x1 - b.x0), height = Math.max(0, b.y1 - b.y0);
@@ -2996,17 +3047,25 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     // se a máscara do letreiro é uniforme e a régua de borda já
     // aprovou o texto, pinta só tinta removida + português, sem
     // caixa branca e sem nota com japonês intacto.
-    if (!bubble.refinedBox && bubble.type === 'fala' &&
-        (boxBg.spread || 0) > 110 &&
-        !((maskBg?.spread || 0) <= 110 && textRectOk)) {
-      bubble.paintRejectReason = 'fundo-variado-vira-nota';
+    // Parcial v415 balões 9/11: fundo variado com régua de borda
+    // aprovada pinta transparente+halo no lugar (arte visível),
+    // nunca nota com japonês vivo. Sem régua, nota nomeada.
+    const falaDecisao = mangaFalaTransparenteDecision({
+      type: bubble.type, refinedBox: !!bubble.refinedBox,
+      boxSpread: boxBg.spread || 0, maskSpread: maskBg?.spread || 0,
+      borderChecked: !!textRectOk });
+    if (!falaDecisao.paint) {
+      bubble.paintRejectReason = falaDecisao.reason;
       continue;
     }
+    if (falaDecisao.backdrop === 'semitransparente-halo')
+      bubble.transparentPaint = true;
     // Legenda/título sobre foto recompila no lugar com a cor
     // dominante amostrada da máscara; nota branca sobre arte é
     // o defeito do ZIP89, não a saída.
     if ((candBg.spread || 0) > 110 && large &&
-        !['legenda','titulo'].includes(bubble.type)) continue;
+        !['legenda','titulo'].includes(bubble.type) &&
+        !bubble.transparentPaint) continue;
     // Máscara não pode apagar texto já pintado do vizinho
     // (retângulos de limpeza expandidos inclusos, ZIP74).
     if (planMangaCleanRects(bubble, plan, pageWidth, pageHeight)
@@ -4048,7 +4107,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.415');
+      const vlm = await import('./vlm-layout.js?v=1.1.416');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
