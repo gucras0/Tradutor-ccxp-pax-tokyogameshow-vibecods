@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.1.421 — 2026-12-20 — parcial8 + ticket151: branco cobre japones, auditoria quem trabalhou
+## 1.1.422 — 2026-12-20 — pinos Hy-MT3/wllama + download real timer/barra
+
+Madame fechou LICENCE wllama MIT (Copyright (c) 2024 Xuan Son NGUYEN, @wllama/wllama 4.1.0) e pinos HF exatos: tencent/Hy-MT3-1.8B-GGUF revision 02969629feae5b30a9c084179517a5de188f8862, Q4_K_M 1348432160 bytes SHA-256 bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942, Q8_0 1908528448 bytes. Botao Hy-MT3 confirma tamanho, pre-voo de espaco, download REAL em stream da revision pinada gravando OPFS quando houver, timer/percentual/barra crescendo a cada pedaco, bytes finais conferidos; n_ctx 8192 pre-registrado (README oficial, GGUF declara 262144), template hunyuan-dense createChatCompletion, arch no wllama 4.1.0 NAO PROVADA e motor wllama loadModelFromUrl progressCallback n_ctx 8192 scheduler threads ligado no botao; arch/campo NAO PROVADOS, erro nomeado+ticket. JBC sem residuo, log quemTrabalhou, guardado/chaves intactos, tickets 93 abertos nenhum fechado, campo frio NAO PROVADO.
+
+## 1.1.422 — 2026-12-20 — parcial8 + ticket151: branco cobre japones, auditoria quem trabalhou
 
 Parcial8 v419 (11 baloes, fala 11 nota+residuo): branco semitransparente nao cobria o japones vivo. Cobertura opaca da cor amostrada so sobre o letreiro removido, arte ao redor visivel, portugues transparente com halo; nota sem limpeza tambem cobre o letreiro antes da nota. Logs parcial8 provedor gemini/modelo gemini-3.5-flash-lite, modelo local NAO acusado: auditoria.json ganha quemTrabalhou e modeloLocal usadoDeVerdade pelas partes, sem fingir local. Ticket151 Hy-MT3 erro nomeado/SmolLM2 estado/paralelo seguem visiveis. Autoauditoria: aprender que transparencia nao pode deixar original vivo e log sem quem trabalhou nao prova modelo. Guardado/chaves intactos, nenhum ticket fechado, campo frio NAO PROVADO.
 

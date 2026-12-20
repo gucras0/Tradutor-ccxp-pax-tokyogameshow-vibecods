@@ -48,4 +48,4 @@ fora continuam sendo provas humanas, não crédito de IA.
 - Tencent Hy-MT3: leitor/tradutor japones primeiro nas opcoes da cascata desde a v1.1.418 por escolha da pessoa; licenca Apache-2.0 conferida na fonte oficial (Tencent-Hunyuan/Hy-MT3 LICENSE.txt, sem restricoes adicionais); nenhum codigo/modelo copiado ou baixado nesta rodada.
 - Tencent WeVisOne-VL e Youtu-Parsing: registrados primeiro nas opcoes da cascata na v1.1.418 por escolha da pessoa; licenca conferir antes de copiar qualquer codigo/modelo, nenhum codigo/modelo copiado ou baixado nesta rodada.
 
-- wllama (ngxson/wllama, Xuan Son Nguyen) — MIT, WebAssembly binding for llama.cpp; plano Hy-MT3 OPFS, nenhum codigo/modelo copiado ou baixado nesta rodada.
+- wllama 4.1.0 (ngxson/wllama) — MIT License, Copyright (c) 2024 Xuan Son NGUYEN, WebAssembly binding for llama.cpp; pinos Hy-MT3 revision/hash/bytes e download por escolha da pessoa na v1.1.422, import pinado 4.1.0 so por escolha, nenhum codigo wllama copiado nesta rodada.

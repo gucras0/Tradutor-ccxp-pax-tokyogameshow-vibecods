@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { HY_MT3_PINOS, planoHyMt3Wllama, baixarHyMt3Real, listaModelosDisponiveis, carregarMotorHyMt3Wllama, promptOficialHyMt3, MODELOS_LOCAIS } from '../assets/modelo-local.js';
+
+test('pinos Hy-MT3 wllama exatos Madame', () => {
+  assert.equal(HY_MT3_PINOS.repo, 'tencent/Hy-MT3-1.8B-GGUF');
+  assert.equal(HY_MT3_PINOS.revision, '02969629feae5b30a9c084179517a5de188f8862');
+  assert.equal(HY_MT3_PINOS.q4Bytes, 1348432160);
+  assert.equal(HY_MT3_PINOS.q4Sha256, 'bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942');
+  assert.equal(HY_MT3_PINOS.q8Bytes, 1908528448);
+  assert.equal(HY_MT3_PINOS.wllamaVersao, '4.1.0');
+  assert.equal(HY_MT3_PINOS.wllamaLicenca, 'MIT');
+  assert.equal(HY_MT3_PINOS.nCtx, 8192);
+  assert.match(HY_MT3_PINOS.template, /hunyuan-dense/);
+  assert.match(HY_MT3_PINOS.url, /02969629feae5b30a9c084179517a5de188f8862/);
+  const p = planoHyMt3Wllama({ baixados: 674216080, decorridoMs: 65000 });
+  assert.equal(p.percentil, 50); assert.equal(p.timer, '1min05s');
+  assert.equal(p.nCtx, 8192); assert.match(p.texto, /50%/);
+  assert.match(listaModelosDisponiveis()[0], /1348432160 bytes/);
+  const credits = readFileSync(new URL('../CREDITS.md', import.meta.url), 'utf8');
+  assert.match(credits, /wllama.*MIT.*Xuan Son NGUYEN/);
+});
+
+test('download real stream timer barra bytes conferidos', async () => {
+  const chunks = [new Uint8Array(4), new Uint8Array(6)];
+  let i = 0; const pintas = [];
+  const fetchImpl = async url => { assert.equal(url, HY_MT3_PINOS.url);
+    return { ok: true, body: { getReader: () => ({ read: async () =>
+      i < chunks.length ? { done: false, value: chunks[i++] } : { done: true } }) } }; };
+  const r = await baixarHyMt3Real({ pinta: t => pintas.push(t), fetchImpl,
+    totalEsperado: 10, agora: (() => { let t = 0; return () => (t += 1000); })() });
+  assert.equal(r.baixados, 10); assert.equal(r.estado, 'pronto-conferir-hash');
+  assert.match(pintas.join(' '), /40%/); assert.match(pintas.join(' '), /100%/);
+  assert.match(pintas.join(' '), /timer/);
+});
+
+test('motor wllama loadModel progress hash n_ctx scheduler', async () => {
+  const pintas = []; let args = null;
+  class FakeWllama { constructor(paths, opts) { this.paths = paths; this.opts = opts; }
+    async loadModelFromUrl(url, opts) { args = { url, opts, paths: this.paths };
+      opts.progressCallback({ loaded: 674216080, total: 1348432160 }); } }
+  const r = await carregarMotorHyMt3Wllama({ pinta: t => pintas.push(t),
+    WllamaClass: FakeWllama, crossOriginIsolated: false, hardwareConcurrency: 8 });
+  assert.match(args.url, /02969629/); assert.equal(args.opts.n_ctx, 8192);
+  assert.equal(args.opts.n_threads, 1); assert.match(args.paths.default, /@wllama\/wllama@4.1.0/);
+  assert.match(pintas.join(' '), /50%/); assert.equal(r.estado, 'rodando');
+  assert.equal(r.hashPinado, HY_MT3_PINOS.q4Sha256);
+});
+
+test('prompt oficial Terminology e parteLocal catalogo', () => {
+  assert.match(promptOficialHyMt3('こんにちは', { glossario: 'シュリ = Shuri' }),
+    /only output the translated result/);
+  assert.match(promptOficialHyMt3('x', { glossario: 'a = b' }), /Terminology/);
+  assert.equal(MODELOS_LOCAIS.find(m=>m.id==='hy-mt3-1.8b-q4').id, 'hy-mt3-1.8b-q4');
+  assert.equal(MODELOS_LOCAIS.find(m=>m.id==='hy-mt3-1.8b-q4').contexto, 8192);
+  const src = readFileSync(new URL('../assets/modelo-local.js', import.meta.url), 'utf8');
+  assert.match(src, /traduzirParteLocalHyMt3/);
+  assert.match(src, /SHA-256 Hy-MT3 divergiu/);
+  assert.match(src, /hy-mt3-1.8b-q4.*carregarMotorHyMt3Wllama/s);
+});
+
+test('swarm mission control sanitizado musica sempre', () => {
+  const html = readFileSync(new URL('../swarm.html', import.meta.url), 'utf8');
+  assert.match(html, /Swarm Mission Control/); assert.match(html, /sete vozes/);
+  assert.match(html, /Música sempre/); assert.match(html, /v1.1.422/);
+  assert.doesNotMatch(html, /sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}/);
+  const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(index, /swarm\.html/);
+});

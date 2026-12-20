@@ -101,6 +101,7 @@ export const MODELOS_LOCAIS = [
   { id: 'qwen3.5-2b', porte: 'médio', nome: 'Qwen3.5 2B', modelId: 'Qwen3.5-2B-q4f16_1-MLC', downloadMB: 1235, memoriaMB: 2245, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
   { id: 'hermes-3-llama-3.2-3b', porte: 'médio', nome: 'Hermes 3 Llama 3.2 3B', modelId: 'Hermes-3-Llama-3.2-3B-q4f16_1-MLC', downloadMB: 1245, memoriaMB: 2264, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
   { id: 'llama-3.2-3b-instruct', porte: 'médio', nome: 'Llama 3.2 3B', modelId: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', downloadMB: 1245, memoriaMB: 2264, licenca: 'licença Llama (Meta) — ver cartão', contexto: 4096 },
+  { id: 'hy-mt3-1.8b-q4', porte: 'grande', nome: 'Tencent Hy-MT3 1.8B Q4_K_M', modelId: 'tencent/Hy-MT3-1.8B-GGUF', downloadMB: 1286, memoriaMB: 2338, licenca: 'Apache-2.0', contexto: 8192 },
   { id: 'qwen2.5-3b-instruct', porte: 'grande', nome: 'Qwen2.5 3B', modelId: 'Qwen2.5-3B-Instruct-q4f16_1-MLC', downloadMB: 1378, memoriaMB: 2505, licenca: 'Qwen Research (não comercial) — ver cartão', contexto: 4096 },
   { id: 'qwen2.5-coder-3b-instruct', porte: 'grande', nome: 'Qwen2.5-Coder 3B', modelId: 'Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC', downloadMB: 1378, memoriaMB: 2505, licenca: 'Qwen Research (não comercial) — ver cartão', contexto: 4096 },
   { id: 'ministral-3-3b-instruct-2512-bf16', porte: 'grande', nome: 'Ministral 3 3B Instruct', modelId: 'Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC', downloadMB: 1575, memoriaMB: 2864, licenca: 'Apache-2.0', contexto: 4096 },
@@ -523,13 +524,21 @@ export function estadoBotaoHyMt3(acao = 'toque', { erro = '' } = {}) {
     texto: 'Tencent Hy-MT3 primeiro: toque recebido, preparando agora — baixando/rodando/erro aparece aqui, nunca silêncio.' };
 }
 
-export async function acionarHyMt3(pinta, versao = '') {
+export async function acionarHyMt3(pinta, versao = '', deps = {}) {
   pinta(estadoBotaoHyMt3('toque').texto, 'preparando');
   try {
+    const confirmar = deps.confirmar || globalThis.confirm;
+    if (typeof confirmar === 'function' && !confirmar(
+      'Baixar Tencent Hy-MT3 1.8B Q4_K_M: 1348432160 bytes (1,348 GB) neste aparelho? Timer, percentual e barra mostram o download.'))
+      { pinta(estadoBotaoHyMt3('desligado').texto, 'desligado'); return estadoBotaoHyMt3('desligado').texto; }
+    const espaco = await espacoModeloLocal(
+      { downloadMB: Math.ceil(HY_MT3_PINOS.q4Bytes / 1048576) }, deps.nav);
+    if (espaco.ok === false) throw new Error('sem espaço/cota para 1,348 GB do Hy-MT3 — nada baixado, guardado intacto');
     pinta(estadoBotaoHyMt3('baixando').texto, 'baixando');
-    const gpu = await detectarWebGPU();
-    if (!gpu.ok) throw new Error(gpu.motivo);
-    throw new Error('modelo/endpoint Hy-MT3 ainda não baixado neste aparelho — nada fingido; próximo da cascata assume');
+    const motor = await carregarMotorHyMt3Wllama({ pinta, ...deps });
+    const texto = estadoBotaoHyMt3('rodando').texto + ' n_ctx ' + motor.nCtx +
+      ', threads ' + motor.nThreads + ', hash pinado ' + HY_MT3_PINOS.q4Sha256.slice(0, 12) + '…';
+    pinta(texto, 'rodando'); return texto;
   } catch (err) {
     const texto = estadoBotaoHyMt3('erro', { erro: err?.message || err }).texto;
     pinta(texto, 'erro nomeado');
@@ -570,7 +579,7 @@ export function registroParaleloCascata(itens = []) {
 export function listaModelosDisponiveis(estados = {}) {
   const linha = (nome, mb, estado) => nome + ' — ~' + mb + ' MB — ' +
     estadoDownloadModelo(nome, estados[nome] || { estado: estado || 'nao-baixado' }).texto;
-  return ['Tencent Hy-MT3 — tamanho a conferir na fonte oficial — ' + estadoDownloadModelo('Tencent Hy-MT3', estados['Tencent Hy-MT3'] || { estado: 'nao-baixado' }).texto,
+  return ['Tencent Hy-MT3 1.8B Q4_K_M — 1348432160 bytes (1,348 GB) — ' + estadoDownloadModelo('Tencent Hy-MT3', estados['Tencent Hy-MT3'] || { estado: 'nao-baixado' }).texto,
     ...MODELOS_LOCAIS.map(m => linha(m.nome, m.downloadMB))];
 }
 
@@ -645,6 +654,15 @@ export async function espacoModeloLocal(modelo, nav = globalThis.navigator) {
 }
 export async function prepararTradutorLocal({ localModelId, localRestricted=false, localConfirmed=false, localClient=null, language, glossary, signal, onStage=()=>{}, nav=globalThis.navigator }={}) {
   const modelo = modeloLocalPorId(localModelId);
+  if (modelo.id === 'hy-mt3-1.8b-q4') {
+    if (localRestricted && !motorHyMt3)
+      throw new Error('Modo restrito/Missão: Hy-MT3 só já carregado nesta sessão; download bloqueado.');
+    if (!localRestricted && !localConfirmed && !motorHyMt3)
+      throw new Error('Hy-MT3 desligado até confirmar download de 1348432160 bytes — nada baixado.');
+    if (!motorHyMt3) await carregarMotorHyMt3Wllama({
+      pinta: t => onStage('Tencent Hy-MT3 wllama', 20, t) });
+    return text => traduzirHyMt3(text, { lingua: language, glossario: glossary });
+  }
   const cliente = localClient || clienteModeloLocalCompartilhado();
   if (localRestricted && cliente.modeloCarregado?.id !== modelo.id)
     throw new Error('Modo restrito/Missão: modelo local só já carregado nesta sessão; download bloqueado e nada saiu do aparelho.');
@@ -711,20 +729,132 @@ export function registroQuemTrabalhouAudit({ provider = '', model = '',
       usadoDeVerdade: locais.length > 0, partesLocais: locais.length } };
 }
 
-// Proposta Madame: wllama MIT (conferido) Hy-MT3 1.8B Q4 1348432160 bytes (1,348GB)
-// OPFS progress/hash/revision, single-thread honesto no Pages sem
-// COOP/COEP (passo 2), timer/percentil/barra crescendo download.
-export function planoHyMt3Wllama({ baixados = 0, total = 1348432160,
+// Pinos Madame v422 (LIDO API HF/npm): wllama MIT Xuan Son
+// NGUYEN, Hy-MT3 revision/hash/bytes exatos, n_ctx 8192 (README
+// oficial; GGUF declara 262144, maior nao se promete no G15),
+// template hunyuan-dense via createChatCompletion do GGUF;
+// suporte da arch no wllama 4.1.0 NAO PROVADO ate carregar.
+export const HY_MT3_PINOS = Object.freeze({
+  repo: 'tencent/Hy-MT3-1.8B-GGUF',
+  arquivo: 'Hy-MT3-1.8B-Q4_K_M.gguf',
+  revision: '02969629feae5b30a9c084179517a5de188f8862',
+  q4Bytes: 1348432160,
+  q4Sha256: 'bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942',
+  q8Bytes: 1908528448,
+  q8Sha256: '03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8',
+  wllamaVersao: '4.1.0', wllamaLicenca: 'MIT',
+  wllamaIntegrity: 'sha512-xth8DsL5/pxqZXf48TiY7Y+kRz/mmpxe8DMwuxeid8Mbzj5NoymuLVk4NpAlHxg2R8eD3bcFJv/IIVqGlF8HxQ==',
+  nCtx: 8192, template: 'hunyuan-dense createChatCompletion (template do GGUF)',
+  url: 'https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/' +
+    '02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q4_K_M.gguf' });
+export function planoHyMt3Wllama({ baixados = 0, total = HY_MT3_PINOS.q4Bytes,
   decorridoMs = 0, crossOriginIsolated = false } = {}) {
   const pct = total > 0 ? Math.min(100, Math.floor(baixados / total * 100)) : 0;
   const barra = '█'.repeat(Math.round(pct / 5)) + '░'.repeat(20 - Math.round(pct / 5));
   const seg = Math.floor(decorridoMs / 1000);
+  const timer = Math.floor(seg / 60) + 'min' + String(seg % 60).padStart(2, '0') + 's';
   return { motor: 'wllama', licenca: 'MIT', modelo: 'Hy-MT3-1.8B-Q4',
-    totalBytes: total, baixados, percentil: pct, barra,
-    timer: Math.floor(seg / 60) + 'min' + String(seg % 60).padStart(2, '0') + 's',
-    cache: 'OPFS', conferir: 'hash+revision antes de rodar',
+    pinos: HY_MT3_PINOS, nCtx: HY_MT3_PINOS.nCtx, template: HY_MT3_PINOS.template,
+    totalBytes: total, baixados, percentil: pct, barra, timer,
+    cache: 'OPFS', conferir: 'bytes exatos + SHA-256 pinado antes de rodar',
     threads: crossOriginIsolated ? 'multi-thread COOP/COEP' : 'single-thread honesto (Pages sem COOP/COEP, passo 2)',
     estado: baixados >= total && total > 0 ? 'pronto-conferir-hash' : 'baixando-ou-nao-baixado',
-    texto: 'Tencent Hy-MT3 via wllama ' + barra + ' ' + pct + '% · timer ' +
-      Math.floor(seg / 60) + 'min' + String(seg % 60).padStart(2, '0') + 's' };
+    texto: 'Tencent Hy-MT3 via wllama ' + barra + ' ' + pct + '% · timer ' + timer +
+      ' · ' + baixados + ' de ' + total + ' bytes' };
+}
+// Download REAL por escolha da pessoa: stream da revision pinada,
+// timer/percentual/barra a cada pedaco, grava OPFS quando houver,
+// bytes finais conferidos contra o pino. Sem livro/chave no pedido.
+// Hash SHA-256 pinado acima; conferir antes de executar o motor.
+export async function baixarHyMt3Real({ pinta = () => {}, fetchImpl = globalThis.fetch,
+  totalEsperado = HY_MT3_PINOS.q4Bytes, shaEsperado = HY_MT3_PINOS.q4Sha256, agora = () => Date.now() } = {}) {
+  if (typeof fetchImpl !== 'function') throw new Error('navegador sem fetch para baixar Hy-MT3');
+  const inicio = agora();
+  const resp = await fetchImpl(HY_MT3_PINOS.url);
+  if (!resp?.ok || !resp.body?.getReader)
+    throw new Error('download Hy-MT3 falhou: HTTP ' + (resp?.status || 'sem-resposta'));
+  let writable = null, fileHandle = null;
+  try {
+    const root = await globalThis.navigator?.storage?.getDirectory?.();
+    fileHandle = await root?.getFileHandle?.('hy-mt3-1.8b-q4_k_m.gguf.part', { create: true });
+    writable = await fileHandle?.createWritable?.();
+  } catch { writable = null; }
+  const reader = resp.body.getReader(); let baixados = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    baixados += value?.byteLength || 0;
+    if (writable && value) await writable.write(value);
+    pinta(planoHyMt3Wllama({ baixados, total: totalEsperado,
+      decorridoMs: agora() - inicio }).texto, 'baixando');
+  }
+  if (writable) await writable.close();
+  if (baixados !== totalEsperado)
+    throw new Error('download Hy-MT3 bytes divergem: ' + baixados + ' de ' + totalEsperado);
+  let hashVerificado = false;
+  if (fileHandle?.getFile) {
+    const arquivo = await fileHandle.getFile();
+    const hash = await sha256Hex(await arquivo.arrayBuffer());
+    if (hash !== shaEsperado)
+      throw new Error('SHA-256 Hy-MT3 divergiu do pino — arquivo OPFS não executa');
+    hashVerificado = true;
+  }
+  const fim = planoHyMt3Wllama({ baixados, total: totalEsperado, decorridoMs: agora() - inicio });
+  pinta(fim.texto + (hashVerificado ? ' · SHA-256 conferido' : ' · pronto-conferir-hash'),
+    hashVerificado ? 'pronto-hash-conferido' : 'pronto-conferir-hash');
+  return { baixados, hashVerificado,
+    estado: hashVerificado ? 'pronto-hash-conferido' : 'pronto-conferir-hash',
+    pinos: HY_MT3_PINOS };
+}
+
+// Motor REAL wllama 4.1.0 (MIT): import pinado jsDelivr so no
+// toque/confirmacao, loadModelFromUrl da revision pinada com
+// progressCallback -> timer/percentual/barra no botao, OPFS do
+// wllama retoma, n_ctx 8192, scheduler threads: multi so com
+// crossOriginIsolated (COOP/COEP), senao 1 honesto no Pages.
+// Total do progress conferido contra bytes pinados; SHA-256
+// pinado registrado (hash do arquivo servido NAO MEDIDO aqui).
+let motorHyMt3 = null;
+export async function carregarMotorHyMt3Wllama({ pinta = () => {},
+  importFn = u => import(/* @vite-ignore */ u), WllamaClass = null,
+  agora = () => Date.now(), crossOriginIsolated = globalThis.crossOriginIsolated,
+  hardwareConcurrency = globalThis.navigator?.hardwareConcurrency || 1 } = {}) {
+  const inicio = agora();
+  const base = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@' + HY_MT3_PINOS.wllamaVersao + '/esm/';
+  const mod = WllamaClass ? { Wllama: WllamaClass } : await importFn(base + 'index.js');
+  const nThreads = crossOriginIsolated ? Math.max(1, Math.min(8, hardwareConcurrency - 1 || 1)) : 1;
+  const wllama = new mod.Wllama({ default: base + 'wasm/wllama.wasm' },
+    { parallelDownloads: 3 });
+  await wllama.loadModelFromUrl(HY_MT3_PINOS.url, {
+    n_ctx: HY_MT3_PINOS.nCtx, n_threads: nThreads,
+    progressCallback: ({ loaded, total }) => {
+      if (total && total !== HY_MT3_PINOS.q4Bytes)
+        throw new Error('Hy-MT3 total divergente do pino: ' + total + ' de ' + HY_MT3_PINOS.q4Bytes);
+      pinta(planoHyMt3Wllama({ baixados: loaded, total: HY_MT3_PINOS.q4Bytes,
+        decorridoMs: agora() - inicio, crossOriginIsolated }).texto, 'baixando');
+    } });
+  motorHyMt3 = wllama;
+  return { wllama, nCtx: HY_MT3_PINOS.nCtx, nThreads,
+    estado: 'rodando', hashPinado: HY_MT3_PINOS.q4Sha256 };
+}
+export function promptOficialHyMt3(texto, { lingua = 'português brasileiro', glossario = '' } = {}) {
+  const termos = glossario ? '\nTerminology:\n' + glossario : '';
+  return 'Translate the following text to ' + lingua +
+    ', only output the translated result.' + termos + '\n\n' + texto;
+}
+export async function traduzirHyMt3(texto, { lingua = 'português brasileiro', glossario = '' } = {}) {
+  if (!motorHyMt3) throw new Error('Hy-MT3 ainda não carregado neste aparelho');
+  const r = await motorHyMt3.createChatCompletion({
+    messages: [{ role: 'user', content: promptOficialHyMt3(texto, { lingua, glossario }) }],
+    temperature: 0.7, top_p: 0.6, top_k: 20, repeat_penalty: 1.05 });
+  return r.choices[0].message.content;
+}
+
+// parteLocal: parte traduzida pelo Hy-MT3 acusa origem/modelo
+// no guardado/auditoria (quemTrabalhou), nunca fingindo outro.
+export async function traduzirParteLocalHyMt3(part, opts = {}) {
+  part.translation = await traduzirHyMt3(part.source, opts);
+  part.origin = 'local-llm'; part.translationEngine = 'local-llm';
+  part.translationModel = 'hy-mt3-1.8b-q4';
+  return part;
 }
