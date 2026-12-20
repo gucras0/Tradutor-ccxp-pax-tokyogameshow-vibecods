@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.430 — 2026-12-20 — leitura completa: segunda leitura de região sem balão
+
+Gustavo: resultado ruim, ainda coisas não lidas. Região de tinta cercada sem balão não é mais só relatório: detector planeja recorte ampliado e relê (visão da pessoa no caminho Gemini, Tesseract jpn vertical no OCR de reserva), balão novo entra dedup no lugar exato, falha/sem tradução barra Pronto pelo QC de leitura completa. Prompt da visão varre quadrante a quadrante hiragana/katakana/kanji sem pular. Local leve/Hy Worker sem cair seguem. Guardado/chaves intactos, tickets 94 abertos #152 nenhum fechado, campo frio NAO PROVADO.
+
 ## 1.1.429 — 2026-12-20 — parcial16: coluna estreita pinta no lugar exato
 
 Parcial16 v428 (1p/13 baloes/0 sem traducao, residuo baloes 3 e 6, Gemini trabalhou, Smol escolhido nao usado nomeado): balao 6 coluna vertical estreita (92x834) era condenado como caixa gigante e virava nota com japones vivo — agora pinta no lugar exato com mascara so na coluna; painel largo continua nota nomeada. Balao 3: bbox do vizinho encostando na propria ancora vetava o texto na ancora exata — vizinho so veta fora da ancora, pintura colocada continua vetando. Local leve Smol primeiro em aparelho pequeno e Hy em Worker com barreira de memoria seguem; erro nomeado sem tela branca. Guardado/chaves intactos, tickets 94 abertos #152 nenhum fechado, campo frio NAO PROVADO.

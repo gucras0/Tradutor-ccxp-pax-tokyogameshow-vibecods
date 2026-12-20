@@ -646,11 +646,16 @@ export function listaModelosDisponiveis(estados = {}) {
 export function montarUiModeloLocal(ui) {
   if (!ui || ui.dataset.montado) return;
   ui.dataset.montado = '1';
+  // Tela simples v430: um modelo leve (SmolLM2 135M) e um botão
+  // baixar com progresso/erro nomeado; o resto fica em detalhes.
   ui.innerHTML = '<button id="modelo-local-botao" type=button aria-pressed="false">🆓 Usar modelo local primeiro — sem fichinha (desligado)</button>' +
     '<label class=check><input id="modelo-local" type="checkbox"> Modelo local ligado</label>' +
     '<select id="modelo-local-escolhido" aria-label="Modelo local">' +
-    MODELOS_LOCAIS.map(m => `<option value="${m.id}">${m.nome} — ${m.porte}, ~${m.downloadMB} MB; ${m.aparelho}</option>`).join('') +
-    '</select><p class=nota id="modelo-local-estado" aria-live="polite"></p>' +
+    MODELOS_LOCAIS.filter(m => m.id === 'smollm2-135m-instruct' || m.id === 'smollm2-360m')
+      .map(m => `<option value="${m.id}"${m.id === 'smollm2-135m-instruct' ? ' selected' : ''}>${m.nome} leve — ~${m.downloadMB} MB</option>`).join('') +
+    '</select><button id="modelo-local-baixar" type=button>Baixar modelo leve</button>' +
+    '<progress id="modelo-local-progresso" max="100" value="0" hidden></progress>' +
+    '<p class=nota id="modelo-local-estado" aria-live="polite"></p>' +
     '<details><summary>Modelos disponíveis (tamanho e estado)</summary><ul id="modelo-local-lista">' +
     listaModelosDisponiveis().map(l => '<li>' + l + '</li>').join('') + '</ul></details><p class=nota>Desligado por padrão: nada baixa sem confirmar tamanho. Depois traduz offline, sem chave/fichinha; qualidade abaixo de IA grande, confira nomes/números/glossário. Um modelo por vez; aparelho fraco pode esquentar ou fechar a aba (moto g15 sem prova).</p>' +
     '<button id="modelo-local-apagar" class=mini type=button>Apagar cache do modelo local</button>';
@@ -676,6 +681,39 @@ export function montarUiModeloLocal(ui) {
   sel?.addEventListener('change', paintEstado);
   paintEstado();
   paint();
+  // Baixar de verdade com progresso ou erro nomeado, sem chave.
+  ui.querySelector('#modelo-local-baixar')?.addEventListener('click', async e => {
+    const btnB = e.currentTarget;
+    const m = modeloLocalPorId(sel?.value || 'smollm2-135m-instruct');
+    const barra = ui.querySelector('#modelo-local-progresso');
+    if (!confirm('Baixar ' + m.nome + ' (~' + m.downloadMB +
+        ' MB) neste aparelho? Progresso aparece aqui.')) return;
+    btnB.disabled = true; if (barra) { barra.hidden = false; barra.value = 0; }
+    try {
+      const gpu = await detectarWebGPU();
+      if (!gpu.ok) throw new Error(gpu.motivo);
+      await clienteModeloLocalCompartilhado().carregar(m, {
+        onProgress: p => {
+          const bruto = Number(p?.percentual ?? p?.pct ?? p?.progresso);
+          const pct = Number.isFinite(bruto)
+            ? (bruto <= 1 ? Math.round(bruto * 100) : bruto) : NaN;
+          if (barra && Number.isFinite(pct)) barra.value = pct;
+          if (est) est.textContent = estadoDownloadModelo(m.nome,
+            { estado: 'baixando',
+              baixados: Number(p?.baixados) || 0,
+              total: Number(p?.total) || m.downloadMB * 1048576 }).texto +
+            (p?.texto ? ' ' + p.texto : '');
+        } });
+      if (barra) barra.value = 100;
+      if (est) est.textContent = estadoDownloadModelo(m.nome,
+        { estado: 'pronto', total: m.downloadMB * 1048576 }).texto;
+      box.checked = true;
+      box.dispatchEvent(new Event('change', { bubbles: true })); paint();
+    } catch (err) {
+      if (est) est.textContent = estadoDownloadModelo(m.nome,
+        { estado: 'erro', erro: err?.message || err }).texto;
+    } finally { btnB.disabled = false; }
+  });
 }
 
 // Um cliente só na página: traduzir e apagar cache falam com o
