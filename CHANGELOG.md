@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.439 — 2026-12-20 — parcial29 capa chamada sem nota overlay, fragmento OCR
+
+Auditoria campo v438 (Gemini trabalhou, Smol escolhido nao usado, pagina1 86 baloes, 14 fala nota + 2 legenda nota capa-preservada, 16 residuo, 4 overlay, Pronto barrado) e parcial29 pagina manga fragmentos Olhar/Montanha/Domi/Ouvir/Soft/Bi/Re pintados/nota sobre arte, residuo balao, SFX rodape. Causa: pagina manga comum titulo=0 virava capa e fala caia em nota; fragmento OCR lixo virava palavra solta. Correcao: capa provavel exige titulo editorial >=3, capa chamada nunca nota fala/legenda (pinta mascara glifo/clone se confiante/recuperada, senao preserva nomeado, marca diff zero), pintura capa que nao coube preserva nomeado sem nota, fragmento OCR marcado/solto palavra solta nao pinta nem nota, QC capa nota overlay, agrupar fala groupBubbles mantido. Teste parcial29-439 30/30. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 98 abertos #156 nenhum fechado, campo frio v439 NAO PROVADO.
+
 ## 1.1.438 — 2026-12-20 — parcial28 capa sem retangulo branco
 
 Parcial28 v436 capa retangulos brancos enormes, overlay portugues arte, residuo muitos, marca apagada: pagina 001 sem nome capa nao era reconhecida e nota cobria letreiro com retangulo opaco. Capa/anuncio provavel por muitos titulo/legenda grandes, marca/logo topo grande preserva diff zero, capa nunca retangulo branco (mascara glifo/clone fundo ou preservar nomeado), QC capa retangulos, chamada agrupada fonte planos v437 mantidos. Teste parcial28-438 7/7. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 96 abertos #154 nenhum fechado, campo frio v438 NAO PROVADO.
