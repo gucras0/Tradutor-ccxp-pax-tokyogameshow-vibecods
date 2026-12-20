@@ -37,9 +37,9 @@ test('mascara coluna titulo nao e gigante, painel sim', () => {
 });
 import { mangaVerticalMarginLayout, layoutMangaLegendText } from '../assets/manga.js';
 import { readFileSync } from 'node:fs';
-test('margem vertical girada palavra inteira sem hifen', () => {
+test('margem vertical horizontal faixa lateral palavra inteira sem hifen', () => {
   const measure = (t, s) => t.length * s * 0.55;
-  const l = mangaVerticalMarginLayout('Apoio caloroso por favor', { x: 1037, y: 137, width: 47, height: 1474 }, measure);
+  const l = mangaVerticalMarginLayout('Apoio caloroso por favor', { x: 959, y: 137, width: 220, height: 1474 }, measure);
   assert.equal(l.fits, true); assert.equal(l.hifen, false);
   assert.ok(l.lines.every(x => !x.endsWith('-')));
   const estreita = layoutMangaLegendText('caloroso', { x: 0, y: 0, width: 50, height: 400 }, measure);

@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.433';
-import { createZip } from './zip.js?v=1.1.433';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.433';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.433';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.434';
+import { createZip } from './zip.js?v=1.1.434';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.434';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.434';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.433';
-import { normalizeText } from './memoria.js?v=1.1.433';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.433';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.433';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.433'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.434';
+import { normalizeText } from './memoria.js?v=1.1.434';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.434';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.434';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.434'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.433';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.433';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.433';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.433';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.433';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.433';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.433';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.433';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.434';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.434';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.434';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.434';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.434';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.434';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.434';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.434';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1005,6 +1005,8 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
       normEcho(translation) === normEcho(bubble.text))
     return preserve('invariante-preservado');
   if (bubble.untranslated) return preserve('sem-traducao-arte-intacta');
+  if (mangaPlaceholderRejeitado(translation))
+    return preserve('placeholder-rejeitado');
   if (normEcho(translation) && normEcho(translation) === normEcho(bubble.text))
     return preserve('traducao-eco-do-ocr');
   if (isOcrGarbage(bubble)) return preserve('ocr-lixo-na-arte');
@@ -1197,6 +1199,26 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
       y: Math.max(0, Math.min(pageHeight - bh, box.y + (box.height - bh) / 2)),
       width: bw, height: bh };
   }
+  // Parcial22 analise: coluna vertical = faixa lateral inteira.
+  // Mascara cobre colunas verticais/interior da faixa toda (sem
+  // sobrar CJK entre colunas) e o portugues mora horizontal
+  // dentro da faixa, sem rotacao. Limpeza recorta pintura
+  // vizinha no desenho (mangaCleanRectsSemPintura).
+  const verticalMargin = ['legenda', 'titulo'].includes(bubble.type) &&
+    width <= pageWidth * 0.10 && height >= width * 3;
+  if (verticalMargin) {
+    const stripW = Math.max(120, Math.min(pageWidth * 0.24,
+      width * 2.2));
+    const esquerda = (bbox.x0 + bbox.x1) / 2 < pageWidth / 2;
+    const strip = { x: esquerda ? 0 : pageWidth - stripW,
+      y: Math.max(0, bbox.y0 - pad), width: stripW,
+      height: Math.min(pageHeight, bbox.y1 + pad) -
+        Math.max(0, bbox.y0 - pad) };
+    maskRects.length = 0; maskRects.push({ ...strip });
+    box = { ...strip };
+    bubble.faixaSegmento = mangaSegmentarFaixaLateral(bubble,
+      pageWidth, pageHeight);
+  }
   const frameSource = bubble.interiorBox || (bubble.refinedBox ? bbox : null);
   const innerFrame = frameSource ? mangaInnerFrame(frameSource) : null;
   if (innerFrame) {
@@ -1206,7 +1228,7 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
       height: Math.min(box.height, innerFrame.height) };
   }
   return { action: 'paint', reason: 'balao-plausivel', maskRects, box,
-    verticalMargin: width <= pageWidth * 0.10 && height >= width * 3,
+    verticalMargin,
     innerFrame, maskMode: 'tinta',
     cleaner: mangaCleanerChoice({ background: bubble.background || 'flat',
       artBehind: !!bubble.artBehind || ['legenda','titulo'].includes(bubble.type) }), pageWidth, pageHeight };
@@ -1357,6 +1379,18 @@ export function mangaMergeShortFragments(bubbles = []) {
   }
   return out;
 }
+// Regioes fracas: pre-filtro arte provavel (grande/irregular/
+// tinta densa) vai por ultimo no orcamento, nunca some calada:
+// nao relida = incompleta nomeada no QC.
+export function mangaPreFiltroArteFraca(m = {}) {
+  const b = m.bbox || m;
+  const w = (b.x1 ?? b.width ?? 0) - (b.x0 ?? 0);
+  const h = (b.y1 ?? b.height ?? 0) - (b.y0 ?? 0);
+  const motivos = m.shadowReasons || m.motivos || [];
+  return { arteProvavel: !!(motivos.includes('forma-irregular') &&
+      w * h > 60000) || (m.fill ?? 0) > 0.45,
+    motivos, estado: 'pre-filtro-arte-fraca' };
+}
 export function planSegundaLeituraRegioes(missed = [], pageWidth = 0,
     pageHeight = 0, { maxRegioes = 6, memoriaGB = null, fracas = [] } = {}) {
   const teto = memoriaGB != null && memoriaGB <= 4 ? Math.min(maxRegioes, 4) : maxRegioes;
@@ -1366,7 +1400,11 @@ export function planSegundaLeituraRegioes(missed = [], pageWidth = 0,
   // entram juntas; vizinhas agrupam num recorte so (teto 4GB
   // sequencial, canvas liberado por recorte), lugar exato guardado.
   const itens = [...(missed || []).map(m => ({ m, fraca: false })),
-    ...(fracas || []).map(m => ({ m, fraca: true }))].map(({ m, fraca }) => {
+    ...(fracas || []).map(m => ({ m, fraca: true }))]
+    .sort((a, b) => (a.fraca - b.fraca) ||
+      (mangaPreFiltroArteFraca(a.m).arteProvavel -
+       mangaPreFiltroArteFraca(b.m).arteProvavel))
+    .map(({ m, fraca }) => {
     const b = m?.bbox || m || {};
     const x = Number(b.x ?? b.x0) || 0, y = Number(b.y ?? b.y0) || 0;
     const w = Number(b.width ?? ((b.x1 || 0) - x)) || 0;
@@ -1386,15 +1424,16 @@ export function planSegundaLeituraRegioes(missed = [], pageWidth = 0,
       const y1 = Math.max(g.y + g.height, it.y + it.height);
       g.x = Math.min(g.x, it.x); g.y = Math.min(g.y, it.y);
       g.width = x1 - g.x; g.height = y1 - g.y; g.regioes++;
-      g.fracas += it.fraca ? 1 : 0; }
-    else grupos.push({ ...it, regioes: 1, fracas: it.fraca ? 1 : 0 });
+      g.fracas += it.fraca ? 1 : 0; g.itens.push(it); }
+    else grupos.push({ ...it, regioes: 1, fracas: it.fraca ? 1 : 0,
+      itens: [it] });
   }
   return grupos.slice(0, teto).map(g => {
     const mx = Math.max(24, Math.round(g.width * 0.35));
     const my = Math.max(24, Math.round(g.height * 0.2));
     const cx = Math.max(0, g.x - mx), cy = Math.max(0, g.y - my);
     return { bbox: { x: g.x, y: g.y, width: g.width, height: g.height },
-      regioes: g.regioes, fracas: g.fracas,
+      regioes: g.regioes, fracas: g.fracas, itens: g.itens,
       tipo: g.fracas === g.regioes ? 'fraca' : g.fracas ? 'mista' : 'forte',
       crop: { x: cx, y: cy,
         width: Math.min(tetoRecorte, Math.min(pageWidth || cx + g.width + 2 * mx, g.x + g.width + mx) - cx),
@@ -1417,6 +1456,121 @@ export function mergeSegundaLeituraBubbles(existentes = [], novos = [],
 }
 // QC texto renderizado parcial21: linha terminando hifen meio
 // palavra, residuo CJK (し熟睡) e fragmento S-SI-p barram Pronto.
+// Parcial22 analise: placeholder <XX>/XX/〇〇 nao e traducao:
+// rejeitado no plano e barrado no QC renderizado (zero
+// CJK/hifen/placeholder para Pronto).
+export function mangaPlaceholderRejeitado(texto = '') {
+  return /<[^>]*\bXX\b[^>]*>|\bXX\b|〇〇/.test(String(texto || ''));
+}
+// Flood fill contorno interior + guarda claro: so interior
+// claro cercado; vazou p/ borda ou grande demais = null
+// (fallback parcial declarado, nunca apaga arte).
+export function mangaFloodFillInterior(data, W, H, seed,
+  { guardaClaro = 200, tetoFracao = 0.2 } = {}) {
+  if (!data || data.length < W * H * 4 || !seed) return null;
+  const claro = (x, y) => { const i = (y * W + x) * 4;
+    return (data[i] + data[i + 1] + data[i + 2]) / 3 >= guardaClaro; };
+  const sx = Math.round(seed.x), sy = Math.round(seed.y);
+  if (sx < 0 || sy < 0 || sx >= W || sy >= H || !claro(sx, sy))
+    return null;
+  const seen = new Set([sy * W + sx]); const stack = [sy * W + sx]; let n = 0, x0 = sx, y0 = sy, x1 = sx, y1 = sy;
+  while (stack.length) {
+    const i = stack.pop(); const x = i % W, y = (i / W) | 0; n++;
+    if (x === 0 || y === 0 || x === W - 1 || y === H - 1) return null;
+    if (n > W * H * tetoFracao) return null;
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    for (const j of [i - 1, i + 1, i - W, i + W]) {
+      const jx = j % W, jy = (j / W) | 0;
+      if (!seen.has(j) && Math.abs(jx - x) + Math.abs(jy - y) === 1 &&
+          claro(jx, jy)) { seen.add(j); stack.push(j); }
+    }
+  }
+  return { bbox: { x0, y0, x1: x1 + 1, y1: y1 + 1 }, pixels: n,
+    guardaClaro, estado: 'interior-claro-cercado' };
+}
+// Diff fora da mascara tem que ser zero: limpeza nao toca arte
+// fora das mascaras declaradas.
+export function mangaDiffForaMascara(antes, depois, W, H,
+  maskRects = []) {
+  if (!antes || !depois || antes.length < W * H * 4 ||
+      depois.length < W * H * 4)
+    return { ok: false, diffFora: null, estado: 'diff-nao-executado' };
+  const dentro = (x, y) => (maskRects || []).some(r =>
+    x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height);
+  let diffFora = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4;
+    if ((antes[i] !== depois[i] || antes[i + 1] !== depois[i + 1] ||
+        antes[i + 2] !== depois[i + 2]) && !dentro(x, y)) diffFora++;
+  }
+  return { ok: diffFora === 0, diffFora,
+    estado: diffFora === 0 ? 'diff-fora-mascara-zero'
+      : 'diff-fora-mascara-barrado' };
+}
+// Verificacao recorte 2 passes com orcamento: passe1 grupo,
+// passe2 solo so falhas, teto de chamadas; estourou orcamento
+// = fallback parcial declarado, Pronto barrado.
+export function mangaVerificacaoRecorte2Passes({ grupos = 0,
+  falhasGrupo = 0, orcamentoChamadas = 6 } = {}) {
+  const passe1 = Math.min(grupos, orcamentoChamadas);
+  const passe2 = Math.min(falhasGrupo,
+    Math.max(0, orcamentoChamadas - passe1));
+  const restantes = Math.max(0, falhasGrupo - passe2) +
+    Math.max(0, grupos - passe1);
+  return { passe1, passe2, chamadas: passe1 + passe2,
+    orcamentoChamadas, restantes,
+    estado: restantes ? 'fallback-parcial-declarado'
+      : 'verificacao-2-passes-dentro-orcamento' };
+}
+// Faixa lateral segmentada: logo/titulo topo, rodape embaixo,
+// nota legenda lateral, resto fala. Mascara texto interior
+// branco = faixa; layout fonte reduzida/margem branca.
+export function mangaSegmentarFaixaLateral(bubble = {},
+  pageWidth = 1000, pageHeight = 1400) {
+  const b = bubble.bbox || {};
+  const cy = ((b.y0 || 0) + (b.y1 || 0)) / 2;
+  const lateral = (b.x1 - b.x0) <= pageWidth * 0.12;
+  if (!lateral) return 'fala';
+  if (bubble.type === 'titulo' || cy < pageHeight * 0.12) return 'logo';
+  if (cy > pageHeight * 0.88) return 'rodape';
+  if (bubble.type === 'legenda') return 'nota-lateral';
+  return 'fala-lateral';
+}
+// Placeholder cirurgico: isola trecho, glossario/cache da nome
+// de origem ou nao-confirmado, retry teto 1, log de custo.
+export function mangaPlaceholderPlano({ texto = '', traducao = '',
+  glossario = [], cache = null } = {}) {
+  const trecho = String(traducao || texto || '');
+  const m = trecho.match(/<[^>]*\bXX\b[^>]*>|\bXX\b|〇〇/);
+  if (!m) return null;
+  const ini = Math.max(0, m.index - 24);
+  const isolado = trecho.slice(ini, m.index + m[0].length + 24);
+  const termo = (glossario || []).find(g =>
+    String(texto).includes(g.original || '\0'));
+  const hit = cache?.get?.(String(texto).trim());
+  const origem = termo ? 'glossario:' + termo.translation
+    : hit ? 'cache:' + (hit.text || hit) : 'nao-confirmado';
+  return { trechoIsolado: isolado, placeholder: m[0], origem,
+    retryCirurgicoTeto: 1, fallback: 'parcial-declarado',
+    custoLog: { chamadasRetry: 1, trechoChars: isolado.length,
+      estado: 'custo-nomeado-sem-gastar' } };
+}
+// Entrega ZIP honesto: manifest paginas completas/incompletas
+// com hash/log por pagina; incompleta nunca vira Pronto.
+export function mangaEntregaManifest(paginas = []) {
+  const lista = (paginas || []).map((pg, i) => ({
+    pagina: pg.pagina ?? i + 1,
+    estado: pg.completa ? 'completa' : 'incompleta-nomeada',
+    hash: pg.hash || pg.sha256 || 'nao-gerado',
+    log: pg.log || pg.motivo || (pg.completa ? 'qc-ok' : 'qc-barrado'),
+  }));
+  const completas = lista.filter(pg => pg.estado === 'completa').length;
+  return { paginas: lista, completas,
+    incompletas: lista.length - completas,
+    estado: lista.length && completas === lista.length
+      ? 'entrega-completa' : 'entrega-parcial-honesta' };
+}
 export function mangaRenderedTextQC(linhas = []) {
   const problemas = [];
   for (const linha of linhas || []) {
@@ -1427,6 +1581,8 @@ export function mangaRenderedTextQC(linhas = []) {
       problemas.push({ linha: t, motivo: 'hifen-meio-palavra-renderizado' });
     if (/(?:^|\s)[A-Za-z]-[A-Z]{2,}-[a-z](?:\s|$)/.test(t))
       problemas.push({ linha: t, motivo: 'fragmento-hifen-renderizado' });
+    if (mangaPlaceholderRejeitado(t))
+      problemas.push({ linha: t, motivo: 'placeholder-renderizado' });
   }
   return { ok: problemas.length === 0, problemas,
     estado: problemas.length ? 'renderizado-barrado' : 'renderizado-ok' };
@@ -1637,6 +1793,12 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     paginasSemTextoVisao: stats.visionNoTextPages || 0,
     paginasSemTextoComprovado: provenNoText,
     paginasParaRevisao: pagesForReview,
+    entregaManifest: mangaEntregaManifest(
+      Array.from({ length: pagesOut }, (_, i) => ({
+        pagina: i + 1,
+        completa: complete && !pagesForReview.includes(i + 1),
+        hash: 'nao-gerado',
+        log: complete ? 'qc-ok' : 'qc-barrado-pronto' }))),
     estadosPagina,
     baloesSemTraducao: untranslated.length,
     invariantesPreservados: all.filter(b => b.invariant ||
@@ -2517,30 +2679,22 @@ export function layoutMangaShapeText(text, box, measure, options = {}) {
   const innerH = Math.max(16, box.height - pad * 2);
   const rawWords = String(text || '').replace(/\s+/g, ' ').trim()
     .split(' ').filter(Boolean);
-  // ZIP90: palavra longa em balão vertical estreito condenava a
-  // fala a nota com japonês intacto. Hifeniza só a palavra que
-  // não cabe na maior fatia, como legenda já fazia.
-  const wordsFor = size => {
-    const maxW = Math.max(20, innerW);
-    const out = [];
-    for (const w of rawWords) {
-      let rest = w;
-      while (measure(rest, size) > maxW) {
-        let cut = rest.length - 1;
-        while (cut > 3 && measure(rest.slice(0, cut) + '-', size) > maxW) cut--;
-        if (cut <= 3) break;
-        out.push(rest.slice(0, cut) + '-'); rest = rest.slice(cut);
-      }
-      out.push(rest);
-    }
-    return out;
-  };
+  // Expansao interior declarada: palavra inteira no piso 12
+  // sem hifen; caixa efetiva alarga ate 1,6x, regua de borda
+  // do desenho decide se pinta ou nota nomeada.
+  const palavraMaior = Math.max(0, ...rawWords.map(w => measure(w, 12)));
+  const innerWEfetivo = Math.min(box.width * 2.2,
+    Math.max(innerW, palavraMaior / 0.82));
+  // Parcial22 analise: hifen em balao proibido, palavra inteira
+  // sempre. Nao coube na maior fatia = fonte menor ou fits
+  // false/nota nomeada, nunca palavra partida com hifen.
+  const wordsFor = () => rawWords;
   const wrapShape = size => {
     const words = wordsFor(size);
     // Número de linhas muda a largura de cada uma: tenta n=1,2,3…
     // até a quebra produzir exatamente n linhas dentro da forma.
     for (let n = 1; n <= 40; n++) {
-      const widths = mangaOvalLineWidths(innerW, innerH, n,
+      const widths = mangaOvalLineWidths(innerWEfetivo, innerH, n,
         size * 1.25, options.ovalFactor);
       const out = []; let line = '', ok = true;
       for (const word of words) {
@@ -2557,7 +2711,7 @@ export function layoutMangaShapeText(text, box, measure, options = {}) {
       }
       if (!ok) continue;
       if (line) out.push(line);
-      const realWidths = mangaOvalLineWidths(innerW, innerH,
+      const realWidths = mangaOvalLineWidths(innerWEfetivo, innerH,
         out.length, size * 1.25, options.ovalFactor);
       if (out.length <= n && out.every((l, i) =>
           measure(l, size) <= realWidths[i] + 1)) return out;
@@ -3255,31 +3409,20 @@ export function mangaLayoutCrossesBorder(data, W, H, layout, measure,
 }
 
 
-// Parcial19 print: coluna vertical de margem com traducao
-// horizontal sobre arte e hifen no meio da palavra. Margem
-// estreita le girada ao longo da coluna, palavra inteira,
-// sem hifen; nao coube = fits false e revisaoPendente.
+// Parcial19/22: coluna vertical vira faixa lateral inteira,
+// portugues horizontal sem rotacao, palavra inteira, hifen
+// proibido; nao coube = fits false e revisaoPendente.
 export function mangaVerticalMarginLayout(text, box, measure) {
-  const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-  const maxSize = Math.max(10, Math.min(30, Math.floor(box.width * 0.72)));
-  for (let size = maxSize; size >= 10; size--) {
-    const lines = []; let line = '';
-    for (const w of words) {
-      if (measure(w, size) > box.height - 16) { line = null; break; }
-      const trial = line ? line + ' ' + w : w;
-      if (measure(trial, size) <= box.height - 16) line = trial;
-      else { lines.push(line); line = w; }
-    }
-    if (line === null) continue;
-    if (line) lines.push(line);
-    if (lines.length * size * 1.15 <= box.width + size) 
-      return { size, lines, fits: true, lineH: size * 1.15,
-        rotacao: -Math.PI / 2, hifen: false,
-        centerX: box.x + box.width / 2, centerY: box.y + box.height / 2 };
-  }
-  return { size: 10, lines: words, fits: false, reason: 'margem-vertical-nao-coube',
-    lineH: 11.5, rotacao: -Math.PI / 2, hifen: false,
-    centerX: box.x + box.width / 2, centerY: box.y + box.height / 2 };
+  // Parcial22 analise: portugues horizontal sem rotacao dentro
+  // da faixa lateral inteira, palavra inteira, hifen proibido.
+  const layout = layoutMangaLegendText(text, box, measure,
+    { pad: Math.max(10, box.width * 0.08), minFont: 12, maxFont: 20 });
+  return { ...layout, rotacao: 0, horizontal: true, hifen: false,
+    fonteReduzida: true, margemBranca: true, pisoFonte: 12,
+    expansaoInterior: true, angulo: 0,
+    fallbackDeclarado: layout.fits ? null : 'nota-declarada',
+    centerY: box.y + box.height / 2,
+    reason: layout.fits ? undefined : 'margem-vertical-nao-coube' };
 }
 // ZIP89: legenda longa sobre foto (página de revista) virava nota
 // branca sobre arte porque fonte mínima 12 + palavra inteira não
@@ -3617,6 +3760,34 @@ export function mangaFooterReserveRect(footer = {}, measure = (t, s) => t.length
   return { x: 0, y: footer.y, width, height: footer.height };
 }
 
+// Parcial22 balao 8: legenda vertical estreita (68x257) virava
+// nota+residuo porque a mascara expandida encostava na pintura
+// ja colocada do balao 4 e a candidata inteira era vetada.
+// Limpeza recorta fora da pintura colocada (nunca apaga o
+// portugues vizinho); texto real sobre pintura segue vetado.
+export function mangaCleanRectsSemPintura(rects = [], placed = []) {
+  let out = (rects || []).map(r => ({ ...r }));
+  for (const p of placed || []) {
+    const next = [];
+    for (const r of out) {
+      if (!mangaRectsOverlap(r, p)) { next.push(r); continue; }
+      const parts = [
+        { x: r.x, y: r.y, width: p.x - r.x, height: r.height },
+        { x: p.x + p.width, y: r.y,
+          width: r.x + r.width - (p.x + p.width), height: r.height },
+        { x: Math.max(r.x, p.x), y: r.y,
+          width: Math.min(r.x + r.width, p.x + p.width) - Math.max(r.x, p.x),
+          height: p.y - r.y },
+        { x: Math.max(r.x, p.x), y: p.y + p.height,
+          width: Math.min(r.x + r.width, p.x + p.width) - Math.max(r.x, p.x),
+          height: r.y + r.height - (p.y + p.height) },
+      ];
+      next.push(...parts.filter(q => q.width >= 4 && q.height >= 4));
+    }
+    out = next;
+  }
+  return out;
+}
 function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighbors = []) {
   const measure = (text, size) => {
     ctx.font = `600 ${size}px ${font || COMIC_FONTS.quadrinhos}`;
@@ -3652,14 +3823,10 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
   const letteringRejections = { count: 0 };
   let fitted = plan.verticalMargin ? (() => {
     const layout = mangaVerticalMarginLayout(bubble.translation,
-      { x: bubble.bbox.x0, y: bubble.bbox.y0,
-        width: bubble.bbox.x1 - bubble.bbox.x0,
-        height: bubble.bbox.y1 - bubble.bbox.y0 }, measure);
+      plan.box, measure);
     if (!layout.fits) { bubble.paintRejectReason = layout.reason; return null; }
     bubble.verticalMargin = true;
-    const tr = { x: bubble.bbox.x0, y: bubble.bbox.y0,
-      width: bubble.bbox.x1 - bubble.bbox.x0,
-      height: bubble.bbox.y1 - bubble.bbox.y0 };
+    const tr = { ...plan.box };
     return { box: tr, layout, textRect: tr, candidates: [{ box: tr, layout, textRect: tr }] };
   })() : fitMangaPaintBox(plan.box, bubble.translation,
     pageWidth, pageHeight, placed, measure, bubble.refinedBox ? {
@@ -3744,10 +3911,15 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     if ((candBg.spread || 0) > 110 && large &&
         !['legenda','titulo'].includes(bubble.type) &&
         !bubble.transparentPaint) continue;
-    // Máscara não pode apagar texto já pintado do vizinho
-    // (retângulos de limpeza expandidos inclusos, ZIP74).
-    if (planMangaCleanRects(bubble, plan, pageWidth, pageHeight)
-        .some(r => placed.some(p => mangaRectsOverlap(r, p))))
+    // Mascara nao apaga texto ja pintado (ZIP74): limpeza
+    // recorta fora da pintura; sem limpeza util ou texto real
+    // sobre pintura, candidata barrada (parcial22 balao 8).
+    if (placed.some(p => mangaRectsOverlap(cand.textRect, p)))
+      continue;
+    if (plan.maskRects?.length &&
+        !mangaCleanRectsSemPintura(
+          planMangaCleanRects(bubble, plan, pageWidth, pageHeight),
+          placed).length)
       continue;
     chosen = cand; bg = candBg; break;
   }
@@ -3767,7 +3939,9 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
       // retângulo seguinte ressuscitava o resíduo apagado antes.
       const region = cleanMangaLetteringRegions(snapshot.data,
         snapshot.width, snapshot.height,
-        planMangaCleanRects(bubble, plan, pageWidth, pageHeight));
+        mangaCleanRectsSemPintura(
+          planMangaCleanRects(bubble, plan, pageWidth, pageHeight),
+          placed));
       if (region) {
         ctx.putImageData(new ImageData(region.data,
           region.width, region.height), region.x, region.y);
@@ -3781,7 +3955,8 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     // caixa opaca sobre arte); residuo japones segue barrado QC.
     ctx.fillStyle = mangaJapaneseCoverPlan(bubble, bg, plan.maskRects).css;
     bubble.japaneseCovered = true;
-    for (const rect of planMangaCleanRects(bubble, plan, pageWidth, pageHeight)) {
+    for (const rect of mangaCleanRectsSemPintura(
+        planMangaCleanRects(bubble, plan, pageWidth, pageHeight), placed)) {
       roundRect(ctx, rect.x, rect.y, rect.width, rect.height,
         Math.min(12, rect.width / 4, rect.height / 4));
       ctx.fill();
@@ -3791,7 +3966,8 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
   ctx.fillStyle = bg.dark ? '#fff' : '#111';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   // Halo de contraste sobre arte transparente, sem caixa opaca.
-  if (!bubble.refinedBox && typeof ctx.strokeText === 'function') {
+  if (!bubble.refinedBox && !layout.rotacao &&
+      typeof ctx.strokeText === 'function') {
     ctx.lineWidth = Math.max(2, layout.size / 6);
     ctx.strokeStyle = bg.dark ? 'rgba(17,17,17,0.85)' : 'rgba(255,255,255,0.85)';
     layout.lines.forEach((line, i) =>
@@ -3800,8 +3976,16 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
   if (layout.rotacao && typeof ctx.save === 'function') {
     ctx.save(); ctx.translate(layout.centerX, layout.centerY);
     ctx.rotate(layout.rotacao);
-    layout.lines.forEach((line, i) => ctx.fillText(line, 0,
-      (i - (layout.lines.length - 1) / 2) * layout.lineH));
+    layout.lines.forEach((line, i) => {
+      const y = (i - (layout.lines.length - 1) / 2) * layout.lineH;
+      if (typeof ctx.strokeText === 'function') {
+        ctx.lineWidth = Math.max(2, layout.size / 6);
+        ctx.strokeStyle = bg.dark ? 'rgba(17,17,17,0.85)'
+          : 'rgba(255,255,255,0.85)';
+        ctx.strokeText(line, 0, y);
+      }
+      ctx.fillText(line, 0, y);
+    });
     ctx.restore();
   } else layout.lines.forEach((line, i) =>
     ctx.fillText(line, layout.centerX, layout.startY + i * layout.lineH));
@@ -4798,7 +4982,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.433');
+      const vlm = await import('./vlm-layout.js?v=1.1.434');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -4985,11 +5169,11 @@ export async function makeManga(files, options = {}) {
                 pageBubbles[index]);
               const segundaLeituraVisao =
                 planSegundaLeituraRegioes(cov2.missed, width, height, { fracas: cov2.weakMissed || [], memoriaGB: options.memoriaGB ?? globalThis.navigator?.deviceMemory ?? null });
-              for (const regiao of segundaLeituraVisao) {
-                if (options.signal?.aborted) break;
-                stats.segundaLeituraRegioes += regiao.regioes || 1;
-                progress('visao', pageNumber, pages.length,
-                  `segunda leitura de região sem balão na página ${pageNumber} de ${pages.length}`);
+              // Parcial22: grupo relido falhou (2 tinta sem balao,
+              // 1 novo, 2 falhas) — recorte agrupado mistura arte
+              // e fala. Falhou grupo, reler cada regiao sozinha
+              // sequencial (teto 4GB) antes de declarar falha.
+              const relerRegiaoVisao = async regiao => {
                 const crop = document.createElement('canvas');
                 const esc = Math.min(2, 900 / Math.max(1, regiao.crop.width));
                 crop.width = Math.max(1, Math.round(regiao.crop.width * esc));
@@ -5022,11 +5206,33 @@ export async function makeManga(files, options = {}) {
                     pageBubbles[index], novos, pageNumber);
                   pageBubbles[index] = merged.bubbles;
                   stats.segundaLeituraBaloes += merged.adicionados;
-                  // Parcial21: recorte relido sem balao novo pode ser
-                  // arte confirmada (noText) ou ja traduzido
-                  // (duplicado) — confirmada, nao falha. Silencio
-                  // sem noText continua falha nomeada.
-                  if (merged.adicionados || merged.duplicados || r2.noText) {
+                  return !!(merged.adicionados || merged.duplicados ||
+                    r2.noText);
+                } finally { crop.width = crop.height = 0; }
+              };
+              for (const regiao of segundaLeituraVisao) {
+                if (options.signal?.aborted) break;
+                stats.segundaLeituraRegioes += regiao.regioes || 1;
+                progress('visao', pageNumber, pages.length,
+                  `segunda leitura de região sem balão na página ${pageNumber} de ${pages.length}`);
+                try {
+                  let confirmada = await relerRegiaoVisao(regiao);
+                  if (!confirmada && (regiao.itens?.length || 0) > 1) {
+                    confirmada = true;
+                    for (const item of regiao.itens) {
+                      if (options.signal?.aborted) break;
+                      const solo = planSegundaLeituraRegioes(
+                        [{ bbox: { x0: item.x, y0: item.y,
+                          x1: item.x + item.width,
+                          y1: item.y + item.height } }],
+                        width, height,
+                        { memoriaGB: options.memoriaGB ??
+                          globalThis.navigator?.deviceMemory ?? null })[0];
+                      if (!solo || !(await relerRegiaoVisao(solo)))
+                        confirmada = false;
+                    }
+                  }
+                  if (confirmada) {
                     stats.segundaLeituraConfirmadas += regiao.regioes || 1;
                     stats.segundaLeituraFracasConfirmadas += regiao.fracas || 0;
                   } else stats.segundaLeituraFalhas += regiao.regioes || 1;
@@ -5034,7 +5240,7 @@ export async function makeManga(files, options = {}) {
                   if (e2?.code === 'aborted' || options.signal?.aborted) throw e2;
                   stats.segundaLeituraFalhas++;
                   visionNotes.push(`Página ${pageNumber}: segunda leitura de região sem balão falhou (${e2?.message || e2}); região nomeada, Pronto barrado pelo QC.`);
-                } finally { crop.width = crop.height = 0; }
+                }
               }
             } catch (e2) {
               if (e2?.code === 'aborted' || options.signal?.aborted) throw e2;
@@ -5566,6 +5772,12 @@ export async function makeManga(files, options = {}) {
       if (all[i].untranslated) { all[i].untranslated = false; stats.untranslated--; }
       all[i].needsTranslation = false;
     }
+  }
+  for (const b of all) {
+    const planoPh = mangaPlaceholderPlano({ texto: b.text,
+      traducao: b.translation, glossario: options.glossary || [] });
+    if (planoPh) { b.placeholderPlano = planoPh;
+      report.push(`Placeholder rejeitado: trecho "${planoPh.trechoIsolado}" origem ${planoPh.origem}, retry cirurgico teto ${planoPh.retryCirurgicoTeto}, custo ${planoPh.custoLog.chamadasRetry} chamada/${planoPh.custoLog.trechoChars} chars, fallback parcial declarado, Pronto barrado.`, ''); }
   }
   report.push(`Lote: ${stats.bubbles} balões, ${stats.aiCalls} chamada(s) à sua IA, ${stats.localCalls || 0} local Hy-MT3, ${stats.cached} reaproveitado(s) da memória/cache${stats.untranslated ? `, ${stats.untranslated} sem tradução para conferir` : ''}.`, '');
   // 3) Desenho página a página: recarrega a imagem, desenha, codifica
