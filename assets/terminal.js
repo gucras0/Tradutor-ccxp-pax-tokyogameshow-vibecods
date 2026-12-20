@@ -1,4 +1,4 @@
-import { stripSecrets } from './sanitizar.js?v=1.1.441';
+import { stripSecrets } from './sanitizar.js?v=1.1.442';
 // Terminal/ETA/log pt/en. Nada aqui faz rede; log nunca leva chave
 // nem texto do livro, só metadados fechados.
 export const termLang = lang =>
