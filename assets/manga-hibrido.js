@@ -159,6 +159,12 @@ export function shadowCandidateWeakness(candidate = {}) {
     reasons.push('tinta-sem-padrao-de-letreiro');
   if (candidate.coreInkRatio != null && candidate.coreInkRatio > 0.3)
     reasons.push('tinta-densa-de-arte');
+  // ZIP93: regiao 837,783 inkRatio 0.0165 era arte esparsa cercada
+  // barrando Pronto; letreiro de fala e denso. Fraca nomeada, nunca
+  // some; fala densa continua forte pedindo revisao humana.
+  if (candidate.inkRatio != null && candidate.inkRatio < 0.025 &&
+      (candidate.coreInkRatio == null || candidate.coreInkRatio < 0.025))
+    reasons.push('tinta-esparsa-sem-letreiro');
   return reasons;
 }
 

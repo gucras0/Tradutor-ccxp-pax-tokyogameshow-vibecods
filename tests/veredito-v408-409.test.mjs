@@ -10,7 +10,7 @@ import { ocrLiveText, ocrLongDocNotice } from '../assets/instantaneo.js';
 
 // Título/placa não depende só de type=titulo.
 assert.equal(isMangaTitleInvariant({ text: 'ONE PIECE', type: 'legenda' }), true);
-assert.equal(isMangaTitleInvariant({ text: 'EXIT', type: 'legenda' }), true);
+assert.equal(isMangaTitleInvariant({ text: 'EXIT', type: 'legenda' }), false); // v415 veredito v414: placa traduzivel traduz
 assert.equal(isMangaTitleInvariant({ text: 'Vamos embora agora', type: 'legenda' }), false);
 assert.equal(isMangaTitleInvariant({ text: 'ONE PIECE', type: 'fala' }), false);
 // Códigos razoáveis, sem liberar fala comum.

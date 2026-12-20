@@ -7,10 +7,10 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.1.414';
-import { AI_PROVIDERS } from './providers.js?v=1.1.414';
-import { isMangaInvariant } from './manga-invariante.js?v=1.1.414';
-import { recordLlmFeedback } from './llm-feedback.js?v=1.1.414'; // feedback LLM local, fire-and-forget
+import { assertEgressUrl } from './qualidade.js?v=1.1.415';
+import { AI_PROVIDERS } from './providers.js?v=1.1.415';
+import { isMangaInvariant } from './manga-invariante.js?v=1.1.415';
+import { recordLlmFeedback } from './llm-feedback.js?v=1.1.415'; // feedback LLM local, fire-and-forget
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'
@@ -434,10 +434,14 @@ export function validateMangaVisionBubbles(rawPayload, pageWidth = 1000, pageHei
     let type = MANGA_VISION_TYPES.includes(String(r?.type || '').toLowerCase())
       ? String(r.type).toLowerCase() : 'fala';
     type = mangaClassifyType(text, translation, type);
-    const invariant = mangaInvariant(text, type);
+    // ZIP93: balao so de pontuacao ("!!") era rejeitado sem-texto e
+    // a cobertura sumia escondida. Pontuacao e igual na lingua alvo:
+    // entra invariante nomeado, arte intacta, nada sem traducao.
+    const punctOnly = /^[!！?？…‥・.。\s]+$/.test(text) && text.length > 0;
+    const invariant = mangaInvariant(text, type) || punctOnly;
     let x = Number(r?.x), y = Number(r?.y), w = Number(r?.w), h = Number(r?.h);
     const conf = Number(r?.confidence ?? 0);
-    if (!mangaMeaningful(text) || !mangaMeaningful(translation)) { reject('sem-texto'); continue; }
+    if (!punctOnly && (!mangaMeaningful(text) || !mangaMeaningful(translation))) { reject('sem-texto'); continue; }
     if (![x, y, w, h, conf].every(Number.isFinite)) { reject('geometria-invalida'); continue; }
     const confFloor = type === 'manuscrito' ? Math.min(minConfidence, 0.35) : minConfidence;
     if (conf < confFloor) { reject('confianca-baixa'); continue; }

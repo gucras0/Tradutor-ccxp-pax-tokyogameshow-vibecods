@@ -3,24 +3,24 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.414';
-import { createZip } from './zip.js?v=1.1.414';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.414';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.414';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.415';
+import { createZip } from './zip.js?v=1.1.415';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.415';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.415';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.414';
-import { normalizeText } from './memoria.js?v=1.1.414';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.414';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.414';
+import { relevantGlossary } from './pares.js?v=1.1.415';
+import { normalizeText } from './memoria.js?v=1.1.415';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.415';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.415';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.414';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.414';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.414';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.414';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.414';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.414';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.414';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.414';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.415';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.415';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.415';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.415';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.415';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.415';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.415';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.415';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1074,6 +1074,7 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     notasLegendaArte: noteAudit.artNotes,
     ancoras: all.map((b, i) => mangaAnchorRecord(b, b.page, b.localIndex - 1)),
     detectorRevisao: stats.detectorRevisao || [],
+    detectorFracosDetalhe: stats.detectorFracosDetalhe || [],
     detectorSemModelo: { paginas: stats.detectorPaginas || 0,
       candidatos: stats.detectorCandidatos || 0,
       casados: stats.detectorCasados || 0,
@@ -1634,11 +1635,45 @@ export function refineMangaPageBubbles(bubbles = [], pixels = null,
 // fundo dominante confiável (texto sobre arte variada), devolve
 // null e o desenho antigo (cor amostrada) continua valendo.
 export function buildMangaLetteringMask(data, W, H, rect) {
+  return buildMangaLetteringMaskInner(data, W, H, rect, 0);
+}
+function buildMangaLetteringMaskInner(data, W, H, rect, depth) {
   if (!data || !rect || data.length < W * H * 4) return null;
   const x0 = Math.max(0, Math.floor(rect.x)), y0 = Math.max(0, Math.floor(rect.y));
   const x1 = Math.min(W, Math.ceil(rect.x + rect.width));
   const y1 = Math.min(H, Math.ceil(rect.y + rect.height));
   if (x1 - x0 < 8 || y1 - y0 < 8) return null;
+  // ZIP93: caixa grande letreiro+arte (balao refinado torto) nao tem
+  // fundo dominante e retornava null — japones ficava vivo ao lado do
+  // portugues. Subdivide em quadrantes e une so mascara de fundo
+  // claro (balao branco); arte escura/densa nao entra na uniao.
+  const subdivide = () => {
+    if (depth >= 2 || x1 - x0 < 96 || y1 - y0 < 96) return null;
+    const mx = Math.floor((x0 + x1) / 2), my = Math.floor((y0 + y1) / 2);
+    const mask = new Uint8Array(W * H);
+    let count = 0, bgOut = null;
+    for (const r of [
+      { x: x0, y: y0, width: mx - x0, height: my - y0 },
+      { x: mx, y: y0, width: x1 - mx, height: my - y0 },
+      { x: x0, y: my, width: mx - x0, height: y1 - my },
+      { x: mx, y: my, width: x1 - mx, height: y1 - my }]) {
+      const sub = buildMangaLetteringMaskInner(data, W, H, r, depth + 1);
+      if (!sub) continue;
+      const lumBg = 0.2126 * sub.bg[0] + 0.7152 * sub.bg[1] + 0.0722 * sub.bg[2];
+      if (lumBg < 170) continue;
+      bgOut ||= sub.bg;
+      for (let y = r.y; y < r.y + r.height; y++)
+        for (let x = r.x; x < r.x + r.width; x++) {
+          const gi = y * W + x;
+          if (sub.mask[gi] && !mask[gi]) { mask[gi] = 1; count++; }
+        }
+    }
+    if (!count) return null;
+    const totalBox = (x1 - x0) * (y1 - y0);
+    return { mask, count, ratio: count / totalBox, bg: bgOut,
+      rect: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 },
+      subdivided: true };
+  };
   // Fundo dominante da caixa (letreiro é minoria), mesma régua do
   // refinamento de balão.
   const counts = new Map();
@@ -1653,7 +1688,7 @@ export function buildMangaLetteringMask(data, W, H, rect) {
   }
   let best = null;
   for (const e of counts.values()) if (!best || e.n > best.n) best = e;
-  if (!best || best.n / total < 0.3) return null;
+  if (!best || best.n / total < 0.3) return subdivide();
   const bg = best.s.map(v => Math.round(v / best.n));
   // SWARM-31: planos de trabalho do tamanho da CAIXA (rw*rh), nao
   // da pagina inteira — pagina 1600x2400 alocava ~19 MB por
@@ -1671,7 +1706,8 @@ export function buildMangaLetteringMask(data, W, H, rect) {
     // componente que encosta na borda segue protegido abaixo.
     if (dist > 90) { ink[ly * rw + lx] = 1; inkCount++; }
   }
-  if (!inkCount || inkCount / total > 0.45) return null;
+  if (!inkCount) return null;
+  if (inkCount / total > 0.45) return subdivide();
   // ZIP71: tinta qualquer da caixa entrava na máscara — a borda do
   // balão oval/estrelado e a arte que cruza a caixa eram apagadas
   // junto do letreiro, destruindo a forma. Só componente de tinta
@@ -1727,7 +1763,8 @@ export function buildMangaLetteringMask(data, W, H, rect) {
       if (!mask[gi]) { mask[gi] = 1; count++; }
     }
   }
-  if (!count || count / total > 0.6) return null;
+  if (!count) return null;
+  if (count / total > 0.6) return subdivide();
   return { mask, count, ratio: count / total, bg,
     rect: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } };
 }
@@ -2761,6 +2798,12 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
           if (width * height > pageWidth * pageHeight * 0.08 ||
               height > pageHeight * 0.34) continue;
           if (!mangaRectsOverlap(cand, box)) continue;
+          // Veredito v414: alargamento transparente centrado sem
+          // colisao invadia balao vizinho/painel. Caixa alargada so
+          // mora em espaco livre: nao sobrepoe vizinho nem pintura.
+          if (width > box.width &&
+              [...(options.avoidRects || []), ...placed]
+                .some(r => mangaRectsOverlap(cand, r))) continue;
           // Candidata morando majoritariamente fora do balão pinta
           // sobre arte/painel vizinho (ZIP70): barrada, não premiada.
           // ZIP77: sem interior refinado, `anchor` é o letreiro
@@ -4005,7 +4048,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.414');
+      const vlm = await import('./vlm-layout.js?v=1.1.415');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -4690,6 +4733,12 @@ export async function makeManga(files, options = {}) {
         stats.detectorSemBalao += cov.missed.length;
         (stats.detectorRevisao ||= []).push(...cov.missed.map(m => ({ page: index + 1, bbox: m.bbox, revisao: m.revisao, acaoSugerida: m.acaoSugerida })));
         stats.detectorFracos += cov.weakMissed?.length || 0;
+        // ZIP93: regiao fraca nomeada pagina/bbox/motivo no relatorio
+        // e na auditoria — arte provavel, mas nada escondido.
+        (stats.detectorFracosDetalhe ||= []).push(...(cov.weakMissed || [])
+          .map(m => ({ page: index + 1, bbox: m.bbox, motivos: m.shadowReasons })));
+        if (cov.weakMissed?.length) report.push(
+          `Detector sombra pagina ${index + 1}: ${cov.weakMissed.length} regiao(oes) fraca(s) nomeada(s) (arte provavel: ${cov.weakMissed.map(m => m.shadowReasons.join('+')).join(', ')}); conferir se alguma era fala.`, '');
         if (cov.missed.length) report.push(
           `Detector sem modelo (sombra) na página ${index + 1}: ${cov.missed.length} região(ões) cercada(s) com tinta sem item correspondente — conferir se é fala perdida, placa ou painel; nada foi pintado pelo detector.`, '');
       }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.415 — 2026-12-20 — campo ZIP93: caçar texto sem tradução
+
+ZIP93 v414: 1 página, 19 balões, 0 sem tradução no lote, visão rejeitou 1 candidato sem-texto, QC pixels 1 tinta sem balão, detector sombra 1 região revisão nomeada, Pronto barrado. Gustavo 03:47: ainda tem negócios sem tradução. Correção: máscara grande letreiro+arte sem fundo dominante subdivide em quadrantes e une só fundo claro (japonês não fica vivo ao lado do português); região detector tinta esparsa (ZIP93 837,783 inkRatio 0,0165) é fraca nomeada página/bbox/motivo no relatório e auditoria, fala densa continua forte para revisão humana aceitar arte ou reler fala; balão só pontuação ("!!") entra invariante nomeado em vez de rejeitado sem-texto escondido. Veredito v414: alargamento transparente só em espaço livre sem sobrepor vizinho/pintura; placa traduzível caixa-alta (DANGER/EXIT/WARNING/NO ENTRY) não é invariante, título múltiplo ONE PIECE sim; Shuri conferido em código. Teste tests/zip93-415.test.mjs vermelho→verde 5/5 pixel. Guardado/chaves intactos; nenhum ticket fechado; campo frio NÃO PROVADO.
+
 ## 1.1.414 — 2026-12-19 — campo ZIP92: transparência no desenho real
 
 ZIP92 v413: 44 páginas, 570 balões, 4 sem tradução p.39, 43 falas + 58 legendas em nota, Schli em vez de Shuri. Correção: mangaBackdropFillStyle ligado em drawBubble (legenda/nota/fala sem interior refinado semitransparente alpha 0.32, halo, arte visível, sem caixa opaca; limpeza de tinta sempre tentada), caixa vertical estreita alarga transparente centrada na âncora do quadrinho, forma até 40 linhas, marca/domínio latino invariante (X(Twitter)/OP.com/Instagram), シュリ→Shuri determinístico, QC pós-remoção conta zonas de nota. Teste tests/zip92-414.test.mjs pixel real amostrado ZIP92 + página limpa. Guardado/chaves intactos; nenhum ticket fechado; campo frio NÃO PROVADO.

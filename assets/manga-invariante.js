@@ -9,7 +9,16 @@ export function isMangaTitleInvariant(bubble = {}) {
   if (bubble.type === 'titulo') return true;
   if (bubble.type !== 'legenda') return false;
   const letras = t.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
-  return !!letras && letras === letras.toUpperCase();
+  if (!letras || letras !== letras.toUpperCase()) return false;
+  // Veredito v414: legenda caixa-alta liberava placa traduzivel
+  // (DANGER/EXIT) em ingles. Placa comum traduz; titulo multiplo
+  // (ONE PIECE) continua invariante.
+  const palavras = t.toUpperCase().split(/[^A-ZÀ-ÖØ-Þ]+/).filter(Boolean);
+  const traduziveis = new Set(['DANGER','WARNING','EXIT','ENTER','ENTRANCE',
+    'STOP','OPEN','CLOSED','NO','ENTRY','KEEP','OUT','PRIVATE','PUBLIC',
+    'PUSH','PULL','CAUTION','EMERGENCY','STAFF','ONLY','WELCOME','SALE']);
+  if (palavras.some(w => traduziveis.has(w))) return false;
+  return palavras.length >= 2;
 }
 export function isMangaInvariantText(text = '') {
   const t = String(text || '').trim();
