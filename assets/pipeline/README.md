@@ -1,4 +1,4 @@
-# Pipeline manga — arvore alvo (roadmap, v1.1.437)
+# Pipeline manga — arvore alvo (roadmap, v1.1.438)
 
 Estado provado: `assets/manga.js` (6023 linhas, 168 exports) concentra
 detector/ocr/vision/translator/jbc/verticalMargin/qc/inpainting/renderer/

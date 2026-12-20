@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { isMangaCoverLikePage, mangaCapaSemRetanguloDecision, mangaQcCapaRetangulos, planMangaRedraw } from '../assets/manga.js';
+let n=0; const ok=(c,m)=>{assert.ok(c,m);n++;};
+const bubbles=Array.from({length:12},(_,i)=>({type:i<5?'titulo':'legenda',text:'題',translation:'Chamada',bbox:{x0:0,y0:i*100,x1:400,y1:i*100+80}}));
+ok(isMangaCoverLikePage('001.jpg',bubbles,1179,1724),'capa provavel sem nome capa');
+ok(!isMangaCoverLikePage('001.jpg',bubbles.slice(0,3),1179,1724),'pagina normal nao vira capa');
+const marca={type:'titulo',text:'週刊少年ジャンプ',translation:'Weekly Shonen Jump',bbox:{x0:0,y0:0,x1:700,y1:200}};
+ok(mangaCapaSemRetanguloDecision(marca,{cover:true,pageWidth:1179,pageHeight:1724}).marca,'marca topo grande');
+const plan=planMangaRedraw(marca,{pageWidth:1179,pageHeight:1724,cover:true});
+ok(plan.action==='preserve'&&plan.reason==='marca-logo-diff-zero-preservar','marca diff zero nao pinta');
+ok(mangaCapaSemRetanguloDecision({type:'legenda',bbox:{x0:0,y0:900,x1:300,y1:1100}},{cover:true,pageWidth:1179,pageHeight:1724}).semRetangulo,'capa sem retangulo branco');
+ok(mangaQcCapaRetangulos([{coverPage:true,japaneseCovered:true}]).retangulos===1,'QC capa retangulo');
+ok(mangaQcCapaRetangulos([{coverPage:true}]).ok,'QC capa limpa');
+console.log(`parcial28-438 ${n}/${n}`);

@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.1.437 — 2026-12-20 — parcial27 capa fragmentos OCR
+## 1.1.438 — 2026-12-20 — parcial28 capa sem retangulo branco
+
+Parcial28 v436 capa retangulos brancos enormes, overlay portugues arte, residuo muitos, marca apagada: pagina 001 sem nome capa nao era reconhecida e nota cobria letreiro com retangulo opaco. Capa/anuncio provavel por muitos titulo/legenda grandes, marca/logo topo grande preserva diff zero, capa nunca retangulo branco (mascara glifo/clone fundo ou preservar nomeado), QC capa retangulos, chamada agrupada fonte planos v437 mantidos. Teste parcial28-438 7/7. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 96 abertos #154 nenhum fechado, campo frio v438 NAO PROVADO.
+
+## 1.1.438 — 2026-12-20 — parcial27 capa fragmentos OCR
 
 Parcial27 v435 13p capa Shonen Jump fragmentos Isso/mi/ka/Sim/Toni/chi caixas sobre arte, japones capa inteiro, QC residuo/JBC, leitura incompleta. Fragmento capa curto misto/tiny nao pinta nem nota, marca legitima intacta, QC capa fragmentos, prompt visao agrupar chamada/capa por papel titulo/subtitulo/autor/editora/logo/numero/chamada sem fragmentar OCR. Fonte planos auditados, nenhuma fonte/peça nova sem licenca. Teste parcial27-437 4/4. Guardado/chaves intactos, tickets 96 abertos #154 nenhum fechado, campo frio v437 NAO PROVADO.
 

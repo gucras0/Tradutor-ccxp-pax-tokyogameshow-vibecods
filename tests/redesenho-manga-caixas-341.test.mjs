@@ -104,6 +104,6 @@ const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8
 assert.ok(!manga.includes("000-capa.jpg"), 'CBZ não duplica a primeira página como capa');
 assert.ok(!manga.includes('canvas.height + footerH'), 'página redesenhada mantém a altura original');
 assert.ok(manga.includes('planMangaRedraw(bubble'), 'desenho usa o plano seguro');
-assert.ok(manga.includes('isMangaCoverPage(page.name)'), 'capa detectada pelo nome da página');
+assert.ok(manga.includes('isMangaCoverLikePage(page.name'), 'capa detectada pelo nome da página');
 
 console.log('redesenho-manga-caixas-341 ok');
