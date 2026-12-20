@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.429 — 2026-12-20 — parcial16: coluna estreita pinta no lugar exato
+
+Parcial16 v428 (1p/13 baloes/0 sem traducao, residuo baloes 3 e 6, Gemini trabalhou, Smol escolhido nao usado nomeado): balao 6 coluna vertical estreita (92x834) era condenado como caixa gigante e virava nota com japones vivo — agora pinta no lugar exato com mascara so na coluna; painel largo continua nota nomeada. Balao 3: bbox do vizinho encostando na propria ancora vetava o texto na ancora exata — vizinho so veta fora da ancora, pintura colocada continua vetando. Local leve Smol primeiro em aparelho pequeno e Hy em Worker com barreira de memoria seguem; erro nomeado sem tela branca. Guardado/chaves intactos, tickets 94 abertos #152 nenhum fechado, campo frio NAO PROVADO.
+
 ## 1.1.428 — 2026-12-20 — parcial13: respiracao onomatopeia + rodape nao bloqueia fala
 
 Parcial13 v424 (1p/15 baloes/0 sem traducao, residuo baloes 6 e 13 barrando Pronto): respiracao desenhada kana repetida vira onomatopeia JBC asterisco+rodape (arte intacta, sem nota sobre o rosto); faixa de rodape reservada encolhe a extensao medida do texto e nao bloqueia mais pintura/limpeza de fala no fim da pagina (balao 13 pinta na ancora exata). Quem trabalhou: modelo local escolhido nao usado fica nomeado no log (estado escolhido-nao-usado), Gemini acusado quando trabalhou. Hy-MT3 segue em Worker separado sem travar a pagina. Campo 13:59 tela branca nos 100% do download e baixava toda vez: SHA-256 agora em fluxo (memoria fixa, nunca 1,35 GB inteiro na aba), cache OPFS final ou .part conferido reusado sem baixar de novo, estado ja-baixado visivel, fases nomeadas 100%->hash->motor, erro nomeado sem tela branca, guardado intacto. Guardado/chaves intactos, tickets abertos sem prova de campo, nenhum fechado, campo frio NAO PROVADO.

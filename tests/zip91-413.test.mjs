@@ -22,7 +22,8 @@ test('ZIP91 overlay nota: remove japones do letreiro antes da nota, sem apagar s
   const b={type:'fala',text:'ねぇ聞いて',translation:'Ei, escuta',bbox:{x0:100,y0:100,x1:180,y1:220},lineBoxes:[{x0:110,y0:110,x1:150,y1:210}]};
   const plan=mangaNoteCleanPlan(b,1000,1400);
   assert.equal(plan.removeOriginal,true); assert.ok(plan.maskRects.length);
-  assert.equal(mangaRecompiledPageQC([{...b,action:'note',maskApplied:true,maskRects:plan.maskRects}]).ok,true);
+  const qc=mangaRecompiledPageQC([{...b,action:'note',maskApplied:true,maskRects:plan.maskRects}]);
+  assert.equal(qc.overlay.length,0); assert.equal(qc.revisaoPendente.length,1); assert.equal(qc.ok,false);
   assert.equal(mangaNoteCleanPlan({...b,translation:'',untranslated:true},1000,1400).removeOriginal,false);
 });
 
