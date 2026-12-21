@@ -7,7 +7,7 @@
 // permanente: se pausar a qualquer hora, retoma (mudo antes do
 // clique, com som depois). PWA instalado: som direto. Spotify é só
 // link nos créditos — segundo player quebrava o autoplay.
-import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.1.446';
+import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.1.447';
 export const SPOTIFY_PLAYLIST_URL = 'https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C';
 export const PLAYLISTS = [
   'OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo', // Carnaval 2027 stingray first responders

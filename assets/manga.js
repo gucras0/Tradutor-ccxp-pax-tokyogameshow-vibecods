@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.446';
-import { createZip } from './zip.js?v=1.1.446';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.446';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.446';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.447';
+import { createZip } from './zip.js?v=1.1.447';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.447';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.447';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.446';
-import { normalizeText } from './memoria.js?v=1.1.446';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.446';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.446';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.446'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.447';
+import { normalizeText } from './memoria.js?v=1.1.447';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.447';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.447';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.447'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.446';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.446';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.446';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.446';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.446';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.446';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.446';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.446';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.447';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.447';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.447';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.447';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.447';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.447';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.447';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.447';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -3833,7 +3833,9 @@ export function mangaNeighborVetoRects(avoidRects = [], anchor = null) {
   if (!anchor) return avoidRects || [];
   // So fala curta em ancora pequena: caixa grande vizinha real
   // continua vetando invasao (zip70).
-  if (anchor.width > 90 || anchor.height > 80) return avoidRects || [];
+  // ZIP96: coluna vertical estreita alta (15-70px) tambem: vizinho
+  // sobre a propria ancora nao veta; invasao real segue vetada.
+  if (anchor.width > 90 || (anchor.width > 70 && anchor.height > 80)) return avoidRects || [];
   return (avoidRects || []).filter(r => {
     const ix = Math.max(0, Math.min(r.x + r.width, anchor.x + anchor.width) -
       Math.max(r.x, anchor.x));
@@ -4052,14 +4054,21 @@ export function fitMangaSpeechExactAnchor(box, translation, pageWidth,
   const cx = anchor.x + anchor.width / 2;
   const cy = anchor.y + anchor.height / 2;
   const candidates = [];
-  for (const wf of [1, 1.3, 1.6, 1.9, 2.2, 2.6, 3, 3.4]) {
+  // ZIP96: coluna 10-70px x 3,4 continua estreita demais p/ palavra
+  // em fonte 12 e virava nota (29 residuos). Largura absoluta leve,
+  // centrada na ancora, vizinho/pintura vetando invasao real.
+  const larguras = [...new Set([1, 1.3, 1.6, 1.9, 2.2, 2.6, 3, 3.4]
+    .map(wf => Math.round(box.width * wf))
+    .concat(box.width < 90 ? [90, 120, 150, 190, 230] : []))];
+  for (const larguraAlvo of larguras) {
+    const wf = larguraAlvo / Math.max(1, box.width);
     // ZIP94: balao alto so crescia e colidia vizinho/pintura, virando
       // nota com residuo. Altura menor + largura maior cabe no lugar.
       // ZIP95: 19 notas em 32p, balao estreito 90-130px; deslocar
       // leve na vertical foge da pintura sem chamada nova/calor.
       for (const hf of [1, 0.8, 0.65, 0.5, 1.25, 1.5, 1.9]) {
       for (const dy of [0, -0.28, 0.28]) {
-      const width = Math.min(pageWidth - 12, box.width * wf);
+      const width = Math.min(pageWidth - 12, larguraAlvo);
       const height = Math.min(pageHeight - 12, box.height * hf);
       const cand = { x: Math.max(6, Math.min(pageWidth - width - 6, cx - width / 2)),
         y: Math.max(6, Math.min(pageHeight - height - 6, cy + anchor.height * dy - height / 2)),
@@ -4073,7 +4082,14 @@ export function fitMangaSpeechExactAnchor(box, translation, pageWidth,
         height: layout.lines.length * layout.lineH };
       // ZIP95: texto largo centrado na coluna estreita tem
       // sobreposicao 0,35-0,5 e virava nota; vizinho/pintura vetam.
-      if (mangaAnchorOverlap(textRect, anchor) < 0.35) continue;
+      // ZIP96: coluna 16px centrada tem sobreposicao ~0,2 mesmo no
+      // lugar exato; centro do texto dentro da ancora prova o lugar.
+      const centroNaAncora = anchor.width < 70 &&
+        textRect.x + textRect.width / 2 >= anchor.x &&
+        textRect.x + textRect.width / 2 <= anchor.x + anchor.width &&
+        textRect.y + textRect.height / 2 >= anchor.y &&
+        textRect.y + textRect.height / 2 <= anchor.y + anchor.height;
+      if (mangaAnchorOverlap(textRect, anchor) < 0.35 && !centroNaAncora) continue;
       // Parcial16 balao 3: bbox do vizinho encostando na propria
       // ancora vetava o texto no lugar exato. Vizinho so veta a
       // parte do texto fora da ancora; pintura ja colocada veta.
@@ -5411,7 +5427,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.446');
+      const vlm = await import('./vlm-layout.js?v=1.1.447');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

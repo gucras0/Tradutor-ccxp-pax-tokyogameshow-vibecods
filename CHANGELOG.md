@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.447 — 2026-12-20 — ZIP96 coluna estreita sem nota, largura absoluta leve
+
+ZIP96 v446 (491 baloes, 4 sem traducao, Gemini trabalhou, Smol escolhido nao usado, residuo 29 baloes em nota fora do balao, detector 7 tinta + 8 fracas, Pronto barrado): coluna vertical 10-70px na segunda chance alargava so por fator (23x3,4=78px) e palavra em fonte 12 nao cabia, virando nota com japones vivo; centro na ancora tinha sobreposicao ~0,2. Correcao: largura absoluta leve 90/120/150/190/230 centrada na ancora, centro do texto dentro da ancora prova o lugar, vizinho sobre a propria coluna estreita alta nao veta, invasao real e pintura colocada seguem vetando, fonte fala piso 12. Sem chamada nova, busca leve no fraco mantida sem esquentar. Teste zip96-447 12/12, zip95-446 7/7, zip94-445 6/6. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 99 abertos #157 nenhum fechado, campo frio v447 NAO PROVADO.
+
 ## 1.1.446 — 2026-12-20 — ZIP95 balao estreito sem nota, veto vizinho por fracao
 
 ZIP95 v445 (32p, 415 baloes, 407 traduzidos, 8 sem traducao, Gemini trabalhou, residuo 19 baloes em nota fora do balao, detector 6 sem correspondente + 11 fracos, Pronto barrado): balao estreito 90-130px na segunda chance era vetado por vizinho encostando na borda e sobreposicao de ancora 0,35-0,5, virando nota com japones vivo. Correcao: veto de vizinho so quando invade mais de 25% do texto, sobreposicao de ancora minima 0,35, deslocamento vertical leve e altura 0,5/largura 3,4 na segunda chance, fonte fala piso 12. Sem chamada nova, busca leve no fraco mantida sem esquentar. Teste zip95-446 7/7. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 99 abertos #157 nenhum fechado, campo frio v446 NAO PROVADO.

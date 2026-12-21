@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-20 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.447 nesta publicação** — ZIP96 coluna estreita sem nota residuo, largura absoluta leve, centro na ancora. Rollback v446 `a15fb7fd7b0a1ebf702150f33cf2eede62305a1d` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.447` sha256 local de `assets/basico.js`: `993fef283538797394d9f73b01bfa58f8832761b685298b6ca5115841475fb17`. Tickets 99 abertos #157 nenhum fechado.
+- NAO PROVADO (v1.1.447): campo frio, ZIP96 refeito, Smol/Hy usados, calor/memória, propagação Pages da v447.
 - **Tradutor v1.1.446 nesta publicação** — ZIP95 balao estreito sem nota residuo, veto vizinho por fracao, deslocamento leve. Rollback v445 `4a40261f36ea200d3dc8fe4bcacf8eafeeada157` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.446` sha256 local de `assets/basico.js`: `d488f7c7659384f7ed2f60c3255d19ae32340876119a22d0619f7acf8aad1d0c`. Tickets 99 abertos #157 nenhum fechado.
 - NAO PROVADO (v1.1.446): campo frio, ZIP95 refeito, Smol/Hy usados, calor/memória, propagação Pages da v446.
 - **Tradutor v1.1.445 nesta publicação** — ZIP94 balao alto sem nota residuo, busca leve fraco sem esquentar. Rollback v444 `e2d56d93665fa10985ebbbe7d79566834966bf92` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.445` sha256 local de `assets/basico.js`: `7be0aefc6fe93e999065b15893aeb5b6b9294f27ec7d39574492415f17ca59a2`. Tickets 99 abertos #157 nenhum fechado.
