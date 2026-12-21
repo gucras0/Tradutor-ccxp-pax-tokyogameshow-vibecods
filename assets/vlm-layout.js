@@ -7,10 +7,10 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.1.447';
-import { AI_PROVIDERS } from './providers.js?v=1.1.447';
-import { isMangaInvariant } from './manga-invariante.js?v=1.1.447';
-import { recordLlmFeedback } from './llm-feedback.js?v=1.1.447'; // feedback LLM local, fire-and-forget
+import { assertEgressUrl } from './qualidade.js?v=1.1.448';
+import { AI_PROVIDERS } from './providers.js?v=1.1.448';
+import { isMangaInvariant } from './manga-invariante.js?v=1.1.448';
+import { recordLlmFeedback } from './llm-feedback.js?v=1.1.448'; // feedback LLM local, fire-and-forget
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'
@@ -208,6 +208,10 @@ export function visionRetryWaitMs(error = {}, attempt = 0) {
   if (error?.code === 'json_invalido' || error?.code === 'schema_sem_bubbles' ||
       error?.code === 'sem-balao-valido')
     return [2000, 5000, 15000][Math.min(2, Math.max(0, attempt))];
+  // Ticket #160: visao pendurada ganha 1 retry girando chave; repetir
+  // timeout de 60s em toda tentativa prenderia a pagina por minutos.
+  if (error?.code === 'vision-timeout')
+    return attempt === 0 ? 2000 : null;
   if (status !== 429 && status < 500 && error?.code !== 'network') return null;
   const base = [5000, 15000, 45000][Math.min(2, Math.max(0, attempt))] || 45000;
   return Math.min(90000, Math.max(Number(error?.retryAfterMs) || 0, base));
@@ -284,13 +288,31 @@ async function callVisionModelInner(pageInput, keyEntry, options, prompt, maxTok
     bodyObj = { model: sup.model, temperature: 0, max_tokens: maxTokens, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: `data:${mimeType};base64,${base64}` } }] }] };
   }
   assertEgressUrl({ restricted: !!options.restricted, localOnly: !!options.localOnly }, url);
+  // Ticket #160 (v447): pagina 3/4 levou 202s e a 4/4 ficou pendurada
+  // sem limite — fetch de visao nao tinha timeout. Limite por
+  // tentativa (60s; pagina normal le em 10-25s): corta, gira chave
+  // uma vez e depois segunda chance/OCR reserva, guardado intacto.
+  // Parar do usuario continua Parar, nunca vira timeout.
+  const timeoutMs = options.timeoutMs != null ? Number(options.timeoutMs) : 60000;
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const onUserAbort = () => ctrl.abort();
+  if (options.signal?.aborted) ctrl.abort();
+  else options.signal?.addEventListener?.('abort', onUserAbort, { once: true });
+  const timer = timeoutMs > 0 ? setTimeout(() => { timedOut = true; ctrl.abort(); }, timeoutMs) : null;
   let res;
   try {
-    res = await callFetch(url, { method: 'POST', signal: options.signal, headers, body: JSON.stringify(bodyObj) });
+    res = await callFetch(url, { method: 'POST', signal: ctrl.signal, headers, body: JSON.stringify(bodyObj) });
   } catch (e) {
+    if (timedOut && !options.signal?.aborted)
+      throw Object.assign(new Error(`Visão passou de ${Math.round(timeoutMs / 1000)}s nesta página — cortada para não travar; guardado intacto.`),
+        { status: 0, code: 'vision-timeout', retryAfterMs: 0 });
     if (options.signal?.aborted || e?.name === 'AbortError') throw e;
     throw Object.assign(new Error(`VLM sem rede (${e?.message || e})`),
       { status: 0, code: 'network', retryAfterMs: 0 });
+  } finally {
+    if (timer) clearTimeout(timer);
+    options.signal?.removeEventListener?.('abort', onUserAbort);
   }
   if (!res?.ok) throw await visionHttpError(res);
   const json = await res.json();

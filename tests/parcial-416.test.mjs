@@ -58,7 +58,7 @@ test('parcial pixel: limpa letreiro e arte segue visivel sob alpha', () => {
   const style = mangaBackdropFillStyle({ type: 'fala', refinedBox: false },
     { css: 'rgb(255,255,255)', dark: false });
   assert.equal(style.opaque, false);
-  assert.ok(style.alpha > 0 && style.alpha < 0.55);
+  assert.equal(style.alpha, 0); // v448 sem fundo branco, so halo
   const composto = Math.round(150 * (1 - style.alpha) + 255 * style.alpha);
   assert.ok(composto < 220, 'arte sumiu sob caixa opaca');
 });

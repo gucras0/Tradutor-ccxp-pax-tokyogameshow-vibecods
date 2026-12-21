@@ -29,7 +29,7 @@ test('ZIP91 overlay nota: remove japones do letreiro antes da nota, sem apagar s
 
 test('transparencia: legenda/nota sobre arte sem caixa opaca, balao limpo recompilado',()=>{
   const art=mangaTextBackdropPlan({type:'legenda',sobreArte:true});
-  assert.equal(art.opaque,false); assert.ok(art.alpha>0&&art.alpha<0.55); assert.equal(art.contrast,'halo-legivel');
+  assert.equal(art.opaque,false); assert.equal(art.alpha,0); // v448 sem fundo branco assert.equal(art.contrast,'halo-legivel');
   const note=mangaTextBackdropPlan({type:'fala',action:'note'});
   assert.equal(note.opaque,false);
   const balloon=mangaTextBackdropPlan({type:'fala',refinedBox:true});

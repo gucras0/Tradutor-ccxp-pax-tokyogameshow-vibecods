@@ -8,8 +8,8 @@ const measure=(t,s)=>t.length*s*0.52;
 test('ZIP92 transparencia no desenho: legenda/nota sem caixa opaca, arte visivel',()=>{
   for(const b of [{type:'legenda'},{type:'titulo'},{type:'fala',action:'note'},{type:'fala'}]){
     const f=mangaBackdropFillStyle(b,{css:'#ffffff',dark:false});
-    assert.equal(f.opaque,false); assert.ok(f.alpha>0&&f.alpha<0.55);
-    assert.match(f.css,/rgba\(255,255,255,0\.\d+\)/);
+    assert.equal(f.opaque,false); assert.equal(f.alpha,0); // v448 sem fundo branco
+    assert.match(f.css,/rgba\(255,255,255,0\)/);
   }
   // Pixel real amostrado da pagina-001.jpg do ZIP92 (100,100)=(223,223,223):
   // composto semitransparente mantem a arte, nao vira branco opaco.

@@ -1,7 +1,9 @@
 # STATUS — local × publicada × campo (Sala de Agentes e Tradutor)
 
-## Estado atual — 2026-12-20 America/Sao_Paulo (esta seção manda; abaixo é histórico)
+## Estado atual — 2026-12-21 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.448 nesta publicação** — ticket160 visao timeout 60s/retry girando chave/guardado retoma; Smol leve botao claro tela principal baixar e usar com prova curta quem trabalhou; ZIP97 lote parcial salvo por id + reparte metades. Rollback v447 `7479f465f628a42e602e78b065b1ba87af02baed` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.448` sha256 local de `assets/basico.js`: `24436aa372b086bf40da6f0de3397f5daa561931832073f1da51ae1b62f945cb`. Tickets 102 abertos #160 nenhum fechado.
+- NAO PROVADO (v1.1.448): campo frio, ticket160 refeito sem travar, ZIP97 refeito, Smol baixado/usado no aparelho, Hy usado, calor/memória, propagação Pages da v448.
 - **Tradutor v1.1.447 nesta publicação** — ZIP96 coluna estreita sem nota residuo, largura absoluta leve, centro na ancora. Rollback v446 `a15fb7fd7b0a1ebf702150f33cf2eede62305a1d` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.447` sha256 local de `assets/basico.js`: `993fef283538797394d9f73b01bfa58f8832761b685298b6ca5115841475fb17`. Tickets 99 abertos #157 nenhum fechado.
 - NAO PROVADO (v1.1.447): campo frio, ZIP96 refeito, Smol/Hy usados, calor/memória, propagação Pages da v447.
 - **Tradutor v1.1.446 nesta publicação** — ZIP95 balao estreito sem nota residuo, veto vizinho por fracao, deslocamento leve. Rollback v445 `4a40261f36ea200d3dc8fe4bcacf8eafeeada157` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.446` sha256 local de `assets/basico.js`: `d488f7c7659384f7ed2f60c3255d19ae32340876119a22d0619f7acf8aad1d0c`. Tickets 99 abertos #157 nenhum fechado.

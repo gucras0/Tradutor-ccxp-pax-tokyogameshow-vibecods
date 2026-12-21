@@ -537,7 +537,7 @@ export async function estadoCacheHyMt3({ root = null, nav = globalThis.navigator
         const f = await (await dir.getFileHandle(nome)).getFile();
         if (f.size === HY_MT3_PINOS.q4Bytes)
           return { estado: 'ja-baixado', baixado: true, arquivo: nome, bytes: f.size,
-            texto: 'Tencent Hy-MT3 ja baixado neste aparelho (' + f.size + ' bytes) — reusar sem baixar de novo, SHA-256 conferido em fluxo antes de rodar.' };
+            texto: 'Tencent Hy-MT3 ja baixado neste aparelho (' + f.size + ' bytes) — reusar sem baixar de novo; SHA conferido uma vez e marcador guardado, trocar de aba/pagina nao reconfere.' };
       } catch {}
     }
   } catch {}
@@ -643,6 +643,76 @@ export function listaModelosDisponiveis(estados = {}) {
     ...MODELOS_LOCAIS.map(m => linha(m.nome, m.downloadMB))];
 }
 
+// Prova local v433: criterios sem baixar nada. Hy wllama (MIT) +
+// Hy-MT3 Apache-2.0 1348432160 bytes/memoria estimada 2338MB =
+// risco em 4GB, so por escolha confirmada; WebLLM Apache-2.0 +
+// SmolLM2 135M Apache-2.0 ~198MB/360MB leve primeiro (exige
+// WebGPU+shader-f16); Transformers.js Apache-2.0 WASM reserva
+// texto (sem WebGPU, mais lento, modelo por escolha); Tesseract
+// Apache-2.0 le OCR reserva, nao traduz; Gemini visao le japones
+// com chave da pessoa (nuvem, nao e prova local). Botao prova
+// mede suporte/memoria/espaco/OPFS/Worker, zero download.
+export function provaLocalPlan({ deviceMemoryGB = null, webgpuOk = null,
+    shaderF16 = null, workerOk = null, opfsOk = null,
+    espacoLivreMB = null } = {}) {
+  const mem = Number(deviceMemoryGB) || null;
+  const hyCabe = mem != null && mem > 4;
+  return { baixouAlgo: false, campoFrio: 'nao-provado-sem-execucao-fria',
+    criterios: [
+      { id: 'hy-mt3-wllama', licenca: 'MIT+Apache-2.0', downloadMB: 1286,
+        memoriaMB: 2338, estado: hyCabe ? 'so-escolha-confirmada'
+          : 'risco-4gb-erro-nomeado-antes-crash' },
+      { id: 'webllm-smollm2-135m', licenca: 'Apache-2.0+Apache-2.0',
+        downloadMB: 198, memoriaMB: 360,
+        estado: webgpuOk && shaderF16 ? 'leve-primeiro-so-escolha'
+          : webgpuOk === false || shaderF16 === false
+            ? 'sem-webgpu-ou-shader-f16-erro-nomeado' : 'medir-no-botao' },
+      { id: 'transformers-wasm', licenca: 'Apache-2.0',
+        downloadMB: null, memoriaMB: null,
+        estado: 'reserva-wasm-modelo-so-escolha-tamanho-no-cartao' },
+      { id: 'tesseract-jpn', licenca: 'Apache-2.0', downloadMB: null,
+        memoriaMB: null, estado: 'ocr-reserva-le-nao-traduz' },
+      { id: 'gemini-visao', licenca: 'termos-google-chave-pessoa',
+        downloadMB: 0, memoriaMB: 0,
+        estado: 'nuvem-le-japones-nao-e-prova-local' }],
+    suporte: { deviceMemoryGB: mem, webgpuOk, shaderF16, workerOk,
+      opfsOk, espacoLivreMB },
+    texto: 'Prova local sem baixar: Hy risco 4GB, Smol leve primeiro ' +
+      'se WebGPU+shader-f16, Transformers WASM reserva, Tesseract ' +
+      'le, Gemini nuvem. Campo frio NAO PROVADO sem execucao fria.' };
+}
+
+// v448: Gustavo nao conseguiu modelo local — botao escondido em
+// Mais opcoes e estado sempre "nao baixou". Um gesto claro:
+// confirmar tamanho, baixar Smol leve com progresso, prova curta
+// (poucos tokens, sem esquentar) nomeando quem trabalhou. Ja
+// carregado nao baixa de novo; sem WebGPU erro nomeado.
+export async function baixarEProvarSmolLeve({ cliente = null,
+    confirmFn = null, detectarGpu = detectarWebGPU,
+    onProgress = null, onEstado = () => {} } = {}) {
+  const m = modeloLocalPorId('smollm2-135m-instruct');
+  const c = cliente || clienteModeloLocalCompartilhado();
+  if (c.modeloCarregado?.id !== m.id) {
+    const confirma = confirmFn || (typeof confirm === 'function' ? confirm : () => false);
+    if (!confirma('Baixar ' + m.nome + ' leve (~' + m.downloadMB +
+        ' MB) neste aparelho e usar sem chave/fichinha? Se ja baixou, usa o guardado sem baixar de novo.'))
+      return { estado: 'cancelado', modeloId: m.id, quemTrabalhou: [] };
+    const gpu = await detectarGpu();
+    if (!gpu.ok) throw new Error(gpu.motivo || 'sem WebGPU neste navegador — Smol leve nao roda aqui; nada baixado');
+    onEstado(m.nome + ' baixando/carregando neste aparelho — progresso aqui, Parar continua valendo.');
+    await c.carregar(m, { onProgress });
+  }
+  onEstado(m.nome + ' pronto — prova curta neste aparelho, sem nuvem.');
+  const provaTexto = String(await c.gerar({
+    prompt: 'Traduza para português brasileiro, só a tradução: こんにちは、元気ですか？',
+    promptPronto: true, maxTokens: 32 })).trim();
+  if (!provaTexto) throw new Error(m.nome + ' carregou mas a prova curta veio vazia — erro nomeado, nada inventado');
+  const quemTrabalhou = ['local-llm/' + m.id + ' trabalhou na prova curta neste aparelho'];
+  onEstado(m.nome + ' trabalhou aqui: “' + provaTexto.slice(0, 120) +
+    '” — quem trabalhou: ' + quemTrabalhou[0] + '. Modelo local ligado para traduzir sem fichinha.');
+  return { estado: 'pronto', modeloId: m.id, provaTexto, quemTrabalhou };
+}
+
 export function montarUiModeloLocal(ui) {
   if (!ui || ui.dataset.montado) return;
   ui.dataset.montado = '1';
@@ -650,10 +720,11 @@ export function montarUiModeloLocal(ui) {
   // baixar com progresso/erro nomeado; o resto fica em detalhes.
   ui.innerHTML = '<button id="modelo-local-botao" type=button aria-pressed="false">🆓 Usar modelo local primeiro — sem fichinha (desligado)</button>' +
     '<label class=check><input id="modelo-local" type="checkbox"> Modelo local ligado</label>' +
+    '<button id="modelo-local-prova" type=button>Prova local (sem baixar)</button>' +
     '<select id="modelo-local-escolhido" aria-label="Modelo local">' +
     MODELOS_LOCAIS.filter(m => m.id === 'smollm2-135m-instruct' || m.id === 'smollm2-360m')
       .map(m => `<option value="${m.id}"${m.id === 'smollm2-135m-instruct' ? ' selected' : ''}>${m.nome} leve — ~${m.downloadMB} MB</option>`).join('') +
-    '</select><button id="modelo-local-baixar" type=button>Baixar modelo leve</button>' +
+    '</select><button id="modelo-local-baixar" type=button>🆓 Smol leve — baixar e usar neste aparelho (~198 MB)</button>' +
     '<progress id="modelo-local-progresso" max="100" value="0" hidden></progress>' +
     '<p class=nota id="modelo-local-estado" aria-live="polite"></p>' +
     '<details><summary>Modelos disponíveis (tamanho e estado)</summary><ul id="modelo-local-lista">' +
@@ -676,23 +747,38 @@ export function montarUiModeloLocal(ui) {
   const sel = ui.querySelector('#modelo-local-escolhido');
   const est = ui.querySelector('#modelo-local-estado');
   const paintEstado = () => { const m = modeloLocalPorId(sel?.value);
-    if (est && m) est.textContent = estadoDownloadModelo(m.nome, { estado: 'nao-baixado' }).texto +
-      ' Tamanho estimado ~' + m.downloadMB + ' MB; ao baixar, bytes/progresso/pronto/erro aparecem aqui.'; };
+    // Nao afirmar "0 bytes" sem medir cache (medir baixa o motor).
+    if (est && m) est.textContent = m.nome + ' leve (~' + m.downloadMB +
+      ' MB): toque “Smol leve — baixar e usar” — se ja baixou neste aparelho, usa o guardado sem baixar de novo; progresso/pronto/erro e quem trabalhou aparecem aqui.'; };
   sel?.addEventListener('change', paintEstado);
   paintEstado();
   paint();
-  // Baixar de verdade com progresso ou erro nomeado, sem chave.
+  ui.querySelector('#modelo-local-prova')?.addEventListener('click', async () => {
+    const gpu = await detectarWebGPU().catch(() => ({ ok: false }));
+    let livre = null;
+    try { const e = await navigator.storage?.estimate?.();
+      if (e?.quota) livre = Math.round((e.quota - (e.usage || 0)) / 1048576);
+    } catch {}
+    const plano = provaLocalPlan({ deviceMemoryGB: navigator.deviceMemory || null,
+      webgpuOk: !!gpu.webgpu, shaderF16: !!gpu.shaderF16,
+      workerOk: typeof Worker === 'function',
+      opfsOk: !!navigator.storage?.getDirectory, espacoLivreMB: livre });
+    if (est) est.textContent = plano.texto + ' Suporte: memoria ' +
+      (plano.suporte.deviceMemoryGB || 'nao-medida') + 'GB, WebGPU ' +
+      plano.suporte.webgpuOk + ', shader-f16 ' + plano.suporte.shaderF16 +
+      ', Worker ' + plano.suporte.workerOk + ', OPFS ' + plano.suporte.opfsOk +
+      ', livre ' + (livre ?? 'nao-medido') + 'MB. Nada baixou.';
+  });
+  // Baixar e usar de verdade: progresso, prova curta e quem
+  // trabalhou, ou erro nomeado — sem chave, sem silencio.
   ui.querySelector('#modelo-local-baixar')?.addEventListener('click', async e => {
     const btnB = e.currentTarget;
-    const m = modeloLocalPorId(sel?.value || 'smollm2-135m-instruct');
+    const m = modeloLocalPorId('smollm2-135m-instruct');
     const barra = ui.querySelector('#modelo-local-progresso');
-    if (!confirm('Baixar ' + m.nome + ' (~' + m.downloadMB +
-        ' MB) neste aparelho? Progresso aparece aqui.')) return;
     btnB.disabled = true; if (barra) { barra.hidden = false; barra.value = 0; }
     try {
-      const gpu = await detectarWebGPU();
-      if (!gpu.ok) throw new Error(gpu.motivo);
-      await clienteModeloLocalCompartilhado().carregar(m, {
+      const r = await baixarEProvarSmolLeve({
+        onEstado: t => { if (est) est.textContent = t; },
         onProgress: p => {
           const bruto = Number(p?.percentual ?? p?.pct ?? p?.progresso);
           const pct = Number.isFinite(bruto)
@@ -704,14 +790,16 @@ export function montarUiModeloLocal(ui) {
               total: Number(p?.total) || m.downloadMB * 1048576 }).texto +
             (p?.texto ? ' ' + p.texto : '');
         } });
+      if (r.estado === 'cancelado') { paintEstado(); return; }
       if (barra) barra.value = 100;
-      if (est) est.textContent = estadoDownloadModelo(m.nome,
-        { estado: 'pronto', total: m.downloadMB * 1048576 }).texto;
+      if (sel) { sel.value = m.id;
+        sel.dispatchEvent(new Event('change', { bubbles: true })); }
       box.checked = true;
       box.dispatchEvent(new Event('change', { bubbles: true })); paint();
     } catch (err) {
       if (est) est.textContent = estadoDownloadModelo(m.nome,
-        { estado: 'erro', erro: err?.message || err }).texto;
+        { estado: 'erro', erro: err?.message || err }).texto +
+        ' Nao funcionou? Clique aqui no ticket — quem trabalhou nao foi o Smol.';
     } finally { btnB.disabled = false; }
   });
 }
@@ -987,3 +1075,7 @@ export async function traduzirParteLocalHyMt3(part, opts = {}) {
   part.translationModel = 'hy-mt3-1.8b-q4';
   return part;
 }
+
+// v434 estacao: um modelo residente por vez, aba/pagina nao
+// descarrega, SHA uma vez com marcador (assets/estacao.js).
+export { decidirHashHy, decidirModeloResidente, orcamentoEstacaoMB, criarMutexModelo, escolherModeloEstacao, erroNomeadoUiViva } from './estacao.js';
