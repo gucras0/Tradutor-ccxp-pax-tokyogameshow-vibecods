@@ -1,0 +1,28 @@
+import fs from 'node:fs';
+import assert from 'node:assert';
+import { OCR_IA_LEVE, detSize, recWidth, ctcDecode, dbBoxes } from '../assets/ocr-ia-leve.js';
+import { OCR_CATALOG, chooseOcrEngine } from '../assets/ocr-catalogo.js';
+let n=0; const ok=(c,m)=>{assert(c,m);n++};
+ok(OCR_IA_LEVE.licenca.includes('Apache-2.0'),'pesos livres Apache');
+ok(OCR_IA_LEVE.recusado.motivo.includes('concorrente proibido'),'OCRia recusado');
+ok(!JSON.stringify(OCR_IA_LEVE).includes('llamaindex/OCRia'),'sem peso OCRia');
+const cat=OCR_CATALOG.find(x=>x.id==='ocria-nano');
+ok(cat.motoG15==='nao-integrar','catalogo recusa OCRia');
+ok(chooseOcrEngine({manga:true}).candidatos.includes('paddleocr'),'candidato leve');
+ok(chooseOcrEngine({}).baixarAgora.length===0,'nada baixa sem confirmar');
+const d=detSize(2000,3000); ok(d.width%32===0&&d.height<=960,'detector multiplo 32 teto 960');
+ok(recWidth(200,50)===192&&recWidth(9999,10)===640,'reconhecedor largura');
+const dict=['あ','い'];
+// passos: blank, あ, あ(repetido), espaco, い
+const data=new Float32Array([.9,0,0,0, 0,.9,0,0, 0,.8,0,0, 0,0,0,.9, 0,0,.95,0]);
+const r=ctcDecode(data,[1,5,4],dict);
+ok(r.text==='あ い'&&r.confidence>80,'CTC greedy blank/espaco');
+const prob=new Float32Array(100*40);
+for(let y=5;y<15;y++)for(let x=10;x<60;x++)prob[y*100+x]=0.9;
+const boxes=dbBoxes(prob,100,40);
+ok(boxes.length===1&&boxes[0].x0===10&&boxes[0].y1===15,'DBNet caixa');
+const manga=fs.readFileSync('assets/manga.js','utf8');
+ok(manga.includes('OCR IA leve livre lendo'),'ligado no manga');
+ok(manga.includes('OCR_IA_LEVE_CONFIRMACAO'),'confirma tamanho antes baixar');
+ok(manga.includes('ocr-ia-leve/ppocrv5-mobile-onnx-cpu'),'quem trabalhou nomeado');
+console.log(`ocr-ia-leve-452 ${n}/${n}`);

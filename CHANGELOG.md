@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.452 — 2026-12-21 — OCR IA leve livre PP-OCRv5, sem pesos OCRia restritos
+
+Licenca conferida: OCRia-nano-1 pesos Open RAIL-M modificada (concorrente proibido) — RECUSADO, nada copiado; LiteParse Apache-2.0 so ideia de pipeline local leve. Implementado OCR IA leve livre: PP-OCRv5 mobile ONNX (pesos PaddlePaddle Apache-2.0, conversao nakamura196 Apache-2.0, ONNX Runtime MIT, ~21,5 MB detector+reconhecedor JP/Latin), executor assets/ocr-ia-leve.js (DBNet caixas, CTC greedy, um fio WASM), ligado no manga: pagina sem balao do OCR comum relê com PP-OCR so apos confirmacao de tamanho uma vez, nada baixa sem confirmar, quem trabalhou ocr-ia-leve/ppocrv5-mobile-onnx-cpu, falha nomeada sem derrubar. Teste ocr-ia-leve-452 13/13, ocr-catalogo-404 ok. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 105 abertos #163 nenhum fechado, campo frio v452 NAO PROVADO, PP-OCR no G15 NAO PROVADO, calor/memoria NAO PROVADOS.
+
 ## 1.1.451 — 2026-12-21 — ZIP100 segunda leitura gira chave no limite, sem martelar
 
 ZIP100 v449 (1 pagina, 8 baloes, 0 sem traducao, visao 4 chamadas, segunda leitura 429 tres vezes, tinta 3 sem reler, fraca 8 arte provavel, Pronto barrado): segunda leitura reusava a mesma chave limitada em cada regiao, gastando chamada e calor. Correcao leve: limite 429/quota/auth na segunda leitura esfria a chave, gira para outra chave da pessoa e relê a mesma regiao; sem chave livre para, nomeia as regioes restantes uma vez, conta falhas restantes e o QC segue barrando Pronto, sem retry infinito. Teste zip100-451 8/8. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 105 abertos #163 nenhum fechado, campo frio v451 NAO PROVADO, ZIP100 refeito NAO PROVADO, Smol/Hy NAO PROVADOS, calor/memoria NAO PROVADOS.

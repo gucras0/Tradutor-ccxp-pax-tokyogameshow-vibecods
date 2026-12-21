@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.451';
-import { createZip } from './zip.js?v=1.1.451';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.451';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.451';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.452';
+import { createZip } from './zip.js?v=1.1.452';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.452';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.452';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.451';
-import { normalizeText } from './memoria.js?v=1.1.451';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.451';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.451';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.451'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.452';
+import { normalizeText } from './memoria.js?v=1.1.452';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.452';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.452';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.452'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.451';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.451';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.451';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.451';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.451';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.451';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.451';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.451';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.452';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.452';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.452';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.452';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.452';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.452';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.452';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.452';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -5447,7 +5447,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.451');
+      const vlm = await import('./vlm-layout.js?v=1.1.452');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6000,6 +6000,38 @@ export async function makeManga(files, options = {}) {
             lineByKey.set(key, line);
         }
         let bubbles = groupBubbles([...lineByKey.values()], canvas.width, direction, canvas.height);
+        // v452 OCR IA leve livre: pagina sem balao do OCR comum
+        // relê com PP-OCRv5 mobile ONNX (Apache-2.0, ~21,5 MB),
+        // so com confirmacao de tamanho uma vez; sem confirmacao
+        // nada baixa. Quem trabalhou nomeado; falha nao derruba.
+        if (!bubbles.length && options.ocrIaLeve !== false) {
+          try {
+            if (!options._ocrIaLeveSession) {
+              const mod = await import('./ocr-ia-leve.js?v=1.1.452');
+              const confirmar = options.ocrIaLeveConfirmFn ||
+                globalThis.confirm?.bind(globalThis);
+              if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
+                options._ocrIaLeveSession = await mod.createOcrIaLeveSession({
+                  onProgress: t => progress('ocr', pageNumber, pages.length, t) });
+              else options._ocrIaLeveSession = null;
+            }
+            if (options._ocrIaLeveSession) {
+              progress('ocr', pageNumber, pages.length,
+                `OCR IA leve livre lendo a pagina ${pageNumber} de ${pages.length} (PP-OCRv5 neste aparelho)`);
+              const dIa = await options._ocrIaLeveSession.recognize(pre.canvas);
+              const linhasIa = scaleLines((dIa.lines || []).map(l =>
+                ({ text: l.text, bbox: l.bbox, confidence: l.confidence })), pre.scale);
+              const bubblesIa = groupBubbles(linhasIa, canvas.width, direction, canvas.height);
+              if (bubblesIa.length) { bubbles = bubblesIa;
+                stats.ocrIaLevePaginas = (stats.ocrIaLevePaginas || 0) + 1;
+                ocrFailures.push(`Pagina ${pageNumber}: quem trabalhou foi ocr-ia-leve/ppocrv5-mobile-onnx-cpu (Apache-2.0, neste aparelho).`);
+              }
+            }
+          } catch (eIa) {
+            if (eIa?.code === 'aborted' || options.signal?.aborted) throw eIa;
+            ocrFailures.push(`Pagina ${pageNumber}: OCR IA leve livre nao leu (${eIa?.message || eIa}); OCR comum segue.`);
+          }
+        }
         // Parcial30: fragmentacao vertical alta reler pagina em
         // bloco vertical (PSM 5); aceita so se escore melhorar,
         // guardado/chaves intactos, falha nomeada sem derrubar.

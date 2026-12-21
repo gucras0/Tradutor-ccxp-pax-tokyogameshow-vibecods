@@ -4,7 +4,8 @@
 // nuvem com chave da própria pessoa. Nada copiado destes projetos.
 export const OCR_CATALOG=[
  {id:'dots-ocr',nome:'dots.ocr',licenca:'MIT (termos adicionais)',pesoMB:6100,motoG15:'fora-do-aparelho',uso:'documento/layout via nuvem da pessoa'},
- {id:'paddleocr',nome:'PaddleOCR PP-OCR tiny',licenca:'Apache-2.0',pesoMB:7,motoG15:'candidato-leve',uso:'detector+reconhecedor pequeno, provar em campo antes de virar padrão'},
+ {id:'paddleocr',nome:'PP-OCRv5 mobile ONNX',licenca:'Apache-2.0',pesoMB:21.5,motoG15:'candidato-leve',uso:'OCR IA leve livre detector+reconhecedor JP/Latin, download so confirmado, campo NAO PROVADO'},
+ {id:'ocria-nano',nome:'OCRia-nano-1',licenca:'Open RAIL-M modificada (pesos restritos)',pesoMB:null,motoG15:'nao-integrar',uso:'RECUSADO: concorrente proibido; LiteParse Apache-2.0 so ideia de pipeline local'},
  {id:'chandra',nome:'Chandra OCR',licenca:'Apache-2.0 código / OpenRAIL-M pesos',pesoMB:10600,motoG15:'fora-do-aparelho',uso:'manuscrito/scan difícil via nuvem, licença de pesos restrita'},
  {id:'opendataloader',nome:'OpenDataLoader PDF',licenca:'Apache-2.0',pesoMB:null,motoG15:'ideia-local',uso:'PDF estruturado Markdown/JSON com caixas; híbrido só página complexa'},
  {id:'libre-manga',nome:'Libre Manga',licenca:'NAO-CONFERIDA',pesoMB:null,motoG15:'nao-integrar',uso:'projeto não identificado com segurança',estado:'NAO-IDENTIFICADO'},
