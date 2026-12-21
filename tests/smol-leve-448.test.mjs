@@ -24,7 +24,7 @@ const r = await baixarEProvarSmolLeve({ cliente,
   onEstado: t => estados.push(t) });
 ok(carregou === 'smollm2-135m-instruct', 'baixa Smol leve 135M primeiro');
 ok(r.estado === 'pronto' && r.provaTexto.includes('Ola'), 'prova curta traduz');
-ok(r.quemTrabalhou.some(q => q.includes('local-llm/smollm2-135m-instruct')),
+ok(r.quemTrabalhou.some(q => q.includes('local-llm-webgpu/smollm2-135m-instruct')),
   'quem trabalhou nomeado: local, nao nuvem');
 ok(gerou.maxTokens <= 64, 'prova leve, poucos tokens, sem esquentar');
 ok(estados.length >= 2, 'estado visivel durante baixar/provar');
@@ -34,14 +34,14 @@ const r2 = await baixarEProvarSmolLeve({
   cliente: { modeloCarregado: null, carregar: async () => { baixou2 = true; } },
   confirmFn: () => false, detectarGpu: async () => ({ ok: true }) });
 ok(r2.estado === 'cancelado' && !baixou2, 'sem confirmar, nada baixa');
-// sem WebGPU: erro nomeado, nada baixa
+// sem WebGPU: reserva CPU/WASM entra (v449); aqui sem Worker, erro nomeado
 let baixou3 = false;
 const err = await baixarEProvarSmolLeve({
   cliente: { modeloCarregado: null, carregar: async () => { baixou3 = true; } },
   confirmFn: () => true,
   detectarGpu: async () => ({ ok: false, motivo: 'sem WebGPU neste navegador' }) })
   .then(() => null, e => e);
-ok(err && /WebGPU/.test(err.message) && !baixou3, 'sem WebGPU erro nomeado');
+ok(err && /CPU\/WASM/.test(err.message) && !baixou3, 'sem WebGPU tenta CPU/WASM, erro nomeado');
 // ja carregado: nao baixa de novo, so prova
 const r4 = await baixarEProvarSmolLeve({
   cliente: { modeloCarregado: { id: 'smollm2-135m-instruct' },
