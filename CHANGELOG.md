@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.451 — 2026-12-21 — ZIP100 segunda leitura gira chave no limite, sem martelar
+
+ZIP100 v449 (1 pagina, 8 baloes, 0 sem traducao, visao 4 chamadas, segunda leitura 429 tres vezes, tinta 3 sem reler, fraca 8 arte provavel, Pronto barrado): segunda leitura reusava a mesma chave limitada em cada regiao, gastando chamada e calor. Correcao leve: limite 429/quota/auth na segunda leitura esfria a chave, gira para outra chave da pessoa e relê a mesma regiao; sem chave livre para, nomeia as regioes restantes uma vez, conta falhas restantes e o QC segue barrando Pronto, sem retry infinito. Teste zip100-451 8/8. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 105 abertos #163 nenhum fechado, campo frio v451 NAO PROVADO, ZIP100 refeito NAO PROVADO, Smol/Hy NAO PROVADOS, calor/memoria NAO PROVADOS.
+
 ## 1.1.450 — 2026-12-21 — ZIP99 visao ligada por padrao no manga
 
 ZIP99 v449 (1 pagina, 45 baloes, 26 traduzidos, 19 sem traducao, 25 CJK sem correspondente, Gemini trabalhou no texto, Smol escolhido nao usado, visao 0 chamadas): OCR local fragmentou japones vertical em lixo e a IA nao traduziu 16 fragmentos. Causa no clone: visao do manga dependia do checkbox vlm-layout ja montado (import async); ausente/desmarcado caia calado no OCR reserva. Correcao: manga visao ligada por padrao, so desliga com desmarque explicito ou modo restrito/missao/estacao; visao desligada nomeia motivo no relatorio. Teste zip99-450 4/4. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 105 abertos #163 nenhum fechado, campo frio v450 NAO PROVADO, ZIP99 refeito NAO PROVADO, Smol/Hy NAO PROVADOS, calor/memoria NAO PROVADOS.

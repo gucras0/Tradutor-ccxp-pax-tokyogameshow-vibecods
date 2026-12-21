@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.450';
-import { createZip } from './zip.js?v=1.1.450';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.450';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.450';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.451';
+import { createZip } from './zip.js?v=1.1.451';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.451';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.451';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.450';
-import { normalizeText } from './memoria.js?v=1.1.450';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.450';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.450';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.450'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.451';
+import { normalizeText } from './memoria.js?v=1.1.451';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.451';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.451';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.451'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.450';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.450';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.450';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.450';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.450';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.450';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.450';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.450';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.451';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.451';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.451';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.451';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.451';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.451';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.451';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.451';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -5447,7 +5447,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.450');
+      const vlm = await import('./vlm-layout.js?v=1.1.451');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -5647,6 +5647,13 @@ export async function makeManga(files, options = {}) {
               // 1 novo, 2 falhas) — recorte agrupado mistura arte
               // e fala. Falhou grupo, reler cada regiao sozinha
               // sequencial (teto 4GB) antes de declarar falha.
+              // ZIP100 v449: segunda leitura tomou 429 tres vezes na
+              // mesma chave (tinta 3, fraca 8, 0 sem traducao). Limite
+              // gira para outra chave da pessoa; sem chave livre para
+              // de martelar, nomeia as regioes restantes uma vez e o
+              // QC segue barrando Pronto. Sem retry infinito/calor.
+              let segundaEntry = usedEntry;
+              let segundaEntryIdx = visionEntries.indexOf(usedEntry);
               const relerRegiaoVisao = async regiao => {
                 const crop = document.createElement('canvas');
                 const esc = Math.min(2, 900 / Math.max(1, regiao.crop.width));
@@ -5663,7 +5670,7 @@ export async function makeManga(files, options = {}) {
                       base64: crop.toDataURL('image/jpeg', 0.88).split(',')[1] || '',
                       mimeType: 'image/jpeg',
                       width: regiao.crop.width, height: regiao.crop.height },
-                    usedEntry, { signal: options.signal,
+                    segundaEntry, { signal: options.signal,
                       fetchImpl: vision.fetchImpl,
                       restricted: vision.restricted, mission: vision.mission,
                       localOnly: vision.localOnly,
@@ -5684,7 +5691,8 @@ export async function makeManga(files, options = {}) {
                     r2.noText);
                 } finally { crop.width = crop.height = 0; }
               };
-              for (const regiao of segundaLeituraVisao) {
+              for (let ri = 0; ri < segundaLeituraVisao.length; ri++) {
+                const regiao = segundaLeituraVisao[ri];
                 if (options.signal?.aborted) break;
                 stats.segundaLeituraRegioes += regiao.regioes || 1;
                 progress('visao', pageNumber, pages.length,
@@ -5712,7 +5720,33 @@ export async function makeManga(files, options = {}) {
                   } else stats.segundaLeituraFalhas += regiao.regioes || 1;
                 } catch (e2) {
                   if (e2?.code === 'aborted' || options.signal?.aborted) throw e2;
-                  stats.segundaLeituraFalhas++;
+                  const limiteSegunda = e2?.status === 429 ||
+                    e2?.code === 'billing' || e2?.quotaDaily ||
+                    e2?.code === 'auth' || e2?.code === 'rate-limit';
+                  if (limiteSegunda) {
+                    if (e2?.status === 429) stats.visionRateLimited++;
+                    if (segundaEntryIdx >= 0)
+                      visionCooldown.set(segundaEntryIdx,
+                        Date.now() + 10 * 60 * 1000);
+                    const livre = visionEntries.findIndex((_, i) =>
+                      i !== segundaEntryIdx &&
+                      (visionCooldown.get(i) || 0) <= Date.now());
+                    if (livre >= 0) {
+                      segundaEntryIdx = livre;
+                      segundaEntry = visionEntries[livre];
+                      stats.visionRotations++;
+                      progress('visao', pageNumber, pages.length,
+                        `limite da IA na segunda leitura da página ${pageNumber} — girando chave, sem martelar a mesma`);
+                      stats.segundaLeituraRegioes -= regiao.regioes || 1;
+                      ri--; continue;
+                    }
+                    const restantes = segundaLeituraVisao.slice(ri)
+                      .reduce((a, r) => a + (r.regioes || 1), 0);
+                    stats.segundaLeituraFalhas += restantes;
+                    visionNotes.push(`Página ${pageNumber}: limite da IA na segunda leitura (${e2?.message || e2}); ${restantes} região(ões) nomeada(s) sem reler, sem martelar a chave, Pronto barrado pelo QC.`);
+                    break;
+                  }
+                  stats.segundaLeituraFalhas += regiao.regioes || 1;
                   visionNotes.push(`Página ${pageNumber}: segunda leitura de região sem balão falhou (${e2?.message || e2}); região nomeada, Pronto barrado pelo QC.`);
                 }
               }
