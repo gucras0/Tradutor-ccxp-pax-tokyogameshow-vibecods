@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.443';
-import { createZip } from './zip.js?v=1.1.443';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.443';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.443';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.444';
+import { createZip } from './zip.js?v=1.1.444';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.444';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.444';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.443';
-import { normalizeText } from './memoria.js?v=1.1.443';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.443';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.443';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.443'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.444';
+import { normalizeText } from './memoria.js?v=1.1.444';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.444';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.444';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.444'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.443';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.443';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.443';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.443';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.443';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.443';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.443';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.443';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.444';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.444';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.444';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.444';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.444';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.444';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.444';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.444';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -4393,9 +4393,13 @@ export function mangaDedupSfxTranslation(text = '') {
 export function mangaSfxRodapePt(text = '') {
   const mapa = { thump:'tum', boom:'bum', bang:'bang', crash:'estrondo',
     splash:'chuá', momomomo:'murmúrio', mumble:'murmúrio',
-    grrr:'grrr', shh:'shh', thud:'tum', wham:'pá', pow:'pá' };
+    grrr:'grrr', shh:'shh', thud:'tum', wham:'pá', pow:'pá',
+    slop:'chuap', gulp:'glup', sigh:'suspiro', wow:'uau',
+    drip:'pingo', knock:'toc-toc', creak:'rangido', buzz:'zumbido' };
   return mangaDedupSfxTranslation(text).split(/\s+/)
-    .map(w => mapa[w.toLowerCase().replace(/[^a-z]/g,'')] || w).join(' ');
+    .map(w => { const m = w.match(/^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$/);
+      const pt = m && mapa[m[2].toLowerCase()];
+      return pt ? m[1] + pt + m[3] : w; }).join(' ');
 }
 export function mangaFontePorTipo(type = 'fala') {
   // Fonte unica para tudo achatava voz: titulo/SFX display,
@@ -5109,7 +5113,7 @@ export function makeOcrSlotRecognizer({ workers, makeWorker, signal = null,
 // worker travado e recria outro para a próxima página.
 export function mangaOcrTargetWidth(ua = globalThis.navigator?.userAgent || '',
   deviceMem = globalThis.navigator?.deviceMemory || 4) {
-  return (/android/i.test(String(ua)) || Number(deviceMem || 4) <= 4) ? 1280 : 2200;
+  return (/android/i.test(String(ua)) || Number(deviceMem || 4) <= 4) ? 1152 : 2200; // calor v444: resolução OCR menor no fraco
 }
 export const mangaOcrWeakDevice = (ua = globalThis.navigator?.userAgent || '',
   deviceMem = globalThis.navigator?.deviceMemory || 4) =>
@@ -5390,7 +5394,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.443');
+      const vlm = await import('./vlm-layout.js?v=1.1.444');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -5726,10 +5730,22 @@ export async function makeManga(files, options = {}) {
       () => withOcrTimeout((async () => ({ Tesseract: await loadTesseract(),
         paths: await tesseractPathsVerified() }))(), 45000, options.signal,
         'Carregar o motor OCR')));
+    // Ticket #157: morte súbita repetida OCR 1/5 no G15 — probe e
+    // sessão principal criavam DOIS workers Tesseract seguidos
+    // (jpn+eng, encerra, jpn+jpn_vert). Aparelho fraco: um worker só
+    // jpn+jpn_vert+eng serve probe e páginas, sem nascer/morrer.
+    const fraco157 = mangaOcrWeakDevice();
+    if (fraco157 && probe) {
+      session = createMangaOcrSession({
+        createWorker: () => Tesseract.createWorker('jpn+jpn_vert+eng', 1, paths),
+        signal: options.signal,
+        timeoutMs: options.ocrTimeoutMs || OCR_PAGE_TIMEOUT_MS,
+        retryTimeoutMs: options.ocrRetryTimeoutMs || 20000 });
+    }
     if (probe && !stats.visionPages) {
       progress('detectando', 1, pages.length,
         `detectando a escrita na página 1 de ${pages.length} (amostra reduzida, com limite de tempo)`);
-      const probeSession = createMangaOcrSession({
+      const probeSession = session || createMangaOcrSession({
         createWorker: () => Tesseract.createWorker('jpn+eng', 1, paths),
         signal: options.signal, timeoutMs: 30000, retryTimeoutMs: 30000 });
       let canvas = null, pre = null;
@@ -5745,12 +5761,12 @@ export async function makeManga(files, options = {}) {
       } finally {
         if (pre?.canvas) pre.canvas.width = pre.canvas.height = 0;
         if (canvas) canvas.width = canvas.height = 0;
-        await probeSession.terminate();
+        if (probeSession !== session) await probeSession.terminate();
       }
     }
     const ocrLanguage = probe ? (direction === 'rtl' ? 'jpn+jpn_vert' : 'eng')
       : ocrLanguageFor(options.sourceLanguage);
-    session = createMangaOcrSession({
+    if (!session) session = createMangaOcrSession({
       createWorker: () => Tesseract.createWorker(ocrLanguage, 1, paths),
       signal: options.signal,
       timeoutMs: options.ocrTimeoutMs || OCR_PAGE_TIMEOUT_MS,

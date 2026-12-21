@@ -58,10 +58,10 @@ export function thermalBatchPlan({ deviceMemoryGB = null, cores = null,
     ? Math.max(5, Math.min(20, Math.floor(batchSize))) : (weak ? 10 : 15);
   return {
     weak,
-    batchSize: weak ? Math.min(base, 10) : base,
-    maxBatchSize: weak ? Math.min(base, 10) : base,
-    pauseMs: weak ? 1500 : 250,
-    basePauseMs: weak ? 1500 : 250,
+    batchSize: weak ? Math.min(base, 6) : base, // calor v444: lote menor
+    maxBatchSize: weak ? Math.min(base, 6) : base,
+    pauseMs: weak ? 2500 : 250, // respiro maior no fraco
+    basePauseMs: weak ? 2500 : 250,
     state: weak ? 'respiro-termico' : 'ritmo-normal',
     reason: weak ? 'aparelho-fraco' : 'folga',
     temperature: null, // NÃO MEDIDA pelo navegador
@@ -81,7 +81,7 @@ export function nextThermalBatch(plan = {}, { pages = 0, elapsedMs = 0,
   if (slowed) {
     return { ...cur,
       batchSize: Math.max(5, Math.floor(cur.batchSize / 2)),
-      pauseMs: Math.min(8000, Math.max(cur.pauseMs * 2, 2000)),
+      pauseMs: Math.min(10000, Math.max(cur.pauseMs * 2, 3000)), // pressão: pausa maior
       state: 'respiro-termico', reason: 'ritmo-caiu',
       msPerPage: Math.round(msPerPage), temperature: null };
   }

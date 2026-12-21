@@ -13,8 +13,8 @@ import { buildTicket, ticketIssueUrl } from '../assets/basico.js';
 
 // Aparelho fraco começa já em 1280px, sem esperar página lenta para
 // descobrir que 1440px é pesado; desktop forte mantém 2200px.
-assert.equal(mangaOcrTargetWidth('Android', 4), 1280);
-assert.equal(mangaOcrTargetWidth('Linux', 4), 1280);
+assert.equal(mangaOcrTargetWidth('Android', 4), 1152);
+assert.equal(mangaOcrTargetWidth('Linux', 4), 1152);
 assert.equal(mangaOcrTargetWidth('Linux', 8), 2200);
 
 // Página lenta reduz de verdade e nunca volta a subir.
