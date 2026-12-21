@@ -17,8 +17,8 @@
 // proveniência, nunca declara pronto, e confiança ausente é null
 // (NÃO MEDIDA), nunca número inventado.
 
-import { sha256Hex } from './hash.js?v=1.1.445';
-import { loadNllb, nllbCode, NLLB_MODEL } from './local-ia.js?v=1.1.445';
+import { sha256Hex } from './hash.js?v=1.1.446';
+import { loadNllb, nllbCode, NLLB_MODEL } from './local-ia.js?v=1.1.446';
 
 export const TRANSLATION_ENGINES = ['llm', 'neural', 'hybrid'];
 

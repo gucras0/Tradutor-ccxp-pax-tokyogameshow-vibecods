@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-20 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.446 nesta publicação** — ZIP95 balao estreito sem nota residuo, veto vizinho por fracao, deslocamento leve. Rollback v445 `4a40261f36ea200d3dc8fe4bcacf8eafeeada157` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.446` sha256 local de `assets/basico.js`: `d488f7c7659384f7ed2f60c3255d19ae32340876119a22d0619f7acf8aad1d0c`. Tickets 99 abertos #157 nenhum fechado.
+- NAO PROVADO (v1.1.446): campo frio, ZIP95 refeito, Smol/Hy usados, calor/memória, propagação Pages da v446.
 - **Tradutor v1.1.445 nesta publicação** — ZIP94 balao alto sem nota residuo, busca leve fraco sem esquentar. Rollback v444 `e2d56d93665fa10985ebbbe7d79566834966bf92` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.445` sha256 local de `assets/basico.js`: `7be0aefc6fe93e999065b15893aeb5b6b9294f27ec7d39574492415f17ca59a2`. Tickets 99 abertos #157 nenhum fechado.
 - NAO PROVADO (v1.1.445): campo frio, ZIP94 refeito, Smol/Hy usados, calor/memória, propagação Pages da v445. Propagação da v444 foi provada 21h49.
 - **Tradutor v1.1.444** — consistência (títulos CHANGELOG v439–v442, linhas STATUS), rodapé SFX PT maior sem faixa, música sempre leve. Rollback v443 `d3b46b242704c28103cf776316c51dbc33eb2888` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.444` sha256 local de `assets/basico.js`: `f98c5827e05144b595dfba5f2b6b8c06fbf7b77bb42a13b517e82d5cfa4cfa5e`. Tickets 99 abertos #157 nenhum fechado.

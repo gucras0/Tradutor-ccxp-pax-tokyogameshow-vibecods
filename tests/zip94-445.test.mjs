@@ -21,5 +21,5 @@ ok(leve, 'busca leve encaixa');
 ok(leve.candidates.length <= 8, 'busca leve teto 8 candidatas');
 const manga = readFileSync('assets/manga.js', 'utf8');
 ok(manga.includes('leve: mangaOcrWeakDevice()'), 'fraco usa busca leve');
-ok(manga.includes('[1, 0.8, 0.65, 1.25, 1.5, 1.9]'), 'altura menor segunda chance');
+ok(manga.includes('[1, 0.8, 0.65, 0.5, 1.25, 1.5, 1.9]'), 'altura menor segunda chance');
 console.log(`zip94-445 ${n}/${n}`);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.446 — 2026-12-20 — ZIP95 balao estreito sem nota, veto vizinho por fracao
+
+ZIP95 v445 (32p, 415 baloes, 407 traduzidos, 8 sem traducao, Gemini trabalhou, residuo 19 baloes em nota fora do balao, detector 6 sem correspondente + 11 fracos, Pronto barrado): balao estreito 90-130px na segunda chance era vetado por vizinho encostando na borda e sobreposicao de ancora 0,35-0,5, virando nota com japones vivo. Correcao: veto de vizinho so quando invade mais de 25% do texto, sobreposicao de ancora minima 0,35, deslocamento vertical leve e altura 0,5/largura 3,4 na segunda chance, fonte fala piso 12. Sem chamada nova, busca leve no fraco mantida sem esquentar. Teste zip95-446 7/7. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 99 abertos #157 nenhum fechado, campo frio v446 NAO PROVADO.
+
 ## 1.1.445 — 2026-12-20 — ZIP94 balao alto sem nota, busca leve sem esquentar
 
 ZIP94 v444 (8p, 116 baloes, 0 sem traducao, Gemini trabalhou, residuo 9 baloes nota fora do balao, detector 2 cercadas + 2 fracas + 1 tinta segunda leitura, Pronto barrado): balao alto estreito na segunda chance so crescia altura e colidia vizinho/pintura, virando nota com japones vivo. Correcao: segunda chance ancora exata tenta altura menor (0,8/0,65) com largura maior, fonte fala piso 12 legenda 10, pinta no lugar sem nota. Calor: aparelho fraco usa busca de encaixe leve (grade curta, teto 8 candidatas em vez de 24), sem chamada nova para tinta/fraca. Teste zip94-445 6/6. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 99 abertos #157 nenhum fechado, campo frio v445 NAO PROVADO.
