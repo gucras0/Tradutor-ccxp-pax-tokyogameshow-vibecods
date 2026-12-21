@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.444';
-import { createZip } from './zip.js?v=1.1.444';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.444';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.444';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.445';
+import { createZip } from './zip.js?v=1.1.445';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.445';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.445';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.444';
-import { normalizeText } from './memoria.js?v=1.1.444';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.444';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.444';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.444'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.445';
+import { normalizeText } from './memoria.js?v=1.1.445';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.445';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.445';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.445'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.444';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.444';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.444';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.444';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.444';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.444';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.444';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.444';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.445';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.445';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.445';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.445';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.445';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.445';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.445';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.445';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -3873,6 +3873,7 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
   // alargava. Com fundo transparente sobre a arte (ordem Gustavo
   // 18:06/18:48) a caixa do texto alarga centrada na ancora do
   // quadrinho removido; mascara segue so no letreiro japones.
+  const leve = !!options.leve; // ZIP94 calor: busca curta no fraco
   const widthFactors = strictInside ? [1, 0.85, 0.7, 0.55, 0.42]
     : box.width > pageWidth * 0.62
       ? [0.62, 0.5, 0.42, 0.34]
@@ -3883,8 +3884,8 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
       ? [0.62, 0.5, 0.42, 0.34, 0.26] : [1, 0.82, 0.66];
   for (const wf of widthFactors) {
     for (const hf of heightFactors) {
-      for (const xf of [0, -0.07, 0.07, -0.15, 0.15, -0.3, 0.3, -0.45, 0.45]) {
-        for (const yf of [0, -0.12, 0.12, -0.25, 0.25]) {
+      for (const xf of leve ? [0, -0.15, 0.15, -0.3, 0.3] : [0, -0.07, 0.07, -0.15, 0.15, -0.3, 0.3, -0.45, 0.45]) {
+        for (const yf of leve ? [0, -0.12, 0.12] : [0, -0.12, 0.12, -0.25, 0.25]) {
           // Piso não passa do interior refinado (Sonnet SWARM-01):
           // âncora de 64–69px nunca gerava candidata e virava nota.
           const width = Math.max(strictInside ? Math.min(70, anchor.width) : 70,
@@ -3958,7 +3959,7 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
   const candidates = [];
   let floorScore = -Infinity;
   for (const { cand, penalty } of combos) {
-    if (candidates.length >= 24 && 260 - penalty <= floorScore) break;
+    if (candidates.length >= (leve ? 8 : 24) && 260 - penalty <= floorScore) break;
     // Caixa toda coberta por pintura vizinha: texto real sempre
     // sobrepõe, nem mede.
     if (placed.some(r => r.x <= cand.x && r.y <= cand.y &&
@@ -3971,7 +3972,7 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
       : Math.max(10, Math.min(28, cand.width * 0.09));
     let layout = null, textRect = null;
     for (const maxFont of fontSteps) {
-      if (candidates.length >= 24 &&
+      if (candidates.length >= (leve ? 8 : 24) &&
           Math.min(maxFont, 26) * 10 - penalty <= floorScore) break;
       // ZIP72: fala mora na forma do balão (oval/estrela), não no
       // retângulo; legenda/caixa continua retangular.
@@ -4022,10 +4023,10 @@ export function fitMangaPaintBox(box, translation, pageWidth, pageHeight,
     if (!layout) continue;
     candidates.push({ box: cand, layout, textRect,
       score: Math.min(layout.size, 26) * 10 - penalty });
-    if (candidates.length >= 24) {
+    if (candidates.length >= (leve ? 8 : 24)) {
       candidates.sort((a, b) => b.score - a.score);
-      candidates.length = 24;
-      floorScore = candidates[23].score;
+      candidates.length = leve ? 8 : 24;
+      floorScore = candidates[candidates.length - 1].score;
     }
   }
   candidates.sort((a, b) => b.score - a.score);
@@ -4045,14 +4046,16 @@ export function fitMangaSpeechExactAnchor(box, translation, pageWidth,
   const cy = anchor.y + anchor.height / 2;
   const candidates = [];
   for (const wf of [1, 1.3, 1.6, 1.9, 2.2, 2.6, 3]) {
-    for (const hf of [1, 1.25, 1.5, 1.9]) {
+    // ZIP94: balao alto so crescia e colidia vizinho/pintura, virando
+      // nota com residuo. Altura menor + largura maior cabe no lugar.
+      for (const hf of [1, 0.8, 0.65, 1.25, 1.5, 1.9]) {
       const width = Math.min(pageWidth - 12, box.width * wf);
       const height = Math.min(pageHeight - 12, box.height * hf);
       const cand = { x: Math.max(6, Math.min(pageWidth - width - 6, cx - width / 2)),
         y: Math.max(6, Math.min(pageHeight - height - 6, cy - height / 2)),
         width, height };
       const layout = layoutMangaLegendText(translation, cand, measure,
-        { pad: Math.max(6, cand.width * 0.04), minFont: 10, maxFont: 22 });
+        { pad: Math.max(6, cand.width * 0.04), minFont: options.minFont ?? 10, maxFont: 22 });
       if (!layout.fits) continue;
       const tw = Math.max(...layout.lines.map(l => measure(l, layout.size)), 1);
       const textRect = { x: layout.centerX - tw / 2,
@@ -4172,13 +4175,13 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     return { box: tr, layout, textRect: tr, candidates: [{ box: tr, layout, textRect: tr }] };
   })() : fitMangaPaintBox(plan.box, bubble.translation,
     pageWidth, pageHeight, placed, measure, bubble.refinedBox ? {
-      strictInside: true, shape, textRectOk,
+      strictInside: true, shape, textRectOk, leve: mangaOcrWeakDevice(),
       legend: ['legenda','titulo'].includes(bubble.type),
       anchor: { x: bubble.bbox.x0, y: bubble.bbox.y0,
         width: bubble.bbox.x1 - bubble.bbox.x0,
         height: bubble.bbox.y1 - bubble.bbox.y0 },
       avoidRects: neighbors,
-    } : { avoidRects: neighbors, shape, textRectOk,
+    } : { avoidRects: neighbors, shape, textRectOk, leve: mangaOcrWeakDevice(),
       legend: ['legenda','titulo'].includes(bubble.type),
       anchor: letteringAnchor, letteringRejections,
       transparent: !bubble.refinedBox && !(bubble.type === 'fala' &&
@@ -4189,7 +4192,8 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     // exata antes de virar nota com residuo (vizinho obstaculo).
     fitted = fitMangaSpeechExactAnchor(plan.box, bubble.translation,
       pageWidth, pageHeight, placed, measure,
-      { anchor: letteringAnchor, avoidRects: neighbors });
+      { anchor: letteringAnchor, avoidRects: neighbors,
+        minFont: bubble.type === 'fala' ? 12 : 10 });
     if (fitted) bubble.transparentPaint = true;
   }
   if (!fitted) {
@@ -5394,7 +5398,7 @@ export async function makeManga(files, options = {}) {
   const vision = options.vision || {};
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.444');
+      const vlm = await import('./vlm-layout.js?v=1.1.445');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).

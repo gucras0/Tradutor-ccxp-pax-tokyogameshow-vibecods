@@ -2,7 +2,9 @@
 
 ## Estado atual — 2026-12-20 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.1.444 nesta publicação** — consistência (títulos CHANGELOG v439–v442, linhas STATUS), rodapé SFX PT maior sem faixa, música sempre leve. Rollback v443 `d3b46b242704c28103cf776316c51dbc33eb2888` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.444` sha256 local de `assets/basico.js`: `f98c5827e05144b595dfba5f2b6b8c06fbf7b77bb42a13b517e82d5cfa4cfa5e`. Tickets 99 abertos #157 nenhum fechado.
+- **Tradutor v1.1.445 nesta publicação** — ZIP94 balao alto sem nota residuo, busca leve fraco sem esquentar. Rollback v444 `e2d56d93665fa10985ebbbe7d79566834966bf92` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.445` sha256 local de `assets/basico.js`: `7be0aefc6fe93e999065b15893aeb5b6b9294f27ec7d39574492415f17ca59a2`. Tickets 99 abertos #157 nenhum fechado.
+- NAO PROVADO (v1.1.445): campo frio, ZIP94 refeito, Smol/Hy usados, calor/memória, propagação Pages da v445. Propagação da v444 foi provada 21h49.
+- **Tradutor v1.1.444** — consistência (títulos CHANGELOG v439–v442, linhas STATUS), rodapé SFX PT maior sem faixa, música sempre leve. Rollback v443 `d3b46b242704c28103cf776316c51dbc33eb2888` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.444` sha256 local de `assets/basico.js`: `f98c5827e05144b595dfba5f2b6b8c06fbf7b77bb42a13b517e82d5cfa4cfa5e`. Tickets 99 abertos #157 nenhum fechado.
 - **Tradutor v1.1.442** — parcial35 caixa branca overlay: cobertura por glifo. Rollback v441 `a305fbc25d3f1a33381087b131d966887a53b920`. Campo frio NAO PROVADO.
 - **Tradutor v1.1.441** — parcial33 coluna vertical alta pinta sem nota. Rollback v440 `d315a34bea97b42584ed2bbca577081961674650`. Campo frio NAO PROVADO.
 - **Tradutor v1.1.440** — parcial30 OCR vertical fragmentado, releitura PSM5. Rollback v439 `b32f1597cecafc7b394d19c51e3e651aa8d34367`. Campo frio NAO PROVADO.
