@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-22 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.481 nesta publicacao** — crash abertura 20:20 (print Chrome "Ah, nao!" no G15 apos link v480 propagando; causa renderer NAO PROVADA): restaurar nao reextrai livro na abertura (extracao so no toque), troca de versao recarrega no maximo 1x sem apagar cache/SW, modelo local so importa no toque. Rollback v480 `c1b140e63b76054846770b6fad334cb4a6cf156a`. `1.1.481` sha256 local de `assets/basico.js`: `ae92474cba73353669fbcfd78167eadce04717e7b4ae7e0984f189e363496827`.
+- NAO PROVADO (v1.1.481): crash refeito no G15, campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages da v481.
+
 - **Tradutor v1.1.480 nesta publicacao** — campo v479 (20 paginas, 199 baloes, 199 traduzidos, paint 82/note 49/preserve 68): QC final so varre letreiro de balao pintado (arte no bbox gigante e nota/preservado nao recontam, era ate 58/pagina), laudo sem "?" como valor, logsPorBalao recebe versao. Rollback v479 `f74de827991dbf2464d71b60426010838aab7d13`. `1.1.480` sha256 local de `assets/basico.js`: `a5753fc019a51567b05927c3187af2be6996f11f15edbd78b1c7512f374fd8d0`.
 - NAO PROVADO (v1.1.480): campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages da v480.
 - **Tradutor v1.1.479 nesta publicacao** — parcial42 campo v478 (21 paginas, 224 baloes, destino ingles, paint 96/note 45/preserve 83): qr-forense.svg ganha prova fisica SVG (sem script) e nao barra mais a entrega; legenda ja em ingles no destino ingles e invariante preservado, nao eco-ia (6 falsos). Rollback v478 `554de33fcefe72eaf5c66a6ffa7ac1de69a36c76`. `1.1.479` sha256 local de `assets/basico.js`: `96f0ee8d517c935fd8e7e11f864f70709a51df1a104d9cd6cd81ede88920c103`.

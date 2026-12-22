@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.481 — 2026-12-22 — crash na abertura: abertura leve, nada apagado
+- Campo 20:20: print "Ah, nao!" do Chrome no G15 logo apos abrir o link v480 com Pages ainda propagando. Causa exata do renderer NAO PROVADA.
+- Caminhos pesados provados no codigo: restaurar o guardado reextraia o livro inteiro na abertura (manga escaneado sem cache de extracao); link ?v= nova com Pages velho apagava todos os caches, desregistrava o SW e recarregava ate 3x; UI do modelo local importava modelo-local.js sem toque.
+- Correcao: abertura leve — extracao so no Traduzir/Retomar/adicionar arquivo (estimativa sem leitura = desconhecida honesta); troca de versao recarrega no maximo 1x sem apagar cache/SW e avisa nomeado se a nova ainda propaga; modelo local so importa no toque. Guardado/chaves/modelo intactos, nada limpo.
+- Teste crash-abertura-481 13/13 vermelho->verde; testes do comportamento velho atualizados com o motivo.
+- NAO PROVADO: crash refeito no G15, campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages. Obra real nao publicada.
+
 ## 1.1.480 — 2026-12-22 — campo v479: QC final so no letreiro pintado, laudo sem ?
 - Campo v479 (20 paginas, 199 baloes, 199 traduzidos, destino ingles, Gemini trabalhou, visao guardada 14/20, fontes livres carregadas, Pronto barrado honesto): paint 82, note 49, preserve 68, QC final ate 58 regioes/pagina. Campo frio parcial-sem-prova-fria.
 - QC final contava arte compacta dentro do bbox gigante e recontava balao em nota/preservado/espelho (japones fica por decisao nomeada, ja barrado em outro QC). Agora varre so a area do letreiro (lineBoxes/bboxOriginal) de balao pintado e nao conta o mesmo glifo duas vezes; glifo vivo no letreiro continua nomeado e barra Pronto.

@@ -13,8 +13,14 @@ assert.ok(sw.includes("versioned ? null"), 'SW: ?v= nunca casa cache via ignoreS
 assert.ok(sw.includes("cache: 'no-store'"), 'SW: pedido versionado fura HTTP cache');
 assert.ok(sw.includes("const fresh = versioned || e.request.mode === 'navigate'") && sw.includes('if (fresh)'), 'SW: módulo versionado e navegação sem corrida de 3,5s');
 const basico = fs.readFileSync('assets/basico.js', 'utf8');
-assert.ok(basico.includes('caches.delete(k)') && basico.includes('r.unregister()'),
-  'mismatch de versão limpa cache e desregistra SW velho');
+// Crash 22/12 (v481): mismatch NAO apaga cache nem desregistra SW
+// (apagar+recarregar ate 3x derrubava a pagina propagando); no
+// maximo 1 recarga furando cache, nada limpo. SW versionado acima
+// continua sem servir modulo de outra versao.
+assert.ok(!basico.includes('caches.delete(k)') && !basico.includes('r.unregister()'),
+  'mismatch de versao nao apaga cache nem desregistra SW');
+assert.ok(basico.includes('tradutor-atualizou-') && /tries < 1/.test(basico),
+  'mismatch recarrega no maximo 1x');
 const api = fs.readFileSync('assets/api.js', 'utf8');
 assert.ok(!api.includes('options?.keepOriginalArt ? built'),
   'keepOriginalArt não mantém imagem em rota nenhuma');

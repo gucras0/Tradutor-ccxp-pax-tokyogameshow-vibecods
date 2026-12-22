@@ -25,7 +25,11 @@ assert.deepEqual(estimateReadState(),
   { failed: 0, unknown: 0, knownChars: 0, complete: true });
 
 const src = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(src, /extract-boot-falhou/); // log visível, não engolido
+// Crash 22/12 (v481): restaurar nao reextrai na abertura; sem
+// leitura, chars ausente = desconhecido honesto na estimativa
+// (estimateReadState acima), e o erro de leitura no toque segue
+// visivel (readFailed.add + logError no adicionar arquivo).
+assert.doesNotMatch(src, /extract-boot-falhou/);
 assert.match(src, /readFailed\.add\(book\)/);
 assert.match(src, /readState\(bookFiles,charsByFile,readFailed\)/);
 assert.match(estimateReadWarning({ failed: 1, knownChars: 0 }), /Estimativa desconhecida/);
