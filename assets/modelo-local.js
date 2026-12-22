@@ -1,4 +1,5 @@
-import { sha256ArquivoEmFluxo } from './sha256-incremental.js';
+import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
+import { marcadorHyConferido } from './estacao.js';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -682,35 +683,197 @@ export function provaLocalPlan({ deviceMemoryGB = null, webgpuOk = null,
       'le, Gemini nuvem. Campo frio NAO PROVADO sem execucao fria.' };
 }
 
-// v448: Gustavo nao conseguiu modelo local — botao escondido em
-// Mais opcoes e estado sempre "nao baixou". Um gesto claro:
-// confirmar tamanho, baixar Smol leve com progresso, prova curta
-// (poucos tokens, sem esquentar) nomeando quem trabalhou. Ja
-// carregado nao baixa de novo; sem WebGPU erro nomeado.
+// v449 campo 01:14: SmolLM2 135M erro GPUBuffer.mapAsync,
+// "valid external Instance reference no longer exists", baixados
+// 0,0 MB. Adaptador WebGPU existia, mas o aparelho GPU morreu no
+// WebLLM. Reserva real CPU/WASM leve (Transformers.js Apache-2.0,
+// SmolLM2-135M-Instruct Apache-2.0, ONNX q8 ~137 MB + runtime),
+// um fio, Worker separado. Erro GPU vira troca nomeada, nunca
+// silencio nem nuvem; prova diz quem trabalhou de verdade.
+export const SMOL_WASM_DOWNLOAD_MB = 137;
+export function erroEhPerdaWebGPU(erro) {
+  return /mapAsync|GPUBuffer|external Instance|device.*lost|VK_ERROR_DEVICE_LOST|WebGPU|shader-f16/i
+    .test(String(erro?.message || erro || ''));
+}
+export function criarClienteSmolWasm({ WorkerImpl = globalThis.Worker,
+    workerUrl = null } = {}) {
+  let worker = null, seq = 0, modeloCarregado = null;
+  let fila = Promise.resolve();
+  const pendentes = new Map();
+  const garantirWorker = () => {
+    if (worker) return worker;
+    if (typeof WorkerImpl !== 'function')
+      throw new Error('este navegador nao tem Web Worker — reserva CPU/WASM nao roda aqui; nenhuma API externa foi chamada');
+    const w = new WorkerImpl(workerUrl || new URL(
+      './modelo-local-wasm-worker.js?v=' +
+      (new URL(import.meta.url).searchParams.get('v') || 'dev'),
+      import.meta.url), { type: 'module' });
+    worker = w;
+    w.onmessage = (e) => {
+      if (worker !== w) return;
+      const { id, tipo, texto, progresso, erro, uso, ...resto } = e.data || {};
+      const pend = pendentes.get(id);
+      if (!pend) return;
+      if (tipo === 'progresso') {
+        pend.onProgress?.({ texto, progresso, ...resto }); return;
+      }
+      pendentes.delete(id);
+      if (tipo === 'erro') pend.reject(new Error(erro || 'Smol CPU/WASM falhou sem dizer o motivo'));
+      else pend.resolve({ texto, uso: uso || null });
+    };
+    w.onerror = (e) => {
+      if (worker !== w) return;
+      const erro = Object.assign(new Error(
+        'worker Smol CPU/WASM quebrou: ' + (e?.message || 'erro sem mensagem') +
+        ' — nenhuma API externa foi chamada'), { name: 'WorkerTerminatedError' });
+      for (const [, pend] of [...pendentes]) pend.reject(erro);
+      pendentes.clear();
+      try { w.terminate(); } catch {}
+      worker = null; modeloCarregado = null;
+    };
+    return w;
+  };
+  const chamar = (tipo, dados = {}, { onProgress = null, signal = null } = {}) => {
+    if (signal?.aborted)
+      return Promise.reject(Object.assign(
+        new Error('parado pela pessoa — Smol CPU/WASM cancelado'),
+        { name: 'AbortError' }));
+    const id = ++seq;
+    const executar = () => new Promise((resolve, reject) => {
+      let w;
+      try { w = garantirWorker(); } catch (e) { reject(e); return; }
+      const aoAbortar = () => {
+        // Pipeline WASM nao interrompe no meio: matar o Worker e o
+        // Parar honesto; modelo cai e proxima vez carrega do cache.
+        pendentes.delete(id);
+        if (worker === w) { worker = null; modeloCarregado = null; }
+        try { w.terminate(); } catch {}
+        reject(Object.assign(
+          new Error('parado pela pessoa — Smol CPU/WASM cancelado'),
+          { name: 'AbortError' }));
+      };
+      signal?.addEventListener?.('abort', aoAbortar, { once: true });
+      pendentes.set(id, { onProgress,
+        resolve: v => { signal?.removeEventListener?.('abort', aoAbortar); resolve(v); },
+        reject: e => { signal?.removeEventListener?.('abort', aoAbortar); reject(e); } });
+      try { w.postMessage({ id, tipo, ...dados }); }
+      catch (e) {
+        pendentes.delete(id);
+        reject(new Error('nao deu pra falar com o worker Smol CPU/WASM: ' +
+          (e?.message || e)));
+      }
+    });
+    const resultado = fila.then(executar, executar);
+    fila = resultado.catch(() => {});
+    return resultado;
+  };
+  return {
+    backend: 'wasm-cpu',
+    get modeloCarregado() { return modeloCarregado; },
+    get pronta() { return !!modeloCarregado; },
+    async carregar(modelo, { onProgress = null, signal = null } = {}) {
+      const m = modeloLocalPorId(modelo?.id || modelo?.modelId || modelo);
+      if (m.id !== 'smollm2-135m-instruct')
+        throw new Error('reserva CPU/WASM leve so tem SmolLM2 135M — nada baixado');
+      await chamar('carregar', { modelId: m.id }, { onProgress, signal });
+      modeloCarregado = m;
+      return m;
+    },
+    async gerar({ prompt = '', maxTokens = MAX_TOKENS_LOCAL, signal = null,
+        onUsage = null, onProgress = null, promptPronto = false } = {}) {
+      if (!modeloCarregado)
+        throw new Error('Smol CPU/WASM nao esta carregado — aperte “Smol leve — baixar e usar”; nenhuma API externa foi chamada');
+      const r = await chamar('gerar', {
+        prompt: promptPronto ? String(prompt || '') : promptLocal(prompt),
+        maxTokens: Math.max(16, Math.min(MAX_TOKENS_LOCAL, +maxTokens || MAX_TOKENS_LOCAL)),
+      }, { signal, onProgress });
+      try { onUsage?.(r.uso); } catch {}
+      return String(r.texto || '');
+    },
+    async temCache() { return false; },
+    descarregar() {
+      modeloCarregado = null;
+      if (worker) chamar('descarregar').catch(() => {});
+    },
+    terminar() {
+      for (const [, pend] of [...pendentes]) pend.reject(Object.assign(
+        new Error('Smol CPU/WASM desligado — nenhuma API externa foi chamada'),
+        { name: 'WorkerTerminatedError' }));
+      pendentes.clear();
+      try { worker?.terminate(); } catch {}
+      worker = null; modeloCarregado = null;
+    },
+  };
+}
+let clienteWasmCompartilhado = null;
+export function clienteSmolWasmCompartilhado() {
+  if (!clienteWasmCompartilhado) clienteWasmCompartilhado = criarClienteSmolWasm();
+  return clienteWasmCompartilhado;
+}
+async function provarSmol(cliente, m, backend, onEstado) {
+  onEstado(m.nome + ' pronto (' + backend + ') — prova curta neste aparelho, sem nuvem.');
+  const provaTexto = String(await cliente.gerar({
+    prompt: 'Traduza para português brasileiro, só a tradução: こんにちは、元気ですか？',
+    promptPronto: true, maxTokens: 32 })).trim();
+  if (!provaTexto)
+    throw new Error(m.nome + ' carregou mas a prova curta veio vazia — erro nomeado, nada inventado');
+  const quemTrabalhou = ['local-llm-' + backend + '/' + m.id +
+    ' trabalhou na prova curta neste aparelho'];
+  onEstado(m.nome + ' trabalhou aqui (' + backend + '): “' +
+    provaTexto.slice(0, 120) + '” — quem trabalhou: ' + quemTrabalhou[0] +
+    '. Modelo local ligado para traduzir sem fichinha.');
+  return { estado: 'pronto', modeloId: m.id, backend, provaTexto, quemTrabalhou };
+}
 export async function baixarEProvarSmolLeve({ cliente = null,
-    confirmFn = null, detectarGpu = detectarWebGPU,
+    clienteWasm = null, confirmFn = null, detectarGpu = detectarWebGPU,
     onProgress = null, onEstado = () => {} } = {}) {
   const m = modeloLocalPorId('smollm2-135m-instruct');
   const c = cliente || clienteModeloLocalCompartilhado();
-  if (c.modeloCarregado?.id !== m.id) {
+  const cw = clienteWasm || clienteSmolWasmCompartilhado();
+  if (cw.modeloCarregado?.id === m.id)
+    return provarSmol(cw, m, 'wasm-cpu', onEstado);
+  if (c.modeloCarregado?.id === m.id) {
+    try { return await provarSmol(c, m, 'webgpu', onEstado); }
+    catch (err) {
+      if (!erroEhPerdaWebGPU(err)) throw err;
+      onEstado('WebGPU perdeu o aparelho (' +
+        String(err?.message || err).slice(0, 160) +
+        ') — trocando para Smol CPU/WASM leve, mais lento, sem nuvem.');
+    }
+  } else {
     const confirma = confirmFn || (typeof confirm === 'function' ? confirm : () => false);
-    if (!confirma('Baixar ' + m.nome + ' leve (~' + m.downloadMB +
-        ' MB) neste aparelho e usar sem chave/fichinha? Se ja baixou, usa o guardado sem baixar de novo.'))
+    if (!confirma('Baixar ' + m.nome + ' leve neste aparelho e usar sem chave/fichinha? ' +
+        'WebGPU ~' + m.downloadMB + ' MB; se a GPU falhar, reserva CPU/WASM ~' +
+        SMOL_WASM_DOWNLOAD_MB + ' MB + runtime. Se ja baixou, usa o guardado sem baixar de novo.'))
       return { estado: 'cancelado', modeloId: m.id, quemTrabalhou: [] };
     const gpu = await detectarGpu();
-    if (!gpu.ok) throw new Error(gpu.motivo || 'sem WebGPU neste navegador — Smol leve nao roda aqui; nada baixado');
-    onEstado(m.nome + ' baixando/carregando neste aparelho — progresso aqui, Parar continua valendo.');
-    await c.carregar(m, { onProgress });
+    if (gpu.ok) {
+      try {
+        onEstado(m.nome + ' baixando/carregando via WebGPU neste aparelho — progresso aqui, Parar continua valendo.');
+        await c.carregar(m, { onProgress });
+        return await provarSmol(c, m, 'webgpu', onEstado);
+      } catch (err) {
+        if (!erroEhPerdaWebGPU(err)) throw err;
+        onEstado('WebGPU perdeu o aparelho (' +
+          String(err?.message || err).slice(0, 160) +
+          '), baixados do modelo 0,0 MB na prova — trocando para Smol CPU/WASM leve (~' +
+          SMOL_WASM_DOWNLOAD_MB + ' MB), mais lento, sem nuvem.');
+      }
+    } else {
+      onEstado((gpu.motivo || 'sem WebGPU neste navegador') +
+        ' — usando reserva Smol CPU/WASM leve (~' + SMOL_WASM_DOWNLOAD_MB +
+        ' MB), mais lento, sem nuvem.');
+    }
   }
-  onEstado(m.nome + ' pronto — prova curta neste aparelho, sem nuvem.');
-  const provaTexto = String(await c.gerar({
-    prompt: 'Traduza para português brasileiro, só a tradução: こんにちは、元気ですか？',
-    promptPronto: true, maxTokens: 32 })).trim();
-  if (!provaTexto) throw new Error(m.nome + ' carregou mas a prova curta veio vazia — erro nomeado, nada inventado');
-  const quemTrabalhou = ['local-llm/' + m.id + ' trabalhou na prova curta neste aparelho'];
-  onEstado(m.nome + ' trabalhou aqui: “' + provaTexto.slice(0, 120) +
-    '” — quem trabalhou: ' + quemTrabalhou[0] + '. Modelo local ligado para traduzir sem fichinha.');
-  return { estado: 'pronto', modeloId: m.id, provaTexto, quemTrabalhou };
+  try {
+    onEstado(m.nome + ' CPU/WASM baixando/carregando neste aparelho — progresso aqui, um fio so para nao esquentar.');
+    await cw.carregar(m, { onProgress });
+    return await provarSmol(cw, m, 'wasm-cpu', onEstado);
+  } catch (err) {
+    throw new Error('Smol leve nao rodou: WebGPU indisponivel/perdeu o aparelho e a reserva CPU/WASM falhou (' +
+      String(err?.message || err).slice(0, 220) +
+      ') — nenhuma API externa foi chamada no lugar dele');
+  }
 }
 
 export function montarUiModeloLocal(ui) {
@@ -724,7 +887,7 @@ export function montarUiModeloLocal(ui) {
     '<select id="modelo-local-escolhido" aria-label="Modelo local">' +
     MODELOS_LOCAIS.filter(m => m.id === 'smollm2-135m-instruct' || m.id === 'smollm2-360m')
       .map(m => `<option value="${m.id}"${m.id === 'smollm2-135m-instruct' ? ' selected' : ''}>${m.nome} leve — ~${m.downloadMB} MB</option>`).join('') +
-    '</select><button id="modelo-local-baixar" type=button>🆓 Smol leve — baixar e usar neste aparelho (~198 MB)</button>' +
+    '</select><button id="modelo-local-baixar" type=button>🆓 Smol leve — baixar e usar neste aparelho (GPU ou CPU)</button>' +
     '<progress id="modelo-local-progresso" max="100" value="0" hidden></progress>' +
     '<p class=nota id="modelo-local-estado" aria-live="polite"></p>' +
     '<details><summary>Modelos disponíveis (tamanho e estado)</summary><ul id="modelo-local-lista">' +
@@ -749,12 +912,23 @@ export function montarUiModeloLocal(ui) {
   const paintEstado = () => { const m = modeloLocalPorId(sel?.value);
     // Nao afirmar "0 bytes" sem medir cache (medir baixa o motor).
     if (est && m) est.textContent = m.nome + ' leve (~' + m.downloadMB +
-      ' MB): toque “Smol leve — baixar e usar” — se ja baixou neste aparelho, usa o guardado sem baixar de novo; progresso/pronto/erro e quem trabalhou aparecem aqui.'; };
+      ' MB): toque “Smol leve — baixar e usar” — se ja baixou neste aparelho, usa o guardado sem baixar de novo; se a GPU falhar, reserva CPU/WASM leve entra; progresso/pronto/erro e quem trabalhou aparecem aqui.'; };
   sel?.addEventListener('change', paintEstado);
   paintEstado();
   paint();
-  ui.querySelector('#modelo-local-prova')?.addEventListener('click', async () => {
-    const gpu = await detectarWebGPU().catch(() => ({ ok: false }));
+  ui.querySelector('#modelo-local-prova')?.addEventListener('click', async e => {
+    // #163: 4 toques sem resposta visivel. Feedback imediato,
+    // botao travado durante a prova e teto nomeado de 5s.
+    const btnP = e.currentTarget;
+    if (btnP.disabled) return;
+    btnP.disabled = true; const rotuloP = btnP.textContent;
+    btnP.textContent = 'Provando neste aparelho…';
+    if (est) est.textContent = 'Provando suporte local (sem baixar nada)…';
+    try {
+    const gpu = await Promise.race([
+      detectarWebGPU().catch(() => ({ ok: false })),
+      new Promise(r => setTimeout(() => r({ ok: false, motivo: 'prova-webgpu-timeout-5s' }), 5000)),
+    ]);
     let livre = null;
     try { const e = await navigator.storage?.estimate?.();
       if (e?.quota) livre = Math.round((e.quota - (e.usage || 0)) / 1048576);
@@ -767,7 +941,9 @@ export function montarUiModeloLocal(ui) {
       (plano.suporte.deviceMemoryGB || 'nao-medida') + 'GB, WebGPU ' +
       plano.suporte.webgpuOk + ', shader-f16 ' + plano.suporte.shaderF16 +
       ', Worker ' + plano.suporte.workerOk + ', OPFS ' + plano.suporte.opfsOk +
-      ', livre ' + (livre ?? 'nao-medido') + 'MB. Nada baixou.';
+      ', livre ' + (livre ?? 'nao-medido') + 'MB. Nada baixou.' +
+      (gpu.motivo ? ' WebGPU: ' + gpu.motivo + ' (reserva CPU/WASM continua valendo).' : '');
+    } finally { btnP.disabled = false; btnP.textContent = rotuloP; }
   });
   // Baixar e usar de verdade: progresso, prova curta e quem
   // trabalhou, ou erro nomeado — sem chave, sem silencio.
@@ -775,6 +951,7 @@ export function montarUiModeloLocal(ui) {
     const btnB = e.currentTarget;
     const m = modeloLocalPorId('smollm2-135m-instruct');
     const barra = ui.querySelector('#modelo-local-progresso');
+    if (sel) sel.value = m.id;
     btnB.disabled = true; if (barra) { barra.hidden = false; barra.value = 0; }
     try {
       const r = await baixarEProvarSmolLeve({
@@ -850,7 +1027,7 @@ export function planoLocalLeveG15({ deviceMemory = null, webgpuOk = null } = {})
       ? modelo.nome + ' nao roda: navegador sem WebGPU/shader-f16 — erro nomeado, nada baixado, fallback Gemini/local-balao, log nomeia quem trabalhou.'
       : modelo.nome + ' leve primeiro neste aparelho (~' + modelo.downloadMB + ' MB), Hy pesado depois; log nomeia quem trabalhou.' };
 }
-export async function prepararTradutorLocal({ localModelId, localRestricted=false, localConfirmed=false, localClient=null, language, glossary, signal, onStage=()=>{}, nav=globalThis.navigator }={}) {
+export async function prepararTradutorLocal({ localModelId, localRestricted=false, localConfirmed=false, localClient=null, localClientWasm=null, language, glossary, signal, onStage=()=>{}, nav=globalThis.navigator }={}) {
   const modelo = modeloLocalPorId(localModelId);
   if (modelo.id === 'hy-mt3-1.8b-q4') {
     if (localRestricted && !motorHyMt3)
@@ -862,9 +1039,22 @@ export async function prepararTradutorLocal({ localModelId, localRestricted=fals
     return text => traduzirHyMt3(text, { lingua: language, glossario: glossary });
   }
   const cliente = localClient || clienteModeloLocalCompartilhado();
-  if (localRestricted && cliente.modeloCarregado?.id !== modelo.id)
+  const clienteWasm = localClientWasm || clienteSmolWasmCompartilhado();
+  const jaCarregado = cliente.modeloCarregado?.id === modelo.id ||
+    (modelo.id === 'smollm2-135m-instruct' &&
+     clienteWasm.modeloCarregado?.id === modelo.id);
+  const traduzirCom = (c, backend) => text =>
+    traduzirComModeloLocal(c, text, { language, glossary, signal,
+      onProgress: p => onStage('Modelo local ' + backend + ': traduzindo neste aparelho', 20,
+        'parte ' + (p.parte || 1) + ' de ' + (p.totalPartes || 1) + ' · ' +
+        (p.fase === 'prefill' || p.fase === 'preparando' ? 'preparando (prefill)' : 'gerando') +
+        (Number.isFinite(p.decorridoMs) ? ' · ' + Math.round(p.decorridoMs / 1000) + 's' : '')) });
+  if (modelo.id === 'smollm2-135m-instruct' &&
+      clienteWasm.modeloCarregado?.id === modelo.id)
+    return traduzirCom(clienteWasm, 'CPU/WASM');
+  if (localRestricted && !jaCarregado)
     throw new Error('Modo restrito/Missão: modelo local só já carregado nesta sessão; download bloqueado e nada saiu do aparelho.');
-  if (!localRestricted && !localConfirmed && cliente.modeloCarregado?.id !== modelo.id)
+  if (!localRestricted && !localConfirmed && !jaCarregado)
     throw new Error('Modelo local desligado até confirmar o download de ~' + modelo.downloadMB + ' MB — nada baixado.');
   if (cliente.modeloCarregado?.id !== modelo.id) {
     const temCache = typeof cliente.temCache === 'function'
@@ -885,7 +1075,15 @@ export async function prepararTradutorLocal({ localModelId, localRestricted=fals
     }
   }
   const gpu = await detectarWebGPU();
-  if (!gpu.ok) throw new Error(gpu.motivo);
+  if (!gpu.ok) {
+    if (modelo.id !== 'smollm2-135m-instruct') throw new Error(gpu.motivo);
+    onStage('Modelo local: reserva CPU/WASM', 15,
+      (gpu.motivo || 'sem WebGPU') + ' — Smol CPU/WASM leve entra, mais lento, sem nuvem.');
+    await clienteWasm.carregar(modelo, { signal,
+      onProgress: p => onStage('Modelo local CPU/WASM: baixando/carregando', 20,
+        p.texto || 'carregando neste aparelho…') });
+    return traduzirCom(clienteWasm, 'CPU/WASM');
+  }
   // Q6: cache despejado não mente "pronto" — avisa baixando de novo.
   if (cliente.modeloCarregado?.id !== modelo.id && typeof cliente.temCache === 'function') {
     const temCache = await cliente.temCache(modelo).catch(() => false);
@@ -893,12 +1091,19 @@ export async function prepararTradutorLocal({ localModelId, localRestricted=fals
       '~' + modelo.downloadMB + ' MB — não achei cache neste aparelho; se o navegador despejou, baixa de novo');
     else onStage('Modelo local: usando cache', 10, 'modelo já baixado neste aparelho');
   }
-  await cliente.carregar(modelo, { signal, onProgress: p => onStage('Modelo local: baixando/carregando', 20, p.texto || 'carregando neste aparelho…') });
-  return text => traduzirComModeloLocal(cliente, text, { language, glossary, signal,
-    onProgress: p => onStage('Modelo local: traduzindo neste aparelho', 20,
-      'parte ' + (p.parte || 1) + ' de ' + (p.totalPartes || 1) + ' · ' +
-      (p.fase === 'prefill' || p.fase === 'preparando' ? 'preparando (prefill)' : 'gerando') +
-      (Number.isFinite(p.decorridoMs) ? ' · ' + Math.round(p.decorridoMs / 1000) + 's' : '')) });
+  try {
+    await cliente.carregar(modelo, { signal, onProgress: p => onStage('Modelo local: baixando/carregando', 20, p.texto || 'carregando neste aparelho…') });
+  } catch (err) {
+    if (modelo.id !== 'smollm2-135m-instruct' || !erroEhPerdaWebGPU(err)) throw err;
+    onStage('Modelo local: WebGPU perdeu o aparelho', 15,
+      String(err?.message || err).slice(0, 180) +
+      ' — trocando para Smol CPU/WASM leve, mais lento, sem nuvem.');
+    await clienteWasm.carregar(modelo, { signal,
+      onProgress: p => onStage('Modelo local CPU/WASM: baixando/carregando', 20,
+        p.texto || 'carregando neste aparelho…') });
+    return traduzirCom(clienteWasm, 'CPU/WASM');
+  }
+  return traduzirCom(cliente, 'WebGPU');
 }
 export function ligarApagarCacheLocal({ $, say, confirmFn = confirm, cliente = null } = {}) {
   const c = cliente || clienteModeloLocalCompartilhado();
@@ -998,10 +1203,35 @@ export async function baixarHyMt3Real({ pinta = () => {}, fetchImpl = globalThis
   let hashVerificado = false;
   if (fileHandle?.getFile) {
     const arquivo = await fileHandle.getFile();
-    const hash = await sha256ArquivoEmFluxo(arquivo); // fluxo: 1,35 GB inteiro na memoria derrubava a aba (tela branca 100%)
+    // v453: passada unica — SHA pinado inteiro em fluxo (1,35 GB
+    // inteiro na memoria derrubava a aba) + manifesto de pedacos
+    // nativo, progresso visivel com freio. Manifesto gravado ao
+    // lado: proxima vez confere todos os bytes com SHA nativo
+    // rapido, sem pular cego (correcao do Gustavo 21/12 20:48).
+    let ultimoPinta = 0; const inicioHash = agora();
+    const { hash, manifesto } = await conferirPinadoEMontarManifesto(arquivo, {
+      onProgresso: lidos => {
+        const t = agora();
+        if (t - ultimoPinta < 250 && lidos < arquivo.size) return;
+        ultimoPinta = t;
+        pinta(textoProgressoHash({ lidos, total: arquivo.size,
+          decorridoMs: t - inicioHash, fase: 'conferindo-hash' }),
+          'conferindo-hash');
+      } });
     if (hash !== shaEsperado)
       throw new Error('SHA-256 Hy-MT3 divergiu do pino — arquivo OPFS não executa');
     hashVerificado = true;
+    try {
+      const root = await globalThis.navigator?.storage?.getDirectory?.();
+      const mh = await root?.getFileHandle?.(
+        'hy-mt3-1.8b-q4_k_m.gguf.conferido.json', { create: true });
+      const w = await mh?.createWritable?.();
+      if (w) {
+        await w.write(JSON.stringify(marcadorHyConferido(arquivo,
+          HY_MT3_PINOS, undefined, manifesto)));
+        await w.close();
+      }
+    } catch {}
   }
   const fim = planoHyMt3Wllama({ baixados, total: totalEsperado, decorridoMs: agora() - inicio });
   pinta(fim.texto + (hashVerificado ? ' · SHA-256 conferido' : ' · pronto-conferir-hash'),
@@ -1036,7 +1266,7 @@ function hyPedido(msg, { pinta = () => {}, timeoutMs = HY_TIMEOUT_SEM_PROGRESSO_
       hyWorker.onmessage = e => {
         const m = e.data || {}; const pend = hyPendentes.get(m.id); if (!pend) return;
         if (m.tipo === 'fase') { pend.renova(); pend.pinta(m.texto || ('Tencent Hy-MT3 ' + m.fase), m.fase); return; }
-        if (m.tipo === 'progresso') { pend.renova(); pend.pinta(planoHyMt3Wllama({ baixados: m.loaded, total: HY_MT3_PINOS.q4Bytes, decorridoMs: m.decorridoMs || 0 }).texto + (m.fase === 'conferindo-hash' ? ' · conferindo SHA-256 em fluxo' : '') + ' · Worker separado, pagina livre · Parar visivel', m.fase || 'baixando'); return; }
+        if (m.tipo === 'progresso') { pend.renova(); pend.pinta((m.fase === 'conferindo-hash' || m.fase === 'conferindo-pedacos') ? textoProgressoHash({ lidos: m.loaded, total: HY_MT3_PINOS.q4Bytes, decorridoMs: m.decorridoMs || 0, fase: m.fase }) : planoHyMt3Wllama({ baixados: m.loaded, total: HY_MT3_PINOS.q4Bytes, decorridoMs: m.decorridoMs || 0 }).texto + ' · Worker separado, pagina livre · Parar visivel', m.fase || 'baixando'); return; }
         hyPendentes.delete(m.id); clearTimeout(pend.timer);
         if (m.tipo === 'erro') pend.reject(new Error(m.erro)); else pend.resolve(m);
       };

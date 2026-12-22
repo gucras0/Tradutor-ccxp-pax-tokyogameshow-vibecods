@@ -196,6 +196,42 @@ export function compareDetectorCoverage(candidates = [], bubbles = [], { zones =
     matched, missed, weakMissed };
 }
 
+// Diagramação: identificar TODOS os quadradinhos da página
+// (Gustavo 21/12 urgente). Inventário determinístico do módulo
+// que já funciona (detector sem modelo + itens lidos): cada
+// candidato cercado e cada item lido entra uma vez, com caixa,
+// classe e estado — nenhum quadradinho some calado. Classe:
+// painel (região grande), balao/legenda/titulo/onomatopeia
+// (item lido casado), sem-item (cercado forte sem leitura =
+// reler), fraco-arte-provavel (nomeado, nunca escondido).
+// Inventário não pinta nem traduz: quem decide é a leitura/QC.
+export function identificarQuadradinhos(candidates = [], bubbles = [],
+  { pageWidth = 0, pageHeight = 0, page = 1 } = {}) {
+  const cov = compareDetectorCoverage(candidates, bubbles);
+  const fracos = new Set(cov.weakMissed);
+  const semItem = new Set(cov.missed);
+  const areaPagina = pageWidth > 0 && pageHeight > 0
+    ? pageWidth * pageHeight : 0;
+  const quadradinhos = (candidates || []).map((c, i) => {
+    const b = c.bbox || {};
+    const area = Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
+    const estado = semItem.has(c) ? 'sem-item-reler'
+      : fracos.has(c) ? 'fraco-arte-provavel' : 'casado-com-item';
+    return { indice: i, page, bbox: b, estado,
+      classe: areaPagina && area / areaPagina > 0.22 ? 'painel'
+        : estado === 'casado-com-item' ? 'balao-ou-legenda'
+        : 'regiao-cercada',
+      motivos: c.shadowReasons || shadowCandidateWeakness(c) };
+  });
+  const itens = (bubbles || []).filter(b => b?.bbox).map((b, i) => ({
+    indice: i, page, bbox: b.bbox, classe: b.type || 'fala',
+    estado: b.translation ? 'lido-e-traduzido' : 'lido-sem-traducao' }));
+  return { page, total: quadradinhos.length, itens: itens.length,
+    casados: cov.matched, semItem: cov.missed.length,
+    fracos: cov.weakMissed.length, quadradinhos, itensLidos: itens,
+    completo: quadradinhos.length === (candidates || []).length };
+}
+
 // Roteamento por dificuldade (plano em sombra, não gasto): a
 // auditoria chama isto DEPOIS da leitura, então ele não economizou
 // chamada nenhuma — economia é NÃO MEDIDA até um caminho pré-leitura

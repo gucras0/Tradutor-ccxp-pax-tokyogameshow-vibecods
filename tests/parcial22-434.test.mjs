@@ -19,13 +19,13 @@ const arquivo = { name: 'hy-mt3-1.8b-q4_k_m.gguf',
   size: pinos.q4Bytes, lastModified: 123 };
 const marcador = marcadorHyConferido(arquivo, pinos);
 
-t('marcador igual reusa sem reler SHA', () =>
+t('v453 marcador sem manifesto nao pula cego: confere inteiro', () =>
   assert.equal(decidirHashHy({ arquivo, marcador, pinos }),
-    'reusar-sem-reler-hash'));
+    'conferir-hash-e-gravar-marcador'));
 t('sem marcador confere e grava', () =>
   assert.equal(decidirHashHy({ arquivo, marcador: null, pinos }),
     'conferir-hash-e-gravar-marcador'));
-t('data divergiu reconfere', () =>
+t('v453 data divergiu sem manifesto reconfere inteiro', () =>
   assert.equal(decidirHashHy({ arquivo: { ...arquivo, lastModified: 124 },
     marcador, pinos }), 'conferir-hash-e-gravar-marcador'));
 t('bytes divergiu nao reusa', () =>

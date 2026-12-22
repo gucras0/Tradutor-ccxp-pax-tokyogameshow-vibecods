@@ -1,10 +1,18 @@
 // Modo Estacao Espacial v434 (Gustavo 20/12 17:01): trocar de
-// pagina ou de aba nao pode recarregar a LLM nem reconferir o
-// SHA ("a gente vai a falencia"). Um modelo residente por vez,
-// atravessando paginas/aba; descarregar so no Parar, ao trocar
-// de modelo ou encerrar. Nunca no fim de cada pagina (o codigo
-// de estacao colado fazia isso: ideia entra adaptada, nao como
-// esta; ID Hy inventado e import nu do WebLLM nao entram).
+// pagina ou de aba nao pode recarregar a LLM ("a gente vai a
+// falencia"). Um modelo residente por vez, atravessando
+// paginas/aba; descarregar so no Parar, ao trocar de modelo ou
+// encerrar. Nunca no fim de cada pagina (o codigo de estacao
+// colado fazia isso: ideia entra adaptada, nao como esta; ID Hy
+// inventado e import nu do WebLLM nao entram).
+// v453 (Gustavo 21/12 20:48): hash demorando, mas correcao dele:
+// rapido SEM negligenciar seguranca, nada de reutilizar cego.
+// Marcador nome/bytes/data sozinho NAO pula conferencia: com
+// manifesto de pedacos valido (nascido de conferencia inteira
+// contra o pino), confere TODOS os pedacos com SHA nativo
+// (assets/hash-rapido-seguro.js); sem manifesto, confere o
+// pinado inteiro uma vez e grava marcador+manifesto.
+import { manifestoValido } from './hash-rapido-seguro.js';
 export function decidirHashHy({ arquivo, marcador, pinos } = {}) {
   // Eviction OPFS: marcador sobrou, arquivo sumiu = miss nomeado,
   // baixar de novo uma vez, nunca fingir cache.
@@ -19,18 +27,25 @@ export function decidirHashHy({ arquivo, marcador, pinos } = {}) {
   if (!marcador) return 'conferir-hash-e-gravar-marcador';
   const igual = marcador.nome === arquivo.name &&
     marcador.bytes === arquivo.size &&
-    marcador.lastModified === arquivo.lastModified &&
     marcador.sha256 === pinos.q4Sha256 &&
     marcador.revision === pinos.revision;
-  return igual ? 'reusar-sem-reler-hash'
-    : 'conferir-hash-e-gravar-marcador';
+  // Nome/bytes/pino iguais nao provam conteudo: so o manifesto
+  // de pedacos (conferido inteiro contra o pino ao nascer)
+  // autoriza a conferencia rapida — e ela le TODOS os bytes.
+  // Data (lastModified) nao entra: OPFS pode mudar data sem
+  // mudar conteudo, e conteudo e o que os pedacos conferem.
+  if (igual && manifestoValido(marcador.manifesto, pinos))
+    return 'conferir-pedacos-nativo';
+  return 'conferir-hash-e-gravar-marcador';
 }
 export function marcadorHyConferido(arquivo, pinos,
-  agora = () => new Date().toISOString()) {
-  return { nome: arquivo.name, bytes: arquivo.size,
+  agora = () => new Date().toISOString(), manifesto = null) {
+  const m = { nome: arquivo.name, bytes: arquivo.size,
     lastModified: arquivo.lastModified,
     sha256: pinos.q4Sha256, revision: pinos.revision,
     origem: 'opfs-marcador-conferido', gravadoEm: agora() };
+  if (manifesto) m.manifesto = manifesto;
+  return m;
 }
 export function logOrigemTempoMarcador(marcador) {
   if (!marcador) return 'origem sem-marcador tempo nao-gravado';

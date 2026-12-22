@@ -7,26 +7,87 @@
 // aba; move() falhando em silencio deixava so .part e a proxima
 // vez baixava tudo de novo. Agora hash em fluxo (memoria fixa),
 // cache aceita final OU .part conferido, fases nomeadas na tela.
-import { sha256ArquivoEmFluxo } from './sha256-incremental.js';
+import { conferirPinadoEMontarManifesto, conferirManifestoPedacos } from './hash-rapido-seguro.js';
+import { decidirHashHy, marcadorHyConferido, logOrigemTempoMarcador } from './estacao.js';
 let motor = null;
 const post = m => self.postMessage(m);
 const NOME = 'hy-mt3-1.8b-q4_k_m.gguf';
+const MARCADOR = NOME + '.conferido.json';
+// v434 Gustavo 17:02: aba morta pelo Android nao pode reler
+// 1,35 GB de SHA em JS puro toda vez. v453 correcao dele
+// 21/12 20:48: rapido sem negligenciar seguranca — marcador
+// sozinho nao pula nada. Manifesto de pedacos (nascido da
+// conferencia inteira contra o pino) autoriza conferir TODOS
+// os bytes com SHA nativo rapido; sem manifesto, confere o
+// pinado inteiro uma vez. Divergiu: nao executa. Progresso
+// com freio de 250 ms (antes cada pedaco postava e inundava).
+async function lerMarcador(root) {
+  try {
+    const fh = await root.getFileHandle(MARCADOR);
+    return JSON.parse(await (await fh.getFile()).text());
+  } catch { return null; }
+}
+async function gravarMarcador(root, arquivo, pinos, manifesto = null) {
+  try {
+    const fh = await root.getFileHandle(MARCADOR, { create: true });
+    const w = await fh.createWritable();
+    await w.write(JSON.stringify(
+      marcadorHyConferido(arquivo, pinos, undefined, manifesto)));
+    await w.close();
+  } catch {}
+}
+// Progresso visivel com freio: no maximo 4 posts/s + o final.
+function progressoComFreio(id, pinos, fase) {
+  const inicio = Date.now(); let ultimo = 0;
+  return lidos => {
+    const agora = Date.now();
+    if (agora - ultimo < 250 && lidos < pinos.q4Bytes) return;
+    ultimo = agora;
+    post({ id, tipo: 'progresso', loaded: lidos,
+      total: pinos.q4Bytes, decorridoMs: agora - inicio, fase });
+  };
+}
 async function cacheConferido(id, pinos, root) {
+  const marcadorPrevio = await lerMarcador(root);
+  let achouArquivo = false;
   for (const nome of [NOME, NOME + '.part']) {
     try {
       const fh = await root.getFileHandle(nome);
-      const f = await fh.getFile();
+      const f = await fh.getFile(); achouArquivo = true;
       if (f.size !== pinos.q4Bytes) continue;
+      const marcador = await lerMarcador(root);
+      if (decidirHashHy({ arquivo: f, marcador, pinos }) ===
+          'recusar-arquivo-alterado')
+        throw new Error('Hy-MT3 arquivo alterado fora do pino — recusa executar, guardado intacto, ' + logOrigemTempoMarcador(marcador));
+      if (decidirHashHy({ arquivo: f, marcador, pinos }) ===
+          'conferir-pedacos-nativo') {
+        post({ id, tipo: 'fase', fase: 'ja-baixado-conferindo-pedacos',
+          texto: 'Tencent Hy-MT3 ja baixado — conferindo todos os pedacos com SHA nativo rapido, sem baixar de novo e sem pular byte. ' + logOrigemTempoMarcador(marcador) + '.' });
+        const conf = await conferirManifestoPedacos(f, marcador.manifesto, {
+          onProgresso: progressoComFreio(id, pinos, 'conferindo-pedacos') });
+        if (conf.ok) {
+          post({ id, tipo: 'fase', fase: 'ja-baixado-e-conferido',
+            texto: 'Tencent Hy-MT3 ja baixado e conferido pedaco a pedaco (' + conf.pedacos + ' pedacos, todos os bytes) — sem baixar de novo.' });
+          return f;
+        }
+        post({ id, tipo: 'fase', fase: 'hash-divergiu-baixar-de-novo',
+          texto: 'Tencent Hy-MT3 cache divergiu (' + conf.texto + ') — nao executa assim, baixando de novo, guardado intacto.' });
+        continue;
+      }
       post({ id, tipo: 'fase', fase: 'ja-baixado-conferindo-hash',
-        texto: 'Tencent Hy-MT3 ja baixado neste aparelho — conferindo SHA-256 em fluxo, sem baixar de novo.' });
-      const hash = await sha256ArquivoEmFluxo(f, {
-        onProgresso: lidos => post({ id, tipo: 'progresso', loaded: lidos,
-          total: pinos.q4Bytes, fase: 'conferindo-hash' }) });
-      if (hash === pinos.q4Sha256) return f;
+        texto: 'Tencent Hy-MT3 ja baixado neste aparelho — conferindo SHA-256 pinado inteiro (primeira vez com manifesto), sem baixar de novo.' });
+      const { hash, manifesto } = await conferirPinadoEMontarManifesto(f, {
+        onProgresso: progressoComFreio(id, pinos, 'conferindo-hash') });
+      if (hash === pinos.q4Sha256) {
+        await gravarMarcador(root, f, pinos, manifesto); return f;
+      }
       post({ id, tipo: 'fase', fase: 'hash-divergiu-baixar-de-novo',
         texto: 'Tencent Hy-MT3 cache com SHA-256 divergente — baixando de novo, guardado intacto.' });
     } catch {}
   }
+  if (!achouArquivo && marcadorPrevio)
+    post({ id, tipo: 'fase', fase: 'eviction-miss',
+      texto: 'Tencent Hy-MT3 cache OPFS eviction miss: marcador sem arquivo — baixando de novo uma vez. ' + logOrigemTempoMarcador(marcadorPrevio) + '.' });
   return null;
 }
 async function arquivoLocalConferido(id, pinos) {
@@ -54,11 +115,10 @@ async function arquivoLocalConferido(id, pinos) {
   if (baixados !== pinos.q4Bytes)
     throw new Error('download Hy-MT3 bytes divergem: ' + baixados + ' de ' + pinos.q4Bytes + ' — nao executa');
   post({ id, tipo: 'fase', fase: 'conferindo-hash',
-    texto: 'Tencent Hy-MT3 100% baixado — conferindo SHA-256 em fluxo, pagina livre, Parar visivel.' });
+    texto: 'Tencent Hy-MT3 100% baixado — conferindo SHA-256 pinado inteiro e montando manifesto de pedacos, pagina livre, Parar visivel.' });
   const part = await fh.getFile();
-  const hash = await sha256ArquivoEmFluxo(part, {
-    onProgresso: lidos => post({ id, tipo: 'progresso', loaded: lidos,
-      total: pinos.q4Bytes, fase: 'conferindo-hash' }) });
+  const { hash, manifesto } = await conferirPinadoEMontarManifesto(part, {
+    onProgresso: progressoComFreio(id, pinos, 'conferindo-hash') });
   if (hash !== pinos.q4Sha256)
     throw new Error('SHA-256 Hy-MT3 divergiu do pino — arquivo nao executa, guardado intacto');
   // move() pode nao existir/falhar: .part conferido e cache valido
@@ -67,6 +127,7 @@ async function arquivoLocalConferido(id, pinos) {
   let final = part;
   try { final = await (await root.getFileHandle(NOME)).getFile(); } catch {}
   if (final.size !== pinos.q4Bytes) final = part;
+  await gravarMarcador(root, final, pinos, manifesto);
   post({ id, tipo: 'fase', fase: 'hash-conferido-carregando-motor',
     texto: 'Tencent Hy-MT3 SHA-256 conferido — carregando motor no Worker, pagina livre.' });
   return final;

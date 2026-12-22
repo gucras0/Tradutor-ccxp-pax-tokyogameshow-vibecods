@@ -52,7 +52,7 @@ test('quem trabalhou: escolhido nao usado fica nomeado', () => {
     localOn: true, localModelId: 'smollm2-360m',
     parts: [{ origin: 'local-llm', translationModel: 'smollm2-360m' }] });
   assert.equal(r2.modeloLocal.estado, 'usado');
-  assert.equal(read('versao.txt').trim(), '1.1.452');
+  assert.equal(read('versao.txt').trim(), '1.1.453');
 });
 
 import { Sha256Incremental, sha256ArquivoEmFluxo } from '../assets/sha256-incremental.js';
@@ -66,7 +66,7 @@ test('Hy tela branca 100%: SHA-256 em fluxo, memoria fixa', async () => {
     'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   const worker = read('assets/hy-mt3-worker.js');
   assert.doesNotMatch(worker, /\.arrayBuffer\(\)/);
-  assert.match(worker, /sha256ArquivoEmFluxo/);
+  assert.match(worker, /conferirPinadoEMontarManifesto/); // v453 passada unica pinado+manifesto
   assert.match(worker, /ja-baixado-conferindo-hash/);
   assert.match(worker, /conferindo-hash/);
   assert.doesNotMatch(read('assets/modelo-local.js'), /arquivo\.arrayBuffer\(\)/);

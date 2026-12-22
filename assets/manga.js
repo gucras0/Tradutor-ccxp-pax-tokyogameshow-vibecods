@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.452';
-import { createZip } from './zip.js?v=1.1.452';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.452';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.452';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.453';
+import { createZip } from './zip.js?v=1.1.453';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.453';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.453';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.452';
-import { normalizeText } from './memoria.js?v=1.1.452';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.452';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.452';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.452'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.453';
+import { normalizeText } from './memoria.js?v=1.1.453';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.453';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.453';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.453'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.452';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.452';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.452';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.452';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.452';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.452';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.452';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.452';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.453';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.453';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.453';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.453';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.453';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.453';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.453';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.453';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -2129,6 +2129,7 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     segundaLeitura: { regioes: stats.segundaLeituraRegioes || 0,
       baloesNovos: stats.segundaLeituraBaloes || 0,
       falhas: stats.segundaLeituraFalhas || 0, estado: leituraQc.estado },
+    quadradinhos: stats.quadradinhos || [],
     detectorRevisao: stats.detectorRevisao || [],
     detectorFracosDetalhe: stats.detectorFracosDetalhe || [],
     detectorSemModelo: { paginas: stats.detectorPaginas || 0,
@@ -4074,16 +4075,24 @@ export function fitMangaSpeechExactAnchor(box, translation, pageWidth,
   const larguras = [...new Set([1, 1.3, 1.6, 1.9, 2.2, 2.6, 3, 3.4]
     .map(wf => Math.round(box.width * wf))
     .concat(box.width < 90 ? [90, 120, 150, 190, 230] : []))];
+  // ZIP101: legenda miuda 15x26 — fator de altura maximo 1,9 dava
+  // 49px e a traducao nao cabia, virando nota com residuo (0 sem
+  // traducao, residuo 1, tinta 1). Altura absoluta leve igual a
+  // largura do ZIP96, centrada na ancora, vizinho/pintura vetando.
+  const alturas = [...new Set([1, 0.8, 0.65, 0.5, 1.25, 1.5, 1.9]
+    .map(hf => Math.round(box.height * hf))
+    .concat(box.height < 55 ? [48, 64, 84, 110] : []))];
   for (const larguraAlvo of larguras) {
     const wf = larguraAlvo / Math.max(1, box.width);
     // ZIP94: balao alto so crescia e colidia vizinho/pintura, virando
       // nota com residuo. Altura menor + largura maior cabe no lugar.
       // ZIP95: 19 notas em 32p, balao estreito 90-130px; deslocar
       // leve na vertical foge da pintura sem chamada nova/calor.
-      for (const hf of [1, 0.8, 0.65, 0.5, 1.25, 1.5, 1.9]) {
+      for (const alturaAlvo of alturas) {
+      const hf = alturaAlvo / Math.max(1, box.height);
       for (const dy of [0, -0.28, 0.28]) {
       const width = Math.min(pageWidth - 12, larguraAlvo);
-      const height = Math.min(pageHeight - 12, box.height * hf);
+      const height = Math.min(pageHeight - 12, alturaAlvo);
       const cand = { x: Math.max(6, Math.min(pageWidth - width - 6, cx - width / 2)),
         y: Math.max(6, Math.min(pageHeight - height - 6, cy + anchor.height * dy - height / 2)),
         width, height };
@@ -5447,7 +5456,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.452');
+      const vlm = await import('./vlm-layout.js?v=1.1.453');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6007,7 +6016,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.1.452');
+              const mod = await import('./ocr-ia-leve.js?v=1.1.453');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -6413,9 +6422,17 @@ export async function makeManga(files, options = {}) {
     try {
       const portrait = sampler.pixels?.();
       if (portrait?.data) {
-        const cov = compareDetectorCoverage(
-          detectMangaBubbleCandidates(portrait.data, portrait.width, portrait.height),
-          bubbles);
+        const candidatos = detectMangaBubbleCandidates(
+          portrait.data, portrait.width, portrait.height);
+        const cov = compareDetectorCoverage(candidatos, bubbles);
+        // v453 diagramacao: inventario de TODOS os quadradinhos
+        // (painel/balao/legenda/sem-item/fraco) na auditoria e no
+        // relatorio — nenhum some calado, modulo que ja funciona.
+        const quad = identificarQuadradinhos(candidatos, bubbles,
+          { pageWidth: portrait.width, pageHeight: portrait.height,
+            page: index + 1 });
+        (stats.quadradinhos ||= []).push(quad);
+        report.push(`Quadradinhos pagina ${index + 1}: ${quad.total} identificado(s), ${quad.itens} item(ns) lido(s), ${quad.casados} casado(s), ${quad.semItem} sem item (reler), ${quad.fracos} fraco(s) nomeado(s).`, '');
         stats.detectorPaginas++;
         stats.detectorCandidatos += cov.candidates;
         stats.detectorCasados += cov.matched;

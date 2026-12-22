@@ -33,6 +33,19 @@ export const TUTORIALS = [
   { id: 'arquivo', anchor: 'livro',
     pt: ['Toque em Adicionar o arquivo (ou solte o arquivo na tela).', 'Mais leve: .txt/.md. PDF scan é o pesado.', 'Pode adicionar vários de uma vez.', 'F5/fechar não perde: o guardado volta e Retomar continua sem regastar. Sai só o texto, pra IA da sua chave.'],
     en: ['Tap Add the file (or drop the file on the screen).', 'Lightest: .txt/.md. Scanned PDF is the heavy one.', 'You can add several at once.', 'Reload/close loses nothing: saved work returns and Resume continues without re-spending. Only the text leaves, to your key AI.'] },
+  { id: 'manga', anchor: 'livro',
+    pt: ['Mangá/quadrinhos: adicione o .cbz/.zip ou as imagens da página.',
+      'Escolha a língua e toque em "Traduzir - estou com sorte". A visão da sua IA lê os balões; OCR local é só reserva.',
+      'Diagramação: o site identifica todos os quadradinhos da página (painel, balão, legenda, placa) e lista no relatório/auditoria — quadradinho sem item lido aparece nomeado pra reler, nenhum some calado.',
+      'Português volta no mesmo lugar do japonês, sem fundo branco e do tamanho do quadradinho; onomatopeia desenhada fica com legenda no rodapé.',
+      'Estação Espacial desligada lê melhor (visão ligada). Modelo local é reserva fraca e pode esquentar: só com celular frio.',
+      'Saiu balão sem tradução ou com japonês sobrando? Toca em "Não funcionou? Clique aqui" — o ticket entra na hora e o código evolui dele.'],
+    en: ['Manga/comics: add the .cbz/.zip or the page images.',
+      'Pick the language and tap "Translate - I feel lucky". Your AI vision reads the balloons; local OCR is only a fallback.',
+      'Layout: the site identifies every little box on the page (panel, balloon, caption, sign) and lists them in the report/audit — a box with no read item is named for re-reading, none vanish silently.',
+      'Portuguese goes back where the Japanese was, no white background, exact box size; drawn sound effects stay with a footer legend.',
+      'Space Station off reads better (vision on). The local model is a weak fallback and can heat the phone: cold phone only.',
+      'A balloon came out untranslated or with Japanese left? Tap "Not working? Click here" — the ticket lands at once and the code evolves from it.'] },
   { id: 'referencia', anchor: 'carga-bloco',
     pt: ['Referência é opcional: glossário ou livro anterior com os termos certos.', 'Serve pra IA não inventar tradução de termo.', 'Arquivo leve .txt/.md/.csv funciona melhor que PDF scan.'],
     en: ['Reference is optional: a glossary or earlier book with the right terms.', 'It stops the AI inventing term translations.', 'A light .txt/.md/.csv beats a scanned PDF.'] },
@@ -122,7 +135,7 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
   help.className = 'bolha';
   const footerEl = document.querySelector('footer');
   if (footerEl) footerEl.before(help); else document.querySelector('main')?.append(help);
-  const TITLES = { arquivo: ['Arquivo', 'File'], referencia: ['Referência (termos)', 'Reference (terms)'],
+  const TITLES = { arquivo: ['Arquivo', 'File'], manga: ['Mangá e quadradinhos', 'Manga and little boxes'], referencia: ['Referência (termos)', 'Reference (terms)'],
     chave: ['Chave de IA grátis', 'Free AI key'], lingua: ['Língua', 'Language'],
     juramentado: ['Tradução juramentada', 'Sworn translation'], avancado: ['Avançado, em palavras simples', 'Advanced, in plain words'],
     previa: ['Prévia', 'Preview'], missao: ['Modo Missão', 'Mission Mode'],
