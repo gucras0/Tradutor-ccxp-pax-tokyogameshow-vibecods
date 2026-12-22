@@ -3,30 +3,30 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.478';
-import { createZip } from './zip.js?v=1.1.478';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.478';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.478';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.479';
+import { createZip } from './zip.js?v=1.1.479';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.479';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.479';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.478';
-import { normalizeText } from './memoria.js?v=1.1.478';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.478';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.478';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.478'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.479';
+import { normalizeText } from './memoria.js?v=1.1.479';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.479';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.479';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.479'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.478';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.478';
-import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.1.478';
-import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.1.478';
-import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.1.478';
-import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.478';
-export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.478';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.478';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.478';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.478';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.478';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.478';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.478';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.479';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.479';
+import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.1.479';
+import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.1.479';
+import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.1.479';
+import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.479';
+export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.479';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.479';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.1.479';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.1.479';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.479';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.479';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.479';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1546,6 +1546,9 @@ export function planMangaRedraw(bubble = {}, { pageWidth = 1000, pageHeight = 14
   if (isMangaInvariantText(bubble.text) &&
       normEcho(translation) === normEcho(bubble.text))
     return preserve('invariante-preservado');
+  if (isMangaInvariantForTarget(bubble, targetLanguage) &&
+      normEcho(translation) === normEcho(bubble.text))
+    return preserve('ja-na-lingua-destino-preservado');
   if (mangaCapaSemRetanguloDecision(bubble,{cover,pageWidth,pageHeight}).marca)
     return preserve('marca-logo-diff-zero-preservar');
   if (mangaCapaFragmentoDecision(bubble).fragmento)
@@ -6080,7 +6083,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.478');
+      const vlm = await import('./vlm-layout.js?v=1.1.479');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6653,7 +6656,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.1.478');
+              const mod = await import('./ocr-ia-leve.js?v=1.1.479');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -6864,7 +6867,8 @@ export async function makeManga(files, options = {}) {
   }
   const validTranslation = (bubble, translated) => {
     if (!meaningfulText(translated)) return false;
-    if ((isMangaInvariantText(bubble.text) || isMangaTitleInvariant(bubble)) &&
+    if ((isMangaInvariantText(bubble.text) || isMangaTitleInvariant(bubble) ||
+        isMangaInvariantForTarget(bubble, options.targetLanguage)) &&
         normEcho(translated) === normEcho(bubble.text)) return true;
     if (normEcho(translated) === normEcho(bubble.text)) return false;
     if (targetUsesLatin(options.targetLanguage || '')) {
@@ -6877,7 +6881,8 @@ export async function makeManga(files, options = {}) {
   const unique = [], seenUnique = new Set();
   for (const bubble of all) {
     bubble.type = classifyMangaBubbleType(bubble);
-    if (isMangaInvariantText(bubble.text) || isMangaTitleInvariant(bubble)) {
+    if (isMangaInvariantText(bubble.text) || isMangaTitleInvariant(bubble) ||
+        isMangaInvariantForTarget(bubble, options.targetLanguage)) {
       bubble.translation = bubble.text;
       bubble.invariant = true;
       bubble.untranslated = false;
@@ -6956,7 +6961,8 @@ export async function makeManga(files, options = {}) {
   // tentativa explícita; se repetir de novo, fica sem tradução nomeado.
   const echoRetry = unique.filter(b => b.untranslated &&
     ['eco-ia', 'traducao-invalida'].includes(b.untranslatedReason) &&
-    !isMangaInvariantText(b.text));
+    !isMangaInvariantText(b.text) &&
+    !isMangaInvariantForTarget(b, options.targetLanguage));
   for (const batch of batchBubbles(echoRetry)) {
     if (options.signal?.aborted) throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
     const terms = relevantGlossary(options.glossary || [], batch.map(b => b.text));

@@ -56,3 +56,21 @@ export function isMangaInvariantText(text = '') {
 export function isMangaInvariant(bubble = {}) {
   return isMangaInvariantText(bubble.text) || isMangaTitleInvariant(bubble);
 }
+
+// Parcial42 campo v478 (destino ingles): 6 eco-ia eram legenda ja
+// em ingles (MAJOR 2nd, comics, Presented by...). Legenda/titulo
+// latino sem CJK ja na lingua de destino e invariante preservado,
+// nao sem-traducao. Destino portugues nao isenta ingles
+// traduzivel; fala nunca entra (fala se traduz).
+export function isMangaInvariantForTarget(bubble = {},
+    targetLanguage = '') {
+  const alvo = String(targetLanguage || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (!/ingles|english|^en\b/.test(alvo)) return false;
+  if (!['legenda', 'titulo'].includes(bubble.type)) return false;
+  const t = String(bubble.text || '').trim();
+  if (!t || t.length > 120 || !/[A-Za-z]/.test(t)) return false;
+  if (/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff]/.test(t))
+    return false;
+  return true;
+}

@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-22 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.479 nesta publicacao** — parcial42 campo v478 (21 paginas, 224 baloes, destino ingles, paint 96/note 45/preserve 83): qr-forense.svg ganha prova fisica SVG (sem script) e nao barra mais a entrega; legenda ja em ingles no destino ingles e invariante preservado, nao eco-ia (6 falsos). Rollback v478 `554de33fcefe72eaf5c66a6ffa7ac1de69a36c76`. `1.1.479` sha256 local de `assets/basico.js`: `96f0ee8d517c935fd8e7e11f864f70709a51df1a104d9cd6cd81ede88920c103`.
+- NAO PROVADO (v1.1.479): campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages da v479.
 - **Tradutor v1.1.478 nesta publicacao** — ZIP campo v477 cap097 (8 paginas, 101 baloes, paint 49/note 42): trava de 8% media caixa inteira e mandava fala boa para nota; agora sobra apaga e REMEDE antes de decidir (mangaSobraDecisao), residuo do pintado e a remedida, QC final sem contorno do balao e sem teto de 20/pagina. Rollback v477 `9e9591a99b7567f05142336e7f9cde4de284f99d`. `1.1.478` sha256 local de `assets/basico.js`: `6f27c97c220bda95c891cce22913ad30fca4096c8d15c3c0b639b6ff0e5f0ed0`.
 - NAO PROVADO (v1.1.478): campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages da v478.
 - **Tradutor v1.1.477 publicada** — ZIP campo v476 (8 paginas, 101 baloes, 58 com caixa branca): sobra apaga so o traco, trava caixa grande sobre arte variada vira nota, textura/linhas antes da difusao, traco fora da caixa do texto sobrevive. Rollback v476 `0fdc31644f3c74f1c655da2d4eb0eb9a0434ee1a`.
