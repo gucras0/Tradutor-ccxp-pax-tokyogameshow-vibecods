@@ -265,13 +265,30 @@ export function residuoCjkNaTraducao(texto = '', targetLanguage = '') {
   if (han && destino !== 'japones' && destino !== 'chines' && destino !== 'coreano') return true;
   return false;
 }
+// v458 paginas 001-010 + ZIP102: traco de prolongamento colado em
+// letra latina e sobra do japones na traducao ("Uouー!"); kana fica.
+export function limparProlongamento(texto = '') {
+  return String(texto ?? '').replace(/(\p{Script=Latin})[\u30fc\uff70]+/gu, '$1');
+}
 export function camadaDiplomatica(bubbles = [], { targetLanguage = '' } = {}) {
+  // mesmo original na mesma pagina: marca, nunca remove (fala repete)
+  const chave = b => {
+    const t = String(b?.text || '').replace(/[^\p{L}\p{N}]/gu, '');
+    return t.length >= 4 ? `${b?.page || 1}|${t}` : '';
+  };
+  const vezes = new Map();
+  for (const b of bubbles || []) {
+    const k = chave(b);
+    if (k) vezes.set(k, (vezes.get(k) || 0) + 1);
+  }
   const registros = (bubbles || []).map((b, i) => {
     const marcas = [];
     if (!String(b?.translation || '').trim() && !b?.invariant) marcas.push('sem-traducao');
     if (residuoCjkNaTraducao(b?.translation, targetLanguage)) marcas.push('residuo-cjk-na-traducao');
     if (b?.segundaLeitura) marcas.push('segunda-leitura');
     if (b?.redraw === 'preserve') marcas.push('preservado-na-arte');
+    if (b?.redraw === 'note') marcas.push('em-nota');
+    if (vezes.get(chave(b)) > 1) marcas.push('possivel-repetido');
     if (b?.invariant) marcas.push('invariante');
     if (b?.untranslated) marcas.push('nao-traduzido-nomeado');
     return { indice: i, pagina: b?.page || 1,

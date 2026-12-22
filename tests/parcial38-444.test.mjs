@@ -16,11 +16,11 @@ const musica=readFileSync('assets/musica.js','utf8');
 ok(musica.includes('if (enabled) load()'),'musica sempre funcionando');
 // consistência: títulos CHANGELOG e rollback definido
 const cl=readFileSync('CHANGELOG.md','utf8');
-for (const v of ['1.1.457','1.1.456','1.1.455','1.1.452','1.1.443','1.1.442','1.1.441','1.1.440','1.1.439'])
+for (const v of ['1.1.458','1.1.457','1.1.456','1.1.455','1.1.452','1.1.443','1.1.442','1.1.441','1.1.440','1.1.439'])
   ok(cl.includes('## '+v+' —'), 'changelog '+v);
 const st=readFileSync('campo/STATUS.md','utf8');
 ok(st.includes('ponto seguro de volta'),'rollback definido');
-ok(st.includes('NAO PROVADO (v1.1.457)'),'nao provado explicito');
+ok(st.includes('NAO PROVADO (v1.1.458)'),'nao provado explicito');
 const manga=readFileSync('assets/manga.js','utf8');
 ok(manga.includes("jpn+jpn_vert+eng"),'ticket157 um worker fraco');
 ok(manga.includes('probeSession !== session'),'ticket157 sem encerrar worker unico');
