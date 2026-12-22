@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.478 — 2026-12-22 — ZIP campo v477: sobra remedida decide, QC final honesto
+- Campo v477 cap097 (8 paginas, 101 baloes, 101 traduzidos, visao guardada 8/8, fontes livres carregadas, Pronto barrado honesto): paint 49, note 42 (19 cobertura-apagaria-arte), coverRects 23, QC final 20 regioes/pagina. Campo frio parcial-sem-prova-fria.
+- Regressao da trava de 8%: media a caixa inteira (contorno do balao + arte) e mandava fala boa para nota com japones vivo. Agora apaga so a sobra primeiro e REMEDE (mangaSobraDecisao): nota so se a sobra remedida continuar acima de 8% (desenho); sem medida, nota nomeada, sem fingir.
+- Residuo do balao pintado passa a ser a remedida apos apagar a sobra, nao a medida de antes (QC barrava mesmo limpo).
+- QC final nao conta mais contorno do balao (componente que toca a borda da caixa) nem tem teto escondido de 20/pagina; glifo compacto fora do portugues continua nomeado e barra Pronto.
+- Teste zip113-campo-478 8/8 vermelho->verde; vizinhos 477/475/474/473/472/471/468 verdes um por vez.
+- NAO PROVADO: campo frio formal, pagina refeita, todos os quadrinhos na mao, qualidade JBC, calor/memoria, propagacao Pages. Guardado/chaves/modelo intactos, nada limpo, obra real nao publicada.
+
 ## 1.1.477 — 2026-12-22 — sem caixa branca: sobra apaga so o traco
 - Campo v476 (8 paginas, 101 baloes, Gemini trabalhou, Pronto barrado honesto): 58 baloes com coverRects brancos, 54 residuoCoberto. Caixa branca era o defeito principal.
 - Patch externo sem-caixa-branca sobre v475 auditado e aplicado sobre v476 corrigido: onde havia caixa branca depois da limpeza, apaga so o traco que sobrou (mascaraDeSobra+apagarSobraManga); sobra acima de 8% de tinta e desenho: desfaz so a regiao, original fica, traducao vai para nota (cobertura-apagaria-arte). Restaurar pagina inteira do patch apagaria baloes ja pintados: corrigido para so a regiao.
