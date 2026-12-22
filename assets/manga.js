@@ -19,8 +19,8 @@ import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.456';
 import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.456';
 import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.456';
 export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.456';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, residuoCjkNaTraducao, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.456';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, residuoCjkNaTraducao, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.456';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.456';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.456';
 export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.456';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
@@ -6368,8 +6368,8 @@ export async function makeManga(files, options = {}) {
   }
   const corrected = applyConcordance(all.map(b => b.translation), options.glossary || []);
   if (corrected.corrections.length) report.push(correctionsReport(corrected.corrections), '');
-  all.forEach((b, i) => { b.translation = fixMangaProperNameTranslation(b.text, fixMangaMonthTranslation(b.text,
-    enforceGlossaryNames(corrected.texts[i], options.glossary || []))); });
+  all.forEach((b, i) => { b.translation = limparProlongamento(fixMangaProperNameTranslation(b.text, fixMangaMonthTranslation(b.text,
+    enforceGlossaryNames(corrected.texts[i], options.glossary || [])))); });
   // Duplicata-sufixo não conta duas vezes nem vira incompleto.
   for (let i = 1; i < all.length; i++) {
     if ([1, 2, 3].some(k => i - k >= 0 && all[i].page === all[i - k].page &&
