@@ -16,9 +16,15 @@ export function isMangaTitleInvariant(bubble = {}) {
   const palavras = t.toUpperCase().split(/[^A-ZÀ-ÖØ-Þ]+/).filter(Boolean);
   const traduziveis = new Set(['DANGER','WARNING','EXIT','ENTER','ENTRANCE',
     'STOP','OPEN','CLOSED','NO','ENTRY','KEEP','OUT','PRIVATE','PUBLIC',
-    'PUSH','PULL','CAUTION','EMERGENCY','STAFF','ONLY','WELCOME','SALE']);
+    'PUSH','PULL','CAUTION','EMERGENCY','STAFF','ONLY','WELCOME','SALE',
+    'SINGLE','COMICS','RANKING','RANKINGS','CHARACTER','POPULARITY',
+    'POLL','RESULTS','RESULT','WINNER','CHAMPION','SPECIAL','LIMITED',
+    'NEW','BEST','TOP','FINAL','START','FINISH','GOAL','LEVEL','STAGE']);
   if (palavras.some(w => traduziveis.has(w))) return false;
-  return palavras.length >= 2;
+  // ZIP105 campo v461 pagina 3: SANJI (nome caixa-alta, palavra
+  // unica, legenda) virou eco-ia/sem-traducao; nome nao se traduz.
+  // Ingles traduzivel conhecido (RANKINGS/DANGER/SINGLE) fica fora.
+  return palavras.length >= 1;
 }
 export function isMangaInvariantText(text = '') {
   const t = String(text || '').trim();
