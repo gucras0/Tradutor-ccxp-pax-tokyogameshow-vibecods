@@ -56,3 +56,13 @@ fora continuam sendo provas humanas, não crédito de IA.
   22/12/2026 auditada/sanitizada na v463; nenhum codigo/modelo
   copiado ou baixado, candidatos atras de chave/decisao/campo frio.
   Proveniencia Manga109-s registrar antes de ligar Baberu/RT-DETR.
+
+- Fontes livres do manga v473: Comic Neue Bold (55716 bytes,
+  sha256 3e7e5fcc...), Patrick Hand Regular (214772 bytes,
+  sha256 0f173b3e...) e Bangers Regular (93148 bytes,
+  sha256 4160a731...), todas SIL OFL-1.1 via google/fonts,
+  servidas pelo CDN com prova loaded/fallback; fonte oficial
+  Shonen/JBC proprietaria nao usada, Anime Ace nao embutida.
+- Patch reconstrucao de arte v1 externo auditado: chamava com
+  mascara null (nunca aplicava); corrigido ligando a mascara real
+  da limpeza e medindo fora dela, sem segunda passagem.

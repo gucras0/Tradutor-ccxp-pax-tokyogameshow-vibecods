@@ -27,6 +27,25 @@ export function detSize(w, h, maxSide = 960) {
   return { width: mult(w), height: mult(h), escalaX: mult(w) / w, escalaY: mult(h) / h };
 }
 // Largura do reconhecedor: altura fixa 48, largura pela proporcao.
+export function ocrVerticalNeedsRotation(box = {}) {
+  const w = Math.max(1, (box.x1 ?? 0) - (box.x0 ?? 0));
+  const h = Math.max(1, (box.y1 ?? 0) - (box.y0 ?? 0));
+  return h > w * 1.5;
+}
+// Coluna vertical japonesa: gira o recorte 90 graus horario antes
+// do reconhecedor horizontal; sem girar vira tirinha espremida.
+export function rotateVerticalCrop(imageData) {
+  const { data, width, height } = imageData;
+  const out = { width: height, height: width,
+    data: new Uint8ClampedArray(width * height * 4) };
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const src = (y * width + x) * 4;
+    const dst = (x * height + (height - 1 - y)) * 4;
+    out.data[dst] = data[src]; out.data[dst+1] = data[src+1];
+    out.data[dst+2] = data[src+2]; out.data[dst+3] = data[src+3];
+  }
+  return out;
+}
 export function recWidth(boxW, boxH, maxW = 640) {
   return Math.max(16, Math.min(maxW, Math.round(48 * boxW / Math.max(1, boxH))));
 }
@@ -187,8 +206,12 @@ export async function createOcrIaLeveSession({ onProgress = () => {}, fetchFn = 
           break;
         } // sequencial: um fio, sem esquentar
         const bw = (b.x1 - b.x0) / escalaX, bh = (b.y1 - b.y0) / escalaY;
-        const rw = recWidth(bw, bh);
-        const corte = desenhar(canvas, b.x0 / escalaX, b.y0 / escalaY, bw, bh, rw, 48);
+        const vertical = ocrVerticalNeedsRotation(b);
+        const rw = vertical ? recWidth(bh, bw) : recWidth(bw, bh);
+        let corte = vertical
+          ? desenhar(canvas, b.x0 / escalaX, b.y0 / escalaY, bw, bh, 48, rw)
+          : desenhar(canvas, b.x0 / escalaX, b.y0 / escalaY, bw, bh, rw, 48);
+        if (vertical) corte = rotateVerticalCrop(corte);
         const t = new ort.Tensor('float32',
           tensorBGR(corte, [0.5, 0.5, 0.5], [0.5, 0.5, 0.5]), [1, 3, 48, rw]);
         const r = await rec.run({ [rec.inputNames[0]]: t });
@@ -197,7 +220,8 @@ export async function createOcrIaLeveSession({ onProgress = () => {}, fetchFn = 
         if (!text) { descartadas.push({ bbox: pag(b),
           motivo: 'leitura-vazia' }); continue; }
         lines.push({ text, confidence, bbox: pag(b),
-          vertical: b.vertical, scoreDeteccao: b.score,
+          vertical: b.vertical, rotatedForRecognition: vertical,
+          scoreDeteccao: b.score,
           fracoDeteccao: b.fraco,
           fraco: confidence == null || confidence < o.confFraca });
       }

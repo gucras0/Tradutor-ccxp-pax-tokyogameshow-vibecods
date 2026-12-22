@@ -71,6 +71,7 @@ const EGRESS_ALLOW=[
   ['app.js',/fetch\(STATS_URL/,'estatística agregada, sem texto do livro'],
   ['app.js',/workers\.dev\/v1\/visitas/,'contador de visitas agregado, só leitura do total'],
   ['cdn.js',/fetch\(url\)/,'fonte Unicode pública, sem texto do livro'],
+  ['manga-fontes.js',/fetchFn\(f\.url/,'fonte livre OFL publica, sem texto do livro'],
   ['idioma.js',/fetchFn=fetch/,'dicionário local do próprio site'],
   ['api.js',/fetchImpl = fetch/,'ponto único de saída, com assertEgressUrl'],
   ['api.js',/options\.fetch \|\| globalThis\.fetch/,'pesquisa de fontes, com egressAllowed antes'],

@@ -3,25 +3,28 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.472';
-import { createZip } from './zip.js?v=1.1.472';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.472';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.472';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.473';
+import { createZip } from './zip.js?v=1.1.473';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.473';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.473';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.472';
-import { normalizeText } from './memoria.js?v=1.1.472';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.472';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.472';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.472'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.473';
+import { normalizeText } from './memoria.js?v=1.1.473';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.473';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.473';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.473'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.472';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.472';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.472';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.472';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.472';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.472';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.472';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.472';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.473';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.473';
+import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.1.473';
+import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.473';
+export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.473';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.473';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.473';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.473';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.473';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.473';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.473';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -3244,9 +3247,13 @@ export function cleanMangaLetteringRegion(data, W, H, rect) {
     out[dst + 2] = data[src + 2]; out[dst + 3] = data[src + 3];
     subMask[py * width + px] = built.mask[(y + py) * W + x + px];
   }
+  const antes = new Uint8ClampedArray(out);
   const filled = inpaintMangaMask(out, width, height, subMask);
   if (!filled) return null;
-  return { data: out, x, y, width, height, maskedPixels: filled };
+  return { data: out, x, y, width, height, maskedPixels: filled,
+    reconstrucao: { estado: 'reconstruida-localmente',
+      pixelsReconstruidos: filled,
+      medicao: medirReconstrucaoArte(antes, out, width, height, subMask) } };
 }
 
 // ZIP74: aplicar cada retângulo de máscara em série com
@@ -3287,9 +3294,13 @@ export function cleanMangaLetteringRegions(data, W, H, rects = []) {
     out[dst + 2] = data[src + 2]; out[dst + 3] = data[src + 3];
     subMask[py * width + px] = mask[(y + py) * W + x + px];
   }
+  const antes = new Uint8ClampedArray(out);
   const filled = inpaintMangaMask(out, width, height, subMask);
   if (!filled) return null;
-  return { data: out, x, y, width, height, maskedPixels: filled };
+  return { data: out, x, y, width, height, maskedPixels: filled,
+    reconstrucao: { estado: 'reconstruida-localmente',
+      pixelsReconstruidos: filled,
+      medicao: medirReconstrucaoArte(antes, out, width, height, subMask) } };
 }
 
 // Retângulos de limpeza do desenho: balão refinado expande 18px
@@ -4562,6 +4573,13 @@ export function mangaCleanRectsSemPintura(rects = [], placed = []) {
   }
   return out;
 }
+export function mangaOverflowMedido(textRect, box) {
+  if (!textRect || !box) return 'nao-medido';
+  const t = 1;
+  return textRect.x < box.x - t || textRect.y < box.y - t ||
+    textRect.x + textRect.width > box.x + box.width + t ||
+    textRect.y + textRect.height > box.y + box.height + t;
+}
 function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighbors = []) {
   const measure = (text, size) => {
     ctx.font = `600 ${size}px ${font || COMIC_FONTS.quadrinhos}`;
@@ -4742,6 +4760,7 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
         ctx.putImageData(new ImageData(region.data,
           region.width, region.height), region.x, region.y);
         cleanedPixels += region.maskedPixels;
+        bubble.reconstrucaoArte = region.reconstrucao || null;
         // Parcial23: verifica pixel apos limpar; sobrou tinta
         // fora do portugues, cobre so o letreiro (bbox+8) com
         // fundo amostrado. Residuo nunca fica vivo calado.
@@ -4855,7 +4874,10 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     fonteTamanho: layout.size, linhas: layout.lines,
     quebras: Math.max(0, layout.lines.length - 1),
     caixa: chosen.box, textoRect: chosen.textRect,
-    clipRect: chosen.box, overflow: false,
+    clipRect: chosen.box,
+    overflow: mangaOverflowMedido(chosen.textRect, chosen.box),
+    fonteProof: mangaFonteStatus(),
+    reconstrucaoArte: bubble.reconstrucaoArte || null,
     transparente: !!bubble.transparentPaint };
   return chosen.textRect;
 }
@@ -5886,7 +5908,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.472');
+      const vlm = await import('./vlm-layout.js?v=1.1.473');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6459,7 +6481,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.1.472');
+              const mod = await import('./ocr-ia-leve.js?v=1.1.473');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -6911,6 +6933,13 @@ export async function makeManga(files, options = {}) {
           `Detector sem modelo (sombra) na página ${index + 1}: ${cov.missed.length} região(ões) cercada(s) com tinta sem item correspondente — conferir se é fala perdida, placa ou painel; nada foi pintado pelo detector.`, '');
       }
     } catch { /* sombra nunca derruba a página */ }
+    if (!options._fontesManga) {
+      options._fontesManga = await carregarFontesManga()
+        .catch(e => ({ estado: 'fallback-nomeado', fontes: [],
+          erro: String(e?.message || e) }));
+      stats.fontesManga = options._fontesManga;
+      report.push(`Fontes livres do manga: ${options._fontesManga.estado} (${(options._fontesManga.fontes || []).map(f => `${f.familia}:${f.loaded ? 'carregada' : 'fallback-' + f.erro}`).join(', ') || 'sem detalhe'}).`, '');
+    }
     const placedPaint = [];
     const drawnTexts = [];
     // Rodapé reservado ANTES de pintar/anotar (campo 06:04): nota no
@@ -7332,9 +7361,9 @@ export async function makeMangaBulk(files, options = {}) {
 // Oficina de balões: mapa editável (ordem/posição), fonte de quadrinhos,
 // glossário de nomes/onomatopeias mandando e CBZ com metadados/capa.
 export const COMIC_FONTS={
- quadrinhos:'"Comic Sans MS","Comic Neue","Segoe UI",system-ui,sans-serif',
- manga:'"Anime Ace","Comic Sans MS","Segoe UI",system-ui,sans-serif',
- classica:'Georgia,"Times New Roman",serif',
+ quadrinhos:'"Comic Neue",system-ui,sans-serif',
+ manga:'"Bangers","Comic Neue",system-ui,sans-serif',
+ classica:'"Patrick Hand",system-ui,sans-serif',
 };
 export function reorderBubble(bubbles,from,to){
  const out=[...(bubbles||[])];

@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.1.472 — 2026-12-22 — plugin de teste da musica sozinha
+## 1.1.473 — 2026-12-22 — reconstrucao medida, fonte livre real, OCR vertical
+- Patch externo de reconstrucao auditado: chamava com mascara null (nunca aplicava) e a difusao ja existia no inpainting. Corrigido: limpeza liga a mascara real e mede fora dela (zero alterado = prova), bubble/log por balao carregam reconstrucaoArte, sem segunda passagem quente.
+- Fontes livres reais: Comic Neue Bold fala, Patrick Hand legenda, Bangers titulo/grito, SIL OFL-1.1, bytes/SHA conferidos, carregadas sequencial antes de desenhar com prova loaded/fallback nomeado no relatorio e renderLog. Fonte oficial Shonen/JBC proprietaria nao entra; Anime Ace nao embutida. Overflow medido de verdade (era false fixo).
+- OCR PP-OCRv5: coluna vertical gira recorte 90 graus antes do reconhecedor, rotatedForRecognition nomeado. Segunda opiniao regional, detector contorno, QC imagem final e page_hash seguem pendentes da lista OCR/fontes.
+- Teste reconstrucao-fonte-ocr-473 14/14 vermelho->verde.
+- NAO PROVADO: campo frio formal, fonte desenhada no G15, PP-OCR vertical no aparelho, qualidade JBC, calor/memoria, propagacao Pages. Guardado/chaves/modelo intactos, nada limpo.
+
+## 1.1.473 — 2026-12-22 — plugin de teste da musica sozinha
 - Gustavo pediu plugin da musica para testar sozinha. Novo assets/musica-plugin-teste.js (pluginTesteMusica/testarMusicaSozinha/avaliarMusicaSnapshot): sem segundo player, nao religa musica desligada pela pessoa, chama load uma vez se ligada e nao carregada, espera sozinha e nomeia estado (tocando-mudo-antes-do-toque, tocando-com-som-confirmado, desligada-pela-pessoa, player-nao-tocou-no-tempo-do-teste). Player mudo antes do toque prova player, nao prova som audivel.
 - assets/musica.js ganha status() medido (enabled/loaded/ready/playing/soundOn/interacted/watchdogAtivo/playlist/playerState/muted/duration; sem leitura sai nao-medido). assets/basico.js so carrega o plugin com ?musica-teste=1 (preguicoso), guarda window.__musicaTeste, dataset e titulo/aria do botao; sw.js CORE guarda musica-plugin-teste.
 - Teste musica-plugin-472 11/11 vermelho (plugin inexistente) -> verde, fixture mock sem rede; vizinhos pwa-musica, atividades-musica-232, google24-musica-librejs, version-consistency verdes um por vez.
