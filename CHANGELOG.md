@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.480 — 2026-12-22 — campo v479: QC final so no letreiro pintado, laudo sem ?
+- Campo v479 (20 paginas, 199 baloes, 199 traduzidos, destino ingles, Gemini trabalhou, visao guardada 14/20, fontes livres carregadas, Pronto barrado honesto): paint 82, note 49, preserve 68, QC final ate 58 regioes/pagina. Campo frio parcial-sem-prova-fria.
+- QC final contava arte compacta dentro do bbox gigante e recontava balao em nota/preservado/espelho (japones fica por decisao nomeada, ja barrado em outro QC). Agora varre so a area do letreiro (lineBoxes/bboxOriginal) de balao pintado e nao conta o mesmo glifo duas vezes; glifo vivo no letreiro continua nomeado e barra Pronto.
+- Laudo juramentado usava "?" como valor (bytes/partes/tempo): agora nao-medido/nao-nomeado nomeados.
+- logsPorBalao saia versao nao-nomeada: basico passa appVersion ao makeManga.
+- Teste campo-v479-480 9/9 vermelho->verde; vizinhos 479/478/477/475/471/468 verdes um por vez.
+- NAO PROVADO: campo frio formal, pagina refeita, todos os quadrinhos na mao, qualidade JBC, calor/memoria, propagacao Pages. Guardado/chaves/modelo intactos, nada limpo, obra real nao publicada.
+
 ## 1.1.479 — 2026-12-22 — parcial42 campo v478: SVG provado, legenda ja em ingles
 - Campo v478 parcial42 (21 paginas, 224 baloes, 218 traduzidos, destino ingles, Gemini trabalhou, visao guardada 7/21, fontes livres carregadas, Pronto barrado honesto): paint 96, note 45, preserve 83, coverRects 34, resíduo japones 29, fala em nota 21. Campo frio parcial-sem-prova-fria.
 - O parcial veio do proprio artefato: qr-forense.svg (modo juramentado) barrado na prova fisica como formato desconhecido. Agora SVG tem prova: marcador <svg>, sem script/evento/javascript: embutido; SVG com script continua barrado.
