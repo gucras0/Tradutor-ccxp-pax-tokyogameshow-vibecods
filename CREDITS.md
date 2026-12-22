@@ -49,3 +49,10 @@ fora continuam sendo provas humanas, não crédito de IA.
 - Tencent WeVisOne-VL e Youtu-Parsing: registrados primeiro nas opcoes da cascata na v1.1.418 por escolha da pessoa; licenca conferir antes de copiar qualquer codigo/modelo, nenhum codigo/modelo copiado ou baixado nesta rodada.
 
 - wllama 4.1.0 (ngxson/wllama) — MIT License, Copyright (c) 2024 Xuan Son NGUYEN, WebAssembly binding for llama.cpp; pinos Hy-MT3 revision/hash/bytes e download por escolha da pessoa na v1.1.422, import pinado 4.1.0 so por escolha, nenhum codigo wllama copiado nesta rodada.
+
+- Baberu OCR (Apache-2.0 declarado no cartao), PaddleOCR.js/PP-OCRv6
+  (Apache-2.0), Libre Manga Translator (AGPL-3.0-or-later codigo,
+  pesos licenca propria) e pxpipe (MIT): pagina de decisao OCR
+  22/12/2026 auditada/sanitizada na v463; nenhum codigo/modelo
+  copiado ou baixado, candidatos atras de chave/decisao/campo frio.
+  Proveniencia Manga109-s registrar antes de ligar Baberu/RT-DETR.

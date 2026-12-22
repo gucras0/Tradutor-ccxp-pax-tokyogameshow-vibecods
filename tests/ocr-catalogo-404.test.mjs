@@ -5,7 +5,7 @@ test('catálogo OCR licença/peso nomeados, pesado fora do Moto G15',()=>{
  for(const id of ['dots-ocr','paddleocr','chandra','opendataloader','libre-manga','glm-ocr','unlimited-ocr','somark','surya','koharu'])assert.ok(by(id),id);
  assert.equal(by('paddleocr').licenca,'Apache-2.0'); assert.equal(by('paddleocr').motoG15,'candidato-leve');
  assert.equal(by('chandra').motoG15,'fora-do-aparelho'); assert.match(by('chandra').licenca,/OpenRAIL/);
- assert.equal(by('libre-manga').estado,'NAO-IDENTIFICADO');
+ assert.match(by('libre-manga').licenca,/AGPL-3\.0-or-later/); // v463: identificado, nao mais NAO-IDENTIFICADO
  assert.ok(OCR_CATALOG.every(x=>x.pesoMB===null||x.pesoMB>0));
 });
 test('escolha leve: Moto G15 nunca baixa modelo pesado',()=>{
