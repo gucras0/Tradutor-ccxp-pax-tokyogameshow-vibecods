@@ -2,6 +2,11 @@
 
 ## Estado atual — 2026-12-22 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.475 nesta publicacao** — geometria/tela branca/japones vivo: cobertura opaca so nas linhas do letreiro sem fallback retangulo inteiro, cobertura recorta portugues vizinho, traco de arte longo sobrevive a mascara, QC imagem final nomeia japones vivo dentro de fala/legenda/titulo e barra Pronto (SFX isento). Inclui v474 geometrica local. Rollback v473 `5728418766e6b1cdbb45aada764bedac92727acb`. `1.1.475` sha256 local de `assets/basico.js`: `c4f0f94cf2bca989366f86eddd6bce08479244b868aae77c811b36e25262ed39`.
+- NAO PROVADO (v1.1.475): campo frio formal, pagina dos prints refeita, qualidade JBC, calor/memoria, propagacao Pages da v475.
+- **Tradutor v1.1.474 nesta publicacao** — patches reconstrucao v3/v4/v5 auditados/corrigidos: mascara estrutural + continuidade de borda medidas na limpeza real e no log por balao, contrato provider rejeita fora da mascara, orcamento termico 512 fila/1 por vez, checkpoint com escopo sem pixels. Nenhum provider generativo ligado, nenhuma rede. Rollback v473 `5728418766e6b1cdbb45aada764bedac92727acb`. `1.1.475` sha256 local de `assets/basico.js`: `0921bf2e22f51ab73c4a47c59cb6a502510ca2cc8e107b335a49b63ac9dc2913`.
+- NAO PROVADO (v1.1.474): campo frio formal, geometria no G15, qualidade JBC, calor/memoria, provider generativo real, propagacao Pages da v474.
+
 - **Tradutor v1.1.473 nesta publicacao** — patch reconstrucao auditado/corrigido (mascara real, fora dela zero medido, log por balao), fontes livres OFL reais carregadas antes de desenhar com fallback nomeado, overflow medido, PP-OCR gira coluna vertical. Rollback v472 `8ff9d95d7f5220c5e7a774fb9407dfe5daa7d019`. `1.1.473` sha256 local de `assets/basico.js`: `8c5eb3e6affd875362c74a6cd3ac7de19f5a6894226c243e9db15a54e4ceb295`.
 - NAO PROVADO (v1.1.473): campo frio formal, fonte/PP-OCR no G15, qualidade JBC, calor/memoria, propagacao Pages da v473.
 

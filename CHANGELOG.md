@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.475 — 2026-12-22 — geometria, tela branca, japones vivo no balao
+- Prints de campo: tela branca atras do texto, palavra cortada, japones vivo ao lado do portugues. Cobertura opaca agora so nas linhas do letreiro (lineBoxes/mascara), sem fallback retangulo inteiro do bbox, arte entre linhas visivel; cobertura recorta portugues ja pintado do vizinho nos tres ramos.
+- Traco de arte longo atravessando a caixa de limpeza nao e mais glifo cortado: sobrevive a mascara (prova sintetica; fora=0 sozinho nao provava isso).
+- QC da imagem final: tinta compacta dentro de fala/legenda/titulo fora do portugues pintado = japones vivo nomeado e Pronto barrado; onomatopeia/SFX/invariante preservados isentos. Inclui v474 geometrica que estava pronta local nao publicada.
+- Teste geometria-tela-branca-475 9/9 vermelho->verde; vizinhos 474/473/471/468/435/442/465/466/467/470 verdes um por vez.
+- NAO PROVADO: campo frio formal, pagina dos prints refeita, qualidade JBC, calor/memoria, propagacao Pages. Guardado/chaves/modelo intactos, nada limpo, obra real nao publicada.
+
+## 1.1.474 — 2026-12-22 — reconstrucao geometrica v3/v4/v5 auditada
+- Patches externos v3/v4/v5 nao aplicados como vieram: incrementais sobre manga-reconstrucao.js que nunca entrou, hunks sem linha, v4 lia pageBefore antes de existir, checkpoint pulava regiao sem pixels guardados, metrica de continuidade reprovava arte inalterada. Auditados e corrigidos, sem fingir.
+- Novo assets/manga-reconstrucao-geometrica.js ligado na limpeza real: mascara estrutural medida (direcao das linhas, reticula candidata, contorno, confianca nomeada; sem contexto NAO-MEDIDO, angulo null) e continuidade de borda no log por balao. Evidencia nao autoriza sozinha; limiar heuristico nao medido no campo.
+- Contrato de provider generativo futuro: proposta que mexe fora da mascara e rejeitada antes de aplicar; aplicarMascarado so muda dentro. Orcamento termico: 512 e fila, 1 por vez, frio 6/morno 3/quente 1, overflow nomeado. Checkpoint so com escopo, sem pixels, refazerRender sempre. Nenhum provider generativo ligado, nenhuma rede, nenhum livro sai do aparelho.
+- Teste reconstrucao-geometrica-474 23/23 vermelho (modulo inexistente) -> verde; vizinhos 473/472/471/468 verdes um por vez.
+- NAO PROVADO: campo frio formal, geometria/continuidade no G15, qualidade visual JBC, calor/memoria, provider generativo real, propagacao Pages. Guardado/chaves/modelo intactos, nada limpo.
+
 ## 1.1.473 — 2026-12-22 — reconstrucao medida, fonte livre real, OCR vertical
 - Patch externo de reconstrucao auditado: chamava com mascara null (nunca aplicava) e a difusao ja existia no inpainting. Corrigido: limpeza liga a mascara real e mede fora dela (zero alterado = prova), bubble/log por balao carregam reconstrucaoArte, sem segunda passagem quente.
 - Fontes livres reais: Comic Neue Bold fala, Patrick Hand legenda, Bangers titulo/grito, SIL OFL-1.1, bytes/SHA conferidos, carregadas sequencial antes de desenhar com prova loaded/fallback nomeado no relatorio e renderLog. Fonte oficial Shonen/JBC proprietaria nao entra; Anime Ace nao embutida. Overflow medido de verdade (era false fixo).
