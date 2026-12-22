@@ -239,12 +239,33 @@ export function identificarQuadradinhos(candidates = [], bubbles = [],
 // (sem traducao, residuo CJK na traducao, preservado, invariante).
 // Nao pinta, nao traduz, nao declara pronto: e a camada de prova ao
 // lado da pagina recompilada (fac-simile + transcricao diplomatica).
-export function camadaDiplomatica(bubbles = []) {
-  const CJK = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/;
+// v455 residuo CJK respeita a lingua de destino: traducao para
+// japones com kana/kanji, chines com han, coreano com hangul NAO e
+// residuo; escrita de outra lingua CJK na traducao e residuo
+// (hangul em destino japones, kana em destino chines/coreano).
+// Han sozinho vale japones/chines; destino vazio/desconhecido
+// mantem a marca antiga (qualquer CJK = residuo nomeado).
+export function residuoCjkNaTraducao(texto = '', targetLanguage = '') {
+  const t = String(texto || '');
+  const kana = /[\u3040-\u30ff\uff66-\uff9d]/.test(t);
+  const han = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(t);
+  const hangul = /[\u1100-\u11ff\uac00-\ud7af]/.test(t);
+  if (!kana && !han && !hangul) return false;
+  const alvo = String(targetLanguage || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const destino = /japones|japanese|nihongo|(^|[^a-z])(jpn|ja)([^a-z]|$)/.test(alvo) ? 'japones'
+    : /chines|chinese|mandarim|mandarin|cantones|cantonese|(^|[^a-z])(zho|cmn|yue|chi|zh)([^a-z]|$)/.test(alvo) ? 'chines'
+    : /coreano|korean|hangul|(^|[^a-z])(kor|ko)([^a-z]|$)/.test(alvo) ? 'coreano' : '';
+  if (kana && destino !== 'japones') return true;
+  if (hangul && destino !== 'coreano') return true;
+  if (han && destino !== 'japones' && destino !== 'chines') return true;
+  return false;
+}
+export function camadaDiplomatica(bubbles = [], { targetLanguage = '' } = {}) {
   const registros = (bubbles || []).map((b, i) => {
     const marcas = [];
     if (!String(b?.translation || '').trim() && !b?.invariant) marcas.push('sem-traducao');
-    if (CJK.test(String(b?.translation || ''))) marcas.push('residuo-cjk-na-traducao');
+    if (residuoCjkNaTraducao(b?.translation, targetLanguage)) marcas.push('residuo-cjk-na-traducao');
     if (b?.segundaLeitura) marcas.push('segunda-leitura');
     if (b?.redraw === 'preserve') marcas.push('preservado-na-arte');
     if (b?.invariant) marcas.push('invariante');
@@ -257,7 +278,8 @@ export function camadaDiplomatica(bubbles = []) {
       quemTrabalhou: b?.source || (b?.vision ? 'visao-ia' : 'nao-nomeado'),
       marcas };
   });
-  return { total: registros.length,
+  return { linguaDestino: String(targetLanguage || '') || 'nao-nomeada',
+    total: registros.length,
     comMarca: registros.filter(r => r.marcas.length).length,
     semTraducao: registros.filter(r => r.marcas.includes('sem-traducao')).length,
     registros };

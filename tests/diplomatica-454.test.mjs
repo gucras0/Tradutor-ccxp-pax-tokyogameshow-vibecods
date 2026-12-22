@@ -25,7 +25,7 @@ t('marcas de duvida nomeadas, nada some',()=>{
 });
 t('auditoria manga.js liga camadaDiplomatica',()=>{
  const s=readFileSync(new URL('../assets/manga.js',import.meta.url),'utf8');
- assert.match(s,/camadaDiplomatica: camadaDiplomatica\(all\)/);
+ assert.match(s,/camadaDiplomatica: camadaDiplomatica\(all, \{ targetLanguage \}\)/);
 });
 t('vazio nao inventa',()=>{assert.equal(camadaDiplomatica([]).total,0)});
 console.log(`diplomatica-454 ${ok}/4`);

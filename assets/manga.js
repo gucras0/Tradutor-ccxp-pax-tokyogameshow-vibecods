@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.454';
-import { createZip } from './zip.js?v=1.1.454';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.454';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.454';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.455';
+import { createZip } from './zip.js?v=1.1.455';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.455';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.455';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.454';
-import { normalizeText } from './memoria.js?v=1.1.454';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.454';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.454';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.454'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.455';
+import { normalizeText } from './memoria.js?v=1.1.455';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.455';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.455';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.455'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.454';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.454';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.454';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.454';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.454';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.454';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.454';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.454';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.455';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.455';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.455';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.455';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.455';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, residuoCjkNaTraducao, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.455';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, residuoCjkNaTraducao, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.455';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.455';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1962,7 +1962,7 @@ export function classifyMangaNoteAudit(bubbles = []) {
 // Auditoria honesta do capítulo (campo 21:42): terminado com balão
 // sem tradução NÃO é sucesso silencioso — contagens, páginas e
 // motivos nomeados entram no auditoria.json e nas falhas do ZIP.
-export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures = [] } = {}) {
+export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures = [], targetLanguage = '' } = {}) {
   const all = pageBubbles.flatMap((bubbles, i) =>
     (bubbles || []).map((b, j) => ({ ...b, page: b.page || i + 1,
       localIndex: j + 1 })));
@@ -2131,7 +2131,7 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
       falhas: stats.segundaLeituraFalhas || 0, estado: leituraQc.estado },
     quadradinhos: stats.quadradinhos || [],
     // v454 camada diplomatica Austen: prova por balao na auditoria.
-    camadaDiplomatica: camadaDiplomatica(all),
+    camadaDiplomatica: camadaDiplomatica(all, { targetLanguage }),
     detectorRevisao: stats.detectorRevisao || [],
     detectorFracosDetalhe: stats.detectorFracosDetalhe || [],
     detectorSemModelo: { paginas: stats.detectorPaginas || 0,
@@ -5458,7 +5458,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.454');
+      const vlm = await import('./vlm-layout.js?v=1.1.455');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6018,7 +6018,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.1.454');
+              const mod = await import('./ocr-ia-leve.js?v=1.1.455');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -6718,7 +6718,7 @@ export async function makeManga(files, options = {}) {
     pdfBytes = await pdf.save();
   } catch { /* CBZ + relatório bastam */ }
   stats.outputPages = outPages.length;
-  const audit = summarizeMangaAudit({ stats, pageBubbles, ocrFailures });
+  const audit = summarizeMangaAudit({ stats, pageBubbles, ocrFailures, targetLanguage: options.targetLanguage });
   if (!audit.complete) report.push('## Auditoria: capítulo incompleto', '',
     ...audit.falhas.map(f => `- ${f}`), '');
   return { cbzBytes, pdfBytes, reportText: report.join('\n'), pages: outPages.length, direction, kind, stats, audit, coverEditorial: stats.coverEditorial || null, coverEditorialIR: stats.coverEditorialIR || null, coverEditorialError: stats.coverEditorialError || null };

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.455 — 2026-12-21 — residuo CJK respeita a lingua de destino
+
+Print 21/12 21:48 (teste do programador externo auditado no clone): camada diplomatica marcava residuo-cjk-na-traducao em qualquer CJK, mesmo traduzindo PARA japones/chines/coreano. Correcao: residuoCjkNaTraducao por escrita x destino — kana/kanji em destino japones (japones/jpn/ja), han em destino chines (chines/zho/cmn/yue/chi/zh), hangul em destino coreano (coreano/kor/ko) nao sao residuo; escrita de outra lingua CJK na traducao segue residuo nomeado (hangul em destino japones, kana em destino chines/coreano); destino vazio/desconhecido mantem a marca antiga. Auditoria repassa targetLanguage (summarizeMangaAudit + chamada real com options.targetLanguage) e camada registra linguaDestino. Teste residuo-cjk-455 3/3, diplomatica-454 4/4. Guardado/chaves/modelo intactos, nunca limpar, obra real nao publicada, tickets 105 abertos #163 nenhum fechado, campo frio v455 NAO PROVADO, PP-OCR/Smol/Hy NAO PROVADOS, calor/memoria NAO PROVADOS. Rollback v454 `ca911a630fb68129fd94f6c13f9b1c9a4aca5b53`.
+
 ## 1.1.454 — 2026-12-21 — camada diplomatica Austen na auditoria do manga
 - Auditoria ganha `camadaDiplomatica`: registro por balao com pagina, caixa, texto original lido, traducao, tipo, quem trabalhou e marcas de duvida (sem traducao, residuo CJK, segunda leitura, preservado, invariante). Restaurar nao apaga a evidencia. Tutorial manga explica. Campo frio NAO PROVADO. Tickets 105 abertos #163 nenhum fechado. Rollback v453 `4261244db8fbb9acdd27340a6988a488fb2b719a`.
 

@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-21 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.455 nesta publicação** — residuo CJK respeita a lingua de destino: kana/kanji em destino japones, han em destino chines, hangul em destino coreano nao sao residuo; escrita CJK trocada segue marca nomeada; auditoria repassa targetLanguage. Rollback v454 `ca911a630fb68129fd94f6c13f9b1c9a4aca5b53`. `1.1.455` sha256 local de `assets/basico.js`: `d1c967c8bd1a91ae9cc2dff56bfd08c0dbf50fb2d764c88946afabb1a6247894`. Tickets 105 abertos #163 nenhum fechado.
+- NAO PROVADO (v1.1.455): campo frio, residuo CJK em ZIP real com destino CJK, PP-OCR/Smol/Hy no G15, calor/memoria, propagacao Pages da v455.
 - **Tradutor v1.1.454 nesta publicação** — camada diplomatica Austen na auditoria: prova por balao (original lido, traducao, caixa, quem trabalhou, marcas de duvida); restaurar nao apaga a evidencia. Rollback v453 `4261244db8fbb9acdd27340a6988a488fb2b719a`. `1.1.454` sha256 local de `assets/basico.js`: `2c6cd05540535784330d52f076b7a421b578e387f5855b5d27f7e253e766a551`. Tickets 105 abertos #163 nenhum fechado.
 - NAO PROVADO (v1.1.454): campo frio, camada diplomatica em ZIP real, PP-OCR/Smol/Hy no G15, calor/memoria, propagacao Pages da v454.
 - **Tradutor v1.1.453 nesta publicação** — hash do modelo rapido e seguro: manifesto de pedacos 8 MiB nascido da conferencia inteira contra o pino, depois todos os bytes com SHA nativo, progresso %/MB/timer, sem reutilizar cego (correcao do Gustavo 21/12 20:48). Rollback v452 `8db1f7b26894b146450c8baf2323cb990756857e`. `1.1.453` sha256 local de `assets/basico.js`: `83458c85b173f29c43f41386c9d0d52d3d7b677647f41bfb0e2ca1d097cdd1cc`. Tickets 105 abertos #163 nenhum fechado.
