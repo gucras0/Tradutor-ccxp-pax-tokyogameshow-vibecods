@@ -1,0 +1,24 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ci-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Sala de Agentes (dois testes leem o relay dela)
+        run: |
+          DEST=$(node -e "console.log(new URL('../../../../../sala-agentes','file://'+process.cwd()+'/tests/x').pathname)")
+          sudo git clone --depth 1 https://github.com/gucras0/sala-de-agentes "$DEST"
+      - run: node ci-local.mjs
