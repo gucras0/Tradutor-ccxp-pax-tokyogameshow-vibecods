@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.459';
-import { createZip } from './zip.js?v=1.1.459';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.459';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.459';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.461';
+import { createZip } from './zip.js?v=1.1.461';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.461';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.461';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.459';
-import { normalizeText } from './memoria.js?v=1.1.459';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.459';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.459';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.459'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.461';
+import { normalizeText } from './memoria.js?v=1.1.461';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.461';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.461';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.461'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.459';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.459';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.459';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.459';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.459';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.459';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.459';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.459';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.461';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.461';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.461';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.461';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.461';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.461';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.461';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.461';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -963,7 +963,23 @@ export function mangaFalaTransparenteDecision({ type = '', refinedBox = false,
   if ((boxSpread > 110 || maskSpread > 110) && !borderChecked)
     return { paint: false, backdrop: 'nota-sem-regua-de-borda',
       reason: 'fundo-variado-sem-regua-de-borda' };
+
   return { paint: true, backdrop: 'semitransparente-halo' };
+}
+// ML amostras 21/12 (132 ZIPs, 4928 ancoras): 254 notas com
+// motivo generico misturando nao-coube e fundo-variado. Causa
+// medida separada; motivo antigo segue reconhecido no QC para
+// guardado antigo, mas nao nasce mais no desenho.
+export function mangaPaintRejectReasonDecision({ fitFalhou = false,
+  borda = 0, letreiro = 0, fundoVariado = 0, sobreposicao = 0,
+  semLimpeza = 0 } = {}) {
+  if (borda > 0) return 'texto-cruza-borda-balao';
+  if (letreiro > 0) return 'texto-fora-do-letreiro';
+  if (fundoVariado > 0) return 'fundo-variado-sobre-arte';
+  if (sobreposicao > 0) return 'texto-sobre-pintura-vizinha';
+  if (semLimpeza > 0) return 'sem-limpeza-sem-pintura';
+  if (fitFalhou) return 'tipografia-nao-coube';
+  return 'pintura-recusada-sem-causa-medida';
 }
 
 // Parcial2 v416 balao 15: mascara da propria ancora (395x412)
@@ -994,6 +1010,10 @@ export function mangaAnchorRecord(bubble = {}, page = 1, index = 0) {
     tipo: bubble.type || 'sem-tipo',
     bboxOriginal: bubble.bboxOriginal || bubble.bbox || null,
     lineBoxes: bubble.lineBoxes || [], maskRects: bubble.maskRects || [],
+    refinedBox: !!bubble.refinedBox,
+    interiorBox: bubble.interiorBox || null,
+    refinamentoRecusado: bubble.refinamentoRecusado || null,
+    residuoAposLimpeza: bubble.residuoAposLimpeza ?? null,
     textoOriginal: bubble.text || '', traducao: bubble.translation || '',
     redraw: bubble.redraw || null, redrawReason: bubble.redrawReason || null,
     backdrop: mangaTextBackdropPlan(bubble) };
@@ -2105,7 +2125,29 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     .filter(b => b.redraw !== 'preserve' || b.type === 'sfx'));
   const recompiledQc = qcRecompilada(qcBubbles);
   const pixelQc = Array.isArray(stats.pixelQc) ? stats.pixelQc : [];
-  const pixelFalhas = pixelQc.filter(q => q && q.ok === false);
+  // ZIP104: regiao forte relida na segunda leitura e confirmada
+  // sem texto (rosto/chapeu) barrava Pronto para sempre no
+  // detector e de novo no QC de pixels, mesma caixa duas vezes.
+  // Confirmada sai nomeada a parte; sem confirmacao segue barrando.
+  const detectorConfirmado = Math.max(0, Math.min(
+    stats.detectorSemBalao || 0,
+    (stats.segundaLeituraConfirmadas || 0) -
+      (stats.segundaLeituraFracasConfirmadas || 0)));
+  const detectorNaoConfirmado =
+    (stats.detectorSemBalao || 0) - detectorConfirmado;
+  const caixasConfirmadas = new Set((stats.detectorRevisao || [])
+    .slice(0, detectorConfirmado)
+    .map(r => r?.bbox && [r.bbox.x0, r.bbox.y0, r.bbox.x1, r.bbox.y1].join(','))
+    .filter(Boolean));
+  const pixelFalhas = pixelQc
+    .map(q => {
+      if (!q || q.ok !== false || !Array.isArray(q.sobrou)) return q;
+      const sobrou = q.sobrou.filter(item => !caixasConfirmadas.has(
+        [item?.bbox?.x0, item?.bbox?.y0, item?.bbox?.x1, item?.bbox?.y1].join(',')));
+      return sobrou.length === q.sobrou.length ? q
+        : { ...q, sobrou, ok: sobrou.length === 0 };
+    })
+    .filter(q => q && q.ok === false);
   for (const item of residueQc.sobrou)
     falhas.push(`QC resíduo japonês: página ${all[item.indice]?.page || 1}, balão ${all[item.indice]?.localIndex || item.indice + 1} — ${item.motivo}; Pronto barrado.`);
   for (const item of jbcQc.problemas)
@@ -2121,8 +2163,8 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     falhas.push(`QC pixels: página ${q.page || 1} — ${(q.sobrou || []).length} tinta(s) sem balão na saída (${(q.sobrou || []).map(x => x.motivo).join(', ')}); conferir resíduo japonês, Pronto barrado.`);
   // ZIP89: detector sombra achou região cercada sem balão: vira
   // item nomeado de revisão e barra completo, nunca some no log.
-  if (stats.detectorSemBalao)
-    falhas.push(`Detector sombra: ${stats.detectorSemBalao} região(ões) cercada(s) com tinta sem balão correspondente — revisão nomeada por página/região para reler e traduzir ou confirmar arte; Pronto barrado.`);
+  if (detectorNaoConfirmado)
+    falhas.push(`Detector sombra: ${detectorNaoConfirmado} região(ões) cercada(s) com tinta sem balão correspondente e sem confirmação da segunda leitura — revisão nomeada por página/região para reler e traduzir ou confirmar arte; Pronto barrado.`);
   // Leitura completa v430: segunda leitura que falhou ou não achou
   // balão novo barra Pronto nomeado, nunca some.
   const leituraQc = mangaLeituraCompletaQC({
@@ -2143,7 +2185,7 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
       b.type !== 'onomatopeia' && b.type !== 'sfx').length });
   falhas.push(...leituraQc.falhas);
   const qcOk = residueQc.ok && jbcQc.ok && recompiledQc.ok && !pixelFalhas.length &&
-    !stats.detectorSemBalao && leituraQc.ok;
+    !detectorNaoConfirmado && leituraQc.ok;
   const complete = qcOk && !(jbcQc.revisaoPendente?.length) && !(recompiledQc.revisaoPendente?.length) && accountingOk && !untranslated.length && !ocrFailures.length &&
     !stats.ocrFailures && !stats.visionFailures && !pagesForReview.length &&
     !rejectedVision && !noteAudit.shouldMarkIncomplete &&
@@ -2205,6 +2247,8 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
       candidatos: stats.detectorCandidatos || 0,
       casados: stats.detectorCasados || 0,
       semBalaoCorrespondente: stats.detectorSemBalao || 0,
+      confirmadoSegundaLeitura: detectorConfirmado,
+      semBalaoNaoConfirmado: detectorNaoConfirmado,
       fracosSemCorrespondente: Math.max(0, (stats.detectorFracos || 0) - (stats.segundaLeituraFracasConfirmadas || 0)), sombra: true },
     // Plano pós-leitura em sombra: não executou, não economizou
     // chamada medida; as chamadas reais vão ao lado para conferir.
@@ -2667,6 +2711,28 @@ export function refineMangaBubbleBox(data, W, H, rawBbox) {
 // letreiro medido. Onomatopeia (asterisco+rodapé), título, capa e
 // invariante não refinam. Dois balões que caem no mesmo interior
 // não brigam: nenhum dos dois refina.
+// ZIP104 balao 6: refinamento vazou lateral para ceu/telhado
+// (bbox x1=950, safe x1=1115) e o portugues pintou fora do balao
+// com coluna japonesa visivel. Balao legitimo cresce mais na
+// vertical (letreiro curto, balao alto) e pouco na lateral;
+// vazamento lateral grande recusa o refinamento e mantem a ancora
+// original nomeada, nunca caixa de painel/ceu.
+export function mangaRefinamentoVazouDecision(bbox, safe) {
+  if (!bbox || !safe) return { vazou: false, motivo: 'sem-caixa' };
+  const bw = Math.max(1, bbox.x1 - bbox.x0);
+  const teto = Math.max(80, bw * 0.6);
+  const esquerda = bbox.x0 - safe.x0;
+  const direita = safe.x1 - bbox.x1;
+  // Letreiro estreito em balao largo legitimo cresce dos DOIS
+  // lados (localizacao-358: 115/65); vazamento p/ ceu cresce de
+  // um lado so (ZIP104: direita 165, esquerda -32).
+  const maior = Math.max(esquerda, direita);
+  const menor = Math.min(esquerda, direita);
+  const vazou = maior > teto && menor < maior * 0.25;
+  return { vazou, esquerda, direita, teto,
+    motivo: vazou ? 'refinamento-vazou-lateral' : 'dentro-do-teto' };
+}
+
 export function refineMangaPageBubbles(bubbles = [], pixels = null,
     { cover = false } = {}) {
   if (cover || !pixels?.data) return 0;
@@ -2741,6 +2807,10 @@ export function refineMangaPageBubbles(bubbles = [], pixels = null,
     if (duplicate || safe.x1 - safe.x0 < 64 || safe.y1 - safe.y0 < 48 ||
         c.x < safe.x0 || c.x > safe.x1 || c.y < safe.y0 || c.y > safe.y1)
       continue;
+    if (mangaRefinamentoVazouDecision(bubble.bbox, safe).vazou) {
+      bubble.refinamentoRecusado = 'refinamento-vazou-lateral';
+      continue;
+    }
     bubble.bboxOriginal = { ...bubble.bbox };
     bubble.bbox = safe;
     bubble.lineBoxes = [{ ...refined.lettering }];
@@ -4318,10 +4388,9 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     if (fitted) bubble.transparentPaint = true;
   }
   if (!fitted) {
-    if (borderRejections)
-      bubble.paintRejectReason = 'texto-cruza-borda-balao';
-    else if (letteringRejections.count)
-      bubble.paintRejectReason = 'texto-fora-do-letreiro';
+    bubble.paintRejectReason = mangaPaintRejectReasonDecision({
+      fitFalhou: true, borda: borderRejections,
+      letreiro: letteringRejections.count });
     return false;
   }
   // Fundo: anel da caixa do texto pode variar porque ela alargou
@@ -4345,6 +4414,7 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     ? (sampler || createMangaPageSampler(ctx))(maskUnion.x, maskUnion.y, maskUnion.width, maskUnion.height)
     : null;
   let chosen = null, bg = null;
+  const rejeicoes = { fundoVariado: 0, sobreposicao: 0, semLimpeza: 0 };
   for (const cand of fitted.candidates.slice(0, 24)) {
     const boxBg = (sampler || createMangaPageSampler(ctx))(cand.box.x,
       cand.box.y, cand.box.width, cand.box.height);
@@ -4380,20 +4450,24 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     // o defeito do ZIP89, não a saída.
     if ((candBg.spread || 0) > 110 && large &&
         !['legenda','titulo'].includes(bubble.type) &&
-        !bubble.transparentPaint) continue;
+        !bubble.transparentPaint) { rejeicoes.fundoVariado++; continue; }
     // Mascara nao apaga texto ja pintado (ZIP74): limpeza
     // recorta fora da pintura; sem limpeza util ou texto real
     // sobre pintura, candidata barrada (parcial22 balao 8).
-    if (placed.some(p => mangaRectsOverlap(cand.textRect, p)))
-      continue;
+    if (placed.some(p => mangaRectsOverlap(cand.textRect, p))) {
+      rejeicoes.sobreposicao++; continue; }
     if (plan.maskRects?.length &&
         !mangaCleanRectsSemPintura(
           planMangaCleanRects(bubble, plan, pageWidth, pageHeight),
-          placed).length)
-      continue;
+          placed).length) { rejeicoes.semLimpeza++; continue; }
     chosen = cand; bg = candBg; break;
   }
-  if (!chosen) return false;
+  if (!chosen) {
+    if (!bubble.paintRejectReason)
+      bubble.paintRejectReason =
+        mangaPaintRejectReasonDecision(rejeicoes);
+    return false;
+  }
   const { layout } = chosen;
   // Limpeza visual: máscara exata da tinta + inpainting local sobre
   // o retrato original da página. Fora da máscara nada muda; sem
@@ -5525,7 +5599,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.459');
+      const vlm = await import('./vlm-layout.js?v=1.1.461');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6097,7 +6171,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.1.459');
+              const mod = await import('./ocr-ia-leve.js?v=1.1.461');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -6625,7 +6699,7 @@ export async function makeManga(files, options = {}) {
           // havia pintura na página — atribuição sem prova. Sem
           // motivo medido, o nome é o genérico honesto.
           bubble.redrawReason = bubble.paintRejectReason ||
-            'tipografia-nao-coube-ou-fundo-variado';
+            mangaPaintRejectReasonDecision({});
           const cleanPlan = mangaNoteCleanPlan(bubble, canvas.width, canvas.height);
           if (cleanPlan.removeOriginal) {
             try { const snap = sampler.pixels?.();

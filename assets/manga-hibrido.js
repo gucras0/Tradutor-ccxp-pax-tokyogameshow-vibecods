@@ -208,15 +208,20 @@ export function compareDetectorCoverage(candidates = [], bubbles = [], { zones =
 export function identificarQuadradinhos(candidates = [], bubbles = [],
   { pageWidth = 0, pageHeight = 0, page = 1 } = {}) {
   const cov = compareDetectorCoverage(candidates, bubbles);
-  const fracos = new Set(cov.weakMissed);
-  const semItem = new Set(cov.missed);
+  // ZIP104: compareDetectorCoverage devolve copias {...c}; Set por
+  // identidade nunca casava e todo estado saia casado-com-item,
+  // mesmo com semItem=1/fracos=2 no resumo. Chave pela caixa.
+  const chaveCaixa = c => { const b = c?.bbox || c || {};
+    return [b.x0, b.y0, b.x1, b.y1].join(','); };
+  const fracos = new Set(cov.weakMissed.map(chaveCaixa));
+  const semItem = new Set(cov.missed.map(chaveCaixa));
   const areaPagina = pageWidth > 0 && pageHeight > 0
     ? pageWidth * pageHeight : 0;
   const quadradinhos = (candidates || []).map((c, i) => {
     const b = c.bbox || {};
     const area = Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
-    const estado = semItem.has(c) ? 'sem-item-reler'
-      : fracos.has(c) ? 'fraco-arte-provavel' : 'casado-com-item';
+    const estado = semItem.has(chaveCaixa(c)) ? 'sem-item-reler'
+      : fracos.has(chaveCaixa(c)) ? 'fraco-arte-provavel' : 'casado-com-item';
     return { indice: i, page, bbox: b, estado,
       classe: areaPagina && area / areaPagina > 0.22 ? 'painel'
         : estado === 'casado-com-item' ? 'balao-ou-legenda'
