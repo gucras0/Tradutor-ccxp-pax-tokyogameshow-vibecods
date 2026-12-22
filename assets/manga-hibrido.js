@@ -232,6 +232,37 @@ export function identificarQuadradinhos(candidates = [], bubbles = [],
     completo: quadradinhos.length === (candidates || []).length };
 }
 
+// Camada diplomatica Austen (v454, estudo 21/12): restaurar nao e
+// apagar a evidencia. Cada balao lido ganha registro de prova na
+// auditoria: pagina, caixa, texto original lido, traducao, tipo,
+// quem trabalhou (source/vision/segunda leitura) e marcas de duvida
+// (sem traducao, residuo CJK na traducao, preservado, invariante).
+// Nao pinta, nao traduz, nao declara pronto: e a camada de prova ao
+// lado da pagina recompilada (fac-simile + transcricao diplomatica).
+export function camadaDiplomatica(bubbles = []) {
+  const CJK = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/;
+  const registros = (bubbles || []).map((b, i) => {
+    const marcas = [];
+    if (!String(b?.translation || '').trim() && !b?.invariant) marcas.push('sem-traducao');
+    if (CJK.test(String(b?.translation || ''))) marcas.push('residuo-cjk-na-traducao');
+    if (b?.segundaLeitura) marcas.push('segunda-leitura');
+    if (b?.redraw === 'preserve') marcas.push('preservado-na-arte');
+    if (b?.invariant) marcas.push('invariante');
+    if (b?.untranslated) marcas.push('nao-traduzido-nomeado');
+    return { indice: i, pagina: b?.page || 1,
+      balao: b?.localIndex || i + 1, bbox: b?.bbox || null,
+      tipo: b?.type || 'fala',
+      textoOriginal: String(b?.text || ''),
+      traducao: String(b?.translation || ''),
+      quemTrabalhou: b?.source || (b?.vision ? 'visao-ia' : 'nao-nomeado'),
+      marcas };
+  });
+  return { total: registros.length,
+    comMarca: registros.filter(r => r.marcas.length).length,
+    semTraducao: registros.filter(r => r.marcas.includes('sem-traducao')).length,
+    registros };
+}
+
 // Roteamento por dificuldade (plano em sombra, não gasto): a
 // auditoria chama isto DEPOIS da leitura, então ele não economizou
 // chamada nenhuma — economia é NÃO MEDIDA até um caminho pré-leitura

@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-21 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.454 nesta publicação** — camada diplomatica Austen na auditoria: prova por balao (original lido, traducao, caixa, quem trabalhou, marcas de duvida); restaurar nao apaga a evidencia. Rollback v453 `4261244db8fbb9acdd27340a6988a488fb2b719a`. `1.1.454` sha256 local de `assets/basico.js`: `2c6cd05540535784330d52f076b7a421b578e387f5855b5d27f7e253e766a551`. Tickets 105 abertos #163 nenhum fechado.
+- NAO PROVADO (v1.1.454): campo frio, camada diplomatica em ZIP real, PP-OCR/Smol/Hy no G15, calor/memoria, propagacao Pages da v454.
 - **Tradutor v1.1.453 nesta publicação** — hash do modelo rapido e seguro: manifesto de pedacos 8 MiB nascido da conferencia inteira contra o pino, depois todos os bytes com SHA nativo, progresso %/MB/timer, sem reutilizar cego (correcao do Gustavo 21/12 20:48). Rollback v452 `8db1f7b26894b146450c8baf2323cb990756857e`. `1.1.453` sha256 local de `assets/basico.js`: `83458c85b173f29c43f41386c9d0d52d3d7b677647f41bfb0e2ca1d097cdd1cc`. Tickets 105 abertos #163 nenhum fechado.
 - NAO PROVADO (v1.1.453): campo frio, velocidade do hash no G15, PP-OCR no G15, Smol/Hy usados, calor/memória, propagação Pages da v453.
 - **Tradutor v1.1.450 nesta publicação** — ZIP99 visao manga ligada por padrao (checkbox ausente nao desliga), desmarque explicito/restrito respeitado, visao desligada nomeada no relatorio. Rollback v449 `b96b226dbd67372a4c37d366e4f801e6d86daad0` (rollback = ponto seguro de volta; versão nova é cumulativa). `1.1.450` sha256 local de `assets/basico.js`: `68e653bd4417007b3f8554b584f5d53b6e2ef92911015c326569b20030dd9e4f`. Tickets 105 abertos #163 nenhum fechado.
