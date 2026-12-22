@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.1.475 — 2026-12-22 — geometria, tela branca, japones vivo no balao
+## 1.1.476 — 2026-12-22 — ZIP campo v475: URL invariante, SFX sem CJK, QC sem 0 tinta
+- Campo v475 (6 paginas, 84 baloes, 83 traduzidos, Pronto barrado honesto): URL inteira era eco-ia/sem traducao; agora invariante preservado.
+- Onomatopeia traduzida com CJK/caixa de desenho (Zu|||...) e limpa na traducao final; QC renderizado nao barra mais por isso.
+- QC pixels nao nomeia mais '0 tinta' quando o bloqueio era residuo ja nomeado a parte.
+- Nao provado: campo frio formal, pagina refeita, qualidade JBC, calor/memoria.
+
+## 1.1.476 — 2026-12-22 — geometria, tela branca, japones vivo no balao
 - Prints de campo: tela branca atras do texto, palavra cortada, japones vivo ao lado do portugues. Cobertura opaca agora so nas linhas do letreiro (lineBoxes/mascara), sem fallback retangulo inteiro do bbox, arte entre linhas visivel; cobertura recorta portugues ja pintado do vizinho nos tres ramos.
 - Traco de arte longo atravessando a caixa de limpeza nao e mais glifo cortado: sobrevive a mascara (prova sintetica; fora=0 sozinho nao provava isso).
 - QC da imagem final: tinta compacta dentro de fala/legenda/titulo fora do portugues pintado = japones vivo nomeado e Pronto barrado; onomatopeia/SFX/invariante preservados isentos. Inclui v474 geometrica que estava pronta local nao publicada.

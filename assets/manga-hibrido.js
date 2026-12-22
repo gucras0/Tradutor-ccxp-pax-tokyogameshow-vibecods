@@ -323,6 +323,15 @@ export function limparProlongamento(texto = '') {
     .replace(/(\p{L})-\s*\n\s*(\p{Ll})/gu, '$1$2')
     .replace(/(\p{Script=Latin})[\u30fc\uff70]+/gu, '$1');
 }
+// ZIP111 campo v475: traducao de onomatopeia vinha com CJK e
+// caixa de desenho (Zu|||ーーm) e o QC renderizado barrava.
+// SFX em lingua latina: tira CJK/caixa, colapsa repeticao.
+export function limparTraducaoOnomatopeia(texto = '') {
+  return String(texto ?? '')
+    .replace(/[\u3040-\u30ff\u3400-\u9fff\u2500-\u257f\uff70]+/gu, '')
+    .replace(/(\p{L})\1{2,}/gu, '$1$1')
+    .replace(/\s{2,}/g, ' ').trim();
+}
 export function camadaDiplomatica(bubbles = [], { targetLanguage = '' } = {}) {
   // mesmo original na mesma pagina: marca, nunca remove (fala repete)
   const chave = b => {
