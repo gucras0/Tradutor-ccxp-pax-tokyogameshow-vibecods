@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.467';
-import { createZip } from './zip.js?v=1.1.467';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.467';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.467';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.468';
+import { createZip } from './zip.js?v=1.1.468';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.468';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.468';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.467';
-import { normalizeText } from './memoria.js?v=1.1.467';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.467';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.467';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.467'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.468';
+import { normalizeText } from './memoria.js?v=1.1.468';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.468';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.468';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.468'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.467';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.467';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.467';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.467';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.467';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.467';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.467';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.467';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.468';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.468';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.468';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.468';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.468';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.468';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.468';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.468';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1155,6 +1155,7 @@ export function mangaAnchorRecord(bubble = {}, page = 1, index = 0) {
     residuoAposLimpeza: bubble.residuoAposLimpeza ?? null,
     detectorBox: bubble.detectorBox || null,
     coverRects: bubble.coverRects || [],
+    renderLog: bubble.renderLog || null,
     textoOriginal: bubble.text || '', traducao: bubble.translation || '',
     redraw: bubble.redraw || null, redrawReason: bubble.redrawReason || null,
     backdrop: mangaTextBackdropPlan(bubble) };
@@ -2395,6 +2396,8 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
     quadradinhos: stats.quadradinhos || [],
     // v454 camada diplomatica Austen: prova por balao na auditoria.
     camadaDiplomatica: camadaDiplomatica(all, { targetLanguage }),
+    // v468: log separado por balao (ramo/fonte/clip/QC).
+    logsPorBalao: logsPorBalao(all, { targetLanguage }),
     detectorRevisao: stats.detectorRevisao || [],
     detectorFracosDetalhe: stats.detectorFracosDetalhe || [],
     detectorSemModelo: { paginas: stats.detectorPaginas || 0,
@@ -4568,6 +4571,8 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     bubble.paintRejectReason = mangaPaintRejectReasonDecision({
       fitFalhou: true, borda: borderRejections,
       letreiro: letteringRejections.count });
+    bubble.renderLog = { estado: 'nao-pintado',
+      motivo: bubble.paintRejectReason };
     return false;
   }
   // Fundo: anel da caixa do texto pode variar porque ela alargou
@@ -4585,6 +4590,8 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
   if (!mangaMaskUnionDecision(maskUnion, pageWidth, pageHeight,
       { refinedBox: !!bubble.refinedBox }).paint) {
     bubble.paintRejectReason = 'mascara-gigante-arte-intacta';
+    bubble.renderLog = { estado: 'nao-pintado',
+      motivo: bubble.paintRejectReason };
     return false;
   }
   const maskBg = maskUnion
@@ -4643,6 +4650,8 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     if (!bubble.paintRejectReason)
       bubble.paintRejectReason =
         mangaPaintRejectReasonDecision(rejeicoes);
+    bubble.renderLog = { estado: 'nao-pintado',
+      motivo: bubble.paintRejectReason, rejeicoes };
     return false;
   }
   const { layout } = chosen;
@@ -4767,6 +4776,14 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     ctx.restore();
   } else layout.lines.forEach((line, i) =>
     ctx.fillText(line, layout.centerX, layout.startY + i * layout.lineH));
+  // v468: log do render medido deste balao (fonte/linhas/clip).
+  bubble.renderLog = { estado: 'pintado',
+    fonteFamilia: font || COMIC_FONTS.quadrinhos,
+    fonteTamanho: layout.size, linhas: layout.lines,
+    quebras: Math.max(0, layout.lines.length - 1),
+    caixa: chosen.box, textoRect: chosen.textRect,
+    clipRect: chosen.box, overflow: false,
+    transparente: !!bubble.transparentPaint };
   return chosen.textRect;
 }
 
@@ -5796,7 +5813,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.467');
+      const vlm = await import('./vlm-layout.js?v=1.1.468');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6369,7 +6386,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.1.467');
+              const mod = await import('./ocr-ia-leve.js?v=1.1.468');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))

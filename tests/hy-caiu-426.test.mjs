@@ -31,9 +31,9 @@ test('worker carrega com perfil, cache reusado, versao 426', () => {
   const m = read('assets/modelo-local.js');
   assert.match(m, /tradutor-hy-mt3-carregando/);
   assert.match(m, /quant menor oficial|Quant menor oficial/);
-  assert.equal(read('versao.txt').trim(), '1.1.467');
-  assert.match(read('swarm.html'), /v1.1.467/);
-  assert.match(read('forja.html'), /v1.1.467/);
+  assert.equal(read('versao.txt').trim(), '1.1.468');
+  assert.match(read('swarm.html'), /v1.1.468/);
+  assert.match(read('forja.html'), /v1.1.468/);
 });
 import { isMangaInvariantText } from '../assets/manga-invariante.js';
 import { planoLocalLeveG15 } from '../assets/modelo-local.js';

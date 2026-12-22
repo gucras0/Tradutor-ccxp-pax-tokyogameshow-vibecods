@@ -345,6 +345,82 @@ export function camadaDiplomatica(bubbles = [], { targetLanguage = '' } = {}) {
     registros };
 }
 
+// v468 logs separados por balao (Gustavo 22/12 09:54, apos
+// consolidado externo): um registro por balao com ramo, bbox,
+// detector, fonte/linhas/clip do render medido, cobertura e
+// marcas de QC. Campo nao medido sai nomeado nao-medido, nunca
+// inventado; memoria e por pagina/processo, nao por balao.
+export function logsPorBalao(bubbles = [],
+    { versao = 'nao-nomeada', targetLanguage = '' } = {}) {
+  const registros = (bubbles || []).map((b, i) => {
+    const pagina = b?.page || 1;
+    const balao = b?.localIndex || i + 1;
+    const marcas = [];
+    if (!String(b?.translation || '').trim() && !b?.invariant)
+      marcas.push('sem-traducao');
+    if (residuoCjkNaTraducao(b?.translation, targetLanguage))
+      marcas.push('residuo-cjk-na-traducao');
+    if (b?.segundaLeitura) marcas.push('segunda-leitura');
+    if (b?.redraw === 'preserve') marcas.push('preservado-na-arte');
+    if (b?.redraw === 'note') marcas.push('em-nota');
+    if (b?.invariant) marcas.push('invariante');
+    if (b?.untranslated) marcas.push('nao-traduzido-nomeado');
+    if (b?.residuoAposLimpeza && b.residuoAposLimpeza.ok === false)
+      marcas.push('residuo-pixel-apos-limpeza');
+    if (b?.semCoberturaArteVariada)
+      marcas.push('sem-cobertura-sobre-arte-variada');
+    const estadoFinal = marcas.includes('sem-traducao') ? 'sem-traducao'
+      : b?.redraw === 'paint' ? 'pintado'
+      : b?.redraw === 'espelho' ? 'espelho'
+      : b?.redraw === 'note' ? 'em-nota'
+      : b?.redraw === 'preserve' ? 'preservado'
+      : 'nao-nomeado';
+    return {
+      id: `pagina-${String(pagina).padStart(3, '0')}-balao-${String(balao).padStart(3, '0')}`,
+      pagina, balao, tipo: b?.type || 'fala',
+      bbox: b?.bbox || null,
+      bboxOriginal: b?.bboxOriginal || null,
+      detectorBox: b?.detectorBox || null,
+      lineBoxes: b?.lineBoxes || [],
+      interiorBox: b?.interiorBox || null,
+      refinedBox: !!b?.refinedBox,
+      refinamentoRecusado: b?.refinamentoRecusado || null,
+      textoOriginal: String(b?.text || ''),
+      traducao: String(b?.translation || ''),
+      quemTrabalhou: b?.source || (b?.vision ? 'visao-ia' : 'nao-nomeado'),
+      confianca: b?.confidence ?? null,
+      segundaLeitura: !!b?.segundaLeitura,
+      redesenho: b?.redraw || null,
+      motivoRedesenho: b?.redrawReason || null,
+      motivoRejeicaoPintura: b?.paintRejectReason || null,
+      render: b?.renderLog || { estado: 'nao-medido' },
+      cobertura: {
+        coverRects: b?.coverRects || [],
+        maskRects: b?.maskRects || [],
+        residuoAposLimpeza: b?.residuoAposLimpeza ?? null,
+        residuoCoberto: !!b?.residuoCoberto,
+        semCoberturaArteVariada: !!b?.semCoberturaArteVariada,
+        letteringCleaned: b?.letteringCleaned || 0,
+      },
+      qc: { marcas },
+      estadoFinal,
+    };
+  });
+  return { schema: 1, versao: String(versao || 'nao-nomeada'),
+    linguaDestino: String(targetLanguage || '') || 'nao-nomeada',
+    total: registros.length,
+    comProblema: registros.filter(r =>
+      r.qc.marcas.some(m => !['segunda-leitura', 'invariante'].includes(m))).length,
+    registros };
+}
+// Uma linha JSON por balao: arquivo logs-por-balao.jsonl da saida,
+// separavel balao a balao sem abrir a auditoria inteira.
+export function logsPorBalaoJsonl(logs = {}) {
+  const registros = Array.isArray(logs) ? logs : logs.registros || [];
+  return registros.map(r => JSON.stringify(r)).join('\n') +
+    (registros.length ? '\n' : '');
+}
+
 // Roteamento por dificuldade (plano em sombra, não gasto): a
 // auditoria chama isto DEPOIS da leitura, então ele não economizou
 // chamada nenhuma — economia é NÃO MEDIDA até um caminho pré-leitura
