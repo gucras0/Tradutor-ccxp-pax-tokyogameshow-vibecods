@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.477 — 2026-12-22 — sem caixa branca: sobra apaga so o traco
+- Campo v476 (8 paginas, 101 baloes, Gemini trabalhou, Pronto barrado honesto): 58 baloes com coverRects brancos, 54 residuoCoberto. Caixa branca era o defeito principal.
+- Patch externo sem-caixa-branca sobre v475 auditado e aplicado sobre v476 corrigido: onde havia caixa branca depois da limpeza, apaga so o traco que sobrou (mascaraDeSobra+apagarSobraManga); sobra acima de 8% de tinta e desenho: desfaz so a regiao, original fica, traducao vai para nota (cobertura-apagaria-arte). Restaurar pagina inteira do patch apagaria baloes ja pintados: corrigido para so a regiao.
+- Trava mangaCoberturaApagaArte nos outros pontos que pintam branco: caixa acima de 3% da pagina sobre fundo variado nao pinta, vira nota nomeada.
+- Reconstrucao de fundo por textura/linhas (reticula periodica, direcao) antes da difusao; filtrarSoLetra: traco mais da metade fora da caixa do texto e desenho e sobrevive. Log por balao nomeia residuoApagadoPorTraco.
+- Teste zip112-caixa-branca-477 13/13 vermelho->verde + reconstrucao-textura-fundo do patch verde; vizinhos 476/475/474/473/471/468 verdes um por vez.
+- NAO PROVADO: campo frio formal, pagina refeita, todos os quadrinhos na mao, qualidade JBC, calor/memoria, propagacao Pages. Guardado/chaves/modelo intactos, nada limpo, obra real nao publicada.
+
 ## 1.1.476 — 2026-12-22 — ZIP campo v475: URL invariante, SFX sem CJK, QC sem 0 tinta
 - Campo v475 (6 paginas, 84 baloes, 83 traduzidos, Pronto barrado honesto): URL inteira era eco-ia/sem traducao; agora invariante preservado.
 - Onomatopeia traduzida com CJK/caixa de desenho (Zu|||...) e limpa na traducao final; QC renderizado nao barra mais por isso.
