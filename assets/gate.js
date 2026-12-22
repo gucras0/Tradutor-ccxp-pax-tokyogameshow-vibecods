@@ -33,8 +33,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.469';
-import { translationQualityGate } from './translation-quality-gate.js?v=1.1.469';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.471';
+import { translationQualityGate } from './translation-quality-gate.js?v=1.1.471';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
@@ -562,7 +562,7 @@ export function physicalArtifactProof(file = {}) {
     if (!ok) fail('assinatura de áudio inválida');
   } else if (['txt', 'md', 'markdown', 'srt', 'vtt', 'ass', 'ssa',
       'html', 'htm', 'xhtml', 'xml', 'tmx', 'xliff', 'xlf', 'tbx',
-      'json', 'csv', 'opf', 'css'].includes(ext)) {
+      'json', 'jsonl', 'csv', 'opf', 'css'].includes(ext)) {
     let text;
     try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
     catch { fail('texto não é UTF-8 válido'); }
@@ -574,6 +574,17 @@ export function physicalArtifactProof(file = {}) {
       tbx: /<tbx|<martif/i, xml: /<\?xml|<[a-z]/i, opf: /<package[\s>]/i }[ext];
     if (marker && !marker.test(text)) fail('marcador do formato ausente');
     if (ext === 'json') { try { JSON.parse(text); } catch { fail('JSON inválido'); } }
+    // ZIP110: logs-por-balao.jsonl (v468) barrado como formato
+    // desconhecido. Prova fisica JSONL: cada linha nao vazia e
+    // um JSON valido, pelo menos uma linha.
+    if (ext === 'jsonl') {
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (!lines.length) fail('JSONL vazio');
+      for (const line of lines) {
+        try { JSON.parse(line); }
+        catch { fail('JSONL com linha invalida'); }
+      }
+    }
   } else fail('formato sem prova física conhecida');
   return { ok: true, kind: ext, bytes: bytes.length,
     entries: entries ? entries.length : null,

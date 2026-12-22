@@ -71,7 +71,7 @@ t('QC: cobertura do letreiro inteiro isenta, mascara maior nao condena', () => {
 });
 t('desenho passa tipo e area para a decisao de cobertura', () => {
   const manga = readFileSync('assets/manga.js', 'utf8');
-  assert.ok((manga.match(/mangaCoverDecision\(\{[^}]*type:/gs) || [])
+  assert.ok((manga.match(/manga(?:Residuo)?CoverDecision\(\{[\s\S]{0,300}?type:/g) || [])
     .length >= 3, 'tres ramos com tipo');
   assert.ok(manga.includes('areaRatio'));
 });

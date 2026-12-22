@@ -246,14 +246,18 @@ export function identificarQuadradinhos(candidates = [], bubbles = [],
 // >=24px de algum lado. Fraca/gigante/onomatopeia nao entra —
 // detector segue sem pintar nem traduzir sozinho, quem limpa e
 // a mascara de tinta e quem cobre e a decisao de cobertura.
-export function mangaDetectorBoxDoBalao(candidates = [], bubble = {}) {
+// Parcial41: detectorBox null em 22/23 sem motivo — null mudo nao
+// distingue nao-chamado, refinado, tipo fora e sem candidato forte.
+export function mangaDetectorBoxDecision(candidates = [], bubble = {}) {
   const b = bubble?.bbox;
   if (!b || !['fala', 'legenda', 'manuscrito'].includes(bubble.type))
-    return null;
-  if (bubble.untranslated || bubble.invariant || bubble.refinedBox)
-    return null;
+    return { box: null, motivo: 'sem-bbox-ou-tipo-fora' };
+  if (bubble.refinedBox)
+    return { box: null, motivo: 'interior-refinado-sem-detector' };
+  if (bubble.untranslated || bubble.invariant)
+    return { box: null, motivo: 'nao-traduzido-ou-invariante' };
   const areaB = boxArea(b);
-  if (!(areaB > 0)) return null;
+  if (!(areaB > 0)) return { box: null, motivo: 'area-invalida' };
   let melhor = null;
   for (const c of candidates || []) {
     const cb = c?.bbox;
@@ -268,7 +272,11 @@ export function mangaDetectorBoxDoBalao(candidates = [], bubble = {}) {
     if (passa < 24) continue;
     if (!melhor || boxArea(cb) < boxArea(melhor)) melhor = cb;
   }
-  return melhor ? { ...melhor } : null;
+  return melhor ? { box: { ...melhor }, motivo: 'candidato-forte' }
+    : { box: null, motivo: 'sem-candidato-forte' };
+}
+export function mangaDetectorBoxDoBalao(candidates = [], bubble = {}) {
+  return mangaDetectorBoxDecision(candidates, bubble).box;
 }
 
 // Camada diplomatica Austen (v454, estudo 21/12): restaurar nao e
@@ -311,7 +319,7 @@ export function limparProlongamento(texto = '') {
   // palavra. Composto conhecido mantem hifen sem quebra; silaba
   // quebrada junta. QC renderizado segue barrando o que sobrar.
   return String(texto ?? '')
-    .replace(/(\p{L})-\s*\n\s*-?(chave|guarda|meia|bem|mal)(?=\b)/giu, '$1-$2')
+    .replace(/(\p{L})-\s*\n\s*-?(chave|chuva|vindo|vinda|flor|feira)(?=\b)/giu, '$1-$2')
     .replace(/(\p{L})-\s*\n\s*(\p{Ll})/gu, '$1$2')
     .replace(/(\p{Script=Latin})[\u30fc\uff70]+/gu, '$1');
 }
@@ -387,6 +395,8 @@ export function logsPorBalao(bubbles = [],
       bbox: b?.bbox || null,
       bboxOriginal: b?.bboxOriginal || null,
       detectorBox: b?.detectorBox || null,
+      detectorNullMotivo: b?.detectorBox ? null
+        : (b?.detectorNullMotivo || 'nao-registrado'),
       lineBoxes: b?.lineBoxes || [],
       interiorBox: b?.interiorBox || null,
       refinedBox: !!b?.refinedBox,
