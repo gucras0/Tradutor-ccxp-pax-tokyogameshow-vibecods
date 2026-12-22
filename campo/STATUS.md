@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-22 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.472 nesta publicacao** — plugin de teste da musica sozinha (?musica-teste=1): testa sem segundo player, nao religa desligada, nomeia tocando mudo/som confirmado/desligada/timeout; musica.js status() medido. Rollback v471 `53957ee82ec6ab6223a2f0769964e5e3bb4a50ed`. `1.1.472` sha256 local de `assets/basico.js`: `acec0e19634bd466a1d93656ccda2719661509d2a412d27ee349b59d364fa6f9`. Tickets conferidos antes do push.
+- NAO PROVADO (v1.1.472): som audivel no aparelho, campo frio formal, plugin refeito no campo, calor/memoria, propagacao Pages da v472.
+
 - **Tradutor v1.1.471 nesta publicacao** — parcial41 campo v469 (3 paginas, 23 baloes, 0 sem traducao, Gemini trabalhou, Pronto barrado): inclui v470 gate JSONL/capa cobre; detector null nomeia motivo, log por balao carrega versao, hifen composto partido mantem hifen. Rollback v469 `ec3f3b398985d875eebc53eccd7ff96e27cf1003`. `1.1.471` sha256 local de `assets/basico.js`: `cec070fe70049c408ff9e8ea9933f19e8b3a2536d0e752afd82bb38e6b921ed6`. Tickets conferidos antes do push.
 - NAO PROVADO (v1.1.471): campo frio formal, parcial41 refeito, qualidade visual JBC, interior por contorno, page_hash, overflow medido, PP-OCR/Smol/Hy, calor/memoria, propagacao Pages da v471.
 - **Tradutor v1.1.470 nesta publicacao** — ZIP110 parcial campo v469 (8 paginas, 164 baloes, 0 sem traducao, Gemini trabalhou, Pronto barrado): gate prova JSONL linha a linha (logs-por-balao nao barra mais a entrega), pagina editorial cobre residuo quando a decisao manda cobrir. Rollback v469 `ec3f3b398985d875eebc53eccd7ff96e27cf1003`. `1.1.470` sha256 local de `assets/basico.js`: `72d7175362b437a9b3c3cf79f8fce8194a2c675a98bdab8c9f20bc654208ad3f`. Tickets conferidos antes do push.

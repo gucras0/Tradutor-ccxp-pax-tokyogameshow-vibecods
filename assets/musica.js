@@ -7,7 +7,7 @@
 // permanente: se pausar a qualquer hora, retoma (mudo antes do
 // clique, com som depois). PWA instalado: som direto. Spotify é só
 // link nos créditos — segundo player quebrava o autoplay.
-import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.1.471';
+import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.1.472';
 export const SPOTIFY_PLAYLIST_URL = 'https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C';
 export const PLAYLISTS = [
   'OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo', // Carnaval 2027 stingray first responders
@@ -28,7 +28,7 @@ export function createMusic({ doc = document, win = window, rng = randomFloatSyn
   bg.title = "Rubik's Cube Human Rights — música de fundo";
   (bgMount || doc.getElementById('credits-end') || doc.body)?.append(bg); // rodapé persistente fora do diálogo re-renderizado
   let player = null, ready = false, playing = false, skips = 0, loaded = false;
-  let wantSound = interacted, soundOn = false, watchdog = null, enabled = startEnabled !== false;
+  let wantSound = interacted, soundOn = false, watchdog = null, enabled = startEnabled !== false, playlist = null;
   // Decisão do Gustavo (16/12/2026): música sempre funcionando —
   // carrega na abertura (muda, som no 1º toque), sem opt-in.
   // YouTube é serviço não-livre, nomeado em licencas-js.html;
@@ -69,7 +69,7 @@ export function createMusic({ doc = document, win = window, rng = randomFloatSyn
     const initPlayer = () => {
       player = new win.YT.Player('music-bg-player', { host: 'https://www.youtube-nocookie.com',
         width: 200, height: 200,
-        playerVars: { listType: 'playlist', list: pickPlaylist(rng), autoplay: 1,
+        playerVars: { listType: 'playlist', list: (playlist = pickPlaylist(rng)), autoplay: 1,
           mute: interacted ? 0 : 1, playsinline: 1, rel: 0, controls: 0,
           disablekb: 1, enablejsapi: 1, origin: win.location?.origin },
         events: {
@@ -108,7 +108,17 @@ export function createMusic({ doc = document, win = window, rng = randomFloatSyn
     win.addEventListener?.(ev, onInteract, { capture: true, passive: true });
 
   if (enabled) load(); // sempre funcionando na abertura; desligada no botão: nunca carrega
-  return { load, setEnabled(on, explicit = false) { enabled = !!on; if (!enabled) { try { player?.pauseVideo?.(); } catch {} if (watchdog) { win.clearInterval?.(watchdog); watchdog = null; } } else { consent = true; load(); startWatchdog(); ensurePlaying(); } }, get enabled() { return enabled; }, get consent() { return consent; }, get loaded() { return loaded; },
+  function status() { // foto medida p/ plugin de teste; campo sem leitura sai nomeado
+    const st = player?.getPlayerState?.();
+    const nomes = { [-1]:'unstarted', 0:'ended', 1:'playing', 2:'paused', 3:'buffering', 5:'cued' };
+    playing = st === win.YT?.PlayerState?.PLAYING;
+    return { enabled, loaded, ready, playing, soundOn, interacted, consent,
+      watchdogAtivo: !!watchdog, playlist: playlist || 'nao-escolhida-ainda',
+      playerState: ready ? (nomes[st] || 'nao-medido') : 'nao-carregado',
+      muted: ready && player?.isMuted ? player.isMuted() : 'nao-medido',
+      duration: ready && player?.getDuration ? (player.getDuration() || 'nao-medido') : 'nao-medido' };
+  }
+  return { load, status, setEnabled(on, explicit = false) { enabled = !!on; if (!enabled) { try { player?.pauseVideo?.(); } catch {} if (watchdog) { win.clearInterval?.(watchdog); watchdog = null; } } else { consent = true; load(); startWatchdog(); ensurePlaying(); } }, get enabled() { return enabled; }, get consent() { return consent; }, get loaded() { return loaded; },
     get ready() { return ready; }, get playing() { return playing; },
     get interacted() { return interacted; }, get soundOn() { return soundOn; } };
 }

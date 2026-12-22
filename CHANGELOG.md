@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.472 — 2026-12-22 — plugin de teste da musica sozinha
+- Gustavo pediu plugin da musica para testar sozinha. Novo assets/musica-plugin-teste.js (pluginTesteMusica/testarMusicaSozinha/avaliarMusicaSnapshot): sem segundo player, nao religa musica desligada pela pessoa, chama load uma vez se ligada e nao carregada, espera sozinha e nomeia estado (tocando-mudo-antes-do-toque, tocando-com-som-confirmado, desligada-pela-pessoa, player-nao-tocou-no-tempo-do-teste). Player mudo antes do toque prova player, nao prova som audivel.
+- assets/musica.js ganha status() medido (enabled/loaded/ready/playing/soundOn/interacted/watchdogAtivo/playlist/playerState/muted/duration; sem leitura sai nao-medido). assets/basico.js so carrega o plugin com ?musica-teste=1 (preguicoso), guarda window.__musicaTeste, dataset e titulo/aria do botao; sw.js CORE guarda musica-plugin-teste.
+- Teste musica-plugin-472 11/11 vermelho (plugin inexistente) -> verde, fixture mock sem rede; vizinhos pwa-musica, atividades-musica-232, google24-musica-librejs, version-consistency verdes um por vez.
+- NAO PROVADO: som audivel no aparelho, campo frio formal Moto G15, plugin refeito no campo, calor/memoria, propagacao Pages. Guardado/chaves/modelo intactos, nada limpo.
+
 ## 1.1.471 — 2026-12-22 — parcial41: aprendizado auditoria, detector nomeado, hifen composto
 - Campo v469: 3 paginas, 23 baloes, 23 traduzidos, 0 sem traducao, Gemini trabalhou (visao 17 chamadas, retries 4, 429 1, 503 2, rotacoes 7), Pronto barrado: 4 residuo japones, 1 fala em nota, 2 legenda em nota, 1 fraca, 1 fragmento preservado. Aprendizado: 23/23 e contabilidade, nao pagina limpa; backdrop transparente 17/23, detectorBox 1/23, refinedBox 8/23, coverRects vazio 9/23, page_hash nao-gerado, logs-por-balao.jsonl barrado no gate v469.
 - Inclui v470 local: gate JSONL linha a linha e pagina editorial cobre residuo quando decisao manda cobrir.
