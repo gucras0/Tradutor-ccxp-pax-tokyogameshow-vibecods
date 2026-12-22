@@ -3,25 +3,25 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.466';
-import { createZip } from './zip.js?v=1.1.466';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.466';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.466';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.467';
+import { createZip } from './zip.js?v=1.1.467';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.467';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.467';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.466';
-import { normalizeText } from './memoria.js?v=1.1.466';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.466';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.466';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.466'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.467';
+import { normalizeText } from './memoria.js?v=1.1.467';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.467';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.467';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.467'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.466';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.466';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.466';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.466';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.466';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.466';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.466';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.466';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.467';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.467';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.467';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.467';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant } from './manga-invariante.js?v=1.1.467';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.467';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, camadaDiplomatica, residuoCjkNaTraducao, limparProlongamento, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.467';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.467';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -479,8 +479,29 @@ export function mangaJapaneseResidueQC(bubbles = []) {
       const cover = Array.isArray(b?.coverRects) ? b.coverRects : null;
       const mask = Array.isArray(b?.maskRects) ? b.maskRects : null;
       if (!cover?.length || !mask?.length) return true;
+      // ZIP109: cobertura e bbox+8 do letreiro, mascara e a
+      // caixa expandida com respiro/arte — comparar com a
+      // mascara inteira barrava cobertura pintada que cobria o
+      // letreiro todo (titulo pag1, fala pag4). Alvo honesto e
+      // o letreiro (bbox), alcancando o interior da caixa do
+      // detector quando a coluna mora fora do bbox (ZIP108);
+      // sem bbox (guardado antigo), vale a mascara.
+      const bb = b?.bboxOriginal || b?.bbox;
+      const alvo = bb && [bb.x0, bb.y0, bb.x1, bb.y1]
+        .every(Number.isFinite) ? (() => {
+          let { x0, y0, x1, y1 } = bb;
+          const det = b?.detectorBox;
+          if (det && [det.x0, det.y0, det.x1, det.y1]
+              .every(Number.isFinite)) {
+            const ix = Math.max(3, (det.x1 - det.x0) * 0.06);
+            const iy = Math.max(3, (det.y1 - det.y0) * 0.06);
+            x0 = Math.min(x0, det.x0 + ix); y0 = Math.min(y0, det.y0 + iy);
+            x1 = Math.max(x1, det.x1 - ix); y1 = Math.max(y1, det.y1 - iy);
+          }
+          return [{ x: x0, y: y0, width: x1 - x0, height: y1 - y0 }];
+        })() : mask;
       let total = 0, coberto = 0;
-      for (const m of mask) {
+      for (const m of alvo) {
         total += Math.max(0, m.width) * Math.max(0, m.height);
         let area = 0;
         for (const c of cover)
@@ -951,10 +972,23 @@ export function mangaJapaneseCoverPlan(bubble = {}, bg = {}, rects = []) {
 // residuoCoberto. Cobertura opaca so interior refinado provado
 // ou fundo uniforme amostrado; arte variada sem refinamento
 // fica sem cobertura e o QC de pixel barra Pronto nomeado.
-export function mangaCoverDecision({ refinedBox = false, spread = null } = {}) {
+// ZIP109 paginas editoriais: anel amostrado de placa/faixa/balao
+// varia por construcao (banner preto, borda, reticula), spread
+// alto nao prova arte dentro do letreiro. Legenda/titulo
+// recompila a placa com a cor amostrada; fala de letreiro
+// plausivel (area <=4,5% da pagina) cobre o balao todo, ordem
+// do Gustavo; fala gigante sobre rosto (ZIP107, >5%) segue sem
+// cobertura e o QC barra nomeado.
+export function mangaCoverDecision({ refinedBox = false, spread = null,
+    type = null, areaRatio = null } = {}) {
   if (refinedBox) return { cover: true, estado: 'cobertura-interior-refinado' };
   if (spread != null && spread <= 110)
     return { cover: true, estado: 'cobertura-fundo-uniforme' };
+  if (['legenda', 'titulo'].includes(type))
+    return { cover: true, estado: 'cobertura-placa-legenda-titulo' };
+  if (['fala', 'manuscrito'].includes(type) &&
+      areaRatio != null && areaRatio <= 0.045)
+    return { cover: true, estado: 'cobertura-balao-letreiro' };
   return { cover: false, estado: 'sem-cobertura-sobre-arte-variada' };
 }
 // Parcial23 balao 1: cobertura opaca da mascara inteira
@@ -4651,7 +4685,11 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
         bubble.residuoAposLimpeza = verif;
         if (!verif.ok && bubble.coverPage) { bubble.residuoCapaPreservadoNomeado=true; }
         else if (!verif.ok && !mangaCoverDecision({
-            refinedBox: !!bubble.refinedBox, spread: bg?.spread }).cover) {
+            refinedBox: !!bubble.refinedBox, spread: bg?.spread,
+            type: bubble.type,
+            areaRatio: bubble.bbox ? (bubble.bbox.x1 - bubble.bbox.x0) *
+              (bubble.bbox.y1 - bubble.bbox.y0) /
+              Math.max(1, pageWidth * pageHeight) : null }).cover) {
           bubble.semCoberturaArteVariada = true;
         }
         else if (!verif.ok) {
@@ -4679,7 +4717,11 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     bubble.residuoCapaPreservadoNomeado = true;
   }
   else if (!mangaCoverDecision({
-      refinedBox: !!bubble.refinedBox, spread: bg?.spread }).cover) {
+      refinedBox: !!bubble.refinedBox, spread: bg?.spread,
+      type: bubble.type,
+      areaRatio: bubble.bbox ? (bubble.bbox.x1 - bubble.bbox.x0) *
+        (bubble.bbox.y1 - bubble.bbox.y0) /
+        Math.max(1, pageWidth * pageHeight) : null }).cover) {
     // ZIP107: sem limpeza e arte variada, nada de retangulo
     // branco; residuo segue barrado nomeado no QC.
     bubble.semCoberturaArteVariada = true;
@@ -5754,7 +5796,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.466');
+      const vlm = await import('./vlm-layout.js?v=1.1.467');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6327,7 +6369,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.1.466');
+              const mod = await import('./ocr-ia-leve.js?v=1.1.467');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -6893,6 +6935,10 @@ export async function makeManga(files, options = {}) {
       if (cover && !b.maskApplied) { b.residuoCapaPreservadoNomeado = true; }
       else if (!b.maskApplied && b.maskRects?.length && b.translation &&
           mangaCoverDecision({ refinedBox: !!b.refinedBox,
+            type: b.type,
+            areaRatio: b.bbox ? (b.bbox.x1 - b.bbox.x0) *
+              (b.bbox.y1 - b.bbox.y0) /
+              Math.max(1, canvas.width * canvas.height) : null,
             spread: sampler(b.maskRects[0].x, b.maskRects[0].y,
               b.maskRects[0].width, b.maskRects[0].height)?.spread }).cover) {
         const r0 = b.maskRects[0];

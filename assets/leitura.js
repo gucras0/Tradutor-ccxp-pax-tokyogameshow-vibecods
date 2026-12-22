@@ -2,7 +2,7 @@
 // projeto em arquivo único. Tudo local: glossário manda (livro oficial
 // acima de tudo), memória é reserva, nada sai do aparelho sem a pessoa
 // baixar e compartilhar o arquivo ela mesma.
-import {stripSecretsDeep} from './saidas.js?v=1.1.466';
+import {stripSecretsDeep} from './saidas.js?v=1.1.467';
 export const PROJECT_FORMAT='tradutor-projeto-v1';
 export const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export const escapeHtml=s=>String(s||'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

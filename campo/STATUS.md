@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-22 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.467 nesta publicacao** — ZIP109 v466: cobertura placa legenda/titulo e balao fala plausivel (area <=4,5%) mesmo com anel variado, fala gigante ZIP107 segue sem cobertura; QC cobertura mede contra letreiro/detector, nao mascara expandida. Rollback v466 `2e57d5be6bf4aeeed6209fba572a733531abdbb5`. `1.1.467` sha256 local de `assets/basico.js`: `db45e4c61b4e61786900a5475d9f44f37c0643d9cb27b0c07cf59f97c61a456f`. Tickets 105 abertos #163 nenhum fechado.
+- NAO PROVADO (v1.1.467): campo frio formal, ZIP109 refeito, PP-OCR/Smol/Hy, calor/memoria, propagacao Pages da v467.
 - **Tradutor v1.1.466 nesta publicacao** — ZIP108 v465: caixa do detector casada alcanca coluna cortada pelo bbox (limpeza+cobertura recuo 6%), QC cobertura so isenta se cobre >=98% da mascara (coverRects na ancora), fracas contam planejadas-confirmadas da segunda leitura. Rollback v465 `d13d659bace1af9fc61ea099b3e403e986490739`. `1.1.466` sha256 local de `assets/basico.js`: `32fac9efc7a51c073557e7824cd79e40d9d16ae19f452a3406c6e5aa2477871c`. Tickets 105 abertos #163 nenhum fechado.
 - NAO PROVADO (v1.1.466): campo frio formal, ZIP108 refeito, balao 3 sobre cabelo, PP-OCR/Smol/Hy, calor/memoria, propagacao Pages da v466.
 - **Tradutor v1.1.465 nesta publicacao** — ZIP107 v463: cobertura opaca so interior refinado/fundo uniforme (arte variada sem retangulo branco, QC pixel barra nomeado), nota caixa gigante fora primeiro, QC renderizado ligado (hifen barra). Inclui v464 local. Rollback v463 `262ea448653b301aeeea5358466b24f6082ee2e5`. `1.1.465` sha256 local de `assets/basico.js`: `57051f47030a103162c3be1d611b132374505896af9fa86c771a61737c60ab4c`. Tickets 105 abertos #163 nenhum fechado.
