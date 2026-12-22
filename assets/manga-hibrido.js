@@ -307,7 +307,13 @@ export function residuoCjkNaTraducao(texto = '', targetLanguage = '') {
 // v458 paginas 001-010 + ZIP102: traco de prolongamento colado em
 // letra latina e sobra do japones na traducao ("Uouー!"); kana fica.
 export function limparProlongamento(texto = '') {
-  return String(texto ?? '').replace(/(\p{Script=Latin})[\u30fc\uff70]+/gu, '$1');
+  // Auditoria v467: traducao vinha com hifen+quebra no meio da
+  // palavra. Composto conhecido mantem hifen sem quebra; silaba
+  // quebrada junta. QC renderizado segue barrando o que sobrar.
+  return String(texto ?? '')
+    .replace(/(\p{L})-\s*\n\s*-?(chave|guarda|meia|bem|mal)(?=\b)/giu, '$1-$2')
+    .replace(/(\p{L})-\s*\n\s*(\p{Ll})/gu, '$1$2')
+    .replace(/(\p{Script=Latin})[\u30fc\uff70]+/gu, '$1');
 }
 export function camadaDiplomatica(bubbles = [], { targetLanguage = '' } = {}) {
   // mesmo original na mesma pagina: marca, nunca remove (fala repete)
