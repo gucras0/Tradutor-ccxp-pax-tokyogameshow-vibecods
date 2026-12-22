@@ -237,6 +237,40 @@ export function identificarQuadradinhos(candidates = [], bubbles = [],
     completo: quadradinhos.length === (candidates || []).length };
 }
 
+// ZIP108 balao 2: bbox da visao cortou a coluna vertical da
+// direita (coluna japonesa viva ao lado do portugues); o
+// candidato cercado do detector era o balao inteiro casado.
+// Caixa do detector so para limpar/cobrir o letreiro que o bbox
+// cortou: candidata forte (sem fraqueza sombra), forma de balao,
+// centro do letreiro dentro, area 1,15-4x o bbox e passando
+// >=24px de algum lado. Fraca/gigante/onomatopeia nao entra —
+// detector segue sem pintar nem traduzir sozinho, quem limpa e
+// a mascara de tinta e quem cobre e a decisao de cobertura.
+export function mangaDetectorBoxDoBalao(candidates = [], bubble = {}) {
+  const b = bubble?.bbox;
+  if (!b || !['fala', 'legenda', 'manuscrito'].includes(bubble.type))
+    return null;
+  if (bubble.untranslated || bubble.invariant || bubble.refinedBox)
+    return null;
+  const areaB = boxArea(b);
+  if (!(areaB > 0)) return null;
+  let melhor = null;
+  for (const c of candidates || []) {
+    const cb = c?.bbox;
+    if (!cb || shadowCandidateWeakness(c).length) continue;
+    if (c.fill != null && c.fill < 0.6) continue;
+    if (c.shape === 'irregular') continue;
+    if (!centerInside(b, cb)) continue;
+    const ratio = boxArea(cb) / areaB;
+    if (ratio < 1.15 || ratio > 4) continue;
+    const passa = Math.max(b.x0 - cb.x0, cb.x1 - b.x1,
+      b.y0 - cb.y0, cb.y1 - b.y1);
+    if (passa < 24) continue;
+    if (!melhor || boxArea(cb) < boxArea(melhor)) melhor = cb;
+  }
+  return melhor ? { ...melhor } : null;
+}
+
 // Camada diplomatica Austen (v454, estudo 21/12): restaurar nao e
 // apagar a evidencia. Cada balao lido ganha registro de prova na
 // auditoria: pagina, caixa, texto original lido, traducao, tipo,

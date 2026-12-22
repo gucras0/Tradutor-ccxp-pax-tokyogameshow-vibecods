@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-22 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.466 nesta publicacao** — ZIP108 v465: caixa do detector casada alcanca coluna cortada pelo bbox (limpeza+cobertura recuo 6%), QC cobertura so isenta se cobre >=98% da mascara (coverRects na ancora), fracas contam planejadas-confirmadas da segunda leitura. Rollback v465 `d13d659bace1af9fc61ea099b3e403e986490739`. `1.1.466` sha256 local de `assets/basico.js`: `32fac9efc7a51c073557e7824cd79e40d9d16ae19f452a3406c6e5aa2477871c`. Tickets 105 abertos #163 nenhum fechado.
+- NAO PROVADO (v1.1.466): campo frio formal, ZIP108 refeito, balao 3 sobre cabelo, PP-OCR/Smol/Hy, calor/memoria, propagacao Pages da v466.
 - **Tradutor v1.1.465 nesta publicacao** — ZIP107 v463: cobertura opaca so interior refinado/fundo uniforme (arte variada sem retangulo branco, QC pixel barra nomeado), nota caixa gigante fora primeiro, QC renderizado ligado (hifen barra). Inclui v464 local. Rollback v463 `262ea448653b301aeeea5358466b24f6082ee2e5`. `1.1.465` sha256 local de `assets/basico.js`: `57051f47030a103162c3be1d611b132374505896af9fa86c771a61737c60ab4c`. Tickets 105 abertos #163 nenhum fechado.
 - NAO PROVADO (v1.1.465): campo frio, ZIP107 refeito, PP-OCR/Smol/Hy, calor/memoria, propagacao Pages da v465.
 - **Tradutor v1.1.464 nesta publicacao** — ZIP106 v463: furigana/fragmento hiragana dentro do balao pai duplicata nomeada nao pinta de novo; residuo pixel apos limpeza sem cobertura barra QC nomeado. Rollback v463 `262ea448653b301aeeea5358466b24f6082ee2e5`. `1.1.464` sha256 local de `assets/basico.js`: `2a60bb2c2869b2758d3fe0aeb9559ba01a88fdb145a0a9c04891d2780c070f9e`. Tickets 105 abertos #163 nenhum fechado.
