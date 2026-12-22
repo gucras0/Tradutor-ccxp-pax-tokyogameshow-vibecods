@@ -251,14 +251,18 @@ export function residuoCjkNaTraducao(texto = '', targetLanguage = '') {
   const han = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(t);
   const hangul = /[\u1100-\u11ff\uac00-\ud7af]/.test(t);
   if (!kana && !han && !hangul) return false;
+  // NFC no fim: NFD decompõe hangul (한국 vira jamo) e o nome nativo
+  // não casava — pego pelo teste residuo-cjk-456.
   const alvo = String(targetLanguage || '').toLowerCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  const destino = /japones|japanese|nihongo|(^|[^a-z])(jpn|ja)([^a-z]|$)/.test(alvo) ? 'japones'
-    : /chines|chinese|mandarim|mandarin|cantones|cantonese|(^|[^a-z])(zho|cmn|yue|chi|zh)([^a-z]|$)/.test(alvo) ? 'chines'
-    : /coreano|korean|hangul|(^|[^a-z])(kor|ko)([^a-z]|$)/.test(alvo) ? 'coreano' : '';
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').trim();
+  const destino = /japones|japanese|nihongo|日本|(^|[^a-z])(jpn|ja)([^a-z]|$)/.test(alvo) ? 'japones'
+    : /chines|chinese|mandarim|mandarin|cantones|cantonese|中文|汉语|漢語|中国語|(^|[^a-z])(zho|cmn|yue|chi|zh)([^a-z]|$)/.test(alvo) ? 'chines'
+    : /coreano|korean|hangul|한국|(^|[^a-z])(kor|ko)([^a-z]|$)/.test(alvo) ? 'coreano' : '';
   if (kana && destino !== 'japones') return true;
   if (hangul && destino !== 'coreano') return true;
-  if (han && destino !== 'japones' && destino !== 'chines') return true;
+  // v456 hanja: han sozinho em destino coreano nao e residuo (decisao
+  // registrada no pacote v456); kana em coreano segue residuo acima.
+  if (han && destino !== 'japones' && destino !== 'chines' && destino !== 'coreano') return true;
   return false;
 }
 export function camadaDiplomatica(bubbles = [], { targetLanguage = '' } = {}) {
