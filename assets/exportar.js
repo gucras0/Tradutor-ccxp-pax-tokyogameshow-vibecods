@@ -1,9 +1,9 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.1.490';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.490';
-import { assertProjectExportAllowed } from './gate.js?v=1.1.490';
+import { createZip } from './zip.js?v=1.1.491';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.491';
+import { assertProjectExportAllowed } from './gate.js?v=1.1.491';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -222,7 +222,7 @@ export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubi
   const manifest = [], spine = [], chapters = [];
   // LIC-175: EPUB diagramado mínimo — CSS próprio (Butterick/Pickering:
   // mancha legível, respiro, título) e página de título limpa.
-  files.push({ name: 'OEBPS/estilo.css', data: 'body{font-family:Georgia,serif;line-height:1.55;margin:5%}h1{font-size:1.6em;line-height:1.25;text-align:center;margin-top:25%}p{margin:0 0 .8em;text-indent:1.2em}p:first-of-type{text-indent:0}.credito{text-align:center;text-indent:0;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #999;padding:.3em .6em}img{max-width:100%}[dir=auto]{unicode-bidi:isolate}' });
+  files.push({ name: 'OEBPS/estilo.css', data: 'body{font-family:Georgia,serif;font-size:1em;line-height:1.55;margin:5%}h1{font-size:1.6em;line-height:1.25;text-align:center;margin-top:25%}p{margin:0 0 .8em;text-indent:1.2em}p:first-of-type{text-indent:0}.credito{text-align:center;text-indent:0;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #999;padding:.3em .6em}img{max-width:100%}[dir=auto]{unicode-bidi:isolate}' });
   manifest.push('<item id="estilo" href="estilo.css" media-type="text/css"/>');
   files.push({ name: 'OEBPS/titulo.xhtml', data: `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" xml:lang="${escapeXml(language)}" dir="${dirOf(language)}"><head><title>${escapeXml(title)}</title><link rel="stylesheet" type="text/css" href="estilo.css"/></head><body><h1>${escapeXml(title)}</h1><p class="credito">${escapeXml(author)}</p></body></html>` });
   manifest.push('<item id="titulo" href="titulo.xhtml" media-type="application/xhtml+xml"/>');
@@ -250,7 +250,7 @@ export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubi
       return html;
     }).join('\n');
     const content = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" xml:lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
-      `<head><title>Página ${page.number ?? i + 1}</title><link rel="stylesheet" type="text/css" href="estilo.css"/></head><body>${images}${blocks}${(page.footerNotes || []).map(n => `<footer>${inlineHtml(n)}</footer>`).join('')}</body></html>`;
+      `<head><title>Página ${page.number ?? i + 1}</title><link rel="stylesheet" type="text/css" href="estilo.css"/></head><body><span epub:type="pagebreak" role="doc-pagebreak" aria-label="${page.number ?? i + 1}" title="${page.number ?? i + 1}"></span>${images}${blocks}${(page.footerNotes || []).map(n => `<footer>${inlineHtml(n)}</footer>`).join('')}</body></html>`;
     files.push({ name: `OEBPS/${pageName}`, data: content });
     manifest.push(`<item id="pagina-${i + 1}" href="${pageName}" media-type="application/xhtml+xml"/>`);
     spine.push(`<itemref idref="pagina-${i + 1}"/>`);
@@ -377,7 +377,7 @@ const MOBI_LOCALES = { 'pt-BR': 0x0416, pt: 0x0816, en: 0x0409,
 // filepos em bytes do HTML descomprimido. Placeholder de largura
 // fixa: trocar pelo offset não desloca os demais. Kindle real
 // continua sendo a prova que fecha; isto é estrutura conferível.
-function mobiHtml(doc, title = cleanBookTitle(doc.title)) {
+export function mobiHtml(doc, title = cleanBookTitle(doc.title)) {
   const encoder = new TextEncoder();
   const chapters = [];
   doc.pages.forEach((page, i) => {
@@ -414,10 +414,8 @@ function mobiHtml(doc, title = cleanBookTitle(doc.title)) {
   let imageIndex = 0, chapterIndex = 0;
   doc.pages.forEach((page, i) => {
     if (i) push('<mbp:pagebreak/>\n');
-    if (!chapters.length) {
-      entryOffsets.push(byteLength);
-      push(`<a name="pagina-${i + 1}"></a>`);
-    }
+    if (!chapters.length) entryOffsets.push(byteLength);
+    push(`<a name="pagina-${page.number ?? i + 1}"></a>`); // v491: pagina original sempre alcancavel
     for (const img of page.images || []) {
       if (!img.bytes?.length) continue;
       push(`<p><img recindex="${String(++imageIndex).padStart(5, '0')}" ` +

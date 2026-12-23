@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.490 — 2026-12-23 — glossario do capitulo e leitura acessivel
+## 1.1.491 — 2026-12-23 — glossario do capitulo e leitura acessivel
 - Glossario manga: termo inteiro sem quebrar palavra maior, variante proibida vira termo certo, mais longo primeiro; correcao da pessoa no glossario vence a maquina, sem inventar termo.
 - Visao: baloes ordenados por ordem de leitura (manga direita-esquerda), nao ordem de chegada; lista de leitura acessivel rotulada pagina/balao com ultimo alcancavel, auditoria nomeada sem texto da obra.
 - Teste glossario-acessibilidade-490 5/5 vermelho->verde. Campo G15 NAO PROVADO.

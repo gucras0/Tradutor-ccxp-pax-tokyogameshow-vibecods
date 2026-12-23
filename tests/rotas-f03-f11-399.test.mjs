@@ -18,11 +18,11 @@ for (const re of [/deliverGatedFiles\(\{ready/, /deliveredExportReady\(project, 
 assert.match(app, /utilityDownloadName\('previa-diagramacao\.pdf','diagnostico'\)/);
 assert.match(app, /utilityDownloadName\('livro-so-diagramado\.pdf','diagnostico'\)/);
 bruto.rotas4 = 1;
-// Mangá lote atômico: onChapterDone só guarda; download após bulkReady.
+// Mangá lote v491: capReady baixa/marca por lote; parcial nao pronto nao baixa.
 {
   const bulk = app.slice(app.indexOf('onChapterDone'), app.indexOf('statsExportouSe(bulkReady'));
-  assert.ok(bulk.indexOf('pendingBulk.push') < bulk.indexOf('const bulkReady'));
-  assert.ok(bulk.indexOf('const bulkReady') < bulk.indexOf('download(out.name'));
+  assert.ok(bulk.indexOf('stampDeliveredArtifacts') < bulk.indexOf('download(out.name'));
+  assert.ok(bulk.includes('baixarLotePronto491') && bulk.includes('markDone'));
   assert.doesNotMatch(bulk.slice(0, bulk.indexOf('const bulkReady')), /download\(cbzOut/);
   assert.match(bulk, /diagnostico-parcial-/);
   bruto.mangaLoteAtomico = 1;
