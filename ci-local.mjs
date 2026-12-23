@@ -3,7 +3,10 @@
 // 1) sintaxe de todo assets/*.js  2) 23 testes do qualidade.js
 // 3) suíte inteira  4) versão única (index x assets)  5) CSP mínima.
 // Sai com código != 0 se qualquer etapa falhar. Sem dependência.
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { availableParallelism } from 'node:os';
+import { promisify } from 'node:util';
+const execFileP = promisify(execFile);
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
@@ -13,29 +16,69 @@ const run = (label, args) => {
 };
 let failed = 0;
 const step = (label, fn) => { try { fn(); console.log('ok: ' + label); } catch (e) { failed++; console.error('FALHOU: ' + label + ' — ' + (e.message || e)); } };
+const stepAsync = async (label, fn) => { try { await fn(); console.log('ok: ' + label); } catch (e) { failed++; console.error('FALHOU: ' + label + ' — ' + (e.message || e)); } };
+// CI GitHub 5m22 sequencial (727 testes): pool multi-threading com
+// teto de consumo — nucleos da maquina, maximo 8, CI_CONCURRENCY
+// ajusta (1 volta ao sequencial). Falhas coletadas todas, ordenadas.
+const CONC = Math.max(1, Math.min(8,
+  Number(process.env.CI_CONCURRENCY) || availableParallelism()));
+async function pool(items, fn) {
+  const out = new Array(items.length); let i = 0;
+  await Promise.all(Array.from({ length: Math.min(CONC, items.length) },
+    async () => { while (i < items.length) { const k = i++;
+      out[k] = await fn(items[k]); } }));
+  return out;
+}
+console.log('CI concorrencia: ' + CONC + ' (CI_CONCURRENCY ajusta)');
 
-step('sintaxe assets/*.js', () => {
-  for (const f of readdirSync('assets').filter(f => f.endsWith('.js')))
-    execFileSync(process.execPath, ['--check', 'assets/' + f], { stdio: 'pipe' });
+await stepAsync('sintaxe assets/*.js', async () => {
+  const falhas = (await pool(
+    readdirSync('assets').filter(f => f.endsWith('.js')),
+    async f => { try {
+      await execFileP(process.execPath, ['--check', 'assets/' + f]);
+      return null;
+    } catch { return f; } })).filter(Boolean);
+  if (falhas.length) throw new Error('sintaxe: ' + falhas.join(', '));
 });
 step('qualidade.js: 23 testes', () => run('node --test tests/qualidade.test.mjs', ['--test', 'tests/qualidade.test.mjs']));
-step('suíte inteira', () => {
+await stepAsync('suíte inteira', async () => {
   // Frente 0 (12/12/2026): o for abortava no 1º teste que falhava e
   // mascarava todos os seguintes ("1 etapa falhou" escondia o resto).
   // Agora roda TODOS, coleta cada falha e lista no fim; exit != 0
   // continua. maxBuffer: pipe padrão de 1 MB virava ENOBUFS = falha
   // falsa em teste com saída grande.
-  const falhas = [];
-  for (const f of readdirSync('tests').filter(f => f.endsWith('.test.mjs')).sort()) {
+  const arquivos = readdirSync('tests')
+    .filter(f => f.endsWith('.test.mjs')).sort();
+  // Testes com teto de tempo medido nao competem por CPU no pool:
+  // faixa serial depois, senao o relogio mente (flaky de consumo).
+  const SERIAIS = new Set(['abertura-kiss-velocidade.test.mjs',
+    'auditoria-qwen-1170.test.mjs', 'fazer-tarefas-229.test.mjs',
+    'multilingue.test.mjs', 'olho-canvas-encaixe-11138.test.mjs',
+    'passo4-catalogo-7322-11136.test.mjs',
+    'perfis-benchmark-11147.test.mjs',
+    'sete-mil-linguas-vizine.test.mjs',
+    'ticket13-referencia-leve.test.mjs',
+    'tickets-mobi-foto-manga-310.test.mjs',
+    'vlm-layout-optin-11139.test.mjs',
+    'workers-glossario-vivo-11144.test.mjs']);
+  const rodar = async f => {
     try {
-      execFileSync(process.execPath, ['tests/' + f],
-        { stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+      await execFileP(process.execPath, ['tests/' + f],
+        { maxBuffer: 64 * 1024 * 1024 });
+      return null;
     } catch (e) {
       const msg = [e?.stderr, e?.stdout].map(b => b ? String(b).trim() : '')
         .filter(Boolean).join(' | ') || String(e?.message || e);
-      falhas.push(`${f}: ${msg.split('\n').slice(-4).join(' | ')}`);
+      return `${f}: ${msg.split('\n').slice(-4).join(' | ')}`;
     }
+  };
+  const falhas = (await pool(
+    arquivos.filter(f => !SERIAIS.has(f)), rodar)).filter(Boolean);
+  for (const f of arquivos.filter(f => SERIAIS.has(f))) {
+    const falha = await rodar(f);
+    if (falha) falhas.push(falha);
   }
+  falhas.sort();
   if (falhas.length)
     throw new Error(`${falhas.length} arquivo(s) falharam:\n  ` + falhas.join('\n  '));
 });

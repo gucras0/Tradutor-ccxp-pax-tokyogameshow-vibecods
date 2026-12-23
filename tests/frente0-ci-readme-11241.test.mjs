@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const ci = readFileSync(new URL('../ci-local.mjs', import.meta.url), 'utf8');
-assert.match(ci, /const falhas = \[\]/, 'suíte coleta falhas em vez de abortar na primeira');
+assert.match(ci, /const falhas = \(await pool/, 'suíte coleta falhas em vez de abortar na primeira');
 assert.match(ci, /maxBuffer/, 'pipe com maxBuffer: saída grande não vira ENOBUFS/falha falsa');
 assert.match(ci, /arquivo\(s\) falharam/, 'lista todos os arquivos que falharam');
 assert.match(ci, /process\.exit\(failed \? 1 : 0\)/, 'exit != 0 preservado');

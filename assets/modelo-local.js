@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.4';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.4';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.4';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.4';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.5';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.5';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.5';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.5';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -973,10 +973,29 @@ export function rotuloBotaoBaixarModelo(id) {
   return '🆓 ' + m.nome + ' — baixar e usar neste aparelho (~' +
     m.downloadMB + ' MB)';
 }
+// Campo 1.2.4 (Gustavo 23/12 17:04): Qwen travou de novo. Sem
+// watchdog, carregar/provar travado trava para sempre. Teto por
+// SEM-PROGRESSO (progresso renova o prazo, download grande nao e
+// cortado) e teto da prova curta; estourou: worker terminado,
+// estado nomeado, fallback cpu-reserva-moto-g15, medicoes no
+// retorno/ticket, guardado intacto, quem trabalhou ninguem.
+function comWatchdog(promessa, ms, codigo) {
+  let timer = null, renovar = () => {};
+  const vigia = new Promise((_, reject) => {
+    renovar = () => { clearTimeout(timer);
+      timer = setTimeout(() => reject(Object.assign(
+        new Error(codigo), { codigo })), ms); };
+    renovar();
+  });
+  return { promessa: Promise.race([promessa, vigia])
+      .finally(() => clearTimeout(timer)), renovar };
+}
 export async function baixarEProvarModeloEscolhido({ modeloId = null,
     cliente = null, clienteWasm = null, clienteOutro = null,
     confirmFn = null, detectarGpu = detectarWebGPU,
+    semProgressoMs = 90000, provaMs = 120000,
     onProgress = null, onEstado = () => {} } = {}) {
+  const t0 = Date.now();
   const m = modeloLocalPorId(modeloId);
   if (m.id === 'smollm2-135m-instruct')
     return baixarEProvarSmolLeve({ cliente, clienteWasm, confirmFn,
@@ -1009,9 +1028,61 @@ export async function baixarEProvarModeloEscolhido({ modeloId = null,
   try { if (outro && outro !== c) outro.terminar(); } catch {}
   if (motorHyMt3 || hyWorker) pararHyMt3('um modelo por vez: descarregar Hy antes de ' + m.nome);
   onEstado(m.nome + ' baixando/carregando via WebGPU neste aparelho (~' +
-    m.downloadMB + ' MB) — progresso aqui, Parar continua valendo.');
-  await c.carregar(m, { onProgress });
-  return provarSmol(c, m, 'webgpu', onEstado);
+    m.downloadMB + ' MB) — progresso aqui, Parar continua valendo. ' +
+    'Se travar sem progresso, watchdog nomeia e chama cpu-reserva-moto-g15.');
+  const travou = (fase) => {
+    try { c.terminar(); } catch {}
+    const estado = fase === 'prova'
+      ? 'qwen-travou-na-prova-fallback-cpu-reserva'
+      : 'qwen-travou-sem-progresso-fallback-cpu-reserva';
+    const motorMs = Date.now() - t0;
+    onEstado(m.nome + ' travou (' + estado + ', motor ' + motorMs +
+      ' ms medidos) — worker terminado, guardado intacto, nada limpo. ' +
+      'Fallback nomeado cpu-reserva-moto-g15: Smol CPU/WASM leve em ' +
+      'Mais opcoes, ou visao com sua chave. Quem trabalhou: ninguem. ' +
+      'Nao funcionou? Clique aqui: ticket leva medicoes completas.');
+    return { estado, modeloId: m.id, quemTrabalhou: [],
+      fallback: 'cpu-reserva-moto-g15-smol-cpu-wasm-mais-opcoes',
+      medicoes: { estado, motorMs, semProgressoMs, provaMs,
+        downloadMB: m.downloadMB, memoriaMB: m.memoriaMB } };
+  };
+  // Print 17:12: exit1, baixados 0, quem trabalhou nao foi Smol.
+  const caiu = (err) => {
+    try { c.terminar(); } catch {}
+    const estado = 'qwen-exit1-fallback-cpu-reserva';
+    const motorMs = Date.now() - t0;
+    onEstado(m.nome + ' nao rodou (' + estado + ': ' +
+      String(err?.message || err).slice(0, 160) + ', motor ' + motorMs +
+      ' ms medidos) — baixados 0, worker terminado, guardado intacto. ' +
+      'Fallback nomeado cpu-reserva-moto-g15: Smol CPU/WASM leve em ' +
+      'Mais opcoes, ou visao com sua chave. Quem trabalhou nao foi o Smol. ' +
+      'Nao funcionou? Clique aqui: ticket leva medicoes completas.');
+    return { estado, modeloId: m.id, quemTrabalhou: [],
+      fallback: 'cpu-reserva-moto-g15-smol-cpu-wasm-mais-opcoes',
+      medicoes: { estado, motorMs, baixadosMB: 0,
+        downloadMB: m.downloadMB, memoriaMB: m.memoriaMB } };
+  };
+  const ehExit1 = err => /exit1|nenhum adaptador|no adapter|disposed|webgpu/i
+    .test(String(err?.message || err));
+  let vigia = null;
+  try {
+    vigia = comWatchdog(c.carregar(m, { onProgress: p => {
+      vigia?.renovar(); onProgress?.(p); } }),
+      semProgressoMs, 'sem-progresso');
+    await vigia.promessa;
+  } catch (err) {
+    if (err?.codigo === 'sem-progresso') return travou('carga');
+    if (ehExit1(err)) return caiu(err);
+    throw err;
+  }
+  try {
+    return await comWatchdog(provarSmol(c, m, 'webgpu', onEstado),
+      provaMs, 'prova').promessa;
+  } catch (err) {
+    if (err?.codigo === 'prova') return travou('prova');
+    if (ehExit1(err)) return caiu(err);
+    throw err;
+  }
 }
 
 // Dois motores juntos em sequencia segura (Gustavo 22/12 21:41):
@@ -1299,6 +1370,15 @@ export function montarUiModeloLocal(ui) {
             (p?.texto ? ' ' + p.texto : '');
         } });
       if (r.estado === 'cancelado') { paintEstado(); return; }
+      // Travou/sem GPU nao e pronto: nao marca motor ligado nem
+      // barra 100; fallback cpu-reserva fica visivel em Mais opcoes.
+      if (r.estado !== 'pronto') {
+        if (barra) barra.value = 0;
+        box.checked = false; paint();
+        const det = ui.querySelector('details');
+        if (det) det.open = true;
+        return;
+      }
       if (barra) barra.value = 100;
       if (sel && [...sel.options].some(o => o.value === m.id)) { sel.value = m.id;
         sel.dispatchEvent(new Event('change', { bubbles: true })); }
