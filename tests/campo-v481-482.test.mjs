@@ -48,12 +48,16 @@ test('desenho confere Parar por pagina e por balao', () => {
 });
 
 // Smol escolhido nunca chegava ao manga: so Hy era passado.
+// v484: os dois juntos em sequencia, confirmacoes separadas.
 test('basico passa motor local escolhido ao manga', () => {
-  assert.match(basico, /localModelId:hyAtivo\?'hy-mt3-1\.8b-q4':\(localOnManga\?/);
+  assert.match(basico, /localMotores:\{smolId:/);
+  assert.match(basico, /smolConfirmado:!!\(localOnManga&&localConfirmed\)/);
+  assert.match(basico, /hyConfirmado:!!hyAtivo/);
 });
 
 test('manga aceita Smol e Hy, um residente, mede desempenho', () => {
-  assert.match(manga, /if \(options\.localModelId\) \{/);
+  assert.match(manga, /prepararSequenciaDoisMotores/);
+  assert.match(manga, /options\.localMotores/);
   assert.match(manga, /tempoLocalMs/);
   assert.match(manga, /localCalls/);
   assert.doesNotMatch(manga, /localCalls \|\| 0\} local Hy-MT3/);

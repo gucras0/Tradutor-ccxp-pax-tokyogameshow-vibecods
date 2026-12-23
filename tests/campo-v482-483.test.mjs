@@ -104,6 +104,10 @@ test('disposed e perda de aparelho nomeada', () => {
 });
 
 test('motor local morto desliga na primeira falha, sem repetir', () => {
-  assert.match(manga, /localMorto/);
-  assert.match(manga, /motor local desligado nesta rodada/);
+  // v484: quem desliga e a sequencia (mortos), manga nomeia a
+  // tentativa sem repetir motor morto balao a balao.
+  const seq = readFileSync(new URL('../assets/motor-sequencia.js', import.meta.url), 'utf8');
+  assert.match(seq, /mortos\.add\(motor\.id\)/);
+  assert.match(seq, /morto-desligado/);
+  assert.match(manga, /sem repetir motor morto/);
 });

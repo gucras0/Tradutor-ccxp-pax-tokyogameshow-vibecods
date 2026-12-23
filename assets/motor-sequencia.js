@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Dois motores juntos no mesmo fluxo, em sequencia segura
+// (Gustavo 22/12 21:41: "parar de travar" + "usar os dois
+// juntos"): Smol leve primeiro/reserva, Hy especialista quando
+// confirmado e necessario (Smol falhou, ecoou ou deixou residuo
+// japones). NUNCA os dois residentes ao mesmo tempo: descarregar
+// do anterior e aguardado antes de carregar o proximo. Fila
+// serial unica entre runtimes (WebLLM/WASM/wllama nao rodam
+// juntos), timeout com cancelamento real (signal + cancelar do
+// adaptador, nao Promise.race sozinho), Parar cancela e
+// descarrega, motor morto (disposed/device lost/timeout)
+// desliga uma vez e nao e chamado de novo nesta sequencia.
+// Sem download aqui: adaptador so carrega o que a pessoa
+// confirmou; nao confirmado/sem cache = nao-executado nomeado.
+// Nao promete "nunca trava": campo/calor/memoria no G15 seguem
+// NAO PROVADOS sem campo frio da pessoa.
+import { contagemJapones } from './escritas-unicode.js?v=1.1.484';
+
+export const erroMotorMorto = (erro) =>
+  /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST/i
+    .test(String(erro?.message || erro || ''));
+
+const limparErro = (e) => String(e?.message || e || 'erro sem detalhe')
+  .replace(/[A-Za-z0-9_\-]{24,}/g, '[removido]').slice(0, 200);
+
+export function criarSequenciaMotores({ motores = [], descansoMs = 250,
+    sleep = (ms) => new Promise(r => setTimeout(r, ms)),
+    onEvento = () => {} } = {}) {
+  const porId = new Map(motores.map(m => [m.id, m]));
+  let residente = null;
+  let fila = Promise.resolve();
+  const mortos = new Set();
+  const usados = [];
+  const fallbacks = [];
+  const enfileirar = (fn) => {
+    const resultado = fila.then(fn, fn);
+    fila = resultado.catch(() => {});
+    return resultado;
+  };
+  const descarregarAtual = async (motivo) => {
+    if (!residente) return;
+    const motor = porId.get(residente);
+    residente = null; // antes de aguardar: ninguem sobe junto
+    try { await motor?.descarregar?.(); }
+    catch (e) { onEvento({ tipo: 'descarregar-erro', motorId: motor?.id,
+      motivo, erro: limparErro(e) }); }
+    onEvento({ tipo: 'descarregado', motorId: motor?.id, motivo });
+    if (descansoMs > 0) await sleep(descansoMs); // respiro entre motores
+  };
+  const garantirMotor = async (motor, { signal = null, onProgress = null } = {}) => {
+    if (residente === motor.id) return;
+    await descarregarAtual('trocar-de-motor');
+    onEvento({ tipo: 'carregando', motorId: motor.id });
+    await motor.carregar({ signal, onProgress });
+    residente = motor.id;
+    onEvento({ tipo: 'residente', motorId: motor.id });
+  };
+  // Uma tentativa num motor, com timeout que cancela de verdade:
+  // aborta o signal entregue ao adaptador E chama cancelar()
+  // (interromper/terminar/pararHyMt3). Timeout ou morte marca o
+  // motor morto: nao repete balao a balao travando a rodada.
+  const tentar = async (motor, texto, { signal, timeoutMs, onProgress }) => {
+    await garantirMotor(motor, { signal, onProgress });
+    const ctrl = new AbortController();
+    let estourou = false;
+    const aoAbortarFora = () => ctrl.abort(signal?.reason);
+    if (signal?.aborted) ctrl.abort(signal.reason);
+    else signal?.addEventListener?.('abort', aoAbortarFora, { once: true });
+    const timer = timeoutMs > 0 ? setTimeout(() => {
+      estourou = true;
+      try { motor.cancelar?.('timeout'); } catch {}
+      ctrl.abort(Object.assign(new Error('timeout-motor-local'),
+        { name: 'TimeoutError' }));
+    }, timeoutMs) : null;
+    try {
+      const saida = await motor.traduzir(texto,
+        { signal: ctrl.signal, onProgress });
+      return { ok: true, texto: String(saida || '') };
+    } catch (e) {
+      if (signal?.aborted) {
+        try { motor.cancelar?.('parar'); } catch {}
+        await descarregarAtual('parar');
+        throw Object.assign(new Error('parado pela pessoa — motor local cancelado e descarregado'),
+          { name: 'AbortError', code: 'aborted' });
+      }
+      const erro = estourou ? 'timeout-motor-local' : limparErro(e);
+      if (estourou || erroMotorMorto(e)) {
+        mortos.add(motor.id);
+        try { motor.cancelar?.(estourou ? 'timeout' : 'motor-morto'); } catch {}
+        await descarregarAtual(estourou ? 'timeout' : 'motor-morto');
+        onEvento({ tipo: 'motor-morto', motorId: motor.id, erro });
+      }
+      return { ok: false, erro, morto: mortos.has(motor.id) };
+    } finally {
+      if (timer) clearTimeout(timer);
+      signal?.removeEventListener?.('abort', aoAbortarFora);
+    }
+  };
+  const validarPadrao = (saida, entrada) => {
+    const s = String(saida || '').trim();
+    if (!s) return false;
+    if (s === String(entrada || '').trim()) return false; // eco
+    // Entrada japonesa com residuo japones na saida: necessario
+    // tentar o proximo motor (especialista), nao aceitar calado.
+    if (contagemJapones(entrada).total > 0 &&
+        contagemJapones(s).total > 0) return false;
+    return true;
+  };
+  return {
+    // Traduz usando os motores juntos em sequencia: ordem da
+    // lista (Smol primeiro), proximo so se falhar/invalido.
+    traduzir(texto, { signal = null, timeoutMs = 60000,
+        validar = null, onProgress = null } = {}) {
+      return enfileirar(async () => {
+        if (signal?.aborted)
+          throw Object.assign(new Error('parado pela pessoa'),
+            { name: 'AbortError', code: 'aborted' });
+        const tentativas = [];
+        for (const motor of motores) {
+          if (mortos.has(motor.id)) {
+            tentativas.push({ motorId: motor.id, estado: 'morto-desligado' });
+            continue;
+          }
+          if (!motor.confirmado || motor.disponivel === false) {
+            tentativas.push({ motorId: motor.id, estado: 'nao-executado',
+              motivo: motor.motivoNaoExecutado || 'nao-confirmado' });
+            continue;
+          }
+          let r;
+          try {
+            r = await tentar(motor, texto, { signal, timeoutMs, onProgress });
+          } catch (e) {
+            if (e?.code === 'aborted' || signal?.aborted) throw e;
+            r = { ok: false, erro: limparErro(e) };
+            if (erroMotorMorto(e)) mortos.add(motor.id);
+          }
+          if (r.ok && (validar ? validar(r.texto, texto)
+              : validarPadrao(r.texto, texto))) {
+            if (!usados.includes(motor.id)) usados.push(motor.id);
+            return { texto: r.texto.trim(), motorId: motor.id,
+              runtime: motor.runtime || 'nao-nomeado', tentativas };
+          }
+          const motivo = r.ok ? 'saida-invalida-ou-residuo' : r.erro;
+          tentativas.push({ motorId: motor.id, estado: 'falhou', motivo });
+          fallbacks.push({ de: motor.id, motivo });
+          onEvento({ tipo: 'fallback', motorId: motor.id, motivo });
+        }
+        return { texto: '', motorId: null, runtime: 'nenhum',
+          tentativas, erro: 'nenhum-motor-local-traduziu' };
+      });
+    },
+    // Benchmark/prova: usar um motor nomeado, sem fallback.
+    traduzirComMotor(motorId, texto, { signal = null,
+        timeoutMs = 15000, onProgress = null } = {}) {
+      return enfileirar(async () => {
+        const motor = porId.get(motorId);
+        if (!motor) return { ok: false, erro: 'motor-desconhecido' };
+        if (mortos.has(motorId)) return { ok: false, erro: 'morto-desligado' };
+        if (!motor.confirmado || motor.disponivel === false)
+          return { ok: false, estado: 'nao-executado',
+            erro: motor.motivoNaoExecutado || 'nao-confirmado' };
+        try {
+          return await tentar(motor, texto, { signal, timeoutMs, onProgress });
+        } catch (e) {
+          if (e?.code === 'aborted' || signal?.aborted)
+            return { ok: false, estado: 'parado', erro: 'parado' };
+          return { ok: false, erro: limparErro(e) };
+        }
+      });
+    },
+    carregarMotor(motorId, opts = {}) {
+      return enfileirar(async () => {
+        const motor = porId.get(motorId);
+        if (!motor) throw new Error('motor-desconhecido');
+        await garantirMotor(motor, opts);
+        return motorId;
+      });
+    },
+    descarregarAtual(motivo = 'descarregar') {
+      return enfileirar(() => descarregarAtual(motivo));
+    },
+    estado() {
+      return { residente, mortos: [...mortos], usados: [...usados],
+        fallbacks: [...fallbacks],
+        motores: motores.map(m => ({ id: m.id, runtime: m.runtime || 'nao-nomeado',
+          confirmado: !!m.confirmado, disponivel: m.disponivel !== false,
+          morto: mortos.has(m.id) })) };
+    },
+  };
+}

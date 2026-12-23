@@ -1,5 +1,7 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.1.484';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.1.484';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -876,6 +878,188 @@ export async function baixarEProvarSmolLeve({ cliente = null,
   }
 }
 
+// Dois motores juntos em sequencia segura (Gustavo 22/12 21:41):
+// Smol leve primeiro/reserva, Hy especialista quando confirmado
+// e necessario; nunca dois residentes. Adaptadores reais dos
+// runtimes que ja existiam: Smol WebLLM/WebGPU com reserva
+// CPU/WASM nomeada, Hy GGUF via wllama. Sem download automatico:
+// confirmado=false ou restrito sem cache = nao-executado nomeado.
+export async function medirMemoriaBenchmark({ perf = globalThis.performance,
+    crossOriginIsolated = globalThis.crossOriginIsolated } = {}) {
+  // Medida precisa exige isolamento COOP/COEP, que o Pages nao
+  // entrega; nao quebrar o site por isso. Heap JS nao e RAM total.
+  if (crossOriginIsolated && typeof perf?.measureUserAgentSpecificMemory === 'function') {
+    try {
+      const m = await perf.measureUserAgentSpecificMemory();
+      return { estado: 'memoria-pagina-medida',
+        paginaMB: Math.round(m.bytes / 1048576),
+        texto: 'Memoria da pagina medida: ' + Math.round(m.bytes / 1048576) + ' MB.' };
+    } catch { return { estado: 'nao-medido',
+      texto: 'Memoria nao-medido: navegador recusou a medida.' }; }
+  }
+  if (perf?.memory?.usedJSHeapSize) {
+    const usado = Math.round(perf.memory.usedJSHeapSize / 1048576);
+    return { estado: 'heap-js-medido', heapUsadoMB: usado,
+      texto: 'Heap JS medido: ' + usado + ' MB — nao e RAM total do aparelho.' };
+  }
+  return { estado: 'nao-medido',
+    texto: 'Memoria nao-medido neste navegador (sem heap nem isolamento COOP/COEP).' };
+}
+async function criarAdaptadoresDoisMotores({ language = 'português brasileiro',
+    glossary = [], smolId = 'smollm2-135m-instruct', smolConfirmado = false,
+    hyConfirmado = false, hySomenteCache = false, restrito = false,
+    dedicado = false, onStage = () => {} } = {}) {
+  const modeloSmol = modeloLocalPorId(smolId);
+  const clienteGpu = dedicado ? criarClienteModeloLocal()
+    : clienteModeloLocalCompartilhado();
+  const clienteWasm = dedicado ? criarClienteSmolWasm()
+    : clienteSmolWasmCompartilhado();
+  let clienteAtual = null, backendAtual = null;
+  const fallbacksSmol = [];
+  const carregarWasm = async ({ signal = null, onProgress = null } = {}) => {
+    onStage('Smol CPU/WASM leve carregando neste aparelho, um fio so.', 15, '');
+    await clienteWasm.carregar(modeloSmol, { signal, onProgress });
+    clienteAtual = clienteWasm; backendAtual = 'wasm-cpu';
+  };
+  let smolDisponivel = !!smolConfirmado;
+  let smolMotivo = smolConfirmado ? null : 'smol-nao-confirmado';
+  if (restrito && smolConfirmado &&
+      clienteGpu.modeloCarregado?.id !== modeloSmol.id &&
+      clienteWasm.modeloCarregado?.id !== modeloSmol.id) {
+    const tem = await clienteGpu.temCache(modeloSmol).catch(() => false);
+    if (!tem) { smolDisponivel = false; smolMotivo = 'restrito-sem-cache-smol'; }
+  }
+  const smol = {
+    id: modeloSmol.id, nome: modeloSmol.nome,
+    get runtime() { return backendAtual === 'wasm-cpu' ? 'wasm-cpu' : 'webllm-webgpu'; },
+    confirmado: !!smolConfirmado, disponivel: smolDisponivel,
+    motivoNaoExecutado: smolMotivo, fallbacks: fallbacksSmol,
+    async carregar({ signal = null, onProgress = null } = {}) {
+      if (clienteWasm.modeloCarregado?.id === modeloSmol.id) {
+        clienteAtual = clienteWasm; backendAtual = 'wasm-cpu'; return;
+      }
+      if (clienteGpu.modeloCarregado?.id === modeloSmol.id) {
+        clienteAtual = clienteGpu; backendAtual = 'webgpu'; return;
+      }
+      const gpu = await detectarWebGPU();
+      if (!gpu.ok) {
+        if (modeloSmol.id !== 'smollm2-135m-instruct') throw new Error(gpu.motivo);
+        fallbacksSmol.push('sem-webgpu-reserva-wasm');
+        onStage((gpu.motivo || 'sem WebGPU') + ' — reserva Smol CPU/WASM.', 15, '');
+        await carregarWasm({ signal, onProgress }); return;
+      }
+      try {
+        await clienteGpu.carregar(modeloSmol, { signal, onProgress });
+        clienteAtual = clienteGpu; backendAtual = 'webgpu';
+      } catch (e) {
+        if (modeloSmol.id !== 'smollm2-135m-instruct' || !erroEhPerdaWebGPU(e)) throw e;
+        fallbacksSmol.push('webgpu-perdeu-aparelho-reserva-wasm');
+        try { clienteGpu.terminar(); } catch {}
+        onStage('WebGPU perdeu o aparelho — trocando para Smol CPU/WASM leve, sem nuvem.', 15, '');
+        await carregarWasm({ signal, onProgress });
+      }
+    },
+    async traduzir(texto, { signal = null, onProgress = null } = {}) {
+      try {
+        return await traduzirComModeloLocal(clienteAtual, texto,
+          { language, glossary, signal, onProgress });
+      } catch (e) {
+        if (backendAtual !== 'webgpu' || modeloSmol.id !== 'smollm2-135m-instruct' ||
+            !erroEhPerdaWebGPU(e) || signal?.aborted) throw e;
+        fallbacksSmol.push('disposed-webgpu-reserva-wasm');
+        try { clienteGpu.terminar(); } catch {}
+        clienteAtual = null; backendAtual = null;
+        onStage('Smol WebGPU morreu (disposed) — reserva CPU/WASM entra uma vez, sem repetir motor morto.', 15, '');
+        await carregarWasm({ signal, onProgress });
+        return traduzirComModeloLocal(clienteAtual, texto,
+          { language, glossary, signal, onProgress });
+      }
+    },
+    cancelar() {
+      try { clienteAtual?.interromper?.(); } catch {}
+      try { clienteAtual?.terminar?.(); } catch {}
+    },
+    async descarregar() {
+      try { await clienteAtual?.descarregar?.(); } catch {}
+      try { clienteAtual?.terminar?.(); } catch {}
+      try { clienteGpu.terminar(); } catch {}
+      try { clienteWasm.terminar(); } catch {}
+      clienteAtual = null; backendAtual = null;
+      await new Promise(r => setTimeout(r, 0));
+    },
+  };
+  const cacheHy = (hyConfirmado && (hySomenteCache || restrito))
+    ? await estadoCacheHyMt3().catch(() => ({ baixado: false })) : null;
+  let hyDisponivel = !!hyConfirmado;
+  let hyMotivo = hyConfirmado ? null : 'hy-nao-confirmado';
+  if (hyConfirmado && hySomenteCache && !cacheHy?.baixado && !motorHyMt3) {
+    hyDisponivel = false; hyMotivo = 'hy-sem-cache-benchmark-nao-baixa';
+  }
+  if (hyConfirmado && restrito && !cacheHy?.baixado && !motorHyMt3) {
+    hyDisponivel = false; hyMotivo = 'restrito-sem-cache-hy';
+  }
+  const hy = {
+    id: 'hy-mt3-1.8b-q4', nome: 'Tencent Hy-MT3 1.8B Q4_K_M',
+    runtime: 'wllama-gguf', confirmado: !!hyConfirmado,
+    disponivel: hyDisponivel, motivoNaoExecutado: hyMotivo,
+    async carregar({ onProgress = null } = {}) {
+      const barreira = barreiraMemoriaHyMt3({
+        deviceMemory: globalThis.navigator?.deviceMemory,
+        caiuAntes: !!marcadorCargaHyMt3(globalThis.localStorage) });
+      if (!barreira.ok) throw new Error(barreira.texto);
+      await carregarMotorHyMt3Wllama({ perfil: barreira,
+        pinta: (t, fase) => { onStage(t, 20, fase || ''); onProgress?.({ texto: t, fase }); } });
+    },
+    async traduzir(texto) {
+      return traduzirHyMt3(texto, { lingua: language,
+        glossario: (glossary || []).map(g => g.original + ' = ' + g.translation).join('; ') });
+    },
+    cancelar(motivo) { pararHyMt3('motor local cancelado (' + (motivo || 'parar') + ')'); },
+    async descarregar() {
+      pararHyMt3('sequencia segura: descarregar Hy antes do outro motor');
+      await new Promise(r => setTimeout(r, 0));
+    },
+  };
+  return [smol, hy];
+}
+let sequenciaProduto = null, sequenciaProdutoChave = '';
+export async function prepararSequenciaDoisMotores(opts = {}) {
+  const chave = JSON.stringify([opts.language || '', opts.glossary || [],
+    opts.smolId || '', !!opts.smolConfirmado, !!opts.hyConfirmado, !!opts.restrito]);
+  if (sequenciaProduto && sequenciaProdutoChave === chave) return sequenciaProduto;
+  if (sequenciaProduto) await sequenciaProduto.descarregar();
+  const motores = await criarAdaptadoresDoisMotores({ ...opts, dedicado: false });
+  const sequencia = criarSequenciaMotores({ motores, descansoMs: 250,
+    onEvento: (e) => opts.onStage?.('Motores em sequencia: ' + e.tipo +
+      ' ' + (e.motorId || ''), 20, e.motivo || e.erro || '') });
+  sequenciaProduto = {
+    traduzir: (texto, o = {}) => sequencia.traduzir(texto,
+      { timeoutMs: 60000, signal: opts.signal || null, ...o }),
+    estado: () => sequencia.estado(),
+    descarregar: () => sequencia.descarregarAtual('parar-ou-fechar'),
+  };
+  sequenciaProdutoChave = chave;
+  return sequenciaProduto;
+}
+// Benchmark manual: clientes dedicados, motores atuais
+// descarregados antes (confirmado na tela), Hy so se ja em cache
+// (benchmark nao baixa 1,348 GB), Smol135 e o leve real do G15.
+export async function rodarBenchmarkLocalManual({ confirmadoHy = false,
+    signal = null, onProgress = () => {} } = {}) {
+  try { clienteModeloLocalCompartilhado().terminar(); } catch {}
+  try { clienteSmolWasmCompartilhado().terminar(); } catch {}
+  if (motorHyMt3 || hyWorker) pararHyMt3('benchmark manual: um motor por vez');
+  const motores = await criarAdaptadoresDoisMotores({
+    smolId: 'smollm2-135m-instruct', smolConfirmado: true,
+    hyConfirmado: !!confirmadoHy, hySomenteCache: true, dedicado: true,
+    onStage: (t) => onProgress({ fase: 'estado', texto: t }) });
+  const relatorio = await rodarBenchmarkMotores({ motores, signal,
+    timeoutMs: 15000, descansoMs: 500, onProgress,
+    medirMemoria: () => medirMemoriaBenchmark() });
+  relatorio.texto = textoResumoBenchmark(relatorio);
+  return relatorio;
+}
+
 export function montarUiModeloLocal(ui) {
   if (!ui || ui.dataset.montado) return;
   ui.dataset.montado = '1';
@@ -892,6 +1076,9 @@ export function montarUiModeloLocal(ui) {
     '<p class=nota id="modelo-local-estado" aria-live="polite"></p>' +
     '<details><summary>Modelos disponíveis (tamanho e estado)</summary><ul id="modelo-local-lista">' +
     listaModelosDisponiveis().map(l => '<li>' + l + '</li>').join('') + '</ul></details><p class=nota>Desligado por padrão: nada baixa sem confirmar tamanho. Depois traduz offline, sem chave/fichinha; qualidade abaixo de IA grande, confira nomes/números/glossário. Um modelo por vez; aparelho fraco pode esquentar ou fechar a aba (moto g15 sem prova).</p>' +
+    '<button id="modelo-local-benchmark" type=button>Medir motor local (benchmark manual)</button>' +
+    '<button id="modelo-local-benchmark-parar" class=mini type=button hidden>Parar benchmark</button>' +
+    '<details id="modelo-local-benchmark-detalhes" hidden><summary>Resultado do benchmark (JSON)</summary><pre id="modelo-local-benchmark-json" style="white-space:pre-wrap"></pre></details>' +
     '<button id="modelo-local-apagar" class=mini type=button>Apagar cache do modelo local</button>';
   const box = ui.querySelector('#modelo-local');
   const btn = ui.querySelector('#modelo-local-botao');
@@ -979,6 +1166,54 @@ export function montarUiModeloLocal(ui) {
         ' Nao funcionou? Clique aqui no ticket — quem trabalhou nao foi o Smol.';
     } finally { btnB.disabled = false; }
   });
+  // Benchmark manual (v484): so no clique, confirmacao separada
+  // por motor, Parar visivel. Nunca roda na abertura da pagina.
+  let benchmarkCtrl = null;
+  ui.querySelector('#modelo-local-benchmark-parar')?.addEventListener('click', () => {
+    benchmarkCtrl?.abort();
+    if (est) est.textContent = 'Parando benchmark — cancelando o motor e descarregando, guardado intacto.';
+  });
+  ui.querySelector('#modelo-local-benchmark')?.addEventListener('click', async e => {
+    const btnBench = e.currentTarget;
+    const btnParar = ui.querySelector('#modelo-local-benchmark-parar');
+    if (btnBench.disabled) return;
+    const confirmaSmol = confirm('Medir o SmolLM2 135M neste aparelho com 24 frases japonesas sinteticas?\n\n' +
+      'Download se ainda nao baixou: cerca de 198 MB via WebGPU, ou cerca de 137 MB na reserva CPU/WASM. ' +
+      'Memoria estimada ao rodar: cerca de 360 MB. Um motor residente por vez: os motores atuais sao descarregados antes, ' +
+      'e cada motor e descarregado antes do proximo subir. Pode esquentar; Parar continua valendo. Nada do guardado/chaves/cache e limpo.');
+    if (!confirmaSmol) {
+      if (est) est.textContent = 'Benchmark cancelado — nada baixou, nenhum motor rodou.';
+      return;
+    }
+    const confirmadoHy = confirm('Incluir tambem o Tencent Hy-MT3 na medicao, depois do Smol?\n\n' +
+      'Hy-MT3: download de 1348432160 bytes (1,348 GB), memoria estimada ao rodar de 2338 MB. ' +
+      'O benchmark nao baixa o Hy: ele so roda se ja estiver em cache neste aparelho; sem cache, o resultado sai nomeado nao-executado. ' +
+      'OK = incluir se ja estiver em cache. Cancelar = medir so o Smol.');
+    benchmarkCtrl = new AbortController();
+    btnBench.disabled = true;
+    if (btnParar) btnParar.hidden = false;
+    if (est) est.textContent = 'Benchmark manual comecando: Smol135 primeiro, um motor por vez, Parar visivel.';
+    try {
+      const relatorio = await rodarBenchmarkLocalManual({
+        confirmadoHy, signal: benchmarkCtrl.signal,
+        onProgress: (p) => { if (est && p.texto) est.textContent = p.texto;
+          else if (est && p.fase === 'medir')
+            est.textContent = 'Benchmark ' + p.motorId + ': frase ' + p.item + ' de ' + p.total + ' — Parar visivel.'; } });
+      if (est) est.textContent = relatorio.texto;
+      const det = ui.querySelector('#modelo-local-benchmark-detalhes');
+      const pre = ui.querySelector('#modelo-local-benchmark-json');
+      if (det && pre) { det.hidden = false;
+        pre.textContent = JSON.stringify(relatorio, null, 2); }
+    } catch (err) {
+      if (est) est.textContent = 'Benchmark nao terminou: ' +
+        String(err?.message || err).slice(0, 200) +
+        ' — guardado/chaves/cache intactos, nada limpo.';
+    } finally {
+      benchmarkCtrl = null; btnBench.disabled = false;
+      if (btnParar) btnParar.hidden = true;
+    }
+  });
+
 }
 
 // Um cliente só na página: traduzir e apagar cache falam com o

@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-22 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.484 nesta publicacao** — dois motores juntos em sequencia segura (Smol leve primeiro, Hy confirmado se necessario, nunca dois residentes, fila serial unica, timeout/Parar reais, motor morto uma vez) + benchmark manual com amostra sintetica propria, Hy so confirmado e em cache (benchmark nao baixa), criterios externos como hipotese sem gate/selecao automatica. Rollback v483 `d3fb6ab2adfebe2ad186b1d0739de01b0970465f`. `1.1.484` sha256 local de `assets/basico.js`: `b44d2d43450325560501e750e1613650ec9c40bbf58ae2df54ee9cb9a1a2a1e3`.
+- NAO PROVADO (v1.1.484): campo G15, dois motores no aparelho, desempenho real, qualidade, calor/memoria, campo frio formal, propagacao Pages da v484. Nao promete nunca trava sem campo.
+
 - **Tradutor v1.1.483 nesta publicacao** — campo v482 (15 paginas, 155 baloes, paint 107/note 37/preserve 11, residuo 20, Smol disposed 147x): lineBox disfarcada de bbox reestimada + bboxOriginal, folga 12px na limpeza (kanji na borda nao e arte), motor local morto desliga na 1a falha, catalogo escritas Unicode 157 + japones completo. Rollback v482 `78430f968c82faa0401a868e3bcf30c2acfd7101`. `1.1.483` sha256 local de `assets/basico.js`: `63d64d4c34306b8028bfb85b63993931053e7a560dabbfd36ebea5de05bc5191`.
 - NAO PROVADO (v1.1.483): Smol/Hy no G15, desempenho real, campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages da v483.
 
