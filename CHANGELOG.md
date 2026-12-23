@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.489 — 2026-12-23 — patrao leve e matematica honesta
+- Patrao leve deterministico em assets/revisao-local.js: sinais de revisao sem segundo LLM residente e sem gate novo; razoes cobertura/residuo entre linguas recusadas. QC/Pronto existentes continuam mandando.
+- Casos CB01-06: ultimo item do menu, placeholder/tag/controle ausentes, eco por segmentoId sem razao de caracteres, corte bruto, geometria RTL, heap nao medido nomeado.
+- Medicao cluster: heap JS/tempo delta medidos; RAM livre, swap e calor sem API nomeados nao-medidos, sem limiar inventado.
+- Teste patrao-leve-489 18/18 vermelho->verde. Campo G15 NAO PROVADO.
+
 ## 1.1.488 — 2026-12-22 — cluster local em paralelo no Moto G15
 - Ordem de Gustavo: cluster em paralelo local sim, desenvolver, nao e brincadeira; motor LLM local funcionando com prova, ler todos os quadrinhos, tudo traduzido, quadrinhos substituidos por quadrinhos traduzidos, padrao JBC.
 - Novo assets/cluster-local.js: nos nomeados visao/ocr/motor-smollm2/motor-hy-mt3/desenho (pesados) e checkpoint/metadados/menu/musica (leves); leves em paralelo com o pesado (teto 2), UM pesado por vez, SmolLM2 e Tencent Hy-MT3 nunca residentes juntos (trocar descarrega aguardado), Parar cancela e descarrega aguardado, log monotonico e invariante no estado.

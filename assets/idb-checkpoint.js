@@ -5,7 +5,7 @@
 // so essa pagina. Testavel com IDB fake, sem DOM.
 export function criarIdbOp({ abrirBanco, bloqueado = () => false } = {}) {
   return async (mode, fn) => {
-    if (bloqueado(mode)) return undefined;
+    if (bloqueado(mode)) throw new Error('idb-bloqueado-nao-confirmado');
     const db = await abrirBanco();
     return new Promise((resolve, reject) => {
       const tx = db.transaction('progresso', mode);

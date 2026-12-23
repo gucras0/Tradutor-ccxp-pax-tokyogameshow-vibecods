@@ -91,7 +91,10 @@ export function checkpointBaloesLocal(bubbles = [],
     caixaAjustada: b?.caixaAjustada || null,
     vizinhos: { anterior: indice > 0 ? indice - 1 : null,
       seguinte: indice < bubbles.length - 1 ? indice + 1 : null },
-    estadoDesenho: confirmado
+    motorId: String(b?.motorIdLocal || b?.motorId || '') || null,
+    // Resposta vazia/so simbolos nunca confirma checkpoint/cursor.
+    estadoDesenho: confirmado && !b?.untranslated
+      && /[\p{L}\p{N}]/u.test(String(b?.translation || ''))
       ? 'desenhado-confirmado' : 'pendente-nao-pintado',
   }));
 }
@@ -127,4 +130,62 @@ export function transicaoMotorLocal(evento = {}, sequencia = 0) {
     estado: ESTADOS_MOTOR[evento?.tipo] || 'transicao-nao-nomeada',
     motorId: String(evento?.motorId || 'motor-nao-nomeado'),
     motivo: String(evento?.motivo || evento?.erro || '').slice(0, 160) };
+}
+
+// Patrao leve (v489, delta externo auditado): regras deterministicas
+// de SINAL para revisao, sem segundo LLM residente e sem gate novo.
+// Razoes cobertura/residuo entre linguas foram recusadas: tamanho
+// de texto nao mede traducao entre japones e portugues. QC/Pronto
+// existentes (residuo, JBC, recompilada, pixels) continuam mandando.
+const normPatrao = s => String(s || '').normalize('NFKC')
+  .replace(/\s+/g, ' ').trim().toLowerCase();
+export function patraoLeveLocal(bubbles = []) {
+  const vistos = new Map();
+  const baloes = (bubbles || []).map((b, indice) => {
+    const sinais = [];
+    const fonte = normPatrao(b?.text), traducao = normPatrao(b?.translation);
+    const preservado = ['sfx', 'preserve'].includes(String(b?.type || ''))
+      || b?.action === 'preserve';
+    if (!preservado && fonte && !traducao) sinais.push('sem-traducao');
+    if (!preservado && fonte && traducao === fonte)
+      sinais.push('eco-fonte-exato');
+    if (!preservado && /[\u3040-\u30ff\u3400-\u9fff]/.test(traducao))
+      sinais.push('residuo-cjk-na-traducao');
+    const tokens = traducao.split(' ').filter(Boolean);
+    if (tokens.length >= 4 && new Set(tokens).size === 1)
+      sinais.push('repeticao-exata-revisar');
+    // Pontuacao final divergente e sinal de revisar, nunca prova de
+    // truncamento: linguas pontuam diferente.
+    const fecha = s => /[?？!！]$/.test(s);
+    if (!preservado && fonte && traducao && fecha(fonte) && !fecha(traducao))
+      sinais.push('pontuacao-final-divergente-revisar');
+    const bruto = String(b?.text || ''), brutoTr = String(b?.translation || '');
+    for (const ph of bruto.match(/\{[^}]+\}|%\d*\$?[sd]/g) || [])
+      if (!brutoTr.includes(ph)) sinais.push('placeholder-ausente-revisar');
+    for (const tag of bruto.match(/<\/?[a-z][^>]*>/gi) || [])
+      if (!brutoTr.includes(tag)) sinais.push('tag-ausente-revisar');
+    if (/[\n\t]/.test(bruto) && !/[\n\t]/.test(brutoTr))
+      sinais.push('controle-ausente-revisar');
+    if (b?.segmentoId && traducao) {
+      const antes = vistos.get(traducao);
+      if (antes && antes.fonte !== fonte)
+        sinais.push('eco-segmento-repetido-revisar');
+      else if (!antes) vistos.set(traducao, { fonte, segmentoId: b.segmentoId });
+    }
+    if (/[\p{L}]-$/u.test(brutoTr.trim()))
+      sinais.push('corte-bruto-revisar');
+    // RTL: x0>x1 e caixa valida espelhada, nao geometria invalida.
+    const bb = b?.bbox;
+    const caixaOk = bb && [bb.x0,bb.y0,bb.x1,bb.y1].every(v=>Number.isFinite(Number(v)))
+      && Number(bb.y1) > Number(bb.y0) && Number(bb.x0) !== Number(bb.x1);
+    if (bb && !caixaOk) sinais.push('caixa-geometria-invalida');
+    if (b?.renderLog?.overflow === true)
+      sinais.push('overflow-renderizado-revisar');
+    const fp = b?.renderLog?.fonteProof;
+    if (fp && fp.estado && !/carregad|loaded|ok/.test(String(fp.estado)))
+      sinais.push('fonte-fallback-revisar');
+    return { indice, sinais };
+  });
+  return { estado: 'patrao-leve-sinal-nao-gate', gateNovo: false,
+    baloes, comSinal: baloes.filter(b => b.sinais.length).length };
 }
