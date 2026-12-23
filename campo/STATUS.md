@@ -2,8 +2,11 @@
 
 ## Estado atual — 2026-12-22 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.1.481 nesta publicacao** — crash abertura 20:20 (print Chrome "Ah, nao!" no G15 apos link v480 propagando; causa renderer NAO PROVADA): restaurar nao reextrai livro na abertura (extracao so no toque), troca de versao recarrega no maximo 1x sem apagar cache/SW, modelo local so importa no toque. Rollback v480 `c1b140e63b76054846770b6fad334cb4a6cf156a`. `1.1.481` sha256 local de `assets/basico.js`: `ae92474cba73353669fbcfd78167eadce04717e7b4ae7e0984f189e363496827`.
-- NAO PROVADO (v1.1.481): crash refeito no G15, campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages da v481.
+- **Tradutor v1.1.482 nesta publicacao** — campo v481 (15 paginas, 155 baloes, Gemini trabalhou, Smol escolhido nao usado, residuo 19, nota fala 10/legenda 7): Parar confere no desenho pagina/balao (log 20:34 desenho seguiu apos Parar), Smol escolhido chega ao manga (um residente: Smol OU Hy, local primeiro, fallback visao nomeado, ms/balao medido), lineBoxes estimadas por linha na capa/letras miudas, QC nota pelo tipo. Rollback v481 `96cba94204911b231f055fb41c35cb921369c870`. `1.1.482` sha256 local de `assets/basico.js`: `ea11b24632f0c15f0cf602e738c2653c8ebfac298c26e4bb13ee900379b9dc64`.
+- NAO PROVADO (v1.1.482): Smol/Hy no G15, desempenho real, campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages da v482.
+
+- **Tradutor v1.1.482 nesta publicacao** — crash abertura 20:20 (print Chrome "Ah, nao!" no G15 apos link v480 propagando; causa renderer NAO PROVADA): restaurar nao reextrai livro na abertura (extracao so no toque), troca de versao recarrega no maximo 1x sem apagar cache/SW, modelo local so importa no toque. Rollback v480 `c1b140e63b76054846770b6fad334cb4a6cf156a`. `1.1.482` sha256 local de `assets/basico.js`: `ae92474cba73353669fbcfd78167eadce04717e7b4ae7e0984f189e363496827`.
+- NAO PROVADO (v1.1.482): crash refeito no G15, campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages da v481.
 
 - **Tradutor v1.1.480 nesta publicacao** — campo v479 (20 paginas, 199 baloes, 199 traduzidos, paint 82/note 49/preserve 68): QC final so varre letreiro de balao pintado (arte no bbox gigante e nota/preservado nao recontam, era ate 58/pagina), laudo sem "?" como valor, logsPorBalao recebe versao. Rollback v479 `f74de827991dbf2464d71b60426010838aab7d13`. `1.1.480` sha256 local de `assets/basico.js`: `a5753fc019a51567b05927c3187af2be6996f11f15edbd78b1c7512f374fd8d0`.
 - NAO PROVADO (v1.1.480): campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages da v480.

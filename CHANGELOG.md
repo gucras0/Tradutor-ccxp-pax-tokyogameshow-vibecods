@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.1.481 — 2026-12-22 — crash na abertura: abertura leve, nada apagado
+## 1.1.482 — 2026-12-22 — campo v481: Parar no desenho, Smol chega ao manga, capa/letras miudas
+- Campo v481 (15 paginas, 155 baloes, 155 traduzidos, destino ingles, Gemini trabalhou 30 visao/4 guardadas, Smol135 escolhido nao usado, Pronto barrado honesto): residuo japones 19, fala em nota 10, legenda em nota 7. Campo frio parcial-sem-prova-fria. Print 20:45 pagina caiu de novo (causa renderer NAO PROVADA).
+- Log 20:34: Parar as 20:34:23 e desenho seguiu ate empacotar 20:34:57, Retomar refez 20 paginas. Agora desenho confere Parar por pagina e por balao.
+- Motor offline: Smol escolhido nunca chegava ao manga (so Hy era passado). Agora um residente por vez: Smol leve geral OU Hy-MT3 Tencent especialista; local ligado traduz baloes primeiro, falha/eco mantem traducao da visao nomeado, desempenho medido ms/balao no relatorio.
+- Capa/letras miudas: visao sem lineBoxes virava bbox inteiro disfarcado de linha (mascara gigante -> nota com japones vivo). Agora estima faixas pelas linhas do texto, nomeado lineBoxesEstimadas; QC nota nomeada pelo tipo (legenda/titulo nao sao fala).
+- Teste campo-v481-482 7/7 vermelho->verde.
+- NAO PROVADO: Smol/Hy rodando no G15, desempenho real, campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages. Guardado/chaves/modelo intactos, nada limpo, obra real nao publicada.
+
+## 1.1.482 — 2026-12-22 — crash na abertura: abertura leve, nada apagado
 - Campo 20:20: print "Ah, nao!" do Chrome no G15 logo apos abrir o link v480 com Pages ainda propagando. Causa exata do renderer NAO PROVADA.
 - Caminhos pesados provados no codigo: restaurar o guardado reextraia o livro inteiro na abertura (manga escaneado sem cache de extracao); link ?v= nova com Pages velho apagava todos os caches, desregistrava o SW e recarregava ate 3x; UI do modelo local importava modelo-local.js sem toque.
 - Correcao: abertura leve — extracao so no Traduzir/Retomar/adicionar arquivo (estimativa sem leitura = desconhecida honesta); troca de versao recarrega no maximo 1x sem apagar cache/SW e avisa nomeado se a nova ainda propaga; modelo local so importa no toque. Guardado/chaves/modelo intactos, nada limpo.
