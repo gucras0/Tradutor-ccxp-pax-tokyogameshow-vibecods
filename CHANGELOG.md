@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.2 — 2026-12-23 — botao nomeia modelo escolhido
+## 1.2.3 — 2026-12-23 — botao nomeia modelo escolhido
 
 - Print 14:14: Qwen3.5 2B ~1235 MB selecionada e botao ainda dizia Smol. Botao agora nomeia o modelo escolhido com tamanho, clique usa o selecionado (nao forca Smol nem reseta menu), confirmar tamanho/memoria antes de baixar, um modelo por vez (outro descarregado antes, um ou outro). Campo G15/Qwen no aparelho NAO PROVADOS; nenhum ticket fechado. Menu principal so Qwen; Smol 135/360 ficam em Mais opcoes/avancado (reserva), botao/caixa nomeiam Qwen e tamanho.
 

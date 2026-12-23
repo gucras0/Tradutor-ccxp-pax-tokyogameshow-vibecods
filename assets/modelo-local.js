@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.2';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.2';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.2';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.2';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.3';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.3';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.3';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.3';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -984,6 +984,18 @@ export async function baixarEProvarModeloEscolhido({ modeloId = null,
   const c = cliente || clienteModeloLocalCompartilhado();
   if (c.modeloCarregado?.id === m.id)
     return provarSmol(c, m, 'webgpu', onEstado);
+  // Ticket #170/print 15:01: sem adaptador GPU, nao confirmar nem
+  // baixar 1235 MB a toa. Fallback nomeado CPU/WASM (Smol reserva
+  // em Mais opcoes), quem trabalhou ninguem, baixados 0.
+  const gpu = await detectarGpu();
+  if (!gpu.ok) {
+    onEstado(m.nome + ' nao rodou: ' + (gpu.motivo || 'sem WebGPU') +
+      ' — baixados 0, nada baixou. Fallback nomeado: Smol CPU/WASM ' +
+      'leve em Mais opcoes (sem GPU, mais lento), ou visao com sua ' +
+      'chave. Quem trabalhou: ninguem ainda.');
+    return { estado: 'sem-webgpu-fallback-cpu-wasm', modeloId: m.id,
+      quemTrabalhou: [], fallback: 'smol-cpu-wasm-mais-opcoes' };
+  }
   const confirma = confirmFn || (typeof confirm === 'function' ? confirm : () => false);
   if (!confirma('Baixar ' + m.nome + ' neste aparelho e usar sem chave/fichinha?\n\n' +
       'Download: ~' + m.downloadMB + ' MB. Memoria estimada ao rodar: ~' +
@@ -992,10 +1004,6 @@ export async function baixarEProvarModeloEscolhido({ modeloId = null,
       'a aba em aparelho fraco (moto g15 sem prova). Se ja baixou, usa o ' +
       'guardado sem baixar de novo. Nada do guardado/chaves/cache e limpo.'))
     return { estado: 'cancelado', modeloId: m.id, quemTrabalhou: [] };
-  const gpu = await detectarGpu();
-  if (!gpu.ok)
-    throw new Error(m.nome + ' precisa de WebGPU neste caminho (' +
-      (gpu.motivo || 'sem WebGPU') + ') — nada baixou, nenhuma API externa foi chamada');
   // Um ou outro: descarregar o outro residente antes de subir.
   const outro = clienteOutro || clienteSmolWasmCompartilhado();
   try { if (outro && outro !== c) outro.terminar(); } catch {}
@@ -1456,7 +1464,7 @@ export async function prepararTradutorLocal({ localModelId, localRestricted=fals
   }
   const gpu = await detectarWebGPU();
   if (!gpu.ok) {
-    if (modelo.id !== 'smollm2-135m-instruct') throw new Error(gpu.motivo);
+    if (modelo.id !== 'smollm2-135m-instruct') throw new Error(gpu.motivo + ' — fallback nomeado: Smol CPU/WASM leve em Mais opcoes; baixados 0, nada baixou a toa');
     onStage('Modelo local: reserva CPU/WASM', 15,
       (gpu.motivo || 'sem WebGPU') + ' — Smol CPU/WASM leve entra, mais lento, sem nuvem.');
     await clienteWasm.carregar(modelo, { signal,
