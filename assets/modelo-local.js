@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.1';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.1';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.1';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.1';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.2';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.2';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.2';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.2';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -965,6 +965,47 @@ export async function baixarEProvarSmolLeve({ cliente = null,
   }
 }
 
+// Botao nomeia o modelo ESCOLHIDO no menu (print 14:14: Qwen
+// selecionada e botao ainda dizia Smol). Confirmar tamanho antes
+// de baixar, um modelo por vez: o outro e descarregado antes.
+export function rotuloBotaoBaixarModelo(id) {
+  const m = modeloLocalPorId(id);
+  return '🆓 ' + m.nome + ' — baixar e usar neste aparelho (~' +
+    m.downloadMB + ' MB)';
+}
+export async function baixarEProvarModeloEscolhido({ modeloId = null,
+    cliente = null, clienteWasm = null, clienteOutro = null,
+    confirmFn = null, detectarGpu = detectarWebGPU,
+    onProgress = null, onEstado = () => {} } = {}) {
+  const m = modeloLocalPorId(modeloId);
+  if (m.id === 'smollm2-135m-instruct')
+    return baixarEProvarSmolLeve({ cliente, clienteWasm, confirmFn,
+      detectarGpu, onProgress, onEstado });
+  const c = cliente || clienteModeloLocalCompartilhado();
+  if (c.modeloCarregado?.id === m.id)
+    return provarSmol(c, m, 'webgpu', onEstado);
+  const confirma = confirmFn || (typeof confirm === 'function' ? confirm : () => false);
+  if (!confirma('Baixar ' + m.nome + ' neste aparelho e usar sem chave/fichinha?\n\n' +
+      'Download: ~' + m.downloadMB + ' MB. Memoria estimada ao rodar: ~' +
+      m.memoriaMB + ' MB. Um modelo por vez: o modelo atual e descarregado ' +
+      'antes (um ou outro, nunca dois residentes). Pode esquentar ou fechar ' +
+      'a aba em aparelho fraco (moto g15 sem prova). Se ja baixou, usa o ' +
+      'guardado sem baixar de novo. Nada do guardado/chaves/cache e limpo.'))
+    return { estado: 'cancelado', modeloId: m.id, quemTrabalhou: [] };
+  const gpu = await detectarGpu();
+  if (!gpu.ok)
+    throw new Error(m.nome + ' precisa de WebGPU neste caminho (' +
+      (gpu.motivo || 'sem WebGPU') + ') — nada baixou, nenhuma API externa foi chamada');
+  // Um ou outro: descarregar o outro residente antes de subir.
+  const outro = clienteOutro || clienteSmolWasmCompartilhado();
+  try { if (outro && outro !== c) outro.terminar(); } catch {}
+  if (motorHyMt3 || hyWorker) pararHyMt3('um modelo por vez: descarregar Hy antes de ' + m.nome);
+  onEstado(m.nome + ' baixando/carregando via WebGPU neste aparelho (~' +
+    m.downloadMB + ' MB) — progresso aqui, Parar continua valendo.');
+  await c.carregar(m, { onProgress });
+  return provarSmol(c, m, 'webgpu', onEstado);
+}
+
 // Dois motores juntos em sequencia segura (Gustavo 22/12 21:41):
 // Smol leve primeiro/reserva, Hy especialista quando confirmado
 // e necessario; nunca dois residentes. Adaptadores reais dos
@@ -1159,9 +1200,14 @@ export function montarUiModeloLocal(ui) {
     '<label class=check><input id="modelo-local" type="checkbox"> Modelo local ligado</label>' +
     '<button id="modelo-local-prova" type=button>Prova local (sem baixar)</button>' +
     '<select id="modelo-local-escolhido" aria-label="Modelo local">' +
-    MODELOS_LOCAIS.filter(m => m.id === 'smollm2-135m-instruct' || m.id === 'smollm2-360m' || m.id === 'qwen3.5-2b')
-      .map(m => `<option value="${m.id}"${m.id === 'smollm2-135m-instruct' ? ' selected' : ''}>${m.nome} leve — ~${m.downloadMB} MB</option>`).join('') +
-    '</select><button id="modelo-local-baixar" type=button>🆓 Smol leve — baixar e usar neste aparelho (GPU ou CPU)</button>' +
+    MODELOS_LOCAIS.filter(m => m.id === 'qwen3.5-2b')
+      .map(m => `<option value="${m.id}" selected>${m.nome} — ~${m.downloadMB} MB</option>`).join('') +
+    '</select><button id="modelo-local-baixar" type=button>🆓 Qwen3.5 2B — baixar e usar neste aparelho (~1235 MB)</button>' +
+    '<details><summary>Mais opções: Smol leve reserva</summary>' +
+    '<select id="modelo-local-avancado" aria-label="Modelo local avancado (Smol reserva)">' +
+    MODELOS_LOCAIS.filter(m => m.id === 'smollm2-135m-instruct' || m.id === 'smollm2-360m')
+      .map(m => `<option value="${m.id}">${m.nome} leve — ~${m.downloadMB} MB</option>`).join('') +
+    '</select><button id="modelo-local-baixar-avancado" type=button>🆓 SmolLM2 135M — baixar e usar neste aparelho (~198 MB)</button></details>' +
     '<progress id="modelo-local-progresso" max="100" value="0" hidden></progress>' +
     '<p class=nota id="modelo-local-estado" aria-live="polite"></p>' +
     '<details><summary>Modelos disponíveis (tamanho e estado)</summary><ul id="modelo-local-lista">' +
@@ -1186,10 +1232,12 @@ export function montarUiModeloLocal(ui) {
   box.addEventListener('change', paint);
   const sel = ui.querySelector('#modelo-local-escolhido');
   const est = ui.querySelector('#modelo-local-estado');
+  const btnBaixar = ui.querySelector('#modelo-local-baixar');
   const paintEstado = () => { const m = modeloLocalPorId(sel?.value);
+    if (btnBaixar) btnBaixar.textContent = rotuloBotaoBaixarModelo(sel?.value);
     // Nao afirmar "0 bytes" sem medir cache (medir baixa o motor).
-    if (est && m) est.textContent = m.nome + ' leve (~' + m.downloadMB +
-      ' MB): toque “Smol leve — baixar e usar” — se ja baixou neste aparelho, usa o guardado sem baixar de novo; se a GPU falhar, reserva CPU/WASM leve entra; progresso/pronto/erro e quem trabalhou aparecem aqui.'; };
+    if (est && m) est.textContent = m.nome + ' (~' + m.downloadMB +
+      ' MB): toque o botao acima e confirme o tamanho — um modelo por vez (um ou outro); se ja baixou neste aparelho, usa o guardado sem baixar de novo; progresso/pronto/erro e quem trabalhou aparecem aqui.'; };
   sel?.addEventListener('change', paintEstado);
   paintEstado();
   paint();
@@ -1224,14 +1272,12 @@ export function montarUiModeloLocal(ui) {
   });
   // Baixar e usar de verdade: progresso, prova curta e quem
   // trabalhou, ou erro nomeado — sem chave, sem silencio.
-  ui.querySelector('#modelo-local-baixar')?.addEventListener('click', async e => {
-    const btnB = e.currentTarget;
-    const m = modeloLocalPorId('smollm2-135m-instruct');
+  const baixarEscolhido = async (btnB, selUsado) => {
+    const m = modeloLocalPorId(selUsado?.value);
     const barra = ui.querySelector('#modelo-local-progresso');
-    if (sel) sel.value = m.id;
     btnB.disabled = true; if (barra) { barra.hidden = false; barra.value = 0; }
     try {
-      const r = await baixarEProvarSmolLeve({
+      const r = await baixarEProvarModeloEscolhido({ modeloId: m.id,
         onEstado: t => { if (est) est.textContent = t; },
         onProgress: p => {
           const bruto = Number(p?.percentual ?? p?.pct ?? p?.progresso);
@@ -1246,7 +1292,7 @@ export function montarUiModeloLocal(ui) {
         } });
       if (r.estado === 'cancelado') { paintEstado(); return; }
       if (barra) barra.value = 100;
-      if (sel) { sel.value = m.id;
+      if (sel && [...sel.options].some(o => o.value === m.id)) { sel.value = m.id;
         sel.dispatchEvent(new Event('change', { bubbles: true })); }
       box.checked = true;
       box.dispatchEvent(new Event('change', { bubbles: true })); paint();
@@ -1255,7 +1301,16 @@ export function montarUiModeloLocal(ui) {
         { estado: 'erro', erro: err?.message || err }).texto +
         ' Nao funcionou? Clique aqui no ticket — quem trabalhou nao foi o Smol.';
     } finally { btnB.disabled = false; }
+  };
+  ui.querySelector('#modelo-local-baixar')?.addEventListener('click',
+    e => baixarEscolhido(e.currentTarget, sel));
+  const selAvancado = ui.querySelector('#modelo-local-avancado');
+  const btnAvancado = ui.querySelector('#modelo-local-baixar-avancado');
+  selAvancado?.addEventListener('change', () => {
+    if (btnAvancado) btnAvancado.textContent = rotuloBotaoBaixarModelo(selAvancado.value);
   });
+  btnAvancado?.addEventListener('click',
+    e => baixarEscolhido(e.currentTarget, selAvancado));
   // Benchmark manual (v484): so no clique, confirmacao separada
   // por motor, Parar visivel. Nunca roda na abertura da pagina.
   let benchmarkCtrl = null;
