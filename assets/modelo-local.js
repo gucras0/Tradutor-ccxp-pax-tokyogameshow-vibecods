@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.1.492';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.1.492';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.1.492';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.1.492';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.1.494';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.1.494';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.1.494';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.1.494';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
