@@ -49,5 +49,5 @@ assert.match(basico, /mergeSinaisContadores\(sinaisDoLog/, 'ticket não funde co
     { tentativasTotais: 0, erros429: 0, erros5xx: 0 });
   assert.equal(m.tentativasTotais, 3); assert.equal(m.erros429, 2); assert.equal(m.erros5xx, 1);
 }
-assert.match(basico, /req\.onblocked/, 'open progresso sem onblocked: trava calado');
+assert.match(read('assets/idb-checkpoint.js'), /req\.onblocked/, 'open progresso sem onblocked: trava calado');
 console.log('ticket76-sensor-tentativas-11216 ok');

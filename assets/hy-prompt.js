@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Prompt manual oficial Hy-MT3 (Tencent): nome completo da lingua
+// Prompt manual estilo Hy-MT3 (Tencent): nome completo da lingua.
+// Ressalva: model card da Tencent NAO LIDO nesta rodada; formato
+// veio de auditoria externa conferida no comportamento, nao se
+// afirma 'oficial' sem pinar e ler a fonte.
 // em ingles, sem system prompt e sem depender do template de chat
 // embutido no GGUF (externa 22/12: template pode renderizar sem
 // turno do assistente e trocar a lingua de saida).

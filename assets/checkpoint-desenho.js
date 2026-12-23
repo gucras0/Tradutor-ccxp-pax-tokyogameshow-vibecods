@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Camada checkpoint de desenho extraida do manga.js (v486,
+// proposta externa producao): identidade, validade e gravacao
+// aguardada. Interface limpa, sem DOM, testavel com IDB fake.
+// Identidade da página guardada (Sonnet SWARM-01): cache por número de
+// página compartilhado entre capítulos pintava texto de outra imagem.
+// A identidade mora DENTRO do valor; legado sem identidade continua
+// valendo para Retomar não regastar o guardado antigo.
+export function mangaPageCacheIdentity(page = {}, scope = '') {
+  return { name: String(page?.name || ''),
+    size: Number(page?.blob?.size ?? page?.size ?? 0) || 0,
+    scope: String(scope || '') };
+}
+// Ticket 167 (22/12 noite, v484): morte subita desenhando a
+// pagina 4 de 15, duas vezes, visao guardada rapida. Pagina ja
+// desenhada ganha checkpoint proprio: Retomar reaproveita os
+// bytes e os metadados de auditoria, sem refazer visao nem
+// desenho pronto. Identidade inclui traducoes/caixas/versao/
+// opcoes: desenho de outra traducao nunca e reaproveitado.
+// Identidade = FNV-1a 32-bit, nao e SHA nem criptografico:
+// serve so para cache local nao reaproveitar desenho errado;
+// colisao teorica nomeada, nao e prova de integridade.
+export function mangaDrawnPageIdentity(page = {}, bubbles = [], options = {}) {
+  const base = JSON.stringify({
+    page: mangaPageCacheIdentity(page, options.cacheScope),
+    versao: String(options.appVersion || ''),
+    destino: String(options.targetLanguage || ''),
+    origem: String(options.sourceLanguage || ''),
+    fonte: String(options.font || ''),
+    colorido: !!options.colorido, diplomatico: !!options.diplomatico,
+    upscale: !!options.upscale,
+    bubbles: (bubbles || []).map(b => [b?.text || '', b?.translation || '',
+      b?.type || '', b?.bbox || null, b?.lineBoxes || [],
+      !!b?.invariant, !!b?.untranslated]),
+  });
+  let h = 2166136261;
+  for (let i = 0; i < base.length; i++) {
+    h ^= base.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0;
+  }
+  return { hash: h.toString(16).padStart(8, '0'),
+    page: mangaPageCacheIdentity(page, options.cacheScope) };
+}
+export function mangaDrawnCheckpointValido(hit = null, identity = null,
+    bubblesTotal = null) {
+  if (!hit || hit.schema !== 1 || !identity?.hash) return false;
+  if (hit.identity?.hash !== identity.hash) return false;
+  const bytes = hit.data?.byteLength ?? hit.data?.length ?? 0;
+  if (!bytes || !(hit.width > 0) || !(hit.height > 0)) return false;
+  if (!Array.isArray(hit.bubbles) || !Array.isArray(hit.reportPage))
+    return false;
+  if (bubblesTotal != null && hit.bubbles.length !== bubblesTotal)
+    return false;
+  return true;
+}
+// Grava checkpoint e so devolve depois que o cache confirmar
+// (no IDB real, idbOp resolve no tx.oncomplete, nao no put).
+// Timestamp entra no valor e na auditoria; pagina 4 nomeada.
+export async function mangaGravarCheckpointDesenho(cache, pagina, valor,
+    { agora = () => new Date().toISOString() } = {}) {
+  const paginaQuatro = Number(pagina) === 4;
+  if (!cache?.set) return { gravado: false, motivo: 'sem-cache',
+    checkpointEm: null, paginaQuatro };
+  const checkpointEm = agora();
+  await cache.set(pagina, { ...valor, gravadoEm: checkpointEm });
+  return { gravado: true, checkpointEm, paginaQuatro };
+}

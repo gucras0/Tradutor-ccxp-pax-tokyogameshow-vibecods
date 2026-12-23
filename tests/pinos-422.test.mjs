@@ -12,9 +12,11 @@ test('pinos Hy-MT3 wllama exatos Madame', () => {
   assert.equal(HY_MT3_PINOS.wllamaVersao, '4.1.0');
   assert.equal(HY_MT3_PINOS.wllamaLicenca, 'MIT');
   assert.equal(HY_MT3_PINOS.nCtx, 8192);
-  // v485: prompt manual oficial via createCompletion, sem o
+  // v485/v486: prompt manual estilo Tencent via createCompletion
+  // (model card NAO LIDO, sem afirmar oficial), sem o
   // template chat hunyuan-dense embutido no GGUF.
-  assert.match(HY_MT3_PINOS.template, /prompt manual oficial.*createCompletion/);
+  assert.match(HY_MT3_PINOS.template, /prompt manual estilo Tencent.*createCompletion/);
+  assert.match(HY_MT3_PINOS.template, /NAO LIDO/);
   const worker = readFileSync(new URL('../assets/hy-mt3-worker.js', import.meta.url), 'utf8');
   assert.match(worker, /createCompletion\(/);
   assert.doesNotMatch(worker, /createChatCompletion\(/);
@@ -69,7 +71,7 @@ test('prompt oficial Terminology e parteLocal catalogo', () => {
 test('swarm mission control sanitizado musica sempre', () => {
   const html = readFileSync(new URL('../swarm.html', import.meta.url), 'utf8');
   assert.match(html, /Swarm Mission Control/); assert.match(html, /sete vozes/);
-  assert.match(html, /Música sempre/); assert.match(html, /v1.1.485/);
+  assert.match(html, /Música sempre/); assert.match(html, /v1.1.486/);
   assert.doesNotMatch(html, /sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}/);
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(index, /swarm\.html/);

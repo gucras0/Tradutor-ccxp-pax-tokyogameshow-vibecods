@@ -4,9 +4,10 @@ import { readFile, readdir } from 'node:fs/promises';
 // Perplexity #3 — saver: aviso "guardado" só depois do oncomplete da
 // transação; erro sobe (onError/say), nunca "salvou" fingido.
 const basico = await readFile(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.ok(basico.includes('tx.oncomplete = () => { db.close(); resolve(req?.result); };'),
+const camadaIdb = await readFile(new URL('../assets/idb-checkpoint.js', import.meta.url), 'utf8');
+assert.ok(camadaIdb.includes('tx.oncomplete = () => { db.close(); resolve(req?.result); };'),
   'idbOp resolve só no oncomplete');
-assert.ok(basico.includes('tx.onerror = () => { db.close(); reject(tx.error); };'),
+assert.ok(camadaIdb.includes('tx.onerror = () => { db.close(); reject(tx.error); };'),
   'idbOp rejeita no onerror');
 const saveProgress = basico.slice(basico.indexOf('const saveProgress'),
   basico.indexOf('const saveSoon'));

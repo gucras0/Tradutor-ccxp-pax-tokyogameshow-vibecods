@@ -11,7 +11,7 @@ test('167 identidade do desenho muda com traducao e nao reaproveita errado', () 
   const page = { name: 'p4.jpg', blob: { size: 12345 } };
   const bubbles = [{ text: 'a', translation: 'A', type: 'fala',
     bbox: { x0: 1, y0: 2, x1: 30, y1: 40 } }];
-  const opts = { appVersion: '1.1.485', targetLanguage: 'inglês',
+  const opts = { appVersion: '1.1.486', targetLanguage: 'inglês',
     cacheScope: 'job1' };
   const id1 = mangaDrawnPageIdentity(page, bubbles, opts);
   const id2 = mangaDrawnPageIdentity(page,
@@ -39,7 +39,7 @@ test('167 checkpoint antes do canvas, grava aguardado, respiro e long-task nomea
   const loop = manga.slice(manga.indexOf('const outPages = []'));
   assert.ok(loop.indexOf('drawnPageCache?.get') >= 0);
   assert.ok(loop.indexOf('drawnPageCache?.get') < loop.indexOf('await pageCanvas(page)'));
-  assert.match(loop, /await options\.drawnPageCache\.set\(/);
+  assert.match(loop, /await mangaGravarCheckpointDesenho\(\s*options\.drawnPageCache/);
   assert.match(loop, /desenhoPaginas/);
   assert.match(loop, /longTaskDesenho/);
   assert.match(loop, /sampler\.liberar\(\)/);

@@ -12,14 +12,14 @@ test('capacidade: iOS forca Smol135 antes 360, sem inventar memoria', () => {
   const c = detectarCapacidadeLocal({ userAgent: 'iPhone Safari', deviceMemory: undefined, hardwareConcurrency: 6, webgpuOk: true });
   assert.equal(c.plataforma, 'ios');
   assert.equal(c.motorRecomendado, 'smollm2-135m-instruct');
-  assert.equal(c.podeHy, false);
+  assert.equal(c.podeHy, true); // sem barreira, decisao Gustavo 22/12 22:55
   assert.equal(c.memoriaGB, null);
-  assert.deepEqual(c.ordemFallback, ['smollm2-135m-instruct']);
+  assert.deepEqual(c.ordemFallback, ['smollm2-135m-instruct', 'hy-mt3-1.8b-q4']);
 });
 test('capacidade: Android 4GB Smol135 real; desktop forte Hy confirmado permitido', () => {
   const a = detectarCapacidadeLocal({ userAgent: 'Android Chrome', deviceMemory: 4, hardwareConcurrency: 8, webgpuOk: true });
   assert.equal(a.motorRecomendado, 'smollm2-135m-instruct');
-  assert.equal(a.podeHy, false);
+  assert.equal(a.podeHy, true); // 4GB permitido confirmado, risco nomeado
   const d = detectarCapacidadeLocal({ userAgent: 'Windows Chrome', deviceMemory: 8, hardwareConcurrency: 8, webgpuOk: false });
   assert.equal(d.podeHy, true); // wllama CPU nao exige WebGPU
   assert.equal(d.motorRecomendado, 'hy-mt3-1.8b-q4');
@@ -60,8 +60,8 @@ test('download retomavel: Range so com parcial valido e 206', () => {
   assert.equal(planoDownloadRetomavel({ parcialBytes: 100, totalBytes: 1000, status: 200 }).acao, 'recomecar');
   assert.equal(planoDownloadRetomavel({ parcialBytes: 0, totalBytes: 1000 }).acao, 'comecar');
   assert.equal(planoDownloadRetomavel({ parcialBytes: 1000, totalBytes: 1000 }).acao, 'ja-completo');
-  assert.match(worker, /planoDownloadRetomavel/);
-  assert.match(worker, /Range/);
+  assert.match(worker, /executarDownloadRetomavel/);
+  assert.match(readFileSync(new URL('../assets/download-retomavel.js', import.meta.url), 'utf8'), /Range/);
 });
 test('criterio benchmark por runtime e hipotese, wllama mais lento', () => {
   const base = { estado: 'medido', taxaErro: 0, taxaResiduoMedia: 0, taxaTruncamento: 0, msMedio: 12000 };

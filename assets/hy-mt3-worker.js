@@ -9,8 +9,8 @@
 // cache aceita final OU .part conferido, fases nomeadas na tela.
 import { conferirPinadoEMontarManifesto, conferirManifestoPedacos } from './hash-rapido-seguro.js';
 import { decidirHashHy, marcadorHyConferido, logOrigemTempoMarcador } from './estacao.js';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.1.485';
-import { planoDownloadRetomavel } from './download-retomavel.js?v=1.1.485';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.1.486';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.1.486';
 let motor = null;
 const post = m => self.postMessage(m);
 const NOME = 'hy-mt3-1.8b-q4_k_m.gguf';
@@ -99,39 +99,31 @@ async function arquivoLocalConferido(id, pinos) {
   const fh = await root.getFileHandle(NOME + '.part', { create: true });
   let parcial = 0;
   try { parcial = (await fh.getFile()).size || 0; } catch {}
-  const pedido = planoDownloadRetomavel({ parcialBytes: parcial, totalBytes: pinos.q4Bytes });
-  let resp = await fetch(pinos.url, pedido.cabecalhoRange
-    ? { headers: { Range: pedido.cabecalhoRange } } : undefined);
-  let plano = planoDownloadRetomavel({ parcialBytes: parcial,
-    totalBytes: pinos.q4Bytes, status: resp.status });
-  if (plano.acao === 'recomecar') {
-    post({ id, tipo: 'fase', fase: 'download-recomecar',
-      texto: 'Tencent Hy-MT3 servidor nao aceitou retomar o parcial — recomecando nomeado, guardado intacto.' });
-    resp = await fetch(pinos.url);
-    plano = planoDownloadRetomavel({ parcialBytes: 0, totalBytes: pinos.q4Bytes, status: resp.status });
-  }
-  if (!resp.ok || !resp.body?.getReader)
-    throw new Error('download Hy-MT3 falhou: HTTP ' + (resp.status || 'sem-resposta'));
-  if (plano.acao === 'retomar')
-    post({ id, tipo: 'fase', fase: 'download-retomado',
-      texto: 'Tencent Hy-MT3 download retomado do parcial guardado (' + plano.inicio + ' bytes), sem baixar tudo de novo.' });
-  const writable = await fh.createWritable({ keepExistingData: plano.manterExistente });
-  if (plano.manterExistente && plano.inicio > 0) await writable.seek(plano.inicio);
-  const reader = resp.body.getReader(); let baixados = plano.inicio; const inicio = Date.now();
-  let ultimoPost = 0;
-  for (;;) {
-    const { done, value } = await reader.read(); if (done) break;
-    baixados += value.byteLength; await writable.write(value);
-    const agora = Date.now();
-    if (agora - ultimoPost >= 250 || baixados >= pinos.q4Bytes) {
-      ultimoPost = agora;
-      post({ id, tipo: 'progresso', loaded: baixados, total: pinos.q4Bytes,
-        decorridoMs: agora - inicio, fase: 'baixando' });
-    }
-  }
-  await writable.close();
-  if (baixados !== pinos.q4Bytes)
-    throw new Error('download Hy-MT3 bytes divergem: ' + baixados + ' de ' + pinos.q4Bytes + ' — nao executa');
+  let ultimoPost = 0; const inicioDl = Date.now();
+  await executarDownloadRetomavel({ fetchImpl: fetch, url: pinos.url,
+    parcialBytes: parcial, totalBytes: pinos.q4Bytes,
+    abrirEscrita: async plano => {
+      const writable = await fh.createWritable(
+        { keepExistingData: plano.manterExistente });
+      if (plano.manterExistente && plano.inicio > 0)
+        await writable.seek(plano.inicio);
+      return writable;
+    },
+    onFase: f => post({ id, tipo: 'fase', fase: f.fase,
+      texto: f.fase === 'download-retomado'
+        ? 'Tencent Hy-MT3 download retomado do parcial guardado (' + f.inicio + ' bytes), sem baixar tudo de novo.'
+        : f.fase === 'download-range-invalido'
+        ? 'Tencent Hy-MT3 resposta 206 com faixa invalida (' + f.motivo + ') — nao anexa byte errado, recomecando nomeado, guardado intacto.'
+        : 'Tencent Hy-MT3 servidor nao aceitou retomar o parcial — recomecando nomeado, guardado intacto.' }),
+    onProgresso: baixados => {
+      const agora = Date.now();
+      if (agora - ultimoPost >= 250 || baixados >= pinos.q4Bytes) {
+        ultimoPost = agora;
+        post({ id, tipo: 'progresso', loaded: baixados,
+          total: pinos.q4Bytes, decorridoMs: agora - inicioDl,
+          fase: 'baixando' });
+      }
+    } });
   post({ id, tipo: 'fase', fase: 'conferindo-hash',
     texto: 'Tencent Hy-MT3 100% baixado — conferindo SHA-256 pinado inteiro e montando manifesto de pedacos, pagina livre, Parar visivel.' });
   const part = await fh.getFile();
@@ -161,7 +153,7 @@ self.onmessage = async e => {
       const mod = await import(base + 'index.js');
       motor = new mod.Wllama({ default: base + 'wasm/wllama.wasm' }, { parallelDownloads: 3 });
       const pf = perfil || {};
-      post({ id, tipo: 'fase', fase: 'barreira-memoria', texto: 'Tencent Hy-MT3 barreira de memoria: n_ctx ' + (pf.nCtx || 1024) + ', KV ' + (pf.cacheTypeK || 'q8_0') + ' — carregando sem derrubar a aba.' });
+      post({ id, tipo: 'fase', fase: 'perfil-memoria-sem-barreira', texto: 'Tencent Hy-MT3 perfil de memoria sem barreira: n_ctx ' + (pf.nCtx || 1024) + ', KV ' + (pf.cacheTypeK || 'q8_0') + ' — carregando sem derrubar a aba.' });
       await motor.loadModel([arquivo], { ...(pf.nGpuLayers != null ? { n_gpu_layers: pf.nGpuLayers } : {}), n_ctx: pf.nCtx || 1024, n_batch: pf.nBatch || 64, n_ubatch: pf.nUbatch || 64, n_threads: nThreads || 1, cache_type_k: pf.cacheTypeK || 'q8_0', cache_type_v: pf.cacheTypeV || 'q8_0', warmup: false, n_parallel: 1, cont_batching: false });
       post({ id, tipo: 'pronto', nCtx: (perfil?.nCtx || 1024), nThreads: nThreads || 1, hashConferido: true });
       return;

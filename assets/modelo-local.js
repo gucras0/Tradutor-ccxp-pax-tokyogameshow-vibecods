@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.1.485';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.1.485';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.1.485';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.1.485';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.1.486';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.1.486';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.1.486';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.1.486';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -176,25 +176,31 @@ export function agenteModeloLocal(modelo = MODELO_LOCAL_PADRAO) {
 export async function detectarWebGPU(nav = globalThis.navigator) {
   if (!nav?.gpu?.requestAdapter)
     return { ok: false, webgpu: false, shaderF16: false,
+      navigatorGpu: 'ausente', adapter: 'nao-tentado',
       motivo: 'este navegador não mostra WebGPU — a modelo local não roda aqui; nada foi baixado' };
   let adapter = null;
   try { adapter = await nav.gpu.requestAdapter(); } catch { adapter = null; }
   if (!adapter)
     return { ok: false, webgpu: true, shaderF16: false,
+      navigatorGpu: 'presente', adapter: 'nulo',
       motivo: 'WebGPU existe, mas nenhum adaptador de GPU respondeu — a modelo local não roda aqui; nada foi baixado' };
   const shaderF16 = !!adapter.features?.has?.('shader-f16');
   if (!shaderF16)
     return { ok: false, webgpu: true, shaderF16: false,
+      navigatorGpu: 'presente', adapter: 'obtido-sem-shader-f16',
       motivo: 'a GPU deste aparelho não tem shader-f16, que os modelos locais do Tradutor exigem — nada foi baixado e nenhuma API externa foi chamada' };
   return { ok: true, webgpu: true, shaderF16: true,
+    navigatorGpu: 'presente', adapter: 'obtido',
     motivo: 'WebGPU com shader-f16 detectado, sem baixar nada' };
 }
 // Capacidade unificada (externas 22/12 adaptadas): deviceMemory
 // nao existe no Safari/iOS (memoria = nao-medida, nunca numero
 // inventado), requestAdapter real ja esta em detectarWebGPU,
-// iOS forca Smol135 antes do 360, Android 4GB Smol135 real
+// iOS Smol135 primeiro, Android 4GB Smol135 real primeiro
 // (198MB download/360MB memoria do catalogo, nao 70MB), Hy
-// wllama CPU nao exige WebGPU e so entra confirmado/cache.
+// wllama CPU nao exige WebGPU. Decisao Gustavo 22/12 22:55:
+// "nao ha nenhuma barreira em lugar nenhum" — Hy permitido
+// tambem em 4GB, so confirmado, risco nomeado, sem promessa.
 export function detectarCapacidadeLocal({ userAgent = '', deviceMemory = null,
     hardwareConcurrency = null, webgpuOk = null } = {}) {
   const ua = String(userAgent || '');
@@ -202,29 +208,65 @@ export function detectarCapacidadeLocal({ userAgent = '', deviceMemory = null,
   const android = /Android/i.test(ua);
   const mem = Number(deviceMemory) || null;
   const plataforma = ios ? 'ios' : android ? 'android' : 'desktop';
-  let motorRecomendado = 'smollm2-135m-instruct', podeHy = false;
-  let ordemFallback = ['smollm2-135m-instruct'];
+  let motorRecomendado = 'smollm2-135m-instruct';
+  const podeHy = true; // sem barreira; confirmacao e salvaguarda
+  let ordemFallback = ['smollm2-135m-instruct', 'hy-mt3-1.8b-q4'];
   if (!ios && mem && mem >= 8) {
-    motorRecomendado = 'hy-mt3-1.8b-q4'; podeHy = true;
+    motorRecomendado = 'hy-mt3-1.8b-q4';
     ordemFallback = ['hy-mt3-1.8b-q4', 'smollm2-360m', 'smollm2-135m-instruct'];
   } else if (!ios && !android && mem && mem >= 4) {
     motorRecomendado = 'smollm2-360m';
-    ordemFallback = ['smollm2-360m', 'smollm2-135m-instruct'];
+    ordemFallback = ['smollm2-360m', 'smollm2-135m-instruct', 'hy-mt3-1.8b-q4'];
   }
   return { plataforma, isIOS: ios, isAndroid: android, isMobile: ios || android,
     memoriaGB: mem, memoriaEstado: mem ? 'deviceMemory' : 'nao-medida',
     nucleosCPU: Number(hardwareConcurrency) || null, webgpuOk,
     motorRecomendado, podeHy, ordemFallback,
-    texto: ios ? 'iOS: Smol135 direto, sem tentar Hy/360 (limite de aba; memoria nao-medida no Safari).'
-      : android && (!mem || mem <= 4) ? 'Android fraco/4GB: Smol135 real primeiro; Hy so confirmado, em cache e se necessario.'
-      : podeHy ? 'Aparelho forte: Hy especialista permitido com confirmacao; Smol reserva em sequencia.'
-      : 'Smol leve primeiro; Hy so confirmado e se necessario, um residente por vez.' };
+    hyEstado: (!mem || mem <= 4) ? 'permitido-confirmado-risco-4gb'
+      : 'permitido-confirmado',
+    texto: (ios ? 'iOS: Smol135 primeiro (memoria nao-medida no Safari). '
+      : android && (!mem || mem <= 4) ? 'Android fraco/4GB: Smol135 real primeiro/reserva. '
+      : 'Smol leve primeiro/reserva. ') +
+      'Hy especialista sem barreira, so com confirmacao explicita mostrando ' +
+      '1.348.432.160 bytes e RAM estimada 2338 MB (estimativa nao verificada), ' +
+      'um motor residente por vez, n_gpu_layers 0 no fraco, contexto curto ' +
+      'por balao; risco calor/memoria NAO PROVADOS, campo frio futuro decide.' };
+}
+// Instrumentacao honesta p/ auditoria.json/log (externa 22:35):
+// runtime escolhido + navigator.gpu + adapter + heap nomeado.
+// Heap JS nao e RAM total; sem medida = nomeado, nunca '?'.
+export function registroRuntimeAuditoria({ deteccao = null,
+    runtimeEscolhido = 'nao-escolhido', perf = globalThis.performance } = {}) {
+  const heap = perf?.memory?.usedJSHeapSize
+    ? Math.round(perf.memory.usedJSHeapSize / 1048576) : null;
+  return { runtimeEscolhido: String(runtimeEscolhido || 'nao-escolhido'),
+    navigatorGpu: deteccao?.navigatorGpu || 'nao-tentado',
+    adapter: deteccao?.adapter || 'nao-tentado',
+    webgpuOk: !!deteccao?.ok,
+    heapJsUsadoMB: heap,
+    heapTexto: heap == null
+      ? 'Heap JS nao-medido neste navegador — nao e RAM total.'
+      : 'Heap JS medido: ' + heap + ' MB — nao e RAM total do aparelho.' };
+}
+export async function aparelhoAuditoria(nav = globalThis.navigator) {
+  let bateria = { estado: 'indisponivel-nomeado' };
+  try { const b = await nav?.getBattery?.();
+    if (b) bateria = { estado: 'medido',
+      nivelPct: Math.round(b.level * 100), carregando: !!b.charging };
+  } catch {}
+  return { bateria, termico: { estado: 'indisponivel-nomeado',
+    motivo: 'calor NAO MEDIDO neste navegador' } };
 }
 export async function detectarCapacidadeAtual(nav = globalThis.navigator) {
-  const gpu = await detectarWebGPU(nav).catch(() => ({ ok: false }));
-  return detectarCapacidadeLocal({ userAgent: nav?.userAgent || '',
+  const gpu = await detectarWebGPU(nav).catch(() => ({ ok: false,
+    navigatorGpu: 'nao-tentado', adapter: 'nao-tentado' }));
+  const cap = detectarCapacidadeLocal({ userAgent: nav?.userAgent || '',
     deviceMemory: nav?.deviceMemory ?? null,
     hardwareConcurrency: nav?.hardwareConcurrency ?? null, webgpuOk: !!gpu.ok });
+  cap.runtimeAuditoria = registroRuntimeAuditoria({ deteccao: gpu,
+    runtimeEscolhido: cap.motorRecomendado === 'hy-mt3-1.8b-q4'
+      ? 'wllama-gguf' : (gpu.ok ? 'webllm-webgpu' : 'wasm-cpu-reserva') });
+  return cap;
 }
 // Contexto do modelo pequeno é 4k tokens: prompt gigante (mula/ZIP/
 // log) é cortado com marca honesta, guardando começo e fim. A
@@ -591,8 +633,9 @@ export async function estadoCacheHyMt3({ root = null, nav = globalThis.navigator
 
 
 // v426 campo 14:24: Chrome "Ah, nao!" pagina caiu apos Hy.
-// Barreira de memoria ANTES de carregar: G15 4 GB nao aguenta
-// n_ctx 8192 + KV f16 (estimativa 2338 MB). Perfil fraco:
+// Perfil de memoria ANTES de carregar (sem barreira, decisao
+// Gustavo 22/12 22:55): G15 4 GB usa perfil fraco em vez de
+// n_ctx 8192 + KV f16 (estimativa 2338 MB nao verificada).
 // n_ctx 1024, batch 64, KV q8_0, sem warmup, 1 paralelo.
 // Quant menor oficial Tencent nao existe (so Q4_K_M/Q8_0 no
 // repo oficial); comunitario menor nao entra sem pinos/hash.
@@ -600,10 +643,8 @@ export async function estadoCacheHyMt3({ root = null, nav = globalThis.navigator
 // reduz n_ctx para 512 em vez de repetir o crash.
 export function barreiraMemoriaHyMt3({ deviceMemory = null, caiuAntes = false } = {}) {
   const mem = Number(deviceMemory) || null;
-  if (mem && mem <= 2) return { ok: false, estado: 'memoria-insuficiente',
-    texto: 'Tencent Hy-MT3 nao carrega: aparelho com ' + mem + ' GB nao cabe o modelo de 1,348 GB — erro nomeado antes do crash, fallback Gemini le/Smol traduz, guardado intacto.' };
   const fraco = !mem || mem <= 4;
-  const nCtx = caiuAntes ? 512 : (fraco ? 1024 : 8192);
+  const nCtx = (caiuAntes || (mem && mem <= 2)) ? 512 : (fraco ? 1024 : 8192);
   return { ok: true, estado: caiuAntes ? 'reduzido-apos-queda' : (fraco ? 'perfil-fraco-4gb' : 'perfil-forte'),
     nCtx, nBatch: fraco || caiuAntes ? 64 : 512, nUbatch: fraco || caiuAntes ? 64 : 512,
     cacheTypeK: fraco || caiuAntes ? 'q8_0' : 'f16', cacheTypeV: fraco || caiuAntes ? 'q8_0' : 'f16',
@@ -611,9 +652,11 @@ export function barreiraMemoriaHyMt3({ deviceMemory = null, caiuAntes = false } 
     // Fraco/mobile: GPU layers 0 (CPU wllama) evita crash Adreno/
     // device-lost; forte: null = padrao do wllama, sem inventar 20.
     nGpuLayers: (fraco || caiuAntes) ? 0 : null,
-    texto: 'Barreira de memoria Hy-MT3: n_ctx ' + nCtx + ', batch ' + (fraco || caiuAntes ? 64 : 512) +
-      ', KV ' + (fraco || caiuAntes ? 'q8_0' : 'f16') + (caiuAntes ? ' (reduzido: aba caiu na carga anterior)' : '') +
-      ' — erro nomeado antes de derrubar a aba.' };
+    texto: 'Perfil de memoria Hy-MT3 sem barreira: n_ctx ' + nCtx + ', batch ' + (fraco || caiuAntes ? 64 : 512) +
+      ', KV ' + (fraco || caiuAntes ? 'q8_0' : 'f16') + ', n_gpu_layers ' +
+      ((fraco || caiuAntes) ? 0 : 'padrao-wllama') +
+      (caiuAntes ? ' (reduzido: aba caiu na carga anterior)' : '') +
+      ' — risco calor/memoria NAO PROVADOS, Parar cancela e descarrega.' };
 }
 export function marcadorCargaHyMt3(store) {
   try { return JSON.parse(store?.getItem?.('tradutor-hy-mt3-carregando') || 'null'); } catch { return null; }
@@ -625,8 +668,8 @@ export async function acionarHyMt3(pinta, versao = '', deps = {}) {
     if (cache.baixado) pinta(cache.texto, 'ja-baixado');
     const confirmar = deps.confirmar || globalThis.confirm;
     if (typeof confirmar === 'function' && !confirmar(cache.baixado
-      ? 'Tencent Hy-MT3 ja baixado neste aparelho. Reusar sem baixar de novo? SHA-256 conferido em fluxo e motor carrega no Worker, pagina livre.'
-      : 'Baixar Tencent Hy-MT3 1.8B Q4_K_M: 1348432160 bytes (1,348 GB) neste aparelho? Timer, percentual e barra mostram o download.'))
+      ? 'Tencent Hy-MT3 ja baixado neste aparelho (1.348.432.160 bytes; RAM estimada 2338 MB, estimativa nao verificada; risco calor/memoria NAO PROVADOS). Reusar sem baixar de novo? SHA-256 conferido e motor carrega no Worker, um residente por vez, Parar cancela.'
+      : 'Baixar Tencent Hy-MT3 1.8B Q4_K_M: 1.348.432.160 bytes neste aparelho? RAM estimada 2338 MB (estimativa nao verificada); risco calor/memoria NAO PROVADOS. Nenhum download automatico: timer, percentual e barra mostram, Parar cancela.'))
       { pinta(estadoBotaoHyMt3('desligado').texto, 'desligado'); return estadoBotaoHyMt3('desligado').texto; }
     if (!cache.baixado) {
       const espaco = await espacoModeloLocal(
@@ -704,12 +747,11 @@ export function provaLocalPlan({ deviceMemoryGB = null, webgpuOk = null,
     shaderF16 = null, workerOk = null, opfsOk = null,
     espacoLivreMB = null } = {}) {
   const mem = Number(deviceMemoryGB) || null;
-  const hyCabe = mem != null && mem > 4;
+  const hyCabe = true; // sem barreira; risco nomeado em 4GB
   return { baixouAlgo: false, campoFrio: 'nao-provado-sem-execucao-fria',
     criterios: [
       { id: 'hy-mt3-wllama', licenca: 'MIT+Apache-2.0', downloadMB: 1286,
-        memoriaMB: 2338, estado: hyCabe ? 'so-escolha-confirmada'
-          : 'risco-4gb-erro-nomeado-antes-crash' },
+        memoriaMB: 2338, estado: 'permitido-confirmado-risco-4gb-sem-barreira' },
       { id: 'webllm-smollm2-135m', licenca: 'Apache-2.0+Apache-2.0',
         downloadMB: 198, memoriaMB: 360,
         estado: webgpuOk && shaderF16 ? 'leve-primeiro-so-escolha'
@@ -1435,7 +1477,7 @@ export const HY_MT3_PINOS = Object.freeze({
   q8Sha256: '03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8',
   wllamaVersao: '4.1.0', wllamaLicenca: 'MIT',
   wllamaIntegrity: 'sha512-xth8DsL5/pxqZXf48TiY7Y+kRz/mmpxe8DMwuxeid8Mbzj5NoymuLVk4NpAlHxg2R8eD3bcFJv/IIVqGlF8HxQ==',
-  nCtx: 8192, template: 'prompt manual oficial Tencent via createCompletion (sem template chat embutido)',
+  nCtx: 8192, template: 'prompt manual estilo Tencent via createCompletion (sem template chat embutido; model card NAO LIDO nesta rodada)',
   url: 'https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/' +
     '02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q4_K_M.gguf' });
 export function planoHyMt3Wllama({ baixados = 0, total = HY_MT3_PINOS.q4Bytes,

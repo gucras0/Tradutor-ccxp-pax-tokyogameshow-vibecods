@@ -5,20 +5,20 @@ import { barreiraMemoriaHyMt3, marcadorCargaHyMt3 } from '../assets/modelo-local
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 // Campo 14:24: Chrome "Ah, nao!" pagina caiu apos Hy no G15 4GB.
-test('barreira memoria G15: n_ctx 1024, KV q8_0, sem warmup', () => {
+test('perfil memoria sem barreira G15: n_ctx 1024, KV q8_0, sem warmup', () => {
   const b = barreiraMemoriaHyMt3({ deviceMemory: 4 });
   assert.equal(b.ok, true); assert.equal(b.nCtx, 1024);
   assert.equal(b.nBatch, 64); assert.equal(b.cacheTypeK, 'q8_0');
   assert.equal(b.warmup, false); assert.equal(b.nParallel, 1);
-  assert.match(b.texto, /antes de derrubar a aba/);
+  assert.match(b.texto, /sem barreira/); assert.equal(b.nGpuLayers, 0);
   const desconhecido = barreiraMemoriaHyMt3({});
   assert.equal(desconhecido.nCtx, 1024);
 });
-test('apos queda reduz n_ctx 512; 2GB bloqueia nomeado', () => {
+test('apos queda reduz n_ctx 512; 2GB sem barreira perfil minimo', () => {
   assert.equal(barreiraMemoriaHyMt3({ deviceMemory: 4, caiuAntes: true }).nCtx, 512);
   const fraco = barreiraMemoriaHyMt3({ deviceMemory: 2 });
-  assert.equal(fraco.ok, false);
-  assert.match(fraco.texto, /erro nomeado antes do crash.*guardado intacto/);
+  assert.equal(fraco.ok, true); assert.equal(fraco.nCtx, 512);
+  assert.match(fraco.texto, /sem barreira.*NAO PROVADOS/);
   const store = { getItem: () => JSON.stringify({ versao: '1.1.425', nCtx: 8192 }) };
   assert.equal(marcadorCargaHyMt3(store).nCtx, 8192);
 });
@@ -31,9 +31,9 @@ test('worker carrega com perfil, cache reusado, versao 426', () => {
   const m = read('assets/modelo-local.js');
   assert.match(m, /tradutor-hy-mt3-carregando/);
   assert.match(m, /quant menor oficial|Quant menor oficial/);
-  assert.equal(read('versao.txt').trim(), '1.1.485');
-  assert.match(read('swarm.html'), /v1.1.485/);
-  assert.match(read('forja.html'), /v1.1.485/);
+  assert.equal(read('versao.txt').trim(), '1.1.486');
+  assert.match(read('swarm.html'), /v1.1.486/);
+  assert.match(read('forja.html'), /v1.1.486/);
 });
 import { isMangaInvariantText } from '../assets/manga-invariante.js';
 import { planoLocalLeveG15 } from '../assets/modelo-local.js';

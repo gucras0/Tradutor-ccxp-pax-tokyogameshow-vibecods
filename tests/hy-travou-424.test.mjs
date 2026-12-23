@@ -6,7 +6,7 @@ import { isOcrGarbage, fitMangaSpeechExactAnchor, mangaSemanticQC } from '../ass
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Hy em Worker, pagina nunca trava, Parar e timeout nomeado',()=>{
   const worker=read('assets/hy-mt3-worker.js');
-  assert.match(worker,/loadModel\(\[arquivo\]/); assert.doesNotMatch(worker,/loadModelFromUrl\(/); assert.match(worker,/SHA-256 Hy-MT3 divergiu/); assert.match(worker,/bytes divergem/); assert.match(worker,/postMessage/);
+  assert.match(worker,/loadModel\(\[arquivo\]/); assert.doesNotMatch(worker,/loadModelFromUrl\(/); assert.match(worker,/SHA-256 Hy-MT3 divergiu/); assert.match(read('assets/download-retomavel.js'),/bytes divergem/); assert.match(worker,/postMessage/);
   const src=read('assets/modelo-local.js');
   assert.doesNotMatch(src,/new mod\.Wllama/);
   assert.match(src,/hy-mt3-worker\.js/); assert.match(src,/timeout nomeado/);
@@ -29,7 +29,7 @@ test('quem trabalhou de verdade parcial11',()=>{
   const r=registroQuemTrabalhouAudit({provider:'gemini',model:'gemini-3.5-flash-lite',localOn:true,localModelId:'smollm2-360m',parts:[]});
   assert.equal(r.modeloLocal.usadoDeVerdade,false);
   assert.match(r.quemTrabalhou.join(' '),/gemini/);
-  assert.equal(read('versao.txt').trim(),'1.1.485');
+  assert.equal(read('versao.txt').trim(),'1.1.486');
 });
 
 test('QC semantico numero negacao',()=>{assert.equal(mangaSemanticQC([{text:'80年ない',translation:'80 anos nao'}]).ok,true);assert.equal(mangaSemanticQC([{text:'80年ない',translation:'anos'}]).ok,false);});
