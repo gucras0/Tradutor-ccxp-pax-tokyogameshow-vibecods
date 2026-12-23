@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.490 — 2026-12-23 — glossario do capitulo e leitura acessivel
+- Glossario manga: termo inteiro sem quebrar palavra maior, variante proibida vira termo certo, mais longo primeiro; correcao da pessoa no glossario vence a maquina, sem inventar termo.
+- Visao: baloes ordenados por ordem de leitura (manga direita-esquerda), nao ordem de chegada; lista de leitura acessivel rotulada pagina/balao com ultimo alcancavel, auditoria nomeada sem texto da obra.
+- Teste glossario-acessibilidade-490 5/5 vermelho->verde. Campo G15 NAO PROVADO.
+
 ## 1.1.489 — 2026-12-23 — patrao leve e matematica honesta
 - Patrao leve deterministico em assets/revisao-local.js: sinais de revisao sem segundo LLM residente e sem gate novo; razoes cobertura/residuo entre linguas recusadas. QC/Pronto existentes continuam mandando.
 - Casos CB01-06: ultimo item do menu, placeholder/tag/controle ausentes, eco por segmentoId sem razao de caracteres, corte bruto, geometria RTL, heap nao medido nomeado.

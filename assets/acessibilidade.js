@@ -47,3 +47,4 @@ export function applyKissA11y(doc=document){
  doc.querySelector('main')?.setAttribute('aria-label','Tradutor');
  doc.getElementById('barra')?.setAttribute('aria-label','Progresso / Progress');
 }
+
