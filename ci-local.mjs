@@ -7,7 +7,7 @@ import { execFile, execFileSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 const execFileP = promisify(execFile);
-import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, appendFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const run = (label, args) => {
@@ -15,8 +15,19 @@ const run = (label, args) => {
   execFileSync(process.execPath, args, { stdio: 'inherit' });
 };
 let failed = 0;
-const step = (label, fn) => { try { fn(); console.log('ok: ' + label); } catch (e) { failed++; console.error('FALHOU: ' + label + ' — ' + (e.message || e)); } };
-const stepAsync = async (label, fn) => { try { await fn(); console.log('ok: ' + label); } catch (e) { failed++; console.error('FALHOU: ' + label + ' — ' + (e.message || e)); } };
+const falhasCi = [];
+// CI GitHub 1.2.5 falhou 2m37 e a anotacao so dizia exit code 1:
+// cada falha vira ::error nomeada + resumo diagnostico, sem esconder.
+const anotarFalha = (label, e) => {
+  const msg = String(e?.message || e).slice(0, 4000);
+  falhasCi.push(label + ': ' + msg);
+  console.error('FALHOU: ' + label + ' — ' + msg);
+  if (process.env.GITHUB_ACTIONS)
+    console.log('::error title=CI ' + label.replace(/[%\r\n]/g, ' ') + '::' +
+      msg.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A'));
+};
+const step = (label, fn) => { try { fn(); console.log('ok: ' + label); } catch (e) { failed++; anotarFalha(label, e); } };
+const stepAsync = async (label, fn) => { try { await fn(); console.log('ok: ' + label); } catch (e) { failed++; anotarFalha(label, e); } };
 // CI GitHub 5m22 sequencial (727 testes): pool multi-threading com
 // teto de consumo — nucleos da maquina, maximo 8, CI_CONCURRENCY
 // ajusta (1 volta ao sequencial). Falhas coletadas todas, ordenadas.
@@ -197,5 +208,11 @@ step('sw CORE cobre módulos do index', () => {
   for (const m of idx.matchAll(/assets\/([\w-]+)\.js/g))
     if (!sw.includes(`assets/${m[1]}.js`)) throw new Error('sw CORE sem ' + m[1]);
 });
+if (process.env.GITHUB_STEP_SUMMARY) {
+  try { appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+    '## CI diagnostico\n\n' + (falhasCi.length
+      ? falhasCi.map(f => '- ' + f.replace(/\n/g, ' | ')).join('\n') + '\n'
+      : 'Tudo verde.\n')); } catch {}
+}
 console.log(failed ? `\nCI local: ${failed} etapa(s) falharam.` : '\nCI local: tudo verde.');
 process.exit(failed ? 1 : 0);

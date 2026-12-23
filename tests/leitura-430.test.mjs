@@ -53,7 +53,7 @@ test('tela local simples leve baixar progresso erro nomeado', () => {
   const src = readFileSync(new URL('../assets/modelo-local.js', import.meta.url), 'utf8');
   assert.match(src, /modelo-local-baixar/);
   assert.match(src, /modelo-local-progresso/);
-  assert.match(src, /filter\(m => m\.id === 'qwen3\.5-2b'\)[\s\S]{0,200}selected/);
+  assert.match(src, /filter\(m => m\.id === MODELO_PRINCIPAL_ID\)[\s\S]{0,200}selected/);
 });
 
 test('circuito real segunda leitura ligado visao e OCR', () => {

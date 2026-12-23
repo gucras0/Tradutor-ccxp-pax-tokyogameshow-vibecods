@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.5';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.5';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.5';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.5';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.6';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.6';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.6';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.6';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -158,6 +158,10 @@ for (const m of MODELOS_LOCAIS) {
   m.qualidade = m.porte === 'pequeno' ? 'fraca' : m.porte === 'médio' ? 'fraca a média' : 'média, ainda abaixo de IA grande';
 }
 export const MODELO_LOCAL_PADRAO = MODELOS_LOCAIS.find(m => m.id === 'smollm2-360m');
+// 1.2.6: Qwen3.5 2B travou/tela branca no G15; principal leve
+// Qwen3.5 0.8B (catalogo MLC ~896 MB, Apache-2.0), 2B avancado.
+// Campo G15 NAO PROVADO; sem WebGPU cai cpu-reserva nomeado.
+export const MODELO_PRINCIPAL_ID = 'qwen3.5-0.8b';
 export function modeloLocalPorId(id) {
   return MODELOS_LOCAIS.find(m => m.id === id || m.modelId === id) || MODELO_LOCAL_PADRAO;
 }
@@ -657,6 +661,24 @@ export function barreiraMemoriaHyMt3({ deviceMemory = null, caiuAntes = false } 
       ((fraco || caiuAntes) ? 0 : 'padrao-wllama') +
       (caiuAntes ? ' (reduzido: aba caiu na carga anterior)' : '') +
       ' — risco calor/memoria NAO PROVADOS, Parar cancela e descarrega.' };
+}
+// Delta Google auditado no codigo (inventado fora): OPFS streaming
+// ja existe no Hy (download-retomavel + createWritable), n_ctx baixo
+// ja existe no perfil Hy (1024/512), pipeline sequencial ja libera
+// bitmap/canvas no manga (bitmap.close, canvas 0), COOP/COEP o Pages
+// nao serve: multi-thread so com crossOriginIsolated, senao honesto.
+export function perfilContextoBaixo({ deviceMemory = null,
+    crossOriginIsolated = globalThis.crossOriginIsolated } = {}) {
+  const mem = Number(deviceMemory) || null;
+  const fraco = !mem || mem <= 4;
+  const nCtx = fraco ? 1024 : 4096;
+  const threads = crossOriginIsolated
+    ? 'multi-thread-coop-coep' : 'single-thread-honesto-sem-coop-coep';
+  return { nCtx, threads, fraco,
+    texto: 'Perfil contexto baixo: n_ctx ' + nCtx + ', ' + threads +
+      ', OPFS streaming download retomavel, pipeline sequencial ' +
+      'bitmap/canvas liberado por pagina, log diagnostico nomeado; ' +
+      'calor/memoria NAO PROVADOS no aparelho.' };
 }
 export function marcadorCargaHyMt3(store) {
   try { return JSON.parse(store?.getItem?.('tradutor-hy-mt3-carregando') || 'null'); } catch { return null; }
@@ -1279,12 +1301,12 @@ export function montarUiModeloLocal(ui) {
     '<label class=check><input id="modelo-local" type="checkbox"> Modelo local ligado</label>' +
     '<button id="modelo-local-prova" type=button>Prova local (sem baixar)</button>' +
     '<select id="modelo-local-escolhido" aria-label="Modelo local">' +
-    MODELOS_LOCAIS.filter(m => m.id === 'qwen3.5-2b')
+    MODELOS_LOCAIS.filter(m => m.id === MODELO_PRINCIPAL_ID)
       .map(m => `<option value="${m.id}" selected>${m.nome} — ~${m.downloadMB} MB</option>`).join('') +
-    '</select><button id="modelo-local-baixar" type=button>🆓 Qwen3.5 2B — baixar e usar neste aparelho (~1235 MB)</button>' +
-    '<details><summary>Mais opções: Smol leve reserva</summary>' +
+    '</select><button id="modelo-local-baixar" type=button>🆓 Qwen3.5 0.8B leve — baixar e usar neste aparelho (~896 MB)</button>' +
+    '<details><summary>Mais opções: Smol reserva e Qwen 2B avançado</summary>' +
     '<select id="modelo-local-avancado" aria-label="Modelo local avancado (Smol reserva)">' +
-    MODELOS_LOCAIS.filter(m => m.id === 'smollm2-135m-instruct' || m.id === 'smollm2-360m')
+    MODELOS_LOCAIS.filter(m => m.id === 'qwen3.5-2b' || m.id === 'smollm2-135m-instruct' || m.id === 'smollm2-360m')
       .map(m => `<option value="${m.id}">${m.nome} leve — ~${m.downloadMB} MB</option>`).join('') +
     '</select><button id="modelo-local-baixar-avancado" type=button>🆓 SmolLM2 135M — baixar e usar neste aparelho (~198 MB)</button></details>' +
     '<progress id="modelo-local-progresso" max="100" value="0" hidden></progress>' +

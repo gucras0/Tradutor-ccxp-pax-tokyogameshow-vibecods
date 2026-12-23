@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const mod = await import('../assets/modelo-local.js');
+assert.equal(mod.MODELO_PRINCIPAL_ID, 'qwen3.5-0.8b');
+assert.match(mod.rotuloBotaoBaixarModelo(mod.MODELO_PRINCIPAL_ID), /Qwen3\.5 0\.8B/);
+assert.match(mod.rotuloBotaoBaixarModelo(mod.MODELO_PRINCIPAL_ID), /896 MB/);
+const fonte = readFileSync(new URL('../assets/modelo-local.js', import.meta.url), 'utf8');
+assert.match(fonte, /filter\(m => m\.id === MODELO_PRINCIPAL_ID\)/);
+assert.match(fonte, /qwen3\.5-2b' \|\| m\.id === 'smollm2-135m/);
+console.log('qwen-leve-126 ok');

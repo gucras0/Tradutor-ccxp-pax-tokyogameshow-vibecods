@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.6 — 2026-12-23 — CI GitHub licencas e diagnostico
+- CI 1.2.5 falhou 2m37: licencas-js.html com medicoes-ticket.js nao entrou no snapshot 1.2.4/1.2.5, teste LibreJS barra asset fora da tabela no GitHub. Licencas entra, CI nomeia falha ::error + resumo.
+- Delta Google auditado: OPFS streaming, n_ctx baixo, pipeline bitmap/canvas liberado, COOP/COEP honesto, log diagnostico. Campo NAO PROVADO.
+- Qwen3.5 0.8B leve principal (~896 MB), 2B em Mais opcoes avancado; Smol/Hy avancado/reserva.
+
 ## 1.2.3 — 2026-12-23 — botao nomeia modelo escolhido
 
 - Print 14:14: Qwen3.5 2B ~1235 MB selecionada e botao ainda dizia Smol. Botao agora nomeia o modelo escolhido com tamanho, clique usa o selecionado (nao forca Smol nem reseta menu), confirmar tamanho/memoria antes de baixar, um modelo por vez (outro descarregado antes, um ou outro). Campo G15/Qwen no aparelho NAO PROVADOS; nenhum ticket fechado. Menu principal so Qwen; Smol 135/360 ficam em Mais opcoes/avancado (reserva), botao/caixa nomeiam Qwen e tamanho.
