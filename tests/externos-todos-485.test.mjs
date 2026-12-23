@@ -11,14 +11,14 @@ const worker = readFileSync(new URL('../assets/hy-mt3-worker.js', import.meta.ur
 test('capacidade: iOS forca Smol135 antes 360, sem inventar memoria', () => {
   const c = detectarCapacidadeLocal({ userAgent: 'iPhone Safari', deviceMemory: undefined, hardwareConcurrency: 6, webgpuOk: true });
   assert.equal(c.plataforma, 'ios');
-  assert.equal(c.motorRecomendado, 'smollm2-135m-instruct');
+  assert.equal(c.motorRecomendado, 'qwen3-0.6b-gguf');
   assert.equal(c.podeHy, true); // sem barreira, decisao Gustavo 22/12 22:55
   assert.equal(c.memoriaGB, null);
-  assert.deepEqual(c.ordemFallback, ['smollm2-135m-instruct', 'hy-mt3-1.8b-q4']);
+  assert.deepEqual(c.ordemFallback, ['qwen3-0.6b-gguf', 'qwen3.5-0.8b-gguf', 'smollm2-135m-instruct', 'hy-mt3-1.8b-q4']);
 });
 test('capacidade: Android 4GB Smol135 real; desktop forte Hy confirmado permitido', () => {
   const a = detectarCapacidadeLocal({ userAgent: 'Android Chrome', deviceMemory: 4, hardwareConcurrency: 8, webgpuOk: true });
-  assert.equal(a.motorRecomendado, 'smollm2-135m-instruct');
+  assert.equal(a.motorRecomendado, 'qwen3-0.6b-gguf');
   assert.equal(a.podeHy, true); // 4GB permitido confirmado, risco nomeado
   const d = detectarCapacidadeLocal({ userAgent: 'Windows Chrome', deviceMemory: 8, hardwareConcurrency: 8, webgpuOk: false });
   assert.equal(d.podeHy, true); // wllama CPU nao exige WebGPU

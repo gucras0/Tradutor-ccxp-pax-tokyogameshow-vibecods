@@ -38,8 +38,8 @@ assert.equal(outroTerminado, 1);
 assert.doesNotMatch(src, /modelo-local-baixar'\)\?\.addEventListener\('click'[\s\S]{0,400}modeloLocalPorId\('smollm2-135m-instruct'\)/);
 assert.match(src, /rotuloBotaoBaixarModelo\(sel\?\.value\)/);
 // Menu principal so Qwen leve 0.8B (1.2.6); Smol/2B avancado
-assert.match(src, /MODELO_PRINCIPAL_ID = 'qwen3\.5-0\.8b'/);
+assert.match(src, /MODELO_PRINCIPAL_ID = 'qwen3-0\.6b-gguf'/);
 assert.match(src, /filter\(m => m\.id === MODELO_PRINCIPAL_ID\)/);
-assert.match(src, /Mais opções: Smol reserva e Qwen 2B avançado/);
+assert.match(src, /Mais opções: Qwen 0.8B avançado, Smol e Qwen 2B avançado/);
 assert.match(src, /modelo-local-avancado/);
 console.log('qwen-botao ok');

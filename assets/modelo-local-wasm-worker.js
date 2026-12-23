@@ -29,7 +29,8 @@ async function carregar(id) {
     responder(id, 'progresso', {
       texto: 'Smol CPU/WASM baixando/carregando neste aparelho',
       baixados, total,
-      percentual: total > 0 ? Math.min(100, baixados / total) : null,
+      fase: 'baixando-wasm',
+      percentual: total > 0 ? Math.min(100, baixados / total * 100) : null,
       progresso: total > 0 ? Math.min(1, baixados / total) : null,
     });
   };
@@ -100,6 +101,12 @@ async function tratar(dados = {}) {
 }
 
 self.onmessage = (e) => {
+  if (e.data?.tipo === 'interromper') {
+    // Pipeline WASM nao interrompe no meio; cliente mata o Worker.
+    responder(e.data.id, 'progresso', { fase: 'interromper-wasm',
+      texto: 'Smol CPU/WASM interromper recebido — cliente encerra o Worker' });
+    return;
+  }
   const processar = () => tratar(e.data || {});
   fila = fila.then(processar, processar);
 };

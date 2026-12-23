@@ -31,9 +31,9 @@ test('worker carrega com perfil, cache reusado, versao 426', () => {
   const m = read('assets/modelo-local.js');
   assert.match(m, /tradutor-hy-mt3-carregando/);
   assert.match(m, /quant menor oficial|Quant menor oficial/);
-  assert.equal(read('versao.txt').trim(), '1.2.6');
-  assert.match(read('swarm.html'), /v1.2.6/);
-  assert.match(read('forja.html'), /v1.2.6/);
+  assert.equal(read('versao.txt').trim(), '1.2.7');
+  assert.match(read('swarm.html'), /v1.2.7/);
+  assert.match(read('forja.html'), /v1.2.7/);
 });
 import { isMangaInvariantText } from '../assets/manga-invariante.js';
 import { planoLocalLeveG15 } from '../assets/modelo-local.js';
@@ -42,10 +42,10 @@ test('parcial14: simbolo da arte e invariante, nao sem traducao', () => {
     assert.equal(isMangaInvariantText(t), true, t);
   assert.equal(isMangaInvariantText('おい'), false);
 });
-test('local leve G15: Smol 135M primeiro, erro nomeado sem WebGPU', () => {
+test('local leve G15: Qwen3 0.6B GGUF primeiro, wllama CPU sem WebGPU', () => {
   const p = planoLocalLeveG15({ deviceMemory: 4 });
-  assert.equal(p.modeloId, 'smollm2-135m-instruct');
-  assert.match(planoLocalLeveG15({ deviceMemory: 4, webgpuOk: false }).texto, /erro nomeado/);
+  assert.equal(p.modeloId, 'qwen3-0.6b-gguf');
+  assert.match(planoLocalLeveG15({ deviceMemory: 4, webgpuOk: false }).texto, /wllama CPU sem WebGPU/);
 });
 import { ARTE_PRESERVADA_REASONS, isArtePreservada, gerarMaskRects } from '../assets/manga.js';
 test('externo auditado: arte preservada e maskRects fallback bbox padding 12', () => {

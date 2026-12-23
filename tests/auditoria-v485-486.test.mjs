@@ -164,7 +164,7 @@ test('Hy 4GB sem barreira: decisao Gustavo, confirmado com risco nomeado', () =>
   assert.match(c.texto, /1\.348\.432\.160 bytes/);
   assert.match(c.texto, /2338 MB.*estimativa nao verificada/);
   assert.match(c.texto, /calor.*memoria.*NAO PROVADOS|calor.*memória.*NÃO PROVADOS/);
-  assert.equal(c.motorRecomendado, 'smollm2-135m-instruct');
+  assert.equal(c.motorRecomendado, 'qwen3-0.6b-gguf');
   assert.ok(c.ordemFallback.includes('hy-mt3-1.8b-q4'));
 });
 

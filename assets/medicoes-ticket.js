@@ -2,7 +2,7 @@
 // do heatmap. So numero medido ou estado nomeado — nunca inventa,
 // nunca '?' como valor. Heap JS nao e RAM do aparelho; calor sem
 // PressureObserver e calor-nao-medido, temperatura nao se finge.
-const num = v => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : null; };
+const num = v => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : null; };
 const ms = v => { const n = num(v); return n === null ? 'nao-medido' : Math.round(n); };
 export function coletarMedicoes({ nav = globalThis.navigator,
   perf = globalThis.performance, tempos = {}, pressao = null } = {}) {

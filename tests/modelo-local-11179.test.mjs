@@ -4,9 +4,9 @@ import { MODELOS_LOCAIS, textoConfirmacaoDownload, fatiarParaModeloLocal, prompt
 import { fillMissingLocally } from '../assets/basico.js';
 
 // Catálogo completo por ordem de peso (Gustavo 11/12/2026)
-assert.equal(MODELOS_LOCAIS.length, 67);
+assert.equal(MODELOS_LOCAIS.length, 70);
 assert.ok(MODELOS_LOCAIS.every((m, i) => i === 0 || MODELOS_LOCAIS[i - 1].memoriaMB <= m.memoriaMB), 'ordenado por peso');
-assert.equal(new Set(MODELOS_LOCAIS.map(m => m.modelId)).size, 67);
+assert.equal(new Set(MODELOS_LOCAIS.map(m => m.modelId)).size, 70);
 assert.ok(MODELOS_LOCAIS.every(m => m.aparelho && m.qualidade && m.licenca));
 assert.match(MODELOS_LOCAIS.find(m => m.id === 'smollm2-360m').aparelho, /celular talvez/);
 assert.match(MODELOS_LOCAIS[MODELOS_LOCAIS.length - 1].aparelho, /NASA da tia que fugiu da Iugoslávia/);

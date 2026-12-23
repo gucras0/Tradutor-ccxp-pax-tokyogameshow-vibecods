@@ -9,5 +9,5 @@ assert.match(read('tuxmath-js/COPYING'), /GNU AFFERO GENERAL PUBLIC LICENSE/);
 assert.match(read('tuxmath-js/game.html'), /bluetooth-seis\.js/);
 assert.match(read('tuxmath-js/bluetooth-seis.js'), /getGamepads/);
 assert.match(read('tux-math.html'), /tuxmath-js\/index-pt\.html/);
-assert.equal(read('versao.txt').trim(), '1.2.6');
+assert.equal(read('versao.txt').trim(), '1.2.7');
 console.log('tux-real-124 ok');

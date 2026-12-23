@@ -9,8 +9,8 @@
 // cache aceita final OU .part conferido, fases nomeadas na tela.
 import { conferirPinadoEMontarManifesto, conferirManifestoPedacos } from './hash-rapido-seguro.js';
 import { decidirHashHy, marcadorHyConferido, logOrigemTempoMarcador } from './estacao.js';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.6';
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.6';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.7';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.7';
 let motor = null;
 const post = m => self.postMessage(m);
 const NOME = 'hy-mt3-1.8b-q4_k_m.gguf';
@@ -85,7 +85,10 @@ async function cacheConferido(id, pinos, root) {
       }
       post({ id, tipo: 'fase', fase: 'hash-divergiu-baixar-de-novo',
         texto: 'Tencent Hy-MT3 cache com SHA-256 divergente — baixando de novo, guardado intacto.' });
-    } catch {}
+    } catch (err) {
+      if (/recusar-arquivo-alterado|arquivo alterado fora do pino/.test(
+          String(err?.message || err))) throw err;
+    }
   }
   if (!achouArquivo && marcadorPrevio)
     post({ id, tipo: 'fase', fase: 'eviction-miss',
@@ -145,13 +148,24 @@ async function arquivoLocalConferido(id, pinos) {
 self.onmessage = async e => {
   const { id, tipo, pinos, texto, lingua, glossario, nThreads, perfil } = e.data || {};
   try {
+    if (tipo === 'interromper') {
+      post({ id, tipo: 'fase', fase: 'interromper-hy',
+        texto: 'Hy-MT3 interromper recebido — cliente encerra o Worker, guardado intacto.' });
+      return;
+    }
+    if (tipo === 'descarregar') {
+      try { await motor?.exit?.(); } catch {}
+      motor = null;
+      post({ id, tipo: 'pronto', estado: 'descarregado' });
+      return;
+    }
     if (tipo === 'carregar') {
       const arquivo = await arquivoLocalConferido(id, pinos);
       post({ id, tipo: 'fase', fase: 'carregando-motor',
         texto: 'Tencent Hy-MT3 carregando motor wllama no Worker — pagina livre, Parar visivel.' });
       const base = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@' + pinos.wllamaVersao + '/esm/';
       const mod = await import(base + 'index.js');
-      motor = new mod.Wllama({ default: base + 'wasm/wllama.wasm' }, { parallelDownloads: 3 });
+      motor = new mod.Wllama({ default: base + 'wasm/wllama.wasm' }, { parallelDownloads: 1 });
       const pf = perfil || {};
       post({ id, tipo: 'fase', fase: 'perfil-memoria-sem-barreira', texto: 'Tencent Hy-MT3 perfil de memoria sem barreira: n_ctx ' + (pf.nCtx || 1024) + ', KV ' + (pf.cacheTypeK || 'q8_0') + ' — carregando sem derrubar a aba.' });
       await motor.loadModel([arquivo], { ...(pf.nGpuLayers != null ? { n_gpu_layers: pf.nGpuLayers } : {}), n_ctx: pf.nCtx || 1024, n_batch: pf.nBatch || 64, n_ubatch: pf.nUbatch || 64, n_threads: nThreads || 1, cache_type_k: pf.cacheTypeK || 'q8_0', cache_type_v: pf.cacheTypeV || 'q8_0', warmup: false, n_parallel: 1, cont_batching: false });

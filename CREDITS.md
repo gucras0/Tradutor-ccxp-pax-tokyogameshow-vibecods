@@ -48,6 +48,7 @@ fora continuam sendo provas humanas, não crédito de IA.
 - Tencent Hy-MT3: leitor/tradutor japones primeiro nas opcoes da cascata desde a v1.1.418 por escolha da pessoa; licenca Apache-2.0 conferida na fonte oficial (Tencent-Hunyuan/Hy-MT3 LICENSE.txt, sem restricoes adicionais); nenhum codigo/modelo copiado ou baixado nesta rodada.
 - Tencent WeVisOne-VL e Youtu-Parsing: registrados primeiro nas opcoes da cascata na v1.1.418 por escolha da pessoa; licenca conferir antes de copiar qualquer codigo/modelo, nenhum codigo/modelo copiado ou baixado nesta rodada.
 
+- Qwen3.5 0.8B GGUF Q4_K_M (unsloth/Qwen3.5-0.8B-GGUF) e reserva Qwen3 0.6B GGUF Q4_K_M (unsloth/Qwen3-0.6B-GGUF) — Apache-2.0, pesos baixados do Hugging Face direto pro OPFS do aparelho por escolha da pessoa, nenhum peso no repositorio; SHA ainda nao fixado, nomeado.
 - wllama 4.1.0 (ngxson/wllama) — MIT License, Copyright (c) 2024 Xuan Son NGUYEN, WebAssembly binding for llama.cpp; pinos Hy-MT3 revision/hash/bytes e download por escolha da pessoa na v1.1.422, import pinado 4.1.0 so por escolha, nenhum codigo wllama copiado nesta rodada.
 
 - Baberu OCR (Apache-2.0 declarado no cartao), PaddleOCR.js/PP-OCRv6

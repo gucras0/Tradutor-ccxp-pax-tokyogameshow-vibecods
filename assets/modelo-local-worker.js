@@ -8,10 +8,14 @@
 // o cache do navegador não têm assinatura da Sala (limite dito no
 // tutorial). Erro sobe honesto —
 // este worker nunca chama API de empresa.
-import { MODELOS_LOCAIS, carregarMotorVerificado } from './modelo-local.js?v=1.2.6';
+import { MODELOS_LOCAIS, carregarMotorVerificado } from './modelo-local.js?v=1.2.7';
 
 let webllm = null, engine = null, modeloAtual = '';
-const permitido = (modelId) => MODELOS_LOCAIS.some(m => m.modelId === modelId);
+const permitido = (modelId) => MODELOS_LOCAIS.some(m =>
+  m.modelId === modelId && m.runtime !== 'wllama-gguf' &&
+  !String(modelId).toLowerCase().endsWith('.gguf'));
+const chatOpts = () => ({ context_window_size:
+  (!navigator.deviceMemory || navigator.deviceMemory <= 4) ? 1024 : 4096 });
 async function motor() {
   // Sem import() direto de CDN: baixa o arquivo estático do pacote,
   // confere o SHA-256 fixado e só então importa (blob). Hash
@@ -53,9 +57,9 @@ async function tratarPedido(dados) {
       if (engine) {
         // Um modelo por vez: trocar descarrega o anterior da memória.
         engine.setInitProgressCallback?.(initProgressCallback);
-        await engine.reload(modelId);
+        await engine.reload(modelId, chatOpts());
       } else {
-        engine = await lib.CreateMLCEngine(modelId, { initProgressCallback });
+        engine = await lib.CreateMLCEngine(modelId, { initProgressCallback }, chatOpts());
       }
       modeloAtual = modelId;
       responder(id, 'ok', { texto: 'carregada' });
@@ -84,6 +88,9 @@ async function tratarPedido(dados) {
           max_tokens: Math.max(16, Math.min(400, +maxTokens || 400)),
           stream: true,
           stream_options: { include_usage: true },
+          ...(/^Qwen3/.test(modeloAtual)
+            ? { extra_body: { chat_template_kwargs: { enable_thinking: false } } }
+            : {}),
         });
         for await (const pedaco of fluxo) {
           const delta = pedaco?.choices?.[0]?.delta?.content || '';
@@ -123,6 +130,11 @@ async function tratarPedido(dados) {
     }
     throw new Error('pedido desconhecido pra modelo local: ' + String(tipo || ''));
   } catch (err) {
+    if (/disposed|device.*lost|GPUBuffer|mapAsync|external Instance/i
+        .test(String(err?.message || err))) {
+      // disposed: engine morto nao fica residente nem reusado
+      engine = null; modeloAtual = '';
+    }
     if (id) responder(id, 'erro', {
       erro: 'modelo local: ' + String(err?.message || err || 'erro sem mensagem') +
         ' — nenhuma API externa foi chamada no lugar dela',

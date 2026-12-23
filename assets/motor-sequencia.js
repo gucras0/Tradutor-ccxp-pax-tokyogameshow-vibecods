@@ -14,10 +14,10 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.6';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.7';
 
 export const erroMotorMorto = (erro) =>
-  /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST/i
+  /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
     .test(String(erro?.message || erro || ''));
 
 const limparErro = (e) => String(e?.message || e || 'erro sem detalhe')
@@ -162,7 +162,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
     },
     // Benchmark/prova: usar um motor nomeado, sem fallback.
     traduzirComMotor(motorId, texto, { signal = null,
-        timeoutMs = 15000, onProgress = null } = {}) {
+        timeoutMs = 120000, onProgress = null } = {}) {
       return enfileirar(async () => {
         const motor = porId.get(motorId);
         if (!motor) return { ok: false, erro: 'motor-desconhecido' };

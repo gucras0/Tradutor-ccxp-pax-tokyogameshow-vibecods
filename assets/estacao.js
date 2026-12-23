@@ -90,7 +90,7 @@ export function criarMutexModelo() {
 // Smol primeiro (leve), Hy so tarefa dificil + confirmacao da
 // pessoa; sem confirmacao erro nomeado UI viva.
 export function escolherModeloEstacao({ complexidade = 'leve',
-  confirmacaoHy = false, memoriaGB = null } = {}) {
+  confirmacaoHy = false, confirmacaoQwen = false, memoriaGB = null } = {}) {
   const teto = orcamentoEstacaoMB(memoriaGB);
   if (complexidade === 'dificil') {
     if (!confirmacaoHy) return { ok: false, modelo: null,
@@ -101,6 +101,8 @@ export function escolherModeloEstacao({ complexidade = 'leve',
       texto: 'Hy-MT3 fora do orcamento da estacao — Smol primeiro, pagina viva.' };
     return { ok: true, modelo: 'hy-mt3', papel: 'dificil-confirmado' };
   }
+  if (confirmacaoQwen) return { ok: true, modelo: 'qwen3-0.6b-gguf',
+    papel: 'leve-primeiro-wllama-cpu', runtime: 'wllama-gguf' };
   return { ok: true,
     modelo: teto <= 900 ? 'smollm2-135m' : 'smollm2-360m',
     papel: 'leve-primeiro' };

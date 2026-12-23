@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.7 — 2026-12-23 — Qwen GGUF wllama leve, sem encolher nada
+- Instrucao externa auditada e seguida por ordem do Gustavo, sem remover lingua/funcao: principal mais leve Qwen3 0.6B GGUF Q4_K_M ~378 MB Apache-2.0 (unsloth HF resolve) via wllama MIT pinado CDN, OPFS streaming retomavel progresso bytes reais, CPU n_gpu_layers 0, n_ctx 512, n_batch 64, 1 fio, parallelDownloads 1, enable_thinking false, max_tokens 128, temp 0.2, so no toque/confirmacao, um motor por vez.
+- Qwen3.5 0.8B GGUF ~533 MB avancado so apos arch qwen35 provada no wllama; Qwen2.5 0.5B GGUF oficial ~491 MB Apache-2.0 tambem avancado (mais pesado que 0.6B unsloth e qualidade menor, nao principal); MLC 0.8B/2B, Gemma, Smol e Hy continuam catalogo avancado/reserva cpu-reserva-moto-g15. Foco japones-portugues e japones-ingles, outras linguas continuam.
+- SHA do GGUF ainda nao fixado, nomeado; magic GGUF + bytes/etag conferidos e marcador OPFS. Wasm wllama nao vai no snapshot texto, import CDN pinado nomeado. Campo G15/Qwen/calor/JBC NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.6 — 2026-12-23 — CI GitHub licencas e diagnostico
 - CI 1.2.5 falhou 2m37: licencas-js.html com medicoes-ticket.js nao entrou no snapshot 1.2.4/1.2.5, teste LibreJS barra asset fora da tabela no GitHub. Licencas entra, CI nomeia falha ::error + resumo.
 - Delta Google auditado: OPFS streaming, n_ctx baixo, pipeline bitmap/canvas liberado, COOP/COEP honesto, log diagnostico. Campo NAO PROVADO.

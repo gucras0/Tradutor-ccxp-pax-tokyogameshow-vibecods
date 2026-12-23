@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.6';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.6';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.6';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.6';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.7';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.7';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.7';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.7';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -87,7 +87,10 @@ export const MODELOS_LOCAIS = [
   { id: 'qwen2-0.5b-instruct', porte: 'pequeno', nome: 'Qwen2 0.5B', modelId: 'Qwen2-0.5B-Instruct-q4f16_1-MLC', downloadMB: 520, memoriaMB: 945, licenca: 'Apache-2.0', contexto: 4096 },
   { id: 'qwen2.5-0.5b', porte: 'pequeno', nome: 'Qwen2.5 0.5B', modelId: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC', downloadMB: 270, memoriaMB: 945, licenca: 'Apache-2.0', contexto: 4096 },
   { id: 'qwen2.5-coder-0.5b-instruct', porte: 'pequeno', nome: 'Qwen2.5-Coder 0.5B', modelId: 'Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC', downloadMB: 520, memoriaMB: 945, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'qwen3-0.6b-gguf', porte: 'pequeno', nome: 'Qwen3 0.6B GGUF', modelId: 'unsloth/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q4_K_M.gguf', downloadMB: 378, memoriaMB: 1000, licenca: 'Apache-2.0', contexto: 512, raciocina: false },
   { id: 'lfm2.5-1.2b-instruct', porte: 'médio', nome: 'LFM2.5 1.2B', modelId: 'LFM2.5-1.2B-Instruct-q4f16_1-MLC', downloadMB: 551, memoriaMB: 1001, licenca: 'LFM Open License — ver cartão', contexto: 4096 },
+  { id: 'qwen2.5-0.5b-gguf', porte: 'pequeno', nome: 'Qwen2.5 0.5B GGUF', modelId: 'Qwen/Qwen2.5-0.5B-Instruct-GGUF/qwen2.5-0.5b-instruct-q4_k_m.gguf', downloadMB: 491, memoriaMB: 1100, licenca: 'Apache-2.0', contexto: 512, raciocina: false },
+  { id: 'qwen3.5-0.8b-gguf', porte: 'pequeno', nome: 'Qwen3.5 0.8B GGUF', modelId: 'unsloth/Qwen3.5-0.8B-GGUF/Qwen3.5-0.8B-Q4_K_M.gguf', downloadMB: 533, memoriaMB: 1200, licenca: 'Apache-2.0', contexto: 512, raciocina: false },
   { id: 'qwen3-0.6b', porte: 'médio', nome: 'Qwen3 0.6B', modelId: 'Qwen3-0.6B-q4f16_1-MLC', downloadMB: 772, memoriaMB: 1403, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
   { id: 'gemma-2b-it', porte: 'médio', nome: 'Gemma 2B (antigo)', modelId: 'gemma-2b-it-q4f16_1-MLC', downloadMB: 812, memoriaMB: 1477, licenca: 'Termos Gemma — ver cartão', contexto: 4096 },
   { id: 'minicpm5-2b', porte: 'médio', nome: 'MiniCPM5 2B', modelId: 'MiniCPM5-2B-q4f16_1-MLC', downloadMB: 872, memoriaMB: 1586, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
@@ -148,7 +151,7 @@ export const MODELOS_LOCAIS = [
 // Aparelho/qualidade derivados do porte (catálogo grande demais
 // pra escrever um por um sem inventar): honesto por faixa.
 for (const m of MODELOS_LOCAIS) {
-  m.runtime = m.id === 'hy-mt3-1.8b-q4' ? 'wllama-gguf'
+  m.runtime = (m.id === 'hy-mt3-1.8b-q4' || m.id.endsWith('-gguf')) ? 'wllama-gguf'
     : m.id === 'smollm2-135m-instruct' ? 'webllm-webgpu+wasm-cpu-reserva'
     : 'webllm-webgpu';
   m.aparelho = m.porte === 'pequeno' ? 'leve: celular talvez aguente (moto g15 ainda sem prova); qualidade fraca, confira tudo'
@@ -157,11 +160,53 @@ for (const m of MODELOS_LOCAIS) {
     : 'gigante: computador de NASA da tia que fugiu da Iugoslávia (brincadeira); celular, não';
   m.qualidade = m.porte === 'pequeno' ? 'fraca' : m.porte === 'médio' ? 'fraca a média' : 'média, ainda abaixo de IA grande';
 }
-export const MODELO_LOCAL_PADRAO = MODELOS_LOCAIS.find(m => m.id === 'smollm2-360m');
-// 1.2.6: Qwen3.5 2B travou/tela branca no G15; principal leve
-// Qwen3.5 0.8B (catalogo MLC ~896 MB, Apache-2.0), 2B avancado.
-// Campo G15 NAO PROVADO; sem WebGPU cai cpu-reserva nomeado.
-export const MODELO_PRINCIPAL_ID = 'qwen3.5-0.8b';
+export const MODELO_LOCAL_PADRAO = MODELOS_LOCAIS.find(m => m.id === 'qwen3-0.6b-gguf');
+// 1.2.7 (instrucao externa auditada, Gustavo mandou seguir sem
+// encolher nada): principal REAL wllama GGUF Qwen3.5 0.8B Q4_K_M
+// ~533 MB Apache-2.0 do Hugging Face pro OPFS, CPU 1 fio, sem
+// WebGPU. Reserva Qwen3 0.6B GGUF ~378 MB. MLC 0.8B/2B/Gemma/
+// Smol/Hy continuam no catalogo avancado/reserva, nada removido.
+// Foco japones<->portugues e japones<->ingles, outras linguas ficam.
+// Campo G15 NAO PROVADO; SHA do GGUF nao fixado, nomeado no log.
+export const MODELO_PRINCIPAL_ID = 'qwen3-0.6b-gguf';
+export const QWEN_GGUF_CONFIG = Object.freeze({
+  n_gpu_layers: 0, n_ctx: 512, n_batch: 64, n_threads: 1,
+  parallelDownloads: 1, enable_thinking: false, max_tokens: 128,
+  temperature: 0.2, textoSomente: true, carregaSoNoToque: true });
+export const QWEN_GGUF_PINOS = Object.freeze({
+  'qwen3.5-0.8b-gguf': Object.freeze({ id: 'qwen3.5-0.8b-gguf',
+    nome: 'Qwen3.5 0.8B GGUF', arquivo: 'qwen3.5-0.8b-q4_k_m.gguf',
+    repo: 'unsloth/Qwen3.5-0.8B-GGUF', licenca: 'Apache-2.0',
+    downloadMB: 533, bytesAprox: 533000000,
+    url: 'https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf',
+    wllamaVersao: '4.1.0', wllamaLicenca: 'MIT',
+    quemTrabalhou: 'wllama-qwen08', config: QWEN_GGUF_CONFIG,
+    sha256: 'nao-fixado-nomeado' }),
+  'qwen3-0.6b-gguf': Object.freeze({ id: 'qwen3-0.6b-gguf',
+    nome: 'Qwen3 0.6B GGUF', arquivo: 'qwen3-0.6b-q4_k_m.gguf',
+    repo: 'unsloth/Qwen3-0.6B-GGUF', licenca: 'Apache-2.0',
+    downloadMB: 378, bytesAprox: 378300000,
+    url: 'https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf',
+    wllamaVersao: '4.1.0', wllamaLicenca: 'MIT',
+    quemTrabalhou: 'wllama-qwen06', config: QWEN_GGUF_CONFIG,
+    sha256: 'nao-fixado-nomeado' }),
+  'qwen2.5-0.5b-gguf': Object.freeze({ id: 'qwen2.5-0.5b-gguf',
+    nome: 'Qwen2.5 0.5B GGUF', arquivo: 'qwen2.5-0.5b-instruct-q4_k_m.gguf',
+    repo: 'Qwen/Qwen2.5-0.5B-Instruct-GGUF', licenca: 'Apache-2.0',
+    downloadMB: 491, bytesAprox: 491000000,
+    url: 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf',
+    wllamaVersao: '4.1.0', wllamaLicenca: 'MIT',
+    quemTrabalhou: 'wllama-qwen25-05', config: QWEN_GGUF_CONFIG,
+    sha256: 'nao-fixado-nomeado' }),
+});
+export function promptQwenGguf(texto, { origem = 'Japanese',
+    destino = 'Brazilian Portuguese', glossario = '' } = {}) {
+  return 'Translate from ' + origem + ' to ' + destino +
+    '. Return only the translation, no explanation, no summary. ' +
+    'Preserve names, numbers and line breaks.' +
+    (glossario ? ' Glossary: ' + glossario : '') +
+    '\n\n' + String(texto || '').slice(0, 1200);
+}
 export function modeloLocalPorId(id) {
   return MODELOS_LOCAIS.find(m => m.id === id || m.modelId === id) || MODELO_LOCAL_PADRAO;
 }
@@ -212,15 +257,15 @@ export function detectarCapacidadeLocal({ userAgent = '', deviceMemory = null,
   const android = /Android/i.test(ua);
   const mem = Number(deviceMemory) || null;
   const plataforma = ios ? 'ios' : android ? 'android' : 'desktop';
-  let motorRecomendado = 'smollm2-135m-instruct';
+  let motorRecomendado = 'qwen3-0.6b-gguf';
   const podeHy = true; // sem barreira; confirmacao e salvaguarda
-  let ordemFallback = ['smollm2-135m-instruct', 'hy-mt3-1.8b-q4'];
+  let ordemFallback = ['qwen3-0.6b-gguf', 'qwen3.5-0.8b-gguf', 'smollm2-135m-instruct', 'hy-mt3-1.8b-q4'];
   if (!ios && mem && mem >= 8) {
     motorRecomendado = 'hy-mt3-1.8b-q4';
     ordemFallback = ['hy-mt3-1.8b-q4', 'smollm2-360m', 'smollm2-135m-instruct'];
   } else if (!ios && !android && mem && mem >= 4) {
-    motorRecomendado = 'smollm2-360m';
-    ordemFallback = ['smollm2-360m', 'smollm2-135m-instruct', 'hy-mt3-1.8b-q4'];
+    motorRecomendado = 'qwen3-0.6b-gguf';
+    ordemFallback = ['qwen3-0.6b-gguf', 'qwen3.5-0.8b-gguf', 'smollm2-360m', 'smollm2-135m-instruct', 'hy-mt3-1.8b-q4'];
   }
   return { plataforma, isIOS: ios, isAndroid: android, isMobile: ios || android,
     memoriaGB: mem, memoriaEstado: mem ? 'deviceMemory' : 'nao-medida',
@@ -268,8 +313,8 @@ export async function detectarCapacidadeAtual(nav = globalThis.navigator) {
     deviceMemory: nav?.deviceMemory ?? null,
     hardwareConcurrency: nav?.hardwareConcurrency ?? null, webgpuOk: !!gpu.ok });
   cap.runtimeAuditoria = registroRuntimeAuditoria({ deteccao: gpu,
-    runtimeEscolhido: cap.motorRecomendado === 'hy-mt3-1.8b-q4'
-      ? 'wllama-gguf' : (gpu.ok ? 'webllm-webgpu' : 'wasm-cpu-reserva') });
+    runtimeEscolhido: cap.motorRecomendado.endsWith('-gguf') || cap.motorRecomendado === 'hy-mt3-1.8b-q4'
+      ? 'wllama-gguf-cpu' : (gpu.ok ? 'webllm-webgpu' : 'wasm-cpu-reserva') });
   return cap;
 }
 // Contexto do modelo pequeno é 4k tokens: prompt gigante (mula/ZIP/
@@ -292,6 +337,14 @@ export function promptLocal(prompt = '') {
 }
 export function textoConfirmacaoDownload(modelo = MODELO_LOCAL_PADRAO) {
   const m = modeloLocalPorId(modelo?.id || modelo?.modelId || modelo);
+  const pinos = QWEN_GGUF_PINOS[m.id];
+  if (pinos) return 'Baixar ' + pinos.nome + ' (~' + pinos.downloadMB +
+    ' MB, Apache-2.0) do Hugging Face direto pro OPFS deste aparelho?\n\n' +
+    'Motor wllama MIT pinado via CDN (wasm nao vai no snapshot de texto do GitHub, limite nomeado). ' +
+    'CPU 1 fio, n_ctx 512, so texto, foco japones-portugues/ingles, outras linguas continuam. ' +
+    'Progresso so bytes reais; se ja baixou, reusa OPFS sem baixar de novo. ' +
+    'SHA-256 do GGUF ainda nao fixado (nomeado, magic GGUF + bytes/etag conferidos). ' +
+    'Um motor por vez; nada do guardado/chaves/cache e limpo. Campo G15 NAO PROVADO.\n\nBaixar agora?';
   return 'Baixar o modelo local ' + m.nome + ' (' + m.porte + ', licença ' + m.licenca + ')?\n\n' +
     'Download estimado: cerca de ' + m.downloadMB + ' MB, uma vez só, do Hugging Face (pesos, WASM e tokenizer, ainda sem hash fixado pela Sala) e do jsDelivr (motor WebLLM ' + WEBLLM_VERSAO + ', esse sim conferido por SHA-256 fixado no Tradutor antes de rodar). O cache do navegador não tem assinatura da Sala. ' +
     'Memória estimada ao rodar: cerca de ' + m.memoriaMB + ' MB. Um modelo por vez; aparelho fraco pode ficar lento, esquentar ou fechar a aba.\n\n' +
@@ -902,6 +955,7 @@ export function criarClienteSmolWasm({ WorkerImpl = globalThis.Worker,
       return String(r.texto || '');
     },
     async temCache() { return false; },
+    interromper() { this.terminar(); },
     descarregar() {
       modeloCarregado = null;
       if (worker) chamar('descarregar').catch(() => {});
@@ -1012,6 +1066,116 @@ function comWatchdog(promessa, ms, codigo) {
   return { promessa: Promise.race([promessa, vigia])
       .finally(() => clearTimeout(timer)), renovar };
 }
+
+// Cliente Qwen GGUF/wllama: Worker separado, so carrega no toque/
+// confirmacao (sem auto-reload apos queda), um residente por vez,
+// watchdog sem-progresso, fallback nomeado cpu-reserva-moto-g15.
+let qwenWorker = null, qwenSeq = 0, qwenCarregado = null;
+const qwenPendentes = new Map();
+export function pararQwenGguf(motivo = 'parado pela pessoa') {
+  const w = qwenWorker; qwenWorker = null; qwenCarregado = null;
+  try { w?.terminate?.(); } catch {}
+  for (const [, pend] of qwenPendentes) {
+    clearTimeout(pend.timer); pend.reject(new Error(motivo +
+      ' — guardado intacto, fallback cpu-reserva-moto-g15')); }
+  qwenPendentes.clear();
+  return { estado: 'parado', quemTrabalhou: [] };
+}
+function qwenPedido(msg, { onEstado = () => {}, onProgress = null,
+    timeoutMs = 180000, WorkerImpl = globalThis.Worker,
+    workerUrl = null } = {}) {
+  return new Promise((resolve, reject) => {
+    if (!qwenWorker) {
+      if (typeof WorkerImpl !== 'function') {
+        reject(new Error('navegador sem Web Worker — Qwen GGUF nao roda na pagina principal; fallback cpu-reserva-moto-g15')); return; }
+      qwenWorker = new WorkerImpl(workerUrl || new URL(
+        './qwen-gguf-worker.js?v=' +
+        (new URL(import.meta.url).searchParams.get('v') || 'dev'),
+        import.meta.url), { type: 'module' });
+      qwenWorker.onmessage = e => {
+        const m = e.data || {}; const pend = qwenPendentes.get(m.id);
+        if (!pend) return;
+        if (m.tipo === 'fase') { pend.renova(); onEstado(m.texto); return; }
+        if (m.tipo === 'progresso') { pend.renova();
+          onProgress?.({ baixados: m.loaded, total: m.total,
+            totalAprox: !!m.totalAprox, fase: m.fase,
+            texto: 'bytes reais OPFS: ' + m.loaded }); return; }
+        qwenPendentes.delete(m.id); clearTimeout(pend.timer);
+        if (m.tipo === 'erro') pend.reject(new Error(m.erro));
+        else pend.resolve(m);
+      };
+      qwenWorker.onerror = e => pararQwenGguf(
+        'Qwen GGUF worker quebrou: ' + (e?.message || 'erro sem detalhe'));
+    }
+    const id = ++qwenSeq;
+    const pend = { resolve, reject, timer: null,
+      renova() { clearTimeout(pend.timer);
+        pend.timer = setTimeout(() => pararQwenGguf(
+          'Qwen GGUF timeout nomeado sem progresso'), timeoutMs); } };
+    qwenPendentes.set(id, pend); pend.renova();
+    qwenWorker.postMessage({ ...msg, id });
+  });
+}
+export async function carregarMotorQwenGguf(modeloId, opts = {}) {
+  const pinos = QWEN_GGUF_PINOS[modeloId];
+  if (!pinos) throw new Error('modelo GGUF desconhecido: ' + modeloId);
+  if (qwenCarregado?.id === modeloId) return qwenCarregado;
+  if (qwenCarregado) pararQwenGguf('um motor por vez: descarregar ' +
+    qwenCarregado.id + ' antes de ' + modeloId);
+  const r = await qwenPedido({ tipo: 'carregar', pinos }, opts);
+  qwenCarregado = { id: modeloId, ...r, estado: 'rodando' };
+  return qwenCarregado;
+}
+export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
+    origem = 'Japanese', destino = 'Brazilian Portuguese',
+    glossario = '', ...opts } = {}) {
+  if (qwenCarregado?.id !== modeloId)
+    await carregarMotorQwenGguf(modeloId, opts);
+  const r = await qwenPedido({ tipo: 'traduzir', mensagens: [
+    { role: 'system', content: 'You are a translator. Return only the translation.' },
+    { role: 'user', content: promptQwenGguf(texto,
+      { origem, destino, glossario }) }] },
+    { ...opts, timeoutMs: opts.timeoutMs || 120000 });
+  return r.texto;
+}
+export async function baixarEProvarQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
+    confirmFn = null, onProgress = null, onEstado = () => {} } = {}) {
+  const t0 = Date.now();
+  const m = modeloLocalPorId(modeloId);
+  const pinos = QWEN_GGUF_PINOS[m.id];
+  const confirma = confirmFn || (typeof confirm === 'function' ? confirm : () => false);
+  if (!confirma(textoConfirmacaoDownload(m)))
+    return { estado: 'cancelado', modeloId: m.id, quemTrabalhou: [] };
+  try { clienteModeloLocalCompartilhado().terminar(); } catch {}
+  try { clienteSmolWasmCompartilhado().terminar(); } catch {}
+  if (motorHyMt3 || hyWorker) pararHyMt3('um motor por vez: descarregar Hy antes de ' + m.nome);
+  onEstado(m.nome + ' baixando/carregando wllama CPU 1 fio — progresso bytes reais OPFS, Parar visivel.');
+  try {
+    const motor = await carregarMotorQwenGguf(m.id, { onEstado, onProgress });
+    const provaTexto = await traduzirQwenGguf('こんにちは、元気ですか？',
+      { modeloId: m.id, origem: 'Japanese', destino: 'Brazilian Portuguese', onEstado });
+    const quemTrabalhou = [pinos.quemTrabalhou + ' trabalhou na prova curta neste aparelho'];
+    onEstado(m.nome + ' trabalhou aqui (wllama CPU): “' +
+      provaTexto.slice(0, 120) + '” — quem trabalhou: ' + quemTrabalhou[0] + '.');
+    return { estado: 'pronto', modeloId: m.id, backend: 'wllama-cpu',
+      provaTexto, quemTrabalhou,
+      medicoes: { motorMs: Date.now() - t0, baixadosBytes: motor.bytes,
+        etag: motor.etag || 'nao-informado', config: pinos.config,
+        sha256: 'nao-fixado-nomeado' } };
+  } catch (err) {
+    pararQwenGguf('Qwen GGUF nao rodou');
+    const estado = 'qwen-gguf-erro-fallback-cpu-reserva';
+    onEstado(m.nome + ' nao rodou (' + estado + ': ' +
+      String(err?.message || err).slice(0, 180) +
+      ') — guardado intacto, nada limpo. Fallback nomeado cpu-reserva-moto-g15: ' +
+      'Smol CPU/WASM em Mais opcoes, ou visao com sua chave. Quem trabalhou: ninguem.');
+    return { estado, modeloId: m.id, quemTrabalhou: [],
+      fallback: 'cpu-reserva-moto-g15-smol-cpu-wasm-mais-opcoes',
+      medicoes: { estado, motorMs: Date.now() - t0,
+        downloadMB: m.downloadMB, config: pinos.config } };
+  }
+}
+
 export async function baixarEProvarModeloEscolhido({ modeloId = null,
     cliente = null, clienteWasm = null, clienteOutro = null,
     confirmFn = null, detectarGpu = detectarWebGPU,
@@ -1022,6 +1186,9 @@ export async function baixarEProvarModeloEscolhido({ modeloId = null,
   if (m.id === 'smollm2-135m-instruct')
     return baixarEProvarSmolLeve({ cliente, clienteWasm, confirmFn,
       detectarGpu, onProgress, onEstado });
+  if (QWEN_GGUF_PINOS[m.id])
+    return baixarEProvarQwenGguf({ modeloId: m.id, confirmFn,
+      onProgress, onEstado });
   const c = cliente || clienteModeloLocalCompartilhado();
   if (c.modeloCarregado?.id === m.id)
     return provarSmol(c, m, 'webgpu', onEstado);
@@ -1249,6 +1416,28 @@ async function criarAdaptadoresDoisMotores({ language = 'português brasileiro',
       await new Promise(r => setTimeout(r, 0));
     },
   };
+  if (QWEN_GGUF_PINOS[modeloSmol.id]) {
+    const pinos = QWEN_GGUF_PINOS[modeloSmol.id];
+    const qwen = { id: modeloSmol.id, nome: modeloSmol.nome,
+      runtime: 'wllama-gguf', confirmado: !!smolConfirmado,
+      disponivel: !!smolConfirmado,
+      motivoNaoExecutado: smolConfirmado ? null : 'qwen-gguf-nao-confirmado',
+      fallbacks: ['cpu-reserva-moto-g15'],
+      async carregar({ onProgress = null } = {}) {
+        await carregarMotorQwenGguf(modeloSmol.id, {
+          onEstado: t => onStage(t, 20, ''),
+          onProgress: p => onProgress?.({ texto: 'bytes reais OPFS ' + (p.baixados || 0), fase: p.fase }) }); },
+      async traduzir(texto) {
+        const destino = /english|ingl/i.test(String(language || ''))
+          ? 'English' : 'Brazilian Portuguese';
+        return traduzirQwenGguf(texto, { modeloId: modeloSmol.id,
+          origem: 'Japanese', destino,
+          glossario: (glossary || []).map(g => g.original + ' = ' + g.translation).join('; ') }); },
+      cancelar(motivo) { pararQwenGguf('motor local cancelado (' + (motivo || 'Parar') + ')'); },
+      async descarregar() { pararQwenGguf('sequencia segura: descarregar Qwen GGUF antes do outro motor');
+        await new Promise(r => setTimeout(r, 0)); } };
+    return [qwen, hy];
+  }
   return [smol, hy];
 }
 let sequenciaProduto = null, sequenciaProdutoChave = '';
@@ -1284,7 +1473,7 @@ export async function rodarBenchmarkLocalManual({ confirmadoHy = false,
     hyConfirmado: !!confirmadoHy, hySomenteCache: true, dedicado: true,
     onStage: (t) => onProgress({ fase: 'estado', texto: t }) });
   const relatorio = await rodarBenchmarkMotores({ motores, signal,
-    timeoutMs: 15000, descansoMs: 500, onProgress,
+    timeoutMs: 120000, descansoMs: 500, onProgress,
     medirMemoria: () => medirMemoriaBenchmark() });
   relatorio.capacidade = await detectarCapacidadeAtual().catch(() => null);
   relatorio.texto = textoResumoBenchmark(relatorio) +
@@ -1303,16 +1492,16 @@ export function montarUiModeloLocal(ui) {
     '<select id="modelo-local-escolhido" aria-label="Modelo local">' +
     MODELOS_LOCAIS.filter(m => m.id === MODELO_PRINCIPAL_ID)
       .map(m => `<option value="${m.id}" selected>${m.nome} — ~${m.downloadMB} MB</option>`).join('') +
-    '</select><button id="modelo-local-baixar" type=button>🆓 Qwen3.5 0.8B leve — baixar e usar neste aparelho (~896 MB)</button>' +
-    '<details><summary>Mais opções: Smol reserva e Qwen 2B avançado</summary>' +
+    '</select><button id="modelo-local-baixar" type=button>🆓 Qwen3 0.6B GGUF leve — baixar e usar neste aparelho (~378 MB)</button>' +
+    '<details><summary>Mais opções: Qwen 0.8B avançado, Smol e Qwen 2B avançado</summary>' +
     '<select id="modelo-local-avancado" aria-label="Modelo local avancado (Smol reserva)">' +
-    MODELOS_LOCAIS.filter(m => m.id === 'qwen3.5-2b' || m.id === 'smollm2-135m-instruct' || m.id === 'smollm2-360m')
+    MODELOS_LOCAIS.filter(m => m.id === 'qwen3.5-0.8b-gguf' || m.id === 'qwen2.5-0.5b-gguf' || m.id === 'qwen3.5-2b' || m.id === 'smollm2-135m-instruct' || m.id === 'smollm2-360m')
       .map(m => `<option value="${m.id}">${m.nome} leve — ~${m.downloadMB} MB</option>`).join('') +
-    '</select><button id="modelo-local-baixar-avancado" type=button>🆓 SmolLM2 135M — baixar e usar neste aparelho (~198 MB)</button></details>' +
+    '</select><button id="modelo-local-baixar-avancado" type=button>🆓 Qwen3.5 0.8B GGUF avançado — baixar e usar neste aparelho (~533 MB)</button></details>' +
     '<progress id="modelo-local-progresso" max="100" value="0" hidden></progress>' +
     '<p class=nota id="modelo-local-estado" aria-live="polite"></p>' +
     '<details><summary>Modelos disponíveis (tamanho e estado)</summary><ul id="modelo-local-lista">' +
-    listaModelosDisponiveis().map(l => '<li>' + l + '</li>').join('') + '</ul></details><p class=nota>Desligado por padrão: nada baixa sem confirmar tamanho. Depois traduz offline, sem chave/fichinha; qualidade abaixo de IA grande, confira nomes/números/glossário. Um modelo por vez; aparelho fraco pode esquentar ou fechar a aba (moto g15 sem prova).</p>' +
+    listaModelosDisponiveis().map(l => '<li>' + l + '</li>').join('') + '</ul></details><p class=nota>Foco japonês-português e japonês-inglês; outras línguas continuam. Desligado por padrão: nada baixa sem confirmar tamanho, só carrega no toque. Depois traduz offline, sem chave/fichinha; qualidade abaixo de IA grande, confira nomes/números/glossário. Um modelo por vez; aparelho fraco pode esquentar ou fechar a aba (moto g15 sem prova).</p>' +
     '<button id="modelo-local-benchmark" type=button>Medir motor local (benchmark manual)</button>' +
     '<button id="modelo-local-benchmark-parar" class=mini type=button hidden>Parar benchmark</button>' +
     '<details id="modelo-local-benchmark-detalhes" hidden><summary>Resultado do benchmark (JSON)</summary><pre id="modelo-local-benchmark-json" style="white-space:pre-wrap"></pre></details>' +
@@ -1510,15 +1699,35 @@ export async function espacoModeloLocal(modelo, nav = globalThis.navigator) {
 // WebGPU/shader-f16 erro nomeado, nunca silencio nem crash.
 export function planoLocalLeveG15({ deviceMemory = null, webgpuOk = null } = {}) {
   const mem = Number(deviceMemory) || null;
-  const modelo = (!mem || mem <= 4) ? modeloLocalPorId('smollm2-135m-instruct') : MODELO_LOCAL_PADRAO;
+  const modelo = modeloLocalPorId('qwen3-0.6b-gguf');
   return { modeloId: modelo.id, nome: modelo.nome, downloadMB: modelo.downloadMB,
-    estado: webgpuOk === false ? 'erro-nomeado-sem-webgpu' : 'leve-primeiro',
-    texto: webgpuOk === false
-      ? modelo.nome + ' nao roda: navegador sem WebGPU/shader-f16 — erro nomeado, nada baixado, fallback Gemini/local-balao, log nomeia quem trabalhou.'
-      : modelo.nome + ' leve primeiro neste aparelho (~' + modelo.downloadMB + ' MB), Hy pesado depois; log nomeia quem trabalhou.' };
+    estado: 'leve-primeiro-wllama-cpu',
+    texto: modelo.nome + ' leve primeiro neste aparelho (~' + modelo.downloadMB +
+      ' MB, wllama CPU sem WebGPU, heap JS baixo nao prova OOM JS: falha nativa WebGPU/WASM nomeada), 0.8B avancado so apos arch qwen35 provada no wllama; log nomeia quem trabalhou.' };
+}
+export function escolherRotaLocalHonesta({ webgpuOk = null, deviceMemory = null } = {}) {
+  const plano = planoLocalLeveG15({ deviceMemory, webgpuOk });
+  return { ...plano, rota: webgpuOk ? 'qwen3-0.6b-gguf-cpu-primeiro' : 'sem-gpu-qwen3-0.6b-gguf-cpu-direto',
+    fallback: 'cpu-reserva-moto-g15' };
 }
 export async function prepararTradutorLocal({ localModelId, localRestricted=false, localConfirmed=false, localClient=null, localClientWasm=null, language, glossary, signal, onStage=()=>{}, nav=globalThis.navigator }={}) {
   const modelo = modeloLocalPorId(localModelId);
+  if (QWEN_GGUF_PINOS[modelo.id]) {
+    if (localRestricted && qwenCarregado?.id !== modelo.id)
+      throw new Error('Modo restrito/Missão: ' + modelo.nome + ' só já carregado nesta sessão; download bloqueado.');
+    if (!localRestricted && !localConfirmed && qwenCarregado?.id !== modelo.id)
+      throw new Error(modelo.nome + ' desligado até confirmar download de ~' + modelo.downloadMB + ' MB — nada baixado.');
+    if (qwenCarregado?.id !== modelo.id)
+      await carregarMotorQwenGguf(modelo.id, {
+        onEstado: t => onStage(modelo.nome + ' wllama', 20, t),
+        onProgress: p => onStage(modelo.nome + ' baixando OPFS', 20,
+          'bytes reais ' + (p.baixados || 0)) });
+    const destino = /english|ingl/i.test(String(language || ''))
+      ? 'English' : 'Brazilian Portuguese';
+    return text => traduzirQwenGguf(text, { modeloId: modelo.id,
+      origem: 'Japanese', destino,
+      glossario: (glossary || []).map(g => g.original + ' = ' + g.translation).join('; ') });
+  }
   if (modelo.id === 'hy-mt3-1.8b-q4') {
     if (localRestricted && !motorHyMt3)
       throw new Error('Modo restrito/Missão: Hy-MT3 só já carregado nesta sessão; download bloqueado.');
