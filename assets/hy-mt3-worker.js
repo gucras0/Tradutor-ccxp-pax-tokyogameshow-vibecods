@@ -9,6 +9,8 @@
 // cache aceita final OU .part conferido, fases nomeadas na tela.
 import { conferirPinadoEMontarManifesto, conferirManifestoPedacos } from './hash-rapido-seguro.js';
 import { decidirHashHy, marcadorHyConferido, logOrigemTempoMarcador } from './estacao.js';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.1.485';
+import { planoDownloadRetomavel } from './download-retomavel.js?v=1.1.485';
 let motor = null;
 const post = m => self.postMessage(m);
 const NOME = 'hy-mt3-1.8b-q4_k_m.gguf';
@@ -94,12 +96,28 @@ async function arquivoLocalConferido(id, pinos) {
   const root = await navigator.storage.getDirectory();
   const reusado = await cacheConferido(id, pinos, root);
   if (reusado) return reusado;
-  const resp = await fetch(pinos.url);
+  const fh = await root.getFileHandle(NOME + '.part', { create: true });
+  let parcial = 0;
+  try { parcial = (await fh.getFile()).size || 0; } catch {}
+  const pedido = planoDownloadRetomavel({ parcialBytes: parcial, totalBytes: pinos.q4Bytes });
+  let resp = await fetch(pinos.url, pedido.cabecalhoRange
+    ? { headers: { Range: pedido.cabecalhoRange } } : undefined);
+  let plano = planoDownloadRetomavel({ parcialBytes: parcial,
+    totalBytes: pinos.q4Bytes, status: resp.status });
+  if (plano.acao === 'recomecar') {
+    post({ id, tipo: 'fase', fase: 'download-recomecar',
+      texto: 'Tencent Hy-MT3 servidor nao aceitou retomar o parcial — recomecando nomeado, guardado intacto.' });
+    resp = await fetch(pinos.url);
+    plano = planoDownloadRetomavel({ parcialBytes: 0, totalBytes: pinos.q4Bytes, status: resp.status });
+  }
   if (!resp.ok || !resp.body?.getReader)
     throw new Error('download Hy-MT3 falhou: HTTP ' + (resp.status || 'sem-resposta'));
-  const fh = await root.getFileHandle(NOME + '.part', { create: true });
-  const writable = await fh.createWritable();
-  const reader = resp.body.getReader(); let baixados = 0; const inicio = Date.now();
+  if (plano.acao === 'retomar')
+    post({ id, tipo: 'fase', fase: 'download-retomado',
+      texto: 'Tencent Hy-MT3 download retomado do parcial guardado (' + plano.inicio + ' bytes), sem baixar tudo de novo.' });
+  const writable = await fh.createWritable({ keepExistingData: plano.manterExistente });
+  if (plano.manterExistente && plano.inicio > 0) await writable.seek(plano.inicio);
+  const reader = resp.body.getReader(); let baixados = plano.inicio; const inicio = Date.now();
   let ultimoPost = 0;
   for (;;) {
     const { done, value } = await reader.read(); if (done) break;
@@ -144,17 +162,17 @@ self.onmessage = async e => {
       motor = new mod.Wllama({ default: base + 'wasm/wllama.wasm' }, { parallelDownloads: 3 });
       const pf = perfil || {};
       post({ id, tipo: 'fase', fase: 'barreira-memoria', texto: 'Tencent Hy-MT3 barreira de memoria: n_ctx ' + (pf.nCtx || 1024) + ', KV ' + (pf.cacheTypeK || 'q8_0') + ' — carregando sem derrubar a aba.' });
-      await motor.loadModel([arquivo], { n_ctx: pf.nCtx || 1024, n_batch: pf.nBatch || 64, n_ubatch: pf.nUbatch || 64, n_threads: nThreads || 1, cache_type_k: pf.cacheTypeK || 'q8_0', cache_type_v: pf.cacheTypeV || 'q8_0', warmup: false, n_parallel: 1, cont_batching: false });
+      await motor.loadModel([arquivo], { ...(pf.nGpuLayers != null ? { n_gpu_layers: pf.nGpuLayers } : {}), n_ctx: pf.nCtx || 1024, n_batch: pf.nBatch || 64, n_ubatch: pf.nUbatch || 64, n_threads: nThreads || 1, cache_type_k: pf.cacheTypeK || 'q8_0', cache_type_v: pf.cacheTypeV || 'q8_0', warmup: false, n_parallel: 1, cont_batching: false });
       post({ id, tipo: 'pronto', nCtx: (perfil?.nCtx || 1024), nThreads: nThreads || 1, hashConferido: true });
       return;
     }
     if (tipo === 'traduzir') {
       if (!motor) throw new Error('Hy-MT3 ainda nao carregado neste aparelho');
-      const termos = glossario ? '\nTerminology:\n' + glossario : '';
-      const r = await motor.createChatCompletion({
-        messages: [{ role: 'user', content: 'Translate the following text to ' + (lingua || 'português brasileiro') + ', only output the translated result.' + termos + '\n\n' + texto }],
+      const r = await motor.createCompletion({
+        prompt: promptOficialHyMt3(texto, { lingua: lingua || 'português brasileiro', glossario }),
+        max_tokens: 512,
         temperature: 0.7, top_p: 0.6, top_k: 20, repeat_penalty: 1.05 });
-      const out = r?.choices?.[0]?.message?.content || '';
+      const out = r?.choices?.[0]?.text || r?.choices?.[0]?.message?.content || '';
       if (!out.trim()) throw new Error('Hy-MT3 devolveu traducao vazia');
       post({ id, tipo: 'traducao', texto: out });
       return;

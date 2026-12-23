@@ -3,32 +3,32 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.484';
-import { createZip } from './zip.js?v=1.1.484';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.484';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.484';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.485';
+import { createZip } from './zip.js?v=1.1.485';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.485';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.485';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.484';
-import { normalizeText } from './memoria.js?v=1.1.484';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.484';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.484';
-import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.1.484';
+import { relevantGlossary } from './pares.js?v=1.1.485';
+import { normalizeText } from './memoria.js?v=1.1.485';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.485';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.485';
+import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.1.485';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.484';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.484';
-import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.1.484';
-import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.1.484';
-import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.1.484';
-import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.484';
-export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.484';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.484';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.1.484';
-import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.1.484';
-export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.1.484';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.1.484';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.484';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.484';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.484';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.485';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.485';
+import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.1.485';
+import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.1.485';
+import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.1.485';
+import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.485';
+export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.485';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.485';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.1.485';
+import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.1.485';
+export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.1.485';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.1.485';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.485';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.485';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.485';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -388,6 +388,44 @@ export function mangaPageCacheIdentity(page = {}, scope = '') {
   return { name: String(page?.name || ''),
     size: Number(page?.blob?.size ?? page?.size ?? 0) || 0,
     scope: String(scope || '') };
+}
+// Ticket 167 (22/12 noite, v484): morte subita desenhando a
+// pagina 4 de 15, duas vezes, visao guardada rapida. Pagina ja
+// desenhada ganha checkpoint proprio: Retomar reaproveita os
+// bytes e os metadados de auditoria, sem refazer visao nem
+// desenho pronto. Identidade inclui traducoes/caixas/versao/
+// opcoes: desenho de outra traducao nunca e reaproveitado.
+export function mangaDrawnPageIdentity(page = {}, bubbles = [], options = {}) {
+  const base = JSON.stringify({
+    page: mangaPageCacheIdentity(page, options.cacheScope),
+    versao: String(options.appVersion || ''),
+    destino: String(options.targetLanguage || ''),
+    origem: String(options.sourceLanguage || ''),
+    fonte: String(options.font || ''),
+    colorido: !!options.colorido, diplomatico: !!options.diplomatico,
+    upscale: !!options.upscale,
+    bubbles: (bubbles || []).map(b => [b?.text || '', b?.translation || '',
+      b?.type || '', b?.bbox || null, b?.lineBoxes || [],
+      !!b?.invariant, !!b?.untranslated]),
+  });
+  let h = 2166136261;
+  for (let i = 0; i < base.length; i++) {
+    h ^= base.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0;
+  }
+  return { hash: h.toString(16).padStart(8, '0'),
+    page: mangaPageCacheIdentity(page, options.cacheScope) };
+}
+export function mangaDrawnCheckpointValido(hit = null, identity = null,
+    bubblesTotal = null) {
+  if (!hit || hit.schema !== 1 || !identity?.hash) return false;
+  if (hit.identity?.hash !== identity.hash) return false;
+  const bytes = hit.data?.byteLength ?? hit.data?.length ?? 0;
+  if (!bytes || !(hit.width > 0) || !(hit.height > 0)) return false;
+  if (!Array.isArray(hit.bubbles) || !Array.isArray(hit.reportPage))
+    return false;
+  if (bubblesTotal != null && hit.bubbles.length !== bubblesTotal)
+    return false;
+  return true;
 }
 export function mangaCacheHitMatches(hit = {}, identity = null, targetLanguage = '') {
   if (!hit || typeof hit !== 'object') return false;
@@ -2693,6 +2731,9 @@ export function createMangaPageSampler(ctx) {
     return data ? { data, width: ctx.canvas.width,
       height: ctx.canvas.height } : null;
   };
+  // Ticket 167: snapshot da pagina inteira nao fica vivo ate o
+  // encode; liberar solta os pixels e nao reler depois.
+  sampler.liberar = () => { snapshot = null; failed = true; };
   return sampler;
 }
 
@@ -6152,7 +6193,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.484');
+      const vlm = await import('./vlm-layout.js?v=1.1.485');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6725,7 +6766,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.1.484');
+              const mod = await import('./ocr-ia-leve.js?v=1.1.485');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -7178,6 +7219,47 @@ export async function makeManga(files, options = {}) {
   // 3) Desenho página a página: recarrega a imagem, desenha, codifica
   // os bytes e solta o canvas. Nenhum canvas vivo acumula no lote.
   const outPages = [];
+  stats.desenhoPaginas = [];
+  stats.paginasDesenhoGuardadas = 0;
+  // Ticket 167: delta de estatisticas da pagina para o checkpoint
+  // restaurar auditoria/relatorio sem redesenhar.
+  const desenhoNumKeys = ['baloesCaixaRefinada', 'detectorPaginas',
+    'detectorCandidatos', 'detectorCasados', 'detectorSemBalao',
+    'detectorFracos', 'detectorPosRemocao'];
+  const desenhoArrKeys = ['quadradinhos', 'detectorRevisao',
+    'detectorFracosDetalhe', 'pixelQc'];
+  const desenhoObjKeys = ['coverEditorial', 'coverEditorialIR',
+    'coverEditorialError', 'fontesManga', 'colorido'];
+  const desenhoBubbleKeys = ['bbox', 'detectorBox', 'detectorNullMotivo',
+    'interiorBox', 'refinedBox', 'refinamentoRecusado', 'redraw',
+    'redrawReason', 'paintRejectReason', 'renderLog', 'coverRects',
+    'maskRects', 'maskApplied', 'japaneseCovered', 'residuoCoberto',
+    'residuoApagadoPorTraco', 'residuoAposLimpeza',
+    'semCoberturaArteVariada', 'letteringCleaned', 'reconstrucaoArte',
+    'noteBox', 'marker', 'rodapeNota', 'innerFrame', 'cleaner',
+    'coverPage', 'residuoCapaPreservadoNomeado'];
+  const desenhoSnapshot = () => ({
+    num: Object.fromEntries(desenhoNumKeys.map(k => [k, stats[k] || 0])),
+    arrLen: Object.fromEntries(desenhoArrKeys.map(k =>
+      [k, (stats[k] || []).length])),
+    obj: Object.fromEntries(desenhoObjKeys.map(k => [k, stats[k]])),
+  });
+  const desenhoDelta = antes => ({
+    num: Object.fromEntries(desenhoNumKeys.map(k =>
+      [k, (stats[k] || 0) - (antes.num[k] || 0)])),
+    arr: Object.fromEntries(desenhoArrKeys.map(k =>
+      [k, (stats[k] || []).slice(antes.arrLen[k] || 0)])),
+    obj: Object.fromEntries(desenhoObjKeys.filter(k =>
+      stats[k] !== antes.obj[k]).map(k => [k, stats[k]])),
+  });
+  const desenhoAplicarDelta = delta => {
+    for (const k of desenhoNumKeys)
+      stats[k] = (stats[k] || 0) + (delta?.num?.[k] || 0);
+    for (const k of desenhoArrKeys)
+      (stats[k] ||= []).push(...(delta?.arr?.[k] || []));
+    for (const k of desenhoObjKeys)
+      if (delta?.obj && k in delta.obj) stats[k] = delta.obj[k];
+  };
   for (const [index, page] of pages.entries()) {
     // Log 22/12 20:34: Parar e desenho seguiu 34s ate empacotar.
     if (options.signal?.aborted) throw aborted();
@@ -7194,6 +7276,48 @@ export async function makeManga(files, options = {}) {
     // Cede a tela: sem isso o desenho em série congela a página e
     // o progresso nem pinta (campo 23:34, parado na página 13).
     await new Promise(r => setTimeout(r, 0));
+    // Ticket 167: checkpoint da pagina desenhada. Se o Chrome
+    // morreu na pagina 4, Retomar reaproveita 1-3 guardadas e
+    // continua da 4, sem refazer visao nem desenho pronto.
+    const desenhoInicio = performance.now();
+    const reportInicio = report.length;
+    const statsAntesDesenho = desenhoSnapshot();
+    const identidadeDesenho = mangaDrawnPageIdentity(page, bubbles, options);
+    let checkpointDesenho = null;
+    try { checkpointDesenho = await options.drawnPageCache?.get(index + 1); }
+    catch { checkpointDesenho = null; }
+    if (mangaDrawnCheckpointValido(checkpointDesenho,
+        identidadeDesenho, bubbles.length)) {
+      bubbles.forEach((b, i) => {
+        for (const k of desenhoBubbleKeys)
+          if (k in checkpointDesenho.bubbles[i])
+            b[k] = checkpointDesenho.bubbles[i][k];
+      });
+      desenhoAplicarDelta(checkpointDesenho.statsDelta);
+      report.push(`Desenho guardado pagina ${index + 1}: reaproveitado sem redesenhar (checkpoint ticket 167).`, '',
+        ...checkpointDesenho.reportPage);
+      outPages.push({ name: `pagina-${String(index + 1).padStart(3, '0')}.jpg`,
+        data: checkpointDesenho.data instanceof Uint8Array
+          ? checkpointDesenho.data
+          : new Uint8Array(checkpointDesenho.data),
+        width: checkpointDesenho.width, height: checkpointDesenho.height });
+      stats.paginasDesenhoGuardadas++;
+      stats.desenhoPaginas.push({ pagina: index + 1,
+        ms: Math.round(performance.now() - desenhoInicio),
+        guardado: true, longTaskDesenho: false, fases: [] });
+      if (page.canvas) { page.canvas.width = page.canvas.height = 0;
+        page.canvas = null; }
+      await new Promise(r => setTimeout(r, 0));
+      continue;
+    }
+    let faseInicio = performance.now();
+    const fasesDesenho = [];
+    const respiro = async fase => {
+      fasesDesenho.push({ fase,
+        ms: Math.round(performance.now() - faseInicio) });
+      await new Promise(r => setTimeout(r, 0));
+      faseInicio = performance.now();
+    };
     const canvas = await pageCanvas(page);
     const ctx = canvas.getContext('2d');
     const sampler = createMangaPageSampler(ctx);
@@ -7208,6 +7332,7 @@ export async function makeManga(files, options = {}) {
       stats.baloesCaixaRefinada += refineMangaPageBubbles(
         bubbles, sampler.pixels?.(), { cover });
     } catch { /* refinamento é melhoria, nunca derruba a página */ }
+    await respiro('refinamento-caixa');
     // Detector sem modelo em sombra (ideia Mangit Apache-2.0,
     // reimplementada): região cercada com tinta sem balão da
     // visão/OCR vira contagem de revisão no relatório/auditoria.
@@ -7247,6 +7372,7 @@ export async function makeManga(files, options = {}) {
           `Detector sem modelo (sombra) na página ${index + 1}: ${cov.missed.length} região(ões) cercada(s) com tinta sem item correspondente — conferir se é fala perdida, placa ou painel; nada foi pintado pelo detector.`, '');
       }
     } catch { /* sombra nunca derruba a página */ }
+    await respiro('detector-sombra');
     if (!options._fontesManga) {
       options._fontesManga = await carregarFontesManga()
         .catch(e => ({ estado: 'fallback-nomeado', fontes: [],
@@ -7277,7 +7403,7 @@ export async function makeManga(files, options = {}) {
       (paintRank[a.type] ?? 2) - (paintRank[b.type] ?? 2));
     for (const bubble of drawOrder) {
       if (options.signal?.aborted) throw aborted();
-      if (performance.now() - lastYield > 50) {
+      if (performance.now() - lastYield > 16) {
         await new Promise(r => setTimeout(r, 0));
         lastYield = performance.now();
       }
@@ -7362,6 +7488,7 @@ export async function makeManga(files, options = {}) {
         } else { bubble.maskApplied = true; placedPaint.push(painted); drawnTexts.push({ norm, cx, cy, bbox: { ...bubble.bbox } }); }
       }
     }
+    await respiro('baloes');
     const placedNotes = [...placedPaint];
     const onomatopoeias = sfx.filter(b => b.type === 'onomatopeia');
     sfx.filter(b => b.type !== 'onomatopeia').forEach(b => {
@@ -7408,6 +7535,7 @@ export async function makeManga(files, options = {}) {
     });
     drawMangaSfxFootnotes(ctx, onomatopoeias, canvas.width, canvas.height, placedNotes);
     onomatopoeias.forEach(b => { b.rodapeNota = true; });
+    await respiro('notas-rodape');
     // QC pixels da saída: detector leve varre a página desenhada;
     // tinta cercada sem balão correspondente barra Pronto na
     // auditoria (sombra vira porta nomeada, nunca pinta sozinho).
@@ -7424,6 +7552,7 @@ export async function makeManga(files, options = {}) {
       const covFinal = compareDetectorCoverage(
         detectMangaBubbleCandidates(finalPx.data, canvas.width, canvas.height),
         bubbles, { zones });
+      await respiro('qc-detector-final');
       const pixelQc = qcPixels(finalPx.data, canvas.width,
         canvas.height, { regioesConhecidas: zones,
           detectorSombra: covFinal.missed });
@@ -7441,6 +7570,7 @@ export async function makeManga(files, options = {}) {
         tintaForaDeZona: pixelQc.sobrou.length, residuoBaloes: residuoBaloes.sobrou });
     } catch { (stats.pixelQc ||= []).push({ page: index + 1, ok: false,
       sobrou: [{ motivo: 'pixel-qc-nao-executado' }] }); }
+    await respiro('qc-final');
     // Altura original preservada: asterisco e rodapé ficam dentro da
     // página, sem faixa somada à imagem.
     if (options.colorido) {
@@ -7515,16 +7645,45 @@ export async function makeManga(files, options = {}) {
         report.push(`Capa editorial (G1): produtor falhou — ${stats.coverEditorialError}`, '');
       }
     }
+    sampler.liberar();
+    await respiro('capa-cor-upscale');
+    const larguraFinal = finalCanvas.width, alturaFinal = finalCanvas.height;
     const data = await canvasBytes(finalCanvas);
-    outPages.push({ name: `pagina-${String(index + 1).padStart(3, '0')}.jpg`, data, width: finalCanvas.width, height: finalCanvas.height });
+    outPages.push({ name: `pagina-${String(index + 1).padStart(3, '0')}.jpg`, data, width: larguraFinal, height: alturaFinal });
     finalCanvas.width = finalCanvas.height = 0;
     if (canvas !== finalCanvas) canvas.width = canvas.height = 0;
+    if (page.canvas) { page.canvas.width = page.canvas.height = 0;
+      page.canvas = null; }
+    await respiro('encode');
     report.push(`## Página ${index + 1} (${page.name})`, '');
     if (!bubbles.length) report.push(stats.pageCoverage[index]?.startsWith('sem-texto-comprovado')
       ? '- Página sem texto comprovada (visão/branco medido).'
       : '- OCR não encontrou texto nesta página — cobertura NÃO provada, conferir (não é página sem texto comprovada).', '');
     bubbles.forEach((b, i) => report.push(`${i + 1}. [${b.type}${b.marker ? ` ${b.marker}` : ''}]${b.confidence != null ? ` (OCR ${Math.round(b.confidence)}%${b.retried ? ', 2ª passada' : ''})` : ''} ${b.text} → ${b.translation}${b.invariant ? ' (invariante preservado)' : b.untranslated ? ' (SEM TRADUÇÃO — conferir)' : ''}${b.cached ? ' (memória)' : ''}${b.redraw && b.redraw !== 'paint' ? ` (arte preservada: ${b.redrawReason})` : ''}`));
     report.push('');
+    // Ticket 167: grava o checkpoint AGUARDADO antes da proxima
+    // pagina; se o Chrome morrer na seguinte, esta nao refaz.
+    const desenhoMs = Math.round(performance.now() - desenhoInicio);
+    const longTaskDesenho = fasesDesenho.some(f => f.ms > 200);
+    stats.desenhoPaginas.push({ pagina: index + 1, ms: desenhoMs,
+      guardado: false, longTaskDesenho, fases: fasesDesenho });
+    if (longTaskDesenho) report.push(
+      `Long-task de desenho pagina ${index + 1}: ${fasesDesenho.filter(f => f.ms > 200).map(f => `${f.fase} ${f.ms}ms`).join(', ')} (ticket 167, medido neste aparelho).`, '');
+    if (options.drawnPageCache?.set) {
+      try {
+        await options.drawnPageCache.set(index + 1, {
+          schema: 1, identity: identidadeDesenho, data,
+          width: larguraFinal, height: alturaFinal,
+          bubbles: bubbles.map(b => Object.fromEntries(
+            desenhoBubbleKeys.filter(k => k in b).map(k => [k, b[k]]))),
+          reportPage: report.slice(reportInicio),
+          statsDelta: desenhoDelta(statsAntesDesenho),
+        });
+      } catch (e) {
+        report.push(`Checkpoint de desenho pagina ${index + 1} nao gravado: ${String(e?.message || e).slice(0, 120)} — Retomar refaz esta pagina.`, '');
+      }
+    }
+    await new Promise(r => setTimeout(r, 0));
   }
   if (stats.baloesCaixaRefinada) report.push(
     `Localização do balão refinada por pixels em ${stats.baloesCaixaRefinada} balão(ões): pintura no interior real do balão, sem gastar chamada.`, '');
@@ -7548,6 +7707,7 @@ export async function makeManga(files, options = {}) {
     pdfBytes = await pdf.save();
   } catch { /* CBZ + relatório bastam */ }
   stats.outputPages = outPages.length;
+  outPages.length = 0; // bytes ja no CBZ/PDF; nao reter paginas
   const audit = summarizeMangaAudit({ stats, pageBubbles, ocrFailures, targetLanguage: options.targetLanguage, versao: options.appVersion || '' });
   if (!audit.complete) report.push('## Auditoria: capítulo incompleto', '',
     ...audit.falhas.map(f => `- ${f}`), '');

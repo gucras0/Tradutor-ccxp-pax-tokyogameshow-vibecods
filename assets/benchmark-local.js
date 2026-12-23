@@ -8,8 +8,8 @@
 // viram gate Pronto nem selecao automatica de producao antes de
 // medicao real no aparelho e decisao do Gustavo. Sugestao e so
 // relatorio; nao troca a escolha da pessoa sozinho.
-import { contagemJapones } from './escritas-unicode.js?v=1.1.484';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.1.484';
+import { contagemJapones } from './escritas-unicode.js?v=1.1.485';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.1.485';
 
 const S = (id, jp, pt) => ({ id, jp, pt, fonte: 'sintetica-propria' });
 export const AMOSTRA_SINTETICA_BENCHMARK = [
@@ -43,6 +43,9 @@ export const CRITERIOS_HIPOTESE_BENCHMARK = Object.freeze({
   estado: 'hipotese-nao-gate',
   taxaResiduoMax: 0.02, taxaTruncamentoMax: 0.05,
   taxaErroMax: 0.02, msMedioMax: 8000,
+  // wllama CPU e mais lento que WebLLM GPU: hipotese separada
+  // por runtime, ainda sem gate nem selecao automatica.
+  msMedioMaxPorRuntime: Object.freeze({ 'wllama-gguf': 20000, 'wasm-cpu': 20000 }),
 });
 
 export function avaliarBenchmarkHipotese(motor = {},
@@ -52,7 +55,8 @@ export function avaliarBenchmarkHipotese(motor = {},
   if ((motor.taxaErro ?? 1) > criterios.taxaErroMax) motivos.push('erro');
   if ((motor.taxaResiduoMedia ?? 1) > criterios.taxaResiduoMax) motivos.push('residuo');
   if ((motor.taxaTruncamento ?? 1) > criterios.taxaTruncamentoMax) motivos.push('truncamento');
-  if (motor.msMedio == null || motor.msMedio > criterios.msMedioMax) motivos.push('tempo');
+  const msMax = criterios.msMedioMaxPorRuntime?.[motor.runtime] ?? criterios.msMedioMax;
+  if (motor.msMedio == null || motor.msMedio > msMax) motivos.push('tempo');
   return { passouHipotese: motivos.length === 0, motivos,
     criteriosEstado: criterios.estado, gatePronto: false,
     selecaoAutomatica: false };

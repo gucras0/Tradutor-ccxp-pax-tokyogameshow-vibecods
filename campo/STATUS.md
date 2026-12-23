@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-22 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.1.485 nesta publicacao** — foco ticket 167 (morte desenhando pagina 4/15 na v484, duas vezes; tickets antigos repeticao do mesmo defeito, 109 abertos nenhum fechado): checkpoint por pagina desenhada aguardado, Retomar sem refazer visao/desenho pronto, respiro entre fases/baloes, sampler/canvas liberados, long-task de desenho nomeado/medido. ZIP 22:00: 15/15, 155/155 visao guardada, local desligado nao usado, paint 105/note 38/preserve 12, residuo 20, Pronto barrado. Mais todos os textos externos Smol/Hy da noite auditados/adaptados sem excecao de tema: capacidade iOS/Android/desktop, runtime explicito no catalogo, prompt Hy manual oficial sem template embutido, n_gpu_layers 0 no fraco, download Hy retomavel Range/206, criterio benchmark por runtime; COOP/COEP nao aplicado no Pages nomeado. Rollback v484 `465591f63795b60310df4d0e208cead887be3cc7`. `1.1.485` sha256 local de `assets/basico.js`: `8ab6c481e25f0d2184c4dbf1500857b574eebeb619cb31bcd3332e1001a89d27`.
+- NAO PROVADO (v1.1.485): campo G15, dois motores no aparelho, desempenho real, qualidade, calor/memoria, campo frio formal, propagacao Pages da v485.
+
 - **Tradutor v1.1.484 nesta publicacao** — dois motores juntos em sequencia segura (Smol leve primeiro, Hy confirmado se necessario, nunca dois residentes, fila serial unica, timeout/Parar reais, motor morto uma vez) + benchmark manual com amostra sintetica propria, Hy so confirmado e em cache (benchmark nao baixa), criterios externos como hipotese sem gate/selecao automatica. Rollback v483 `d3fb6ab2adfebe2ad186b1d0739de01b0970465f`. `1.1.484` sha256 local de `assets/basico.js`: `b44d2d43450325560501e750e1613650ec9c40bbf58ae2df54ee9cb9a1a2a1e3`.
 - NAO PROVADO (v1.1.484): campo G15, dois motores no aparelho, desempenho real, qualidade, calor/memoria, campo frio formal, propagacao Pages da v484. Nao promete nunca trava sem campo.
 
