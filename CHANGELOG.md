@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 — 2026-12-23 — blocos pequenos sem travar
+## 1.2.1 — 2026-12-23 — blocos pequenos sem travar
 - Novo assets/blocos-pequenos.js: lista grande nao renderiza de uma vez; blocos de ate 200 na ordem original, sem perder item, grupo de ritmo sem fragmentar, respiro entre blocos, idioma escolhido preservado em todo bloco. Limite invalido = TRAVA_EXCESSO_INFORMACAO_UMA_VEZ nomeado. Fora do boot, pre-cache offline.
 - Saida PNG/JPG traduzidos alta qualidade pagina por pagina: assets/saida-imagem.js (PNG sem perda, JPG 0.95, pagina-NNN). Representacao visual quadrinho tipo Blender/4K auditada: saida pagina por pagina, uma por vez, sem prometer upscale nem estourar memoria G15. Opcao esteganografia LSB PNG proveniencia sem nome completo (JPG destroi, so PNG). Qwen3.5-2B candidato teste autorizado sem baixar sozinho (Apache-2.0, ~1,40 GB Q4_K_M, SHA a pinar). Musica sempre auditada sem codigo novo.
 - Testes blocos-pequenos-495 e saida-imagem-120 vermelho->verde. Campo G15 NAO PROVADO.

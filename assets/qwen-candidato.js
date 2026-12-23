@@ -1,4 +1,4 @@
-// Candidato Qwen maior (1.2.0): Hy nao funcionou na mao de Gustavo,
+// Candidato Qwen maior (1.2.1): Hy nao funcionou na mao de Gustavo,
 // Smol nao parece bom. Qwen3.5-2B GGUF Q4_K_M ~1,40 GB, Apache-2.0
 // (busca 2026-12-23). Teste autorizado por Gustavo, sem baixar no
 // celular dele sozinho: so com confirmacao explicita do tamanho,

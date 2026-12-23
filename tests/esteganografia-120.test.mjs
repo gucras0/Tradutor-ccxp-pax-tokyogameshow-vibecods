@@ -4,7 +4,7 @@ import { embutirProveniencia, extrairProveniencia } from '../assets/esteganograf
 
 test('LSB PNG ida e volta proveniencia sem nome', () => {
   const rgba = new Uint8ClampedArray(64 * 64 * 4).fill(200);
-  const msg = 'tradutor-1.2.0 pagina-001';
+  const msg = 'tradutor-1.2.1 pagina-001';
   embutirProveniencia(rgba, msg);
   assert.equal(extrairProveniencia(rgba), msg);
 });

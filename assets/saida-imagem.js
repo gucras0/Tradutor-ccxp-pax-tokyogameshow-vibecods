@@ -1,4 +1,4 @@
-// Saida PNG/JPG traduzidos alta qualidade pagina por pagina (1.2.0).
+// Saida PNG/JPG traduzidos alta qualidade pagina por pagina (1.2.1).
 // Plano puro: nome pagina-NNN, mime e qualidade por pagina, uma de
 // cada vez com respiro (blocos-pequenos). PNG sem perda; JPG 0.95.
 // Botao na interface usa este plano sobre as paginas traduzidas.

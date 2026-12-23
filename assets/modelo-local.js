@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.0';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.0';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.0';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.0';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.1';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.1';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.1';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.1';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1159,7 +1159,7 @@ export function montarUiModeloLocal(ui) {
     '<label class=check><input id="modelo-local" type="checkbox"> Modelo local ligado</label>' +
     '<button id="modelo-local-prova" type=button>Prova local (sem baixar)</button>' +
     '<select id="modelo-local-escolhido" aria-label="Modelo local">' +
-    MODELOS_LOCAIS.filter(m => m.id === 'smollm2-135m-instruct' || m.id === 'smollm2-360m')
+    MODELOS_LOCAIS.filter(m => m.id === 'smollm2-135m-instruct' || m.id === 'smollm2-360m' || m.id === 'qwen3.5-2b')
       .map(m => `<option value="${m.id}"${m.id === 'smollm2-135m-instruct' ? ' selected' : ''}>${m.nome} leve — ~${m.downloadMB} MB</option>`).join('') +
     '</select><button id="modelo-local-baixar" type=button>🆓 Smol leve — baixar e usar neste aparelho (GPU ou CPU)</button>' +
     '<progress id="modelo-local-progresso" max="100" value="0" hidden></progress>' +

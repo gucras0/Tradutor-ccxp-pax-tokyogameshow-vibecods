@@ -1,4 +1,4 @@
-// Esteganografia LSB PNG (1.2.0): proveniencia invisivel no bit
+// Esteganografia LSB PNG (1.2.1): proveniencia invisivel no bit
 // menos significativo dos canais RGB. So versao/pagina/hash curto,
 // nunca nome completo, chave ou obra. JPG destroi a marca (perda),
 // por isso opcao so no PNG. Opcao da pessoa, nunca escondida dela.
