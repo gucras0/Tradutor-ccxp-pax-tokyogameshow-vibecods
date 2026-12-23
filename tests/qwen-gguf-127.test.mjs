@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const mod = await import('../assets/modelo-local.js');
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-assert.equal(read('versao.txt').trim(), '1.2.7');
+assert.equal(read('versao.txt').trim(), '1.2.8');
 assert.equal(mod.MODELO_PRINCIPAL_ID, 'qwen3-0.6b-gguf');
 assert.equal(mod.MODELO_LOCAL_PADRAO.id, 'qwen3-0.6b-gguf');
 const p = mod.QWEN_GGUF_PINOS['qwen3-0.6b-gguf'];

@@ -1,0 +1,17 @@
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+const s = await import('../assets/sensores-ticket.js');
+assert.equal(s.tituloTicketParado('desenhando a página 2 de 20'), 'Parado em: desenhando a página 2 de 20');
+assert.match(s.tituloTicketParado('Parado.'), /etapa anterior nao registrada/);
+assert.equal(s.chaveDedupeTicket({etapa:'desenhando',pagina:2,erro:'x'}), s.chaveDedupeTicket({etapa:'desenhando',pagina:2,erro:'x'}));
+assert.notEqual(s.chaveDedupeTicket({etapa:'desenhando',pagina:2,erro:'x'}), s.chaveDedupeTicket({etapa:'desenhando',pagina:3,erro:'x'}));
+const manga = readFileSync('assets/manga.js','utf8');
+assert.match(manga, /export async function liberarEntrePaginasDesenho/);
+assert.match(manga, /await descarregarMotorAntesDeDesenhar\(options\.motorLocal\)/);
+assert.match(manga, /await liberarEntrePaginasDesenho/);
+const basico = readFileSync('assets/basico.js','utf8');
+assert.match(basico, /preparando: lendo arquivo/);
+assert.match(basico, /tituloTicketParado\(ultimaEtapa\)/);
+const modelo = readFileSync('assets/modelo-local.js','utf8');
+assert.match(modelo, /return chamar\('descarregar'\)/);
+console.log('p0-114 ok');

@@ -1,11 +1,25 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.2.7';
-import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.7';
+import { fieldRunRecord } from './campo-frio.js?v=1.2.8';
+import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.8';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
 // sem nome, arquivo, livro, trecho, chave, IP, fingerprint ou
 // user-agent. Temperatura: JavaScript não lê a do Android; sem
 // fingir — só PressureObserver onde existir + sinais medidos.
+// 114 tickets: 30x "Parado." mudo. Titulo preserva ultima etapa.
+export function tituloTicketParado(ultimaEtapa = '') {
+  const limpa = String(ultimaEtapa || '').trim();
+  if (!limpa || /^parado\.?$/i.test(limpa) || /^tradutor$/i.test(limpa))
+    return 'Parado. (etapa anterior nao registrada)';
+  return 'Parado em: ' + limpa.slice(0, 120);
+}
+// Dedupe: mesmo etapa/pagina/erro = mesmo ticket (12 pares <=10min).
+export function chaveDedupeTicket({ etapa = '', pagina = '', erro = '' } = {}) {
+  const base = [etapa, pagina, erro].map(v => String(v ?? '').trim().toLowerCase()).join('|');
+  let h = 2166136261;
+  for (let i = 0; i < base.length; i++) { h ^= base.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return 'dedupe-' + (h >>> 0).toString(16).padStart(8, '0');
+}
 export const TICKET_CATEGORIAS = [
   ['auto', 'Não sei / automático'], ['travou', 'Travou ou fechou'],
   ['ocr', 'Leitura da página escaneada (OCR)'], ['traducao', 'Tradução errada ou parada'],
@@ -401,7 +415,7 @@ export function montarPainelTicket({ doc, categorias = TICKET_CATEGORIAS,
     try {
       const ticket = await montar(opcoes());
       const h = hash ? hash(ticket) : '';
-      if (h && h === ultimoHash && !clickAllowed(ultimoEnvio, agora)) return;
+      if (h && h === ultimoHash && agora - ultimoEnvio < 60000) return; // dedupe 60s mesmo hash
       ultimoHash = h; ultimoEnvio = agora;
       enviar(ticket);
     } finally { setTimeout(() => { botao.disabled = false; }, 60000); }

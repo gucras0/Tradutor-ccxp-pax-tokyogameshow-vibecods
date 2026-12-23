@@ -10,5 +10,5 @@ assert.ok((app.match(/textOnly:true/g)||[]).length>=3,'referência/Aprender/bibl
 assert.ok(api.includes('fontCache'),'fonte repetida uma vez só');
 assert.ok(api.includes('maxArtBytes'),'orçamento de arte');
 assert.ok(api.includes('1400')&&api.includes("'image/jpeg'"),'arte com teto e JPEG');
-assert.ok(manga.includes("canvas.toBlob(r, 'image/jpeg'")&&!manga.includes('canvas });'),'mangá PDF vira blob, sem canvas vivo por página');
+assert.ok(manga.includes("canvas.toBlob(r, 'image/jpeg'")&&manga.includes('liberarEntrePaginasDesenho'),'mangá PDF vira blob, sem canvas vivo por página');
 console.log('memoria-upload ok — só-texto nas referências, fonte única, arte com teto, limites Android menores');

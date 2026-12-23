@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.7';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.7';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.7';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.7';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.8';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.8';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.8';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.8';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -573,7 +573,7 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
       modeloCarregado = null;
       if (!worker) return;
       // Pela fila: descarregar não atropela geração em voo.
-      chamar('descarregar').catch(() => {});
+      return chamar('descarregar').catch(() => {});
     },
     terminar() {
       cancelarAte = seq; // o que espera na fila não sai
@@ -958,7 +958,7 @@ export function criarClienteSmolWasm({ WorkerImpl = globalThis.Worker,
     interromper() { this.terminar(); },
     descarregar() {
       modeloCarregado = null;
-      if (worker) chamar('descarregar').catch(() => {});
+      if (worker) return chamar('descarregar').catch(() => {});
     },
     terminar() {
       for (const [, pend] of [...pendentes]) pend.reject(Object.assign(
@@ -1441,6 +1441,10 @@ async function criarAdaptadoresDoisMotores({ language = 'português brasileiro',
   return [smol, hy];
 }
 let sequenciaProduto = null, sequenciaProdutoChave = '';
+// P0 desenhando: descarregar aguardado antes dos canvases (4GB).
+export async function descarregarMotorLocalProduto() {
+  if (sequenciaProduto) { try { await sequenciaProduto.descarregar(); } catch {} }
+}
 export async function prepararSequenciaDoisMotores(opts = {}) {
   const chave = JSON.stringify([opts.language || '', opts.glossary || [],
     opts.smolId || '', !!opts.smolConfirmado, !!opts.hyConfirmado, !!opts.restrito]);

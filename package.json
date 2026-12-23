@@ -1,5 +1,5 @@
 {
-  "description": "Tradutor de livros no navegador (AGPL-3.0). Sem build: o site é HTML/CSS/JS estático; este package.json existe só para a dependência de TESTE abaixo, para o CI rodar em ambiente limpo.",
+  "description": "Tradutor de livros no navegador (AGPL-3.0). Sem build: o site \u00e9 HTML/CSS/JS est\u00e1tico; este package.json existe s\u00f3 para a depend\u00eancia de TESTE abaixo, para o CI rodar em ambiente limpo.",
   "devDependencies": {
     "archive-wasm": "2.1.0",
     "jszip": "3.10.1",
@@ -11,6 +11,6 @@
   "scripts": {
     "test": "node ci-local.mjs"
   },
-  "version": "1.2.7",
+  "version": "1.2.8",
   "type": "module"
 }

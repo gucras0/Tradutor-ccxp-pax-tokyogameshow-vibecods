@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-23 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.8 nesta publicacao** — P0 114 tickets (#165-172): descarregar motor aguardado antes desenho, liberar canvas/bitmap/objectUrls entre paginas, preparando sub-etapa visivel, titulo Parado com etapa, dedupe hash etapa/pagina/erro. Rollback v1.2.7 `e647cf2ebcb2789f2f761997828521a623a8a7a2`. `1.2.8` sha256 local de `assets/basico.js`: `a15d5bdf90063b86b0cd78ef8b95c2db717a4973293eade396285cb0c6f10d4c`.
+- NAO PROVADO (v1.2.8): campo G15, desenho paginas 2/4/14, Qwen no aparelho, calor/memoria, qualidade JBC, propagacao Pages, CI GitHub.
+
 - **Tradutor v1.2.7 nesta publicacao** — instrucao externa auditada seguida por ordem do Gustavo sem encolher/remover nada: principal mais leve Qwen3 0.6B GGUF Q4_K_M ~378 MB Apache-2.0 HF resolve pro OPFS via wllama MIT CDN pinado, CPU 1 fio n_ctx 512 n_batch 64 parallelDownloads 1 enable_thinking false max_tokens 128, so toque/confirmacao, 0.8B GGUF avancado apos arch provada, 0.5B GGUF oficial 491MB avancado, MLC/2B/Gemma/Smol/Hy avancado/reserva cpu-reserva-moto-g15, foco japones-portugues/ingles outras linguas ficam. SHA GGUF nao fixado nomeado, magic+bytes/etag. Rollback v1.2.6 `d49bee0e00cd98e767d7c3b885bb969b86e6d97b`. `1.2.7` sha256 local de `assets/basico.js`: `8a5ab432de2356dfbeb8f9679879ce3d387bbd98fff4bd516a1b4eadd9cc6d94`.
 - NAO PROVADO (v1.2.7): campo G15, Qwen GGUF no aparelho, Bluetooth real, calor/memoria, qualidade JBC, propagacao Pages, CI GitHub.
 
