@@ -2,7 +2,7 @@
 // visita de outro site não polui o funil do Tradutor, sem dado pessoal.
 import assert from 'node:assert';
 import { sanitizeStatEvent, statCounterKeys, summarizeStats } from '../assets/estatisticas.js';
-const sala = sanitizeStatEvent({ event: 'visita', site: 'sala', dia: '2026-12-10', aparelho: 'celular', ip: '1.2.3.4', nome: 'x' });
+const sala = sanitizeStatEvent({ event: 'visita', site: 'sala', dia: '2026-12-10', aparelho: 'celular', ip: '1.2.4.4', nome: 'x' });
 assert.equal(sala.site, 'sala'); assert.ok(!('ip' in sala) && !('nome' in sala));
 assert.deepEqual(statCounterKeys(sala).sort(), ['site:sala:dia:2026-12-10', 'site:sala:visita']);
 const trad = sanitizeStatEvent({ event: 'visita', site: 'tradutor', dia: '2026-12-10' });

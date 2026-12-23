@@ -1,4 +1,5 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.2.3';
+import { fieldRunRecord } from './campo-frio.js?v=1.2.4';
+import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.4';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
@@ -138,7 +139,7 @@ export async function coletarSensores({
   versao = '', site = 'tradutor', categoria = 'auto', gravarLog = true,
   progresso = {}, sinais = {}, contexto = {}, nav = globalThis.navigator,
   win = globalThis.window, doc = globalThis.document,
-  pressaoEstado = null, agora = null, campoFrio = null,
+  pressaoEstado = null, agora = null, campoFrio = null, medicoes = null,
 } = {}) {
   const mm = q => { try { return !!win?.matchMedia?.(q)?.matches; } catch { return false; } };
   const display = mm('(display-mode: standalone)') ? 'pwa'
@@ -200,7 +201,8 @@ export async function coletarSensores({
         ['completo','reparo-pendente','incompleto','apagado-nesta-sessao','sem-guardado','desconhecido'],
         'desconhecido'),
     },
-    sinais: sinaisSensor(sinais), campoFrio: campoFrioSensor(campoFrio?.reasons || campoFrio?.valid !== undefined
+    sinais: sinaisSensor(sinais), medicoes: coletarMedicoes({ nav, pressao: pressaoEstado,
+      tempos: medicoes?.tempos || {}, perf: medicoes?.perf }), campoFrio: campoFrioSensor(campoFrio?.reasons || campoFrio?.valid !== undefined
       ? campoFrio : fieldRunRecord(campoFrio || {
         versionExpected: versao, versionSeen: doc?.querySelector?.('footer')
           ?.textContent?.match(/v[\d.]+/)?.[0] || '' })),
@@ -232,7 +234,7 @@ export function sensoresLinha(s) {
     + (s.campoFrio?.motivos?.length
       ? '|campoMotivos=' + s.campoFrio.motivos.join(',') : '')
     + '|temperatura=nao-medida'
-    + (p ? '|progresso=' + p : '') + (sin ? '|sinais=' + sin : '');
+    + (p ? '|progresso=' + p : '') + (sin ? '|sinais=' + sin : '') + (s.medicoes ? medicoesLinha(s.medicoes) : '');
 }
 export function sensoresHumano(s, { links = [] } = {}) {
   if (!s) return '';
@@ -267,6 +269,7 @@ export function sensoresHumano(s, { links = [] } = {}) {
     ...(Object.keys(s.progresso || {}).length
       ? ['- Progresso só em contagens: '
         + Object.entries(s.progresso).map(([k, v]) => k + ' ' + v).join(' · ')] : []),
+    medicoesTexto(s.medicoes || {}),
     '- Estado guardado ' + (s.contexto.estadoGuardado || 'desconhecido')
       + ' (guardado × sessão nas contagens acima; apagado nesta sessão não é Retomar que falhou)',
     '- Contexto: etapa ' + s.contexto.etapa + ' · provedor ' + s.contexto.provedor

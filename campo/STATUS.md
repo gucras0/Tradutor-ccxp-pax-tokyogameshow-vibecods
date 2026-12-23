@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-23 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.4 nesta publicacao** — TuxMath JS fonte REAL Projet Afrikalan (commit 7b0a32f6) dentro do site em tuxmath-js/, AGPL-3.0 COPYING/credito, Bluetooth seis botoes camada fina, binarios do repositorio oficial commit fixado; reimplementacao 1.2.3 substituida por ordem de Gustavo. Rollback v1.2.3 `b77953939f0e9de0ba9a42273c3d76b081bf9245`. `1.2.4` sha256 local de `assets/basico.js`: `19485d5a85422d5db78c85220debe4d5891ef12e3e9f0d70af23e09d2bd49567`.
+- NAO PROVADO (v1.2.4): campo G15, Bluetooth real, calor/memoria, propagacao Pages.
 - **Tradutor v1.2.3 nesta publicacao** — TuxMath JS Projet Afrikalan AGPLv3 credito/fonte correspondente, modos/temas/nivel automatico, Bluetooth seis botoes, musica sempre; Qwen sem adaptador GPU nao confirma nem baixa, fallback nomeado Smol CPU/WASM, ticket #170 triagem ultimos primeiro. Rollback v1.2.2 `3964fc2e949c38f3e6b809ad8eb8494966c278ac`. `1.2.3` sha256 local de `assets/basico.js`: `165da21de1396443d2ad05f413a8c6aab6ec88f5233beedd3ab447acd3dec160`.
 - NAO PROVADO (v1.2.3): campo G15, Qwen no aparelho, Bluetooth real, calor/memoria, propagacao Pages.
 - **Tradutor v1.2.1 nesta publicacao** — blocos pequenos sem travar: assets/blocos-pequenos.js planeja lista grande em blocos de 50 na ordem, sem perder item, grupo de ritmo sem fragmentar, respiro entre blocos, idioma escolhido preservado; erro nomeado TRAVA_EXCESSO_INFORMACAO_UMA_VEZ. Rollback v494 `d141a014a787d15d40a3d2cb9a50e68b29b9b60d`. `1.2.1` sha256 local de `assets/basico.js`: `b969d84c0e415b80ac424ad83e8b392c6068a7536062c888d87a44f33d8ecd7d`.

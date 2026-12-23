@@ -2,7 +2,7 @@
 // fechado no Worker, nenhum campo livre/pessoal atravessa.
 import assert from 'node:assert';
 import { sanitizeStatEvent, statCounterKeys, summarizeStats } from '../assets/estatisticas.js';
-const ev = sanitizeStatEvent({ event:'benchmark-pagina', site:'sala', protocol_id:'campo-v1', schema_version:1, consent_version:1, acao:'clicou-ticket', faixaTempo:'1-5min', versao:'labs71', dia:'2026-12-11', nome:'x', chave:'sk-x', conversa:'oi', ip:'1.2.3.4' });
+const ev = sanitizeStatEvent({ event:'benchmark-pagina', site:'sala', protocol_id:'campo-v1', schema_version:1, consent_version:1, acao:'clicou-ticket', faixaTempo:'1-5min', versao:'labs71', dia:'2026-12-11', nome:'x', chave:'sk-x', conversa:'oi', ip:'1.2.4.4' });
 assert.deepEqual(ev, { event:'benchmark-pagina', dia:'2026-12-11', site:'sala', protocol_id:'campo-v1', schema_version:1, consent_version:1, acao:'clicou-ticket', faixaTempo:'1-5min', versao:'labs71' });
 assert.ok(statCounterKeys(ev).includes('site:sala:bench:acao:clicou-ticket'));
 assert.ok(statCounterKeys(ev).includes('site:sala:bench:tempo:1-5min'));

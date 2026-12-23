@@ -1,0 +1,174 @@
+<html>
+<head>
+<link rel="stylesheet" type="text/css" href="infos.css">
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+</head>
+<body>
+  <header class="o-head">
+    <div class="u-nogrow o-head__logoAfkl">
+      <img src=logo.png style="max-height: 120px;">
+    </div>
+    <div class="u-grow o-head__slogan">
+      <div style="color: #6faa2f; font-family: sans; font-style: italic; font-size: 0.9em; max-width:23em; text-align: right"><b STYLE="color: #ea7345">kalan</b> <i>\kà.la~\</i>: Verbe en langue bambara signifiant lire, apprendre, enseigner.</div>		
+    </div>
+    <div class="u-nogrow o-head__logoTm">
+      <img src=../images/logoTm--white.svg style="max-height: 120px;">
+    </div>
+	</header>
+	<section>
+    <p>Nous sommes fiers de vous présenter le légendaire Tuxmath, réécrit en Javascript/HTML5. Cela permet de jouer à TuxMath (sans obligation de l'installer), à partir de n'importe quel navigateur web, mais aussi sur les téléphones et tablettes. Cette nouvelle version de Tuxmath a été créée dans le cadre du <a href=#afrikalan>projet Afrikalan</a>, qui vise à rendre accessibles les logiciels libres éducatifs en Afrique de l'Ouest. Si vous appréciez cette application, nous vous invitons à découvrir et soutenir les actions du projet Afrikalan auprès des écoles et bibliothèques d'Afrique de l'Ouest.</p>
+    <center class="o-btnbar">
+      <a class="calltoaction u-hide-on-android" href="http://afrikalan.org/mobile-www?o=tuxmath" >
+        <img src="earth.svg" class="inline-icon inline-icon--bigger">Visiter afrikalan.org
+      </a>
+      <a class="calltoaction u-show-on-android-only" href="http://afrikalan.org/mobile-www?o=tuxmathDroid" >
+        <img src="earth.svg" class="inline-icon inline-icon--bigger">Visiter afrikalan.org
+      </a>
+      <a class="calltoaction u-hide-on-android" href="http://afrikalan.org/mobile-soutient?o=tuxmath" >
+        <img src="heart.svg" class="inline-icon">Soutenir Afrikalan
+      </a>
+      <a class="calltoaction u-show-on-android-only" href="http://afrikalan.org/mobile-soutient?o=tuxmathDroid" >
+        <img src="heart.svg" class="inline-icon">Soutenir Afrikalan
+      </a>
+    </center>
+    <p>La version Originale de TuxMath est disponible sur le site de Tux4Kids: <a href=http://www.tux4kids.com/tuxmath.html>http://www.tux4kids.com/tuxmath.html</a>. Une grande partie des éléments graphiques et sonores proviennent de cette dernière.</p>
+    <p>Dans cette nouvelle version, quelques améliorations ont été apportées:</p>
+    <ul>
+      <li>L'option "niveau auto": lorsque cette option est activée, le jeu basculera automatiquement vers un autre niveau si l'élève a trop de facilité ou trop de difficultés avec les opérations qu'il doit résoudre.
+      <li>Ajout de niveaux comportant des opérations à trois nombres ou plus.
+      <li>Un malus (igloo détruit) en cas de trop nombreuses réponses fausses (pour que la stratégie consistant à essayer toutes les réponses ne soit pas gagnante).
+      <li>Possibilité de jouer avec 3 thèmes graphiques: "Classique", "Original" et "Afrikalan".
+    </ul>
+    <p>Cette application est distribuée sous les termes de la <a href="https://fr.wikipedia.org/wiki/Licence_publique_g%C3%A9n%C3%A9rale_GNU">licence GNU GPL V3</a>, qui vous garantit le droit de l'utiliser et de la partager de façon libre et gratuite. Le code source informatique est accessible aux personnes qui le souhaitent à l'adresse <a href=https://gitlab.com/Afrikalan/tuxmath-js>https://gitlab.com/Afrikalan/tuxmath-js</a>.</p>
+  </section>
+  <section>
+    <h2>Comment jouer:</h2>
+    <div class="o-img-text">
+      <div class="o-img-text__text">
+        <ul>
+          <li>Choisissez le niveau souhaité dans le menu.
+          <li>Des astéroïdes marqués d'une opération tombent du ciel. Détruisez-les avant qu'ils n'arrivent au sol! Pour viser correctement un astéroïde avec le rayon laser, résolvez l'opération écrite sous l'astéroïde, saisissez le résultat au clavier, et validez avec la touche "Entrée". Si la réponse est correcte, le laser touche et détruit l'astéroïde. Faites de même avec tous les astéroïdes présents à l'écran. En cas de mauvaise réponse, le laser part dans une mauvaise direction (attention aux dommages collatéraux!).
+          <li>La touche TABULATION du clavier permet de mettre le jeu en pause.
+          <li class=u-hide-on-android>L'icone <div class=inline-white-icon-holder><img src=../images/icons/expand.svg></div> permet de basculer en plein écran.
+        </ul>
+      </div>
+      <div class="o-img-text__img">
+        <img src="gameplay-anim.webp">
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>URL directe vers un niveau:</h2>
+    <p>Il est possible de fournir une URL directe vers un niveau. (utile pour des enseignants qui voudraient orienter leurs élèves vers la révision d'une table de multiplication précise par exemple).</p>
+    <p>Pour cela, rendez-vous sur http://www.tuxmath.org, puis dans le menu, faites un clic droit sur le niveau qui vous intéresse, et sélectionnez "copier le lien"). Vous obtenez une URL de la forme http://tuxmath.org/game.html?lvlId=xxxxxxxxxx, où xxxxxxxxxx correspond au niveau sélectionné. 
+    <p>Il est possible d'ajouter différentes options à l'URL:</p>
+    <table>
+      <tr>
+        <th>Option</th>
+        <th>Effet</th>
+        <th>Valeurs possibles</th>
+      </tr>
+      <tr>
+        <td>&opt_lang=X</td>
+        <td>Définit la langue utilisée (remplacer X par la langue voulue).</td>
+        <td>X=fr français.<br>X=en  anglais.<br>X=es espagnol.<br>X=pt Portugais.</td>
+      </tr>
+      <tr>
+        <td>&opt_autolevel=X</td>
+        <td>Active ou désactive le changement automatique de niveau lorsque le niveau sélectionné est trop facile ou trop difficile pour l'élève. (désactivé par défaut)</td>
+        <td>X=1 niveau automatique activé.<br>X=0 niveau automatique désactivé (par défaut).</td>
+      </tr>
+      <tr>
+        <td>&opt_theme=X</td>
+        <td>Sélectionne le thème graphique (remplacer X par le thème voulu).</td>
+        <td>X=classic (par défaut).<br>X=original.<br>X=afrikalan.</td>
+      </tr>
+      <tr>
+        <td>&opt_music=X</td>
+        <td>Active ou désactive la musique durant le jeu.</td>
+        <td>X=1 Musique activée (par défaut).<br>X=0 Musique désactivée.</td>
+      </tr>
+      <tr>
+        <td>&opt_sfx=X</td>
+        <td>Active ou désactive les effets sonores durant le jeu.</td>
+        <td>X=1 Effets sonores activés (par défaut).<br>X=0 Effets sonores désactivés.</td>
+      </tr>
+      <tr>
+        <td>&opt_osk=X</td>
+        <td>Montrer ou cacher le clavier virtuel à l'écran.</td>
+        <td>X=1 Clavier visible (par défaut).<br>X=0 Clavier caché.</td>
+      </tr>
+    </table>
+    <p>Par exemple l'URL http://www.tuxmath.org/game.html?lvlId=mul_table_5&opt_lang=fr&opt_osk=1&opt_music=0 amènera directement au niveau "table de multiplication de 5", en assurant que la langue sélectionnée soit le français, que la musique soit éteinte, et que le clavier virtuel soit activé.</p>
+	</section>
+	<section>
+    <h2>Contact:</h2>
+    <p>Julien Marin, le développeur, est joignable à l'adresse <a href="mailto:apps@afrikalan.org">apps@afrikalan.org</a>.</p>
+	</section>
+	<section id=afrikalan>
+    <h2>Qu'est ce qu'Afrikalan?</h2>
+    <p>Cette version de TuxMath a été créée dans le cadre du projet Afrikalan.</p>
+    <p>Afrikalan est un projet visant à rendre accessibles les logiciels libres éducatifs aux enfants dans les pays du sud.</p>
+    <p>Cela passe par la création d'ordinateurs spécifiquement conçus pour un usage éducatif, qui sont donnés à des structures publiques ou non-lucratives accueillant des enfants&nbsp;: écoles, bibliothèques, centres d'accueil, etc...</p>
+    <p>Au Mali, en partenariat avec l'association française Bilou Toguna, plus de 133 bibliothèques ont été équipées d'ordinateurs pédagogiques. En Guinée 14 bibliothèques ont été équipées en partenariat avec l'ONG française Les enfants de l'Aïr. Notre site web vous permettra d'en apprendre plus sur les actions réalisées.</p>
+    <center>
+      <a class="calltoaction u-hide-on-android" href="http://afrikalan.org/mobile-www?o=tuxmath" >
+        <img src="earth.svg" class="inline-icon inline-icon--bigger">Visitez afrikalan.org
+      </a>
+      <a class="calltoaction u-show-on-android-only" href="http://afrikalan.org/mobile-www?o=tuxmathDroid" >
+        <img src="earth.svg" class="inline-icon inline-icon--bigger">Visitez afrikalan.org
+      </a>
+    </center>
+
+  </section>
+  <center><img src=koutiala.jpg class="u-fit"></center>
+  <section>
+    <p>Afrikalan, c'est aussi un travail de création de contenu éducatif adapté au contexte culturel dans lequel ces ordinateurs éducatifs sont donnés.</p>
+    <p>C'est dans ce cadre que cette version de Tuxmath été créée.</p>
+    <p>Cette application est distribuée sous les termes de la <a href="https://fr.wikipedia.org/wiki/Licence_publique_g%C3%A9n%C3%A9rale_GNU">licence GNU GPL V3</a>, qui vous garantit le droit de l'utiliser et de la partager de façon libre et gratuite.</p>
+    <p><center><img src=md.jpg class="u-fit"></center></p>
+    <p>Si cette application vous est utile, vous pouvez soutenir la diffusion du projet Afrikalan afin de permettre aux enfants d'Afrique de l'Ouest d'en profiter.</p>
+    <center>
+      <a class="calltoaction u-hide-on-android" href="http://afrikalan.org/mobile-soutient?o=tuxmath" >
+        <img src="heart.svg" class="inline-icon">Soutenir Afrikalan
+      </a>
+      <a class="calltoaction u-show-on-android-only" href="http://afrikalan.org/mobile-soutient?o=tuxmathDroid" >
+        <img src="heart.svg" class="inline-icon">Soutenir Afrikalan
+      </a>
+    </center>
+    <p>Merci pour votre attention.</p>
+    <p><a class="" href="javascript:history.back()">&lt;- Retour au menu</a></p>
+  </section>
+  
+  
+  <div class="pied">
+    <img class="principale" src="site_basPageGen2b.png">
+    <img class="village" src="village.png">
+  </div>
+</body>
+
+<script>
+
+function evtClickLink(evt)
+{
+  var url=evt.target.href;
+  if (typeof url=="undefined") url="";
+  
+  if ((typeof externalEvtHandler!="undefined") && (typeof externalEvtHandler.openUrl!="undefined") && url.startsWith("http"))
+  { 
+    externalEvtHandler.openUrl(url);
+    evt.preventDefault();
+  }
+  
+}
+if (typeof externalEvtHandler!="undefined") document.querySelector("body").classList.add("android");
+
+var arLinkNodes=document.querySelectorAll('a'); 
+for (var i=0; i<arLinkNodes.length; i++)
+  arLinkNodes[i].addEventListener("click", evtClickLink);
+
+</script>
+
+
+</html>

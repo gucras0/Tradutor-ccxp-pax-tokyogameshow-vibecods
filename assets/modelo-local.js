@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.3';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.3';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.3';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.3';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.4';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.4';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.4';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.4';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -990,11 +990,11 @@ export async function baixarEProvarModeloEscolhido({ modeloId = null,
   const gpu = await detectarGpu();
   if (!gpu.ok) {
     onEstado(m.nome + ' nao rodou: ' + (gpu.motivo || 'sem WebGPU') +
-      ' — baixados 0, nada baixou. Fallback nomeado: Smol CPU/WASM ' +
+      ' — baixados 0, nada baixou. Fallback nomeado cpu-reserva-moto-g15: Smol CPU/WASM ' +
       'leve em Mais opcoes (sem GPU, mais lento), ou visao com sua ' +
       'chave. Quem trabalhou: ninguem ainda.');
     return { estado: 'sem-webgpu-fallback-cpu-wasm', modeloId: m.id,
-      quemTrabalhou: [], fallback: 'smol-cpu-wasm-mais-opcoes' };
+      quemTrabalhou: [], fallback: 'cpu-reserva-moto-g15-smol-cpu-wasm-mais-opcoes' };
   }
   const confirma = confirmFn || (typeof confirm === 'function' ? confirm : () => false);
   if (!confirma('Baixar ' + m.nome + ' neste aparelho e usar sem chave/fichinha?\n\n' +

@@ -19,7 +19,7 @@ assert.equal(sanitizeStatEvent({ event: 'visita', aparelho: 'celular' }).aparelh
 assert.equal(sanitizeStatEvent({ event: 'comecou', origem: 'fulano@exemplo.com', destino: 'português' }).origem, undefined);
 assert.equal(sanitizeStatEvent({ event: 'comecou', origem: 'inglês', destino: 'guarani' }).destino, 'guarani');
 assert.equal(sanitizeStatEvent({ event: 'comecou', tipo: 'aprender' }).tipo, 'aprender');
-assert.equal(sanitizeStatEvent({ event: 'visita', nome: 'x', ip: '1.2.3.4' }).nome, undefined);
+assert.equal(sanitizeStatEvent({ event: 'visita', nome: 'x', ip: '1.2.4.4' }).nome, undefined);
 
 // Retenção: contador diário velho sai, total fica.
 const counters = { 'dia:2020-01-01:visita': 5, 'dia:2026-12-01:visita': 3, 'ev:visita': 8 };

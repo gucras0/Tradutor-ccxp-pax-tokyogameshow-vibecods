@@ -7,10 +7,10 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.2.3';
-import { AI_PROVIDERS } from './providers.js?v=1.2.3';
-import { isMangaInvariant } from './manga-invariante.js?v=1.2.3';
-import { recordLlmFeedback } from './llm-feedback.js?v=1.2.3'; // feedback LLM local, fire-and-forget
+import { assertEgressUrl } from './qualidade.js?v=1.2.4';
+import { AI_PROVIDERS } from './providers.js?v=1.2.4';
+import { isMangaInvariant } from './manga-invariante.js?v=1.2.4';
+import { recordLlmFeedback } from './llm-feedback.js?v=1.2.4'; // feedback LLM local, fire-and-forget
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'

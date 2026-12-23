@@ -7,7 +7,7 @@ assert.match(page, /Projet Afrikalan|Projeto Afrikalan/);
 assert.match(page, /AGPL-3\.0|AGPL v3/);
 assert.match(page, /gitlab\.com\/Afrikalan\/tuxmath-js/);
 assert.match(page, /github\.com\/gucras0\/Tradutor/);
-assert.match(page, /id="modo"/); assert.match(page, /id="tema"/);
+assert.match(page, /tuxmath-js\/index-pt\.html/);
 assert.match(page, /Bluetooth de seis botões/); assert.match(page, /Música sempre/);
 const tux = await import('../assets/tux-math.js');
 assert.ok(tux.MODOS_TUX.includes('divisao'));
