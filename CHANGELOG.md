@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — 2026-12-23 — blocos pequenos sem travar
+- Novo assets/blocos-pequenos.js: lista grande nao renderiza de uma vez; blocos de ate 200 na ordem original, sem perder item, grupo de ritmo sem fragmentar, respiro entre blocos, idioma escolhido preservado em todo bloco. Limite invalido = TRAVA_EXCESSO_INFORMACAO_UMA_VEZ nomeado. Fora do boot, pre-cache offline.
+- Saida PNG/JPG traduzidos alta qualidade pagina por pagina: assets/saida-imagem.js (PNG sem perda, JPG 0.95, pagina-NNN). Representacao visual quadrinho tipo Blender/4K auditada: saida pagina por pagina, uma por vez, sem prometer upscale nem estourar memoria G15. Opcao esteganografia LSB PNG proveniencia sem nome completo (JPG destroi, so PNG). Qwen3.5-2B candidato teste autorizado sem baixar sozinho (Apache-2.0, ~1,40 GB Q4_K_M, SHA a pinar). Musica sempre auditada sem codigo novo.
+- Testes blocos-pequenos-495 e saida-imagem-120 vermelho->verde. Campo G15 NAO PROVADO.
+
 ## 1.1.494 — 2026-12-23 — completando linguica
 - Nome de Gustavo: completando linguica. Nova camada assets/midia-tv-br.js so com midia que passou na TV brasileira com licenciamento no Brasil (Chaves/SBT, Chiquititas, Carrossel, Tom & Jerry, Scooby-Doo como referencia cultural reconhecivel, palavras proprias, sem texto copiado de site de tropos e sem obra real): padrao, ritmo, impressao, sensacao e o que ensaiar, nota no idioma escolhido (pt/en prontas, outro idioma campos estruturados com nota pt declarada). Sugestao nunca altera a traducao; sem padrao, sem enchimento arrastado.
 - Integridade local x bibliografia honesta: novo assets/integridade-local.js, enum LIDO/NAO_LIDO/NAO_PROVADA sem rede e sem numero inventado; hash SHA-256 local confere presenca/integridade, nunca promove leitura (externo/sem declaracao = NAO_LIDO, divergente/ausente/sem manifesto = NAO_PROVADA, LIDO so declaracao LIDO + hash igual). Manifesto docs/integridade-local.json com hash do referencial teorico; modulos no pre-cache offline.

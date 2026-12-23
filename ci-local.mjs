@@ -42,8 +42,8 @@ step('suíte inteira', () => {
 step('contrato do ticket (Qwen)', () => run('node tests/ticket-contract.mjs', ['tests/ticket-contract.mjs']));
 step('versão única index x assets', () => {
   const index = readFileSync('index.html', 'utf8');
-  const m = index.match(/\?v=(1\.1\.\d+)/);
-  if (!m) throw new Error('index sem ?v=1.1.N');
+  const m = index.match(/\?v=(\d+\.\d+\.\d+)/);
+  if (!m) throw new Error('index sem ?v=X.Y.Z');
   const v = m[1];
   for (const dir of ['assets', '.']) {
     for (const f of readdirSync(dir)) {
