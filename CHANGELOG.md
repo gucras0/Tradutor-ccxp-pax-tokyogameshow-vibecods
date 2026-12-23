@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.488 — 2026-12-22 — cluster local em paralelo no Moto G15
+- Ordem de Gustavo: cluster em paralelo local sim, desenvolver, nao e brincadeira; motor LLM local funcionando com prova, ler todos os quadrinhos, tudo traduzido, quadrinhos substituidos por quadrinhos traduzidos, padrao JBC.
+- Novo assets/cluster-local.js: nos nomeados visao/ocr/motor-smollm2/motor-hy-mt3/desenho (pesados) e checkpoint/metadados/menu/musica (leves); leves em paralelo com o pesado (teto 2), UM pesado por vez, SmolLM2 e Tencent Hy-MT3 nunca residentes juntos (trocar descarrega aguardado), Parar cancela e descarrega aguardado, log monotonico e invariante no estado.
+- Manga ligado: metadados leves da proxima pagina (checkpoint guardado) leem em paralelo durante o desenho pesado da atual; stats.clusterLocal na auditoria. Checkpoint por balao, residuo barra Pronto, portugues no balao, japones fora da arte, onomatopeia legenda rodape, menu inteiro ate ultimos itens e musica sempre intactos.
+- NVIDIA/Nemotron: auditora externa de matematica por capsula, sem chave exposta, sem obra restrita, sem fingir acesso a computador externo. Sem download automatico, sem limpar guardado/chaves/modelo.
+- Teste cluster-local-488 5/5 vermelho->verde.
+- NAO PROVADO: campo G15, calor/memoria, Hy/Smol no aparelho, qualidade JBC em campo, propagacao Pages da v488. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.1.487 — 2026-12-22 — diagnostico dois motores auditado, revisao local salva
 - Premissa externa corrigida no clone: nao sao dois motores ao mesmo tempo. Smol/Hy rodam em sequencia, um residente, fila serial unica, descarregar aguardado, timeout/Parar com cancelamento real, motor morto desliga uma vez; modelo local/Hy/OCR em Worker conforme o caminho. Ticket 167 morreu desenhando pagina 4 com motor local desligado: causa segue hipotese (OOM/LMK, watchdog/long-task, IDB, thermal), nao afirmada.
 - Propagacao v486 reconferida ao vivo: versao.txt=1.1.486, swarm/forja v1.1.486; index buscado sem rodape no texto extraido. Nenhum ticket fechado nesta rodada/pela IA.

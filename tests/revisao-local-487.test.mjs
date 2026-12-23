@@ -95,9 +95,9 @@ test('checkpoint salva status/nota/caixa e kill nao confirma sem tx', async () =
     assert.match(manga, new RegExp("'" + k + "'"));
   const page = { name: 'p.jpg', size: 1 };
   const base = [{ text: 'a', translation: 'A', bbox: { x0: 0, y0: 0, x1: 1, y1: 1 } }];
-  const id1 = mangaDrawnPageIdentity(page, base, { appVersion: '1.1.487' });
+  const id1 = mangaDrawnPageIdentity(page, base, { appVersion: '1.1.488' });
   const id2 = mangaDrawnPageIdentity(page,
-    [{ ...base[0], statusRevisao: 'revisado' }], { appVersion: '1.1.487' });
+    [{ ...base[0], statusRevisao: 'revisado' }], { appVersion: '1.1.488' });
   assert.notEqual(id1.hash, id2.hash);
 });
 
@@ -170,7 +170,7 @@ test('delta externo: checkpoint por balao com identidade completa e vizinhos bal
 
 test('delta externo: registro pre-fase sanitizado discrimina morte', () => {
   const r = registroPreFaseLocal({ pagina: 4, total: 15, fase: 'baloes',
-    versao: '1.1.487', sequencia: 7, agora: '2026-12-22T23:30:00.000Z',
+    versao: '1.1.488', sequencia: 7, agora: '2026-12-22T23:30:00.000Z',
     textoObra: 'NAO-GUARDAR' });
   assert.deepEqual(Object.keys(r).sort(),
     ['em', 'fase', 'pagina', 'sequencia', 'total', 'versao']);
