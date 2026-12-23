@@ -692,7 +692,7 @@ export function provaLocalPlan({ deviceMemoryGB = null, webgpuOk = null,
 // silencio nem nuvem; prova diz quem trabalhou de verdade.
 export const SMOL_WASM_DOWNLOAD_MB = 137;
 export function erroEhPerdaWebGPU(erro) {
-  return /mapAsync|GPUBuffer|external Instance|device.*lost|VK_ERROR_DEVICE_LOST|WebGPU|shader-f16/i
+  return /mapAsync|GPUBuffer|external Instance|device.*lost|VK_ERROR_DEVICE_LOST|WebGPU|shader-f16|already been disposed/i
     .test(String(erro?.message || erro || ''));
 }
 export function criarClienteSmolWasm({ WorkerImpl = globalThis.Worker,

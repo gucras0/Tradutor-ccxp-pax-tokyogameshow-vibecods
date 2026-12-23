@@ -294,8 +294,10 @@ export function mangaDetectorBoxDoBalao(candidates = [], bubble = {}) {
 // mantem a marca antiga (qualquer CJK = residuo nomeado).
 export function residuoCjkNaTraducao(texto = '', targetLanguage = '') {
   const t = String(texto || '');
-  const kana = /[\u3040-\u30ff\uff66-\uff9d]/.test(t);
-  const han = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(t);
+  // v483 faixas completas: kana meia-largura/fonetico e kanji
+  // extensao B+ tambem sao residuo (catalogo escritas-unicode).
+  const kana = /[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9d]/.test(t);
+  const han = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u{20000}-\u{2fa1f}]/u.test(t);
   const hangul = /[\u1100-\u11ff\uac00-\ud7af]/.test(t);
   if (!kana && !han && !hangul) return false;
   // NFC no fim: NFD decompõe hangul (한국 vira jamo) e o nome nativo
@@ -328,7 +330,7 @@ export function limparProlongamento(texto = '') {
 // SFX em lingua latina: tira CJK/caixa, colapsa repeticao.
 export function limparTraducaoOnomatopeia(texto = '') {
   return String(texto ?? '')
-    .replace(/[\u3040-\u30ff\u3400-\u9fff\u2500-\u257f\uff70]+/gu, '')
+    .replace(/[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9d\u3400-\u9fff\uf900-\ufaff\u{20000}-\u{2fa1f}\u2500-\u257f\uff70]+/gu, '')
     .replace(/(\p{L})\1{2,}/gu, '$1$1')
     .replace(/\s{2,}/g, ' ').trim();
 }

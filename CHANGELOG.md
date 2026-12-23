@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.483 — 2026-12-22 — campo v482: japones vivo, Smol disposed, catalogo de escritas
+- Campo v482 (15 paginas, 155 baloes, destino ingles, visao guardada 15/15, Pronto barrado honesto): paint 107, note 37, preserve 11, residuo japones 20, CJK sem correspondente 5, fala em nota 11, legenda em nota 7. Smol135 ligado mas disposed em 147 baloes (usadoDeVerdade=false, desempenho NAO MEDIDO). Campo frio parcial-sem-prova-fria.
+- Japones vivo nos prints: visao guardada trazia lineBoxes=[bbox] e a estimativa nunca entrava; agora lineBox disfarcada e reestimada e bboxOriginal volta. Caixa de limpeza ganha folga de 12px: kanji grande encostado na borda nao e mais rejeitado como arte (filtrarSoLetra protege desenho fora do texto).
+- Motor local morto (disposed/device lost) desliga na primeira falha e o resto usa a traducao da visao nomeada, sem chamar motor morto 147 vezes.
+- Catalogo de escritas Unicode (assets/escritas-unicode.js, 157 escritas ISO 15924 codificadas + faixas japonesas completas hiragana/katakana/kanji com extensoes, meia-largura e iteracao); residuo CJK alcanca kanji extensao B+. Escrita nao e lingua: catalogo nao promete traducao de todas as linguas.
+- Teste campo-v482-483 10/10 vermelho->verde.
+- NAO PROVADO: Smol/Hy rodando no G15, desempenho real, campo frio formal, pagina refeita, qualidade JBC, calor/memoria, propagacao Pages. Guardado/chaves/modelo intactos, nada limpo, obra real nao publicada.
+
 ## 1.1.482 — 2026-12-22 — campo v481: Parar no desenho, Smol chega ao manga, capa/letras miudas
 - Campo v481 (15 paginas, 155 baloes, 155 traduzidos, destino ingles, Gemini trabalhou 30 visao/4 guardadas, Smol135 escolhido nao usado, Pronto barrado honesto): residuo japones 19, fala em nota 10, legenda em nota 7. Campo frio parcial-sem-prova-fria. Print 20:45 pagina caiu de novo (causa renderer NAO PROVADA).
 - Log 20:34: Parar as 20:34:23 e desenho seguiu ate empacotar 20:34:57, Retomar refez 20 paginas. Agora desenho confere Parar por pagina e por balao.

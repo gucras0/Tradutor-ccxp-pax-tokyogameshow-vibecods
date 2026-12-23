@@ -3,30 +3,32 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.482';
-import { createZip } from './zip.js?v=1.1.482';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.482';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.482';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.483';
+import { createZip } from './zip.js?v=1.1.483';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.483';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.483';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.482';
-import { normalizeText } from './memoria.js?v=1.1.482';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.482';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.482';
-import { prepararTradutorLocal } from './modelo-local.js?v=1.1.482'; // patch externo v423 auditado
+import { relevantGlossary } from './pares.js?v=1.1.483';
+import { normalizeText } from './memoria.js?v=1.1.483';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.483';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.1.483';
+import { prepararTradutorLocal } from './modelo-local.js?v=1.1.483'; // patch externo v423 auditado
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.482';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.482';
-import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.1.482';
-import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.1.482';
-import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.1.482';
-import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.482';
-export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.482';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.482';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.1.482';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.1.482';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.482';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.482';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.482';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.483';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.483';
+import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.1.483';
+import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.1.483';
+import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.1.483';
+import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.483';
+export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.1.483';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.1.483';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.1.483';
+import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.1.483';
+export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.1.483';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.1.483';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.483';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.1.483';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.483';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -429,11 +431,19 @@ export function estimarLineBoxes(bubble = {}) {
 }
 export function normalizeVisionBubbles(bubbles = [], pageNumber = 1) {
   return (bubbles || []).map((b, i) => {
-    const estimadas = b.lineBoxes?.length ? null : estimarLineBoxes(b);
+    // Campo v482: visao guardada de versao velha traz
+    // lineBoxes=[bbox] (bbox disfarcado de linha); tratar como
+    // sem linha real e reestimar, senao a mascara e o bbox
+    // inteiro e o japones vertical fica vivo ao lado da traducao.
+    const disfarcada = b.lineBoxes?.length === 1 && b.bbox &&
+      ['x0','y0','x1','y1'].every(k =>
+        Math.abs((b.lineBoxes[0][k] ?? NaN) - b.bbox[k]) < 1);
+    const reais = b.lineBoxes?.length && !disfarcada ? b.lineBoxes : null;
+    const estimadas = reais ? null : estimarLineBoxes(b);
     return { ...b,
       bbox: { ...b.bbox },
-      lineBoxes: (b.lineBoxes?.length ? b.lineBoxes
-        : estimadas || [b.bbox]).map(box => ({ ...box })),
+      bboxOriginal: b.bboxOriginal ? { ...b.bboxOriginal } : { ...b.bbox },
+      lineBoxes: (reais || estimadas || [b.bbox]).map(box => ({ ...box })),
       ...(estimadas ? { lineBoxesEstimadas: true } : {}),
       page: pageNumber, order: i + 1, vision: true, source: 'visao-ia' };
   });
@@ -3471,7 +3481,19 @@ export function cleanMangaLetteringRegions(data, W, H, rects = [],
 // nenhuma expansão sobre a arte.
 export function planMangaCleanRects(bubble = {}, plan = {},
     pageWidth = 1000, pageHeight = 1400) {
-  const rects = (plan.maskRects || []).map(r => ({ ...r }));
+  // Prints 22/12 21:12: coluna vertical de kanji grande viva ao
+  // lado do ingles. Glifo encostando na borda da caixa de limpeza
+  // era rejeitado como arte (componente que toca a borda). Folga
+  // de 12px na caixa de limpeza; quem protege desenho fora do
+  // letreiro e filtrarSoLetra com a caixa do texto original.
+  const folga = bubble.bboxOriginal &&
+    /[\u3040-\u30ff\u4e00-\u9fff]/.test(String(bubble.text || '')) ? 12 : 0;
+  const rects = (plan.maskRects || []).map(r => {
+    const x = Math.max(0, r.x - folga), y = Math.max(0, r.y - folga);
+    return { x, y,
+      width: Math.min(pageWidth, r.x + r.width + folga) - x,
+      height: Math.min(pageHeight, r.y + r.height + folga) - y };
+  });
   const interior = bubble.interiorBox;
   // ZIP108: limpeza de tinta alcanca a caixa do detector casada
   // (coluna cortada pelo bbox); mascara de tinta protege arte e
@@ -6130,7 +6152,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.1.482');
+      const vlm = await import('./vlm-layout.js?v=1.1.483');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6703,7 +6725,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.1.482');
+              const mod = await import('./ocr-ia-leve.js?v=1.1.483');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -6959,6 +6981,7 @@ export async function makeManga(files, options = {}) {
   }
   // ZIP97: lote invalido reparte em metades (ate 2 niveis) em vez
   // de perder 48 baloes de uma vez; parcial salvo por id acima.
+  let localMorto = false;
   const reparteLoteInvalido = async (batch, depth = 0) => {
     const terms = relevantGlossary(options.glossary || [], batch.map(b => b.text));
     const glossaryText = terms.map(t => `${t.original} = ${t.translation}`).join('; ');
@@ -6976,9 +6999,18 @@ export async function makeManga(files, options = {}) {
           if (options.signal?.aborted) throw aborted();
           const t0 = performance.now();
           let t = '';
-          try { t = await localTranslate(bubble.text); }
+          // Campo v482: Smol disposed repetido em 147 baloes.
+          // Motor morto (disposed/device lost) desliga na
+          // primeira falha: resto usa traducao da visao nomeada,
+          // sem chamar motor morto balao a balao nem travar.
+          if (!localMorto) try { t = await localTranslate(bubble.text); }
           catch (e) { if (e?.code === 'aborted' || options.signal?.aborted) throw e;
-            report.push('Motor local falhou balao pagina ' + (bubble.page || 1) +
+            stats.localFalhas = (stats.localFalhas || 0) + 1;
+            if (/disposed|device.*lost|GPUBuffer|mapAsync/i.test(String(e?.message || e))) {
+              localMorto = true;
+              report.push('Motor local morreu (' + (e?.message || e) +
+                ') — motor local desligado nesta rodada, traducao da visao/IA fica nos baloes restantes, sem fingir', '');
+            } else report.push('Motor local falhou balao pagina ' + (bubble.page || 1) +
               ': ' + (e?.message || e) + ' — traducao da visao/IA fica, sem fingir', ''); }
           stats.tempoLocalMs = (stats.tempoLocalMs || 0) + (performance.now() - t0);
           stats.localCalls++;
