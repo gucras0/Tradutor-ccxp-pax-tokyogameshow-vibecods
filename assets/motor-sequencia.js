@@ -14,7 +14,7 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.1.486';
+import { contagemJapones } from './escritas-unicode.js?v=1.1.487';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST/i
@@ -32,6 +32,11 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
   const mortos = new Set();
   const usados = [];
   const fallbacks = [];
+  // Transferencia menor provada: agrupar por motor. Se o motor
+  // residente traduziu o balao anterior, ele tenta primeiro no
+  // proximo: sem isso Smol falhando + Hy traduzindo trocava de
+  // motor duas vezes por balao (descarregar/recarregar = calor).
+  let ultimoSucesso = null;
   const enfileirar = (fn) => {
     const resultado = fila.then(fn, fn);
     fila = resultado.catch(() => {});
@@ -41,6 +46,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
     if (!residente) return;
     const motor = porId.get(residente);
     residente = null; // antes de aguardar: ninguem sobe junto
+    onEvento({ tipo: 'descarregando', motorId: motor?.id, motivo });
     try { await motor?.descarregar?.(); }
     catch (e) { onEvento({ tipo: 'descarregar-erro', motorId: motor?.id,
       motivo, erro: limparErro(e) }); }
@@ -116,7 +122,11 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
           throw Object.assign(new Error('parado pela pessoa'),
             { name: 'AbortError', code: 'aborted' });
         const tentativas = [];
-        for (const motor of motores) {
+        const ordem = ultimoSucesso && residente === ultimoSucesso
+          ? [...motores].sort((a, b) =>
+              (b.id === ultimoSucesso) - (a.id === ultimoSucesso))
+          : motores;
+        for (const motor of ordem) {
           if (mortos.has(motor.id)) {
             tentativas.push({ motorId: motor.id, estado: 'morto-desligado' });
             continue;
@@ -137,6 +147,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
           if (r.ok && (validar ? validar(r.texto, texto)
               : validarPadrao(r.texto, texto))) {
             if (!usados.includes(motor.id)) usados.push(motor.id);
+            ultimoSucesso = motor.id;
             return { texto: r.texto.trim(), motorId: motor.id,
               runtime: motor.runtime || 'nao-nomeado', tentativas };
           }
@@ -180,7 +191,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
       return enfileirar(() => descarregarAtual(motivo));
     },
     estado() {
-      return { residente, mortos: [...mortos], usados: [...usados],
+      return { residente, ultimoSucesso, mortos: [...mortos], usados: [...usados],
         fallbacks: [...fallbacks],
         motores: motores.map(m => ({ id: m.id, runtime: m.runtime || 'nao-nomeado',
           confirmado: !!m.confirmado, disponivel: m.disponivel !== false,

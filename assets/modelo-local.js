@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.1.486';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.1.486';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.1.486';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.1.486';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.1.487';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.1.487';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.1.487';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.1.487';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1117,8 +1117,9 @@ export async function prepararSequenciaDoisMotores(opts = {}) {
   if (sequenciaProduto) await sequenciaProduto.descarregar();
   const motores = await criarAdaptadoresDoisMotores({ ...opts, dedicado: false });
   const sequencia = criarSequenciaMotores({ motores, descansoMs: 250,
-    onEvento: (e) => opts.onStage?.('Motores em sequencia: ' + e.tipo +
-      ' ' + (e.motorId || ''), 20, e.motivo || e.erro || '') });
+    onEvento: (e) => { opts.onTransicaoMotor?.(e);
+      opts.onStage?.('Motores em sequencia: ' + e.tipo +
+      ' ' + (e.motorId || ''), 20, e.motivo || e.erro || ''); } });
   sequenciaProduto = {
     traduzir: (texto, o = {}) => sequencia.traduzir(texto,
       { timeoutMs: 60000, signal: opts.signal || null, ...o }),

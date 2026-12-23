@@ -7,7 +7,7 @@
 // triagem-ml. Apagar é direito da pessoa (LGPD: finalidade,
 // revogação). ML sugere, validador mede, gate decide, Gustavo fecha.
 import { parseDiag, registerTriageFeedback, TRIAGE_LABELS }
-  from './triagem-ml.js?v=1.1.486';
+  from './triagem-ml.js?v=1.1.487';
 
 export const FEEDBACK_SCHEMA = 1;
 export const FEEDBACK_STORAGE_KEY = 'tradutor-feedback-pessoa-v1';

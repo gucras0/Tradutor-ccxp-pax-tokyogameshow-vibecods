@@ -31,7 +31,8 @@ export function mangaDrawnPageIdentity(page = {}, bubbles = [], options = {}) {
     upscale: !!options.upscale,
     bubbles: (bubbles || []).map(b => [b?.text || '', b?.translation || '',
       b?.type || '', b?.bbox || null, b?.lineBoxes || [],
-      !!b?.invariant, !!b?.untranslated]),
+      !!b?.invariant, !!b?.untranslated, b?.statusRevisao || '',
+      b?.notaRevisao || '', b?.caixaAjustada || null]),
   });
   let h = 2166136261;
   for (let i = 0; i < base.length; i++) {
