@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.27 — 2026-12-24 — registro por regiao ligado, posicoes sem texto
+- Externa comparou pagina original: titulo caixa branca sobra, balao alto parcial /no_think, meio direita intacto/outros fora, baixo ideograma sobrou, rodape caixa acima. Hipotese posicao errada/curta na leitura NAO PROVADA. Fato provado no codigo: id_regiao/mangaLogRegiao existia mas app nunca chamava, so teste. Correcao: mangaLogsRegiaoPagina chamado na traducao real por pagina (desenho novo e checkpoint Retomar), log local completo no aparelho, baixar *-posicoes-sem-texto.jsonl sanitizado sem texto (id_regiao, bbox relativa origem/fragmentos/merge/destino/mascara, len+sha256_prefix, booleanos/IoU/QC), todas as linguas. Patch pessoa v1226-ligar-registro (10769 bytes) auditado/integrado: leitura antes do ajuste, notaRect onde desenhou, fala pintada nao marcada nota, apagar_relativas, arquivo -posicoes-sem-texto.json {versao,regioes}, audit.regioes, desenho nao mudou. Testes log-regiao-ligado + log-regiao-ligado-1227 vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.26 — 2026-12-24 — patch merge por pagina + no_think variantes
 - Patch pessoa/Anthropic (5775 bytes) auditado contra v1.2.25, sem aplicar cego: mangaFundirPorPagina troca a lista desenhada pageBubbles (gemeo IoU saia so da traducao e pintava/nota de novo), dedupe texto gemeo, limparSaidaLocal think sem fechar/fullwidth/espacos sem apagar "no think" ingles, visao/cache eco think limpo antes do desenho (vazio = sem-traducao nomeado). Teste merge-pagina-nothink vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
 

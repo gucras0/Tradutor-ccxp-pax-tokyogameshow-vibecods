@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.27 nesta publicacao** — registro por regiao ligado na traducao real, baixar posicoes sem texto sanitizado. Rollback v1.2.26 `4c00ddbedfeb1c62e42e33d47607020aaaa07c5d`. `1.2.27` sha256 local de `assets/basico.js`: `b7906ab2410683101707bdc0c9bddec8bb5151733f48fe03d58543d83ed07e6a`.
+- NAO PROVADO (v1.2.27): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
+
 - **Tradutor v1.2.26 nesta publicacao** — patch merge por pagina (lista desenhada) + no_think variantes auditado/aplicado provado. Rollback v1.2.25 `d6617ebd49d0854ba63df1788061921f88b9bd77`. `1.2.26` sha256 local de `assets/basico.js`: `086481a74d7df516a3deec850632fd73cc53a7bfc03aec4bb8f1fdfa236881e3`.
 - NAO PROVADO (v1.2.26): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
 

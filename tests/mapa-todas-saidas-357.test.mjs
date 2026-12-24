@@ -52,7 +52,7 @@ const categorias = [
   /downloadOnDemand|triggerDownload/,          // porta única do basico
   /exportBookFormats|result\.exports/,         // entrega gateada
   /previa-diagramacao|livro-so-diagramado/,    // diagnóstico rotulado
-  /quadrinhos-traduzidos|traduzido\.cbz|relatorio-(manga|quadrinhos)|cbzOut|pdfOut|baixarLotePronto491/, // mangá + relatório (capítulo-lote carimbado/conferido antes de baixar)
+  /quadrinhos-traduzidos|traduzido\.cbz|relatorio-(manga|quadrinhos)|posicoes-sem-texto|cbzOut|pdfOut|baixarLotePronto491/, // mangá + relatório + posicoes sanitizadas sem texto (capítulo-lote carimbado/conferido antes de baixar)
   /legenda|roteiro-narracao|audiolivro/,       // legenda/áudio derivado
   /todas-as-linguas|varias-linguas/,           // multilíngue gateado
   /dicionario|flashcards|mapa-grafo|diagrama|grafo-aprendizado|resumo-1-pagina/, // estudo

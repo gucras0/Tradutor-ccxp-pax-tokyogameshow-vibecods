@@ -13,7 +13,7 @@ const recolhido = main.slice(mais);
 for (const id of ['id="livro"', 'id="lingua"', 'id="traduzir"'])
   assert.ok(principal.includes(id), id + ' na tela principal');
 for (const id of ['tencent-hy-mt3-card', 'id="modelo-local-ui"'])
-  assert.ok(recolhido.includes(id) && !principal.includes(id), id + ' em Mais opcoes (KISS v1.2.26)');
+  assert.ok(recolhido.includes(id) && !principal.includes(id), id + ' em Mais opcoes (KISS v1.2.27)');
 for (const id of ['id="carga"', 'id="chave"', 'id="neuro-ui"', 'id="juramentado"', 'id="diplomatico"', 'id="avancado"'])
   assert.ok(recolhido.includes(id) && !principal.includes(id), id + ' só em Mais opções');
 assert.ok((main.match(/id="traduzir"/g) || []).length === 1, 'um botão só');
