@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.11';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.11';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.11';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.11';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.12';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.12';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.12';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.12';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -222,13 +222,15 @@ export function agenteModeloLocal(modelo = MODELO_LOCAL_PADRAO) {
 // Detecção sem baixar nada: só pergunta ao navegador se há WebGPU,
 // adaptador e shader-f16 (os builds q4f16 exigem). Não cria worker,
 // não importa runtime, não toca rede.
-export async function detectarWebGPU(nav = globalThis.navigator) {
+export async function detectarWebGPU(nav = globalThis.navigator, { prazoMs = 5000 } = {}) {
   if (!nav?.gpu?.requestAdapter)
     return { ok: false, webgpu: false, shaderF16: false,
       navigatorGpu: 'ausente', adapter: 'nao-tentado',
       motivo: 'este navegador não mostra WebGPU — a modelo local não roda aqui; nada foi baixado' };
   let adapter = null;
-  try { adapter = await nav.gpu.requestAdapter(); } catch { adapter = null; }
+  let timer;
+  try { adapter = await Promise.race([nav.gpu.requestAdapter(), new Promise(r=>{timer=setTimeout(()=>r(null),prazoMs);})]); }
+  catch { adapter = null; } finally { clearTimeout(timer); }
   if (!adapter)
     return { ok: false, webgpu: true, shaderF16: false,
       navigatorGpu: 'presente', adapter: 'nulo',
@@ -1197,6 +1199,12 @@ export async function baixarEProvarQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
   }
 }
 
+export async function travaSemGpu(modeloId, detectarGpu = detectarWebGPU) {
+  const m = modeloLocalPorId(modeloId);
+  if (QWEN_GGUF_PINOS[m.id] || m.id === 'smollm2-135m-instruct' || m.id === 'hy-mt3-1.8b-q4') return '';
+  const gpu = await detectarGpu();
+  return gpu.ok ? '' : m.nome + ' precisa de GPU e este aparelho nao ofereceu uma: nada foi baixado. Use o Qwen3 0.6B GGUF (principal, roda na CPU).';
+}
 export async function baixarEProvarModeloEscolhido({ modeloId = null,
     cliente = null, clienteWasm = null, clienteOutro = null,
     confirmFn = null, detectarGpu = detectarWebGPU,
@@ -1630,8 +1638,12 @@ export function montarUiModeloLocal(ui) {
     e => baixarEscolhido(e.currentTarget, sel));
   const selAvancado = ui.querySelector('#modelo-local-avancado');
   const btnAvancado = ui.querySelector('#modelo-local-baixar-avancado');
-  selAvancado?.addEventListener('change', () => {
-    if (btnAvancado) btnAvancado.textContent = rotuloBotaoBaixarModelo(selAvancado.value);
+  selAvancado?.addEventListener('change', async () => {
+    const id = selAvancado.value; if (!btnAvancado) return;
+    btnAvancado.textContent = rotuloBotaoBaixarModelo(id); btnAvancado.disabled = false;
+    const trava = await travaSemGpu(id);
+    if (!trava || selAvancado.value !== id) return;
+    btnAvancado.disabled = true; if (est) est.textContent = trava;
   });
   btnAvancado?.addEventListener('click',
     e => baixarEscolhido(e.currentTarget, selAvancado));
