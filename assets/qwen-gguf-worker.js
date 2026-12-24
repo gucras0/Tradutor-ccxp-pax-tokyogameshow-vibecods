@@ -5,7 +5,7 @@
 // CPU 1 fio, contexto curto. SHA do GGUF ainda NAO fixado (nomeado):
 // confere magic GGUF + bytes/etag do download e guarda marcador;
 // nao inventa hash. Guardado/chaves/cache nunca sao limpos aqui.
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.16';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.17';
 let motor = null, pinosAtual = null, abortAtual = null;
 const post = m => self.postMessage(m);
 async function magicOk(arquivo) {

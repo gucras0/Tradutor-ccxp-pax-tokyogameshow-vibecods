@@ -2,7 +2,7 @@
 
 ## Estado atual — 2026-12-23 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.16 nesta publicacao** — cascata NLLB rascunha + descarrega + Qwen3 0.6B revisa (metodo hybrid), fallback nomeado, licenca NC nomeada. Rollback v1.2.12 `41142a948b11abddf8a8abd02532212ab0d79cba`. `1.2.16` sha256 local de `assets/basico.js`: `29690e5c3839f55f0431752380b278e95abefb57b93df169faf6d8a1a3c6d1cc`.
+- **Tradutor v1.2.17 nesta publicacao** — CI GitHub vermelha v1.2.16 corrigida: 6 testes antigos cobravam Hy/modelo local na tela principal e linhas de formato; decisao Gustavo 23/12 interface simples KISS (basico manga/anime/livro, resto Mais opcoes) vale, testes alinhados, linha Entra/Sai PDF+EPUB+MOBI Kindle restaurada. Rollback v1.2.16 `ceaa1f1313223e318e0befe70f8aae0629694e5b`. `1.2.17` sha256 local de `assets/basico.js`: `e17a95d3625dc9b0e5aa6d3b180663e10aa065cad5120e63ebf52b8d0618428a`.
 - NAO PROVADO (v1.2.14): campo G15, desenho, Qwen aparelho, calor/memoria, JBC, propagacao Pages, CI GitHub.
 
 - **Tradutor v1.2.7 nesta publicacao** — instrucao externa auditada seguida por ordem do Gustavo sem encolher/remover nada: principal mais leve Qwen3 0.6B GGUF Q4_K_M ~378 MB Apache-2.0 HF resolve pro OPFS via wllama MIT CDN pinado, CPU 1 fio n_ctx 512 n_batch 64 parallelDownloads 1 enable_thinking false max_tokens 128, so toque/confirmacao, 0.8B GGUF avancado apos arch provada, 0.5B GGUF oficial 491MB avancado, MLC/2B/Gemma/Smol/Hy avancado/reserva cpu-reserva-moto-g15, foco japones-portugues/ingles outras linguas ficam. SHA GGUF nao fixado nomeado, magic+bytes/etag. Rollback v1.2.6 `d49bee0e00cd98e767d7c3b885bb969b86e6d97b`. `1.2.7` sha256 local de `assets/basico.js`: `8a5ab432de2356dfbeb8f9679879ce3d387bbd98fff4bd516a1b4eadd9cc6d94`.

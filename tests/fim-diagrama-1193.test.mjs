@@ -49,11 +49,11 @@ assert.ok(!basico.includes('relatar-problema-erro'), 'sem segundo botão de tick
 // Tutorial 3 passos virou o próprio formulário KISS em ordem
 // (arquivo -> chave -> Traduzir) + linha do assistente com a
 // sequência; texto 1)/2)/3) separado saiu do index enxuto.
-const steps = ['Adicionar o arquivo', 'Hy-MT3 offline traduz', 'Traduzir - estou com sorte']; // v423 chave escondida
+const steps = ['Adicionar o arquivo', 'id="lingua"', 'Traduzir - estou com sorte']; // v1.2.17 KISS: basico manga/anime/livro, Hy em Mais opcoes
 for (const step of steps)
   assert.ok(index.includes(step), 'tutorial 3 passos: ' + step);
 assert.ok(index.indexOf(steps[0]) < index.indexOf(steps[1])
   && index.indexOf(steps[1]) < index.indexOf(steps[2]),
   'tutorial 3 passos na ordem da tela');
-assert.ok(index.includes('Hy-MT3 offline, Traduzir'), 'assistente diz a sequência');
+assert.ok(index.includes('Mangá, anime e livros p/ português'), 'assistente diz o basico KISS');
 console.log('fim-diagrama-1193 ok');

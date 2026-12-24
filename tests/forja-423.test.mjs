@@ -8,7 +8,7 @@ test('404 swarm: .nojekyll e swarm.html no shell e no rodapé', () => {
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)), '.nojekyll existe p/ Pages servir arquivo como está');
   const swarm = read('swarm.html');
   assert.match(swarm, /Swarm Mission Control/);
-  assert.match(swarm, /v1.2.16/);
+  assert.match(swarm, /v1.2.17/);
   assert.match(swarm, /forja\.html/);
   assert.match(swarm, /Música sempre/);
   const sw = read('sw.js');
@@ -17,13 +17,13 @@ test('404 swarm: .nojekyll e swarm.html no shell e no rodapé', () => {
   const index = read('index.html');
   assert.match(index, /href="swarm\.html"/);
   assert.match(index, /href="forja\.html"/);
-  assert.match(index, /v1.2.16/);
+  assert.match(index, /v1.2.17/);
 });
 
 test('forja de cápsula: sete vozes, sete níveis, teto, loop lock, pagina', () => {
   const forja = read('forja.html');
   assert.match(forja, /Forja de Cápsula/);
-  assert.match(forja, /v1.2.16/);
+  assert.match(forja, /v1.2.17/);
   for (const v of ['Guardião', 'Trabalhadora', 'Revisora', 'Adversária', 'Bibliotecária', 'Observador', 'Integradora'])
     assert.match(forja, new RegExp(v));
   for (const n of ['Fato', 'Mecanismo', 'Causa', 'Consequência', 'Alternativa', 'Risco', 'Decisão'])
@@ -40,8 +40,8 @@ test('forja de cápsula: sete vozes, sete níveis, teto, loop lock, pagina', () 
 });
 
 test('versão 423 única nos arquivos de código', () => {
-  assert.equal(read('versao.txt').trim(), '1.2.16');
-  assert.equal(JSON.parse(read('package.json')).version, '1.2.16');
+  assert.equal(read('versao.txt').trim(), '1.2.17');
+  assert.equal(JSON.parse(read('package.json')).version, '1.2.17');
 });
 
 import { mangaJapaneseReaderPlan, orderProvidersByProof } from '../assets/manga.js';
@@ -59,10 +59,11 @@ test('japonês: Hy-MT3 offline primeiro, opções escondidas', () => {
   const main = index.slice(index.indexOf('<main>'), index.indexOf('<footer>'));
   const mais = main.indexOf('id="mais-opcoes"');
   const principal = main.slice(0, mais), recolhido = main.slice(mais);
-  for (const id of ['id="livro"', 'id="lingua"', 'id="traduzir"', 'tencent-hy-mt3-card', 'id="modelo-local-ui"'])
+  for (const id of ['id="livro"', 'id="lingua"', 'id="traduzir"'])
     assert.ok(principal.includes(id), id + ' na tela principal');
   for (const id of ['id="carga"', 'id="chave"', 'id="avancado"'])
     assert.ok(recolhido.includes(id) && !principal.includes(id), id + ' escondido em Mais opções');
-  assert.match(principal, /Hy-MT3 offline/);
-  assert.match(principal, /hiragana, katakana, kanji/);
+  for (const id of ['tencent-hy-mt3-card', 'id="modelo-local-ui"'])
+    assert.ok(recolhido.includes(id) && !principal.includes(id), id + ' em Mais opcoes (KISS v1.2.17)');
+  assert.match(recolhido, /Hy-MT3 offline/);
 });

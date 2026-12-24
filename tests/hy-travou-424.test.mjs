@@ -29,7 +29,7 @@ test('quem trabalhou de verdade parcial11',()=>{
   const r=registroQuemTrabalhouAudit({provider:'gemini',model:'gemini-3.5-flash-lite',localOn:true,localModelId:'smollm2-360m',parts:[]});
   assert.equal(r.modeloLocal.usadoDeVerdade,false);
   assert.match(r.quemTrabalhou.join(' '),/gemini/);
-  assert.equal(read('versao.txt').trim(),'1.2.16');
+  assert.equal(read('versao.txt').trim(),'1.2.17');
 });
 
 test('QC semantico numero negacao',()=>{assert.equal(mangaSemanticQC([{text:'80年ない',translation:'80 anos nao'}]).ok,true);assert.equal(mangaSemanticQC([{text:'80年ない',translation:'anos'}]).ok,false);});

@@ -52,7 +52,7 @@ test('quem trabalhou: escolhido nao usado fica nomeado', () => {
     localOn: true, localModelId: 'smollm2-360m',
     parts: [{ origin: 'local-llm', translationModel: 'smollm2-360m' }] });
   assert.equal(r2.modeloLocal.estado, 'usado');
-  assert.equal(read('versao.txt').trim(), '1.2.16');
+  assert.equal(read('versao.txt').trim(), '1.2.17');
 });
 
 import { Sha256Incremental, sha256ArquivoEmFluxo } from '../assets/sha256-incremental.js';
