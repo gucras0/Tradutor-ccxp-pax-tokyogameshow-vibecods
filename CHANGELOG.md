@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.30 — 2026-12-24 — patch KISS Qwen residente
+- Patch externo auditado (nao aplicado cego; base v1.2.28, import atualizado): 429/timeout/503/rede no livro online chama Qwen3 0.6B so se ja residente, sem download oculto de 378 MB; botao Qwen visivel obrigatorio pre-carrega com confirmacao de tamanho. quemTrabalhou por trecho, progresso Qwen assumiu, concorrencia online 2 AIMD inicio 1 deadline 30s, gate intacto. CI GitHub do commit intermediario c6b8a35 (parte 1/2 v1.2.28) falhou por arvore incompleta entre partes; correcao e publicar arvore completa e conferir Actions do commit final. Teste patch-kiss-1230 vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.29 — 2026-12-24 — progresso honesto e ms/balao
 - Print v1.2.27: modelo-local pagina 1/30 balao 10/48 mas tela 95% partes 30/30 ETA pronto e preparando nenhuma chamada IA. Causa: onProgress do manga marcava a pagina atual como pronta (doneUpTo page) e heartbeat sem chamada online dizia preparando mesmo com motor local trabalhando. Correcoes: pagina atual nao conta pronta, barra por paginas anteriores, heartbeat nomeia motor local trabalhando, log do balao mostra ultimo ms e ms/balao media medidos (tempoLocalMs/localCalls). Balao a balao porque motor local e serial um residente, cache de repetidos ja existe, retry reforcado so saida invalida; saidaQwenValida respeita destino japones/chines/coreano. Teste progresso-balao-1229 vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
 
