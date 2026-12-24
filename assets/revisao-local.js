@@ -189,3 +189,11 @@ export function patraoLeveLocal(bubbles = []) {
   return { estado: 'patrao-leve-sinal-nao-gate', gateNovo: false,
     baloes, comSinal: baloes.filter(b => b.sinais.length).length };
 }
+
+export function linhaPreFase(en=false, armazenamento=null){
+ try{ const r=JSON.parse((armazenamento||globalThis.localStorage).getItem('tradutor-manga-pre-fase'));
+  if(!FASES_DESENHO.includes(r?.fase))return '';
+  const limpo=v=>String(v||'').replace(/[^0-9A-Za-z.:-]/g,'').slice(0,30);
+  return (en?'Last drawing phase saved: ':'Última fase de desenho salva: ')+r.fase+' · página '+(Number(r.pagina)||0)+'/'+(Number(r.total)||0)+' · v'+limpo(r.versao)+' · '+limpo(r.em);
+ }catch{return '';}
+}

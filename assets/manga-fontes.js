@@ -34,7 +34,7 @@ async function sha256Hex(buffer) {
 export async function carregarFontesManga({ fetchFn = globalThis.fetch,
     FontFaceCtor = globalThis.FontFace,
     fonts = globalThis.document?.fonts,
-    verificarSha = true, timeoutMs = 8000 } = {}) {
+    verificarSha = true, timeoutMs = 8000, prazoMs = null } = {}) { if(prazoMs!=null)timeoutMs=prazoMs;
   const fontes = [];
   for (const f of FONTES_MANGA_LIVRES) {
     const t0 = Date.now();
@@ -42,11 +42,11 @@ export async function carregarFontesManga({ fetchFn = globalThis.fetch,
       if (!FontFaceCtor || !fonts) throw new Error('FontFace-indisponivel');
       const ctl = typeof AbortController!=='undefined'?new AbortController():null;
       const timer = ctl?setTimeout(()=>ctl.abort(),Math.max(1,timeoutMs)):null;
-      let r; try{ r = await fetchFn(f.url, { credentials: 'omit', signal: ctl?.signal }); }
-      catch(e){ if(e?.name==='AbortError') throw new Error('fonte-tempo-esgotado'); throw e; }
+      let buffer; try{ buffer = await Promise.race([(async()=>{ const r=await fetchFn(f.url,{credentials:'omit',signal:ctl?.signal});
+        if(!r?.ok) throw new Error(`fonte-http-${r?.status ?? 'sem-resposta'}`); return r.arrayBuffer(); })(),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('fonte-prazo-esgotado')),Math.max(1,timeoutMs)))]); }
+      catch(e){ if(e?.name==='AbortError') throw new Error('fonte-prazo-esgotado'); throw e; }
       finally{ if(timer) clearTimeout(timer); }
-      if (!r?.ok) throw new Error(`fonte-http-${r?.status ?? 'sem-resposta'}`);
-      const buffer = await r.arrayBuffer();
       if (buffer.byteLength !== f.bytes)
         throw new Error(`fonte-bytes-${buffer.byteLength}-esperado-${f.bytes}`);
       if (verificarSha && globalThis.crypto?.subtle &&
@@ -54,7 +54,7 @@ export async function carregarFontesManga({ fetchFn = globalThis.fetch,
         throw new Error('fonte-sha-divergente');
       const face = new FontFaceCtor(f.familia, buffer,
         { weight: String(f.peso), style: 'normal' });
-      await Promise.race([face.load(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('fonte-tempo-esgotado')),Math.max(1,timeoutMs)))]);
+      await Promise.race([face.load(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('fonte-prazo-esgotado')),Math.max(1,timeoutMs)))]);
       fonts.add(face);
       if (fonts.check && !fonts.check(`${f.peso} 20px "${f.familia}"`))
         throw new Error('fonte-check-recusou');

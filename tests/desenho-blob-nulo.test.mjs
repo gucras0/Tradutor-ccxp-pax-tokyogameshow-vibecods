@@ -16,3 +16,15 @@ const ok = await prazo(canvasBytes({ toBlob: cb =>
   cb(new Blob([new Uint8Array([1, 2, 3])])) }));
 assert.deepEqual([...ok], [1, 2, 3]);
 console.log('desenho-blob-nulo: ok');
+const { comPrazo, descarregarMotorAntesDeDesenhar } = await import('../assets/manga.js');
+await assert.rejects(comPrazo(new Promise(() => {}), 20, 'x'), /prazo-esgotado: x/);
+await prazo(descarregarMotorAntesDeDesenhar({ descarregar: () => new Promise(() => {}) }, 20));
+const { carregarFontesManga } = await import('../assets/manga-fontes.js');
+const fontes = await prazo(carregarFontesManga({ prazoMs: 20, fetchFn: () => new Promise(() => {}), FontFaceCtor: class {}, fonts: {} }));
+assert.ok(fontes.fontes.every(f => f.erro === 'fonte-prazo-esgotado'));
+const { sensoresHumano } = await import('../assets/sensores-ticket.js');
+globalThis.localStorage = { getItem: k => k === 'tradutor-manga-pre-fase' ? JSON.stringify({ fase: 'encode', pagina: 4, total: 15, versao: '1.2.11', em: 'x' }) : null };
+assert.match(sensoresHumano({ gravarLog: true }), /fase de desenho salva: encode · página 4\/15/);
+const { mangaGravarCheckpointDesenho } = await import('../assets/checkpoint-desenho.js');
+await assert.rejects(prazo(mangaGravarCheckpointDesenho({ set: () => new Promise(() => {}) }, 1, {}, { prazoMs: 20 })), /prazo-esgotado/);
+console.log('prazos e ultima fase: ok');

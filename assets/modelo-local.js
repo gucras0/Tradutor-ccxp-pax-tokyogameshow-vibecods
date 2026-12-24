@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.10';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.10';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.10';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.10';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.11';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.11';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.11';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.11';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1070,7 +1070,20 @@ function comWatchdog(promessa, ms, codigo) {
 // Cliente Qwen GGUF/wllama: Worker separado, so carrega no toque/
 // confirmacao (sem auto-reload apos queda), um residente por vez,
 // watchdog sem-progresso, fallback nomeado cpu-reserva-moto-g15.
-let qwenWorker = null, qwenSeq = 0, qwenCarregado = null;
+let qwenWorker = null, qwenSeq = 0, qwenCarregado = null, qwenTrava = Promise.resolve();
+// Gates G0-G4 (externo auditado): G0 escolhido conhecido, G1 memoria
+// 4GB avisa Qwen3.5 sem bloquear (Gustavo decide), G2 trava um
+// residente, G3 timeout/Parar, G4 quem trabalhou nomeado.
+export function gatesQwenLocal({ modeloId='', deviceMemory=null, residenteId=null }={}) {
+  const m = QWEN_GGUF_PINOS[modeloId] || null;
+  const mem = Number(deviceMemory) || null;
+  const aviso35 = !!m && /^qwen3\.5/.test(modeloId) && (!mem || mem<=4);
+  return { g0Escolhido: !!m, modeloId, nome: m?.nome || modeloLocalPorId(modeloId)?.nome || modeloId,
+    g1Memoria: aviso35 ? 'aviso-4gb-nao-bloqueia' : 'ok', aviso35,
+    g2UmResidente: !residenteId || residenteId===modeloId,
+    g3TimeoutParar: true, g4QuemNomeado: m?.quemTrabalhou || 'ninguem',
+    decisao: aviso35 ? 'Gustavo decide bloquear ou so avisar' : 'seguir' };
+}
 const qwenPendentes = new Map();
 export function pararQwenGguf(motivo = 'parado pela pessoa') {
   const w = qwenWorker; qwenWorker = null; qwenCarregado = null;
@@ -1083,7 +1096,7 @@ export function pararQwenGguf(motivo = 'parado pela pessoa') {
 }
 function qwenPedido(msg, { onEstado = () => {}, onProgress = null,
     timeoutMs = 180000, WorkerImpl = globalThis.Worker,
-    workerUrl = null } = {}) {
+    workerUrl = null, signal = null } = {}) {
   return new Promise((resolve, reject) => {
     if (!qwenWorker) {
       if (typeof WorkerImpl !== 'function') {
@@ -1113,18 +1126,26 @@ function qwenPedido(msg, { onEstado = () => {}, onProgress = null,
         pend.timer = setTimeout(() => pararQwenGguf(
           'Qwen GGUF timeout nomeado sem progresso'), timeoutMs); } };
     qwenPendentes.set(id, pend); pend.renova();
+    if (signal?.aborted) { pararQwenGguf('parado pela pessoa (Parar)'); return; }
+    signal?.addEventListener?.('abort', () => pararQwenGguf('parado pela pessoa (Parar)'), { once:true });
     qwenWorker.postMessage({ ...msg, id });
   });
 }
 export async function carregarMotorQwenGguf(modeloId, opts = {}) {
   const pinos = QWEN_GGUF_PINOS[modeloId];
   if (!pinos) throw new Error('modelo GGUF desconhecido: ' + modeloId);
-  if (qwenCarregado?.id === modeloId) return qwenCarregado;
-  if (qwenCarregado) pararQwenGguf('um motor por vez: descarregar ' +
-    qwenCarregado.id + ' antes de ' + modeloId);
-  const r = await qwenPedido({ tipo: 'carregar', pinos }, opts);
-  qwenCarregado = { id: modeloId, ...r, estado: 'rodando' };
-  return qwenCarregado;
+  const gates = gatesQwenLocal({ modeloId, deviceMemory: opts.deviceMemory ?? globalThis.navigator?.deviceMemory, residenteId: qwenCarregado?.id });
+  if (gates.aviso35) opts.onEstado?.('Aviso 4GB: ' + gates.nome + ' escolhido sera usado e nomeado, sem bloquear — Gustavo decide bloquear ou so avisar.');
+  const tarefa = qwenTrava.then(async () => {
+    if (qwenCarregado?.id === modeloId) return qwenCarregado;
+    if (qwenCarregado) pararQwenGguf('um motor por vez: descarregar ' + qwenCarregado.id + ' antes de ' + modeloId);
+    opts.onEstado?.('Modelo escolhido em uso: ' + gates.nome + ' (' + modeloId + '), quem vai trabalhar: ' + gates.g4QuemNomeado + '.');
+    const r = await qwenPedido({ tipo: 'carregar', pinos }, opts);
+    qwenCarregado = { id: modeloId, ...r, estado: 'rodando', gates };
+    return qwenCarregado;
+  });
+  qwenTrava = tarefa.catch(() => {});
+  return tarefa;
 }
 export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
     origem = 'Japanese', destino = 'Brazilian Portuguese',

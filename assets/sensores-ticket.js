@@ -1,5 +1,5 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.2.10';
-import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.10';
+import { fieldRunRecord } from './campo-frio.js?v=1.2.11';
+import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.11';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
@@ -260,6 +260,8 @@ export function sensoresLinha(s) {
 }
 export function sensoresHumano(s, { links = [] } = {}) {
   if (!s) return '';
+  if (!s.preFase) { try { const r=JSON.parse(globalThis.localStorage?.getItem('tradutor-manga-pre-fase')||'null');
+    if (r?.fase) s={...s,preFase:{fase:String(r.fase),pagina:Number(r.pagina)||0,total:Number(r.total)||0,sequencia:Number(r.sequencia)||0}}; } catch {} }
   s = { bateria: {}, storage: {}, contexto: {}, ...s,
     bateria: { faixa: 'desconhecida', carregando: 'desconhecido', ...(s.bateria || {}) },
     storage: { uso: 'nao-medido', quota: 'nao-medido', usoPct: 'nao-medido', persistido: 'desconhecido', ...(s.storage || {}) },

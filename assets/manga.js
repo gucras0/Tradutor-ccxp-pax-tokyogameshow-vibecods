@@ -3,46 +3,46 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.2.10';
-import { createZip } from './zip.js?v=1.2.10';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.2.10';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.2.10';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.2.11';
+import { createZip } from './zip.js?v=1.2.11';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.2.11';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.2.11';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.2.10';
-import { normalizeText } from './memoria.js?v=1.2.10';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.2.10';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.10';
-import { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.10';
-export { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.10';
-import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.2.10';
+import { relevantGlossary } from './pares.js?v=1.2.11';
+import { normalizeText } from './memoria.js?v=1.2.11';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.2.11';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.11';
+import { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.11';
+export { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.11';
+import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.2.11';
 import { mangaPageCacheIdentity, mangaDrawnPageIdentity,
   mangaDrawnCheckpointValido, mangaGravarCheckpointDesenho }
-  from './checkpoint-desenho.js?v=1.2.10';
+  from './checkpoint-desenho.js?v=1.2.11';
 export { mangaPageCacheIdentity, mangaDrawnPageIdentity,
   mangaDrawnCheckpointValido, mangaGravarCheckpointDesenho }
-  from './checkpoint-desenho.js?v=1.2.10';
+  from './checkpoint-desenho.js?v=1.2.11';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.2.10';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.2.10';
-import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.2.10';
-import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.2.10';
-import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.2.10';
-import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.10';
-export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.10';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.2.10';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.2.11';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.2.11';
+import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.2.11';
+import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.2.11';
+import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.2.11';
+import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.11';
+export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.11';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.2.11';
 import { contextoAdjacenteLocal, normalizarStatusRevisao,
   caixaAjustadaValida, resumoRevisaoLocal, checkpointBaloesLocal,
-  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.10';
+  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.11';
 export { contextoAdjacenteLocal, normalizarStatusRevisao,
   caixaAjustadaValida, resumoRevisaoLocal, checkpointBaloesLocal,
-  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.10';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.10';
-import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.10';
-export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.10';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.10';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.10';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.10';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.2.10';
+  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.11';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.11';
+import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.11';
+export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.11';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.11';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.11';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.11';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.2.11';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -4150,7 +4150,7 @@ export async function liberarEntrePaginasDesenho({ canvas = null, bitmap = null,
   for (const u of objectUrls) { try { URL.revokeObjectURL(u); } catch {} }
   await new Promise(r => setTimeout(r, yieldMs));
 }
-export async function descarregarMotorAntesDeDesenhar(motorLocal,{timeoutMs=10000}={}) {
+export async function descarregarMotorAntesDeDesenhar(motorLocal,opts={}) { let timeoutMs=typeof opts==='number'?opts:(opts.prazoMs??opts.timeoutMs??10000);
   if (!motorLocal?.descarregar) return {descarregado:false,motivo:'sem-motor'};
   let t; const limite=new Promise(r=>{t=setTimeout(()=>r('tempo-esgotado'),Math.max(1,timeoutMs))});
   try { const r=await Promise.race([Promise.resolve().then(()=>motorLocal.descarregar()).then(()=>'ok'),limite]);
@@ -5370,6 +5370,9 @@ function drawSfxNote(ctx, bubble, marker, pageWidth, pageHeight, placedNotes = [
     ctx.strokeText(line, x + 6, ly); ctx.fillText(line, x + 6, ly); });
 }
 
+export function comPrazo(promessa, ms, nome) {
+  let timer; return Promise.race([promessa,new Promise((_,rej)=>{timer=setTimeout(()=>rej(new Error('prazo-esgotado: '+nome+' passou de '+ms+'ms')),ms);})]).finally(()=>clearTimeout(timer));
+}
 // toBlob null (memoria 4GB) rejeita nomeado, nunca pendura pagina.
 export function canvasBytes(canvas, type = 'image/jpeg', {timeoutMs=30000}={}) {
   if (type && typeof type==='object'){timeoutMs=type.timeoutMs??timeoutMs;type='image/jpeg';}
@@ -6233,7 +6236,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.2.10');
+      const vlm = await import('./vlm-layout.js?v=1.2.11');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6806,7 +6809,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.2.10');
+              const mod = await import('./ocr-ia-leve.js?v=1.2.11');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -7369,9 +7372,9 @@ export async function makeManga(files, options = {}) {
     const statsAntesDesenho = desenhoSnapshot();
     const identidadeDesenho = mangaDrawnPageIdentity(page, bubbles, options);
     let checkpointDesenho = null;
-    try { checkpointDesenho = checkpointPrefetch.has(index + 1)
-      ? await checkpointPrefetch.get(index + 1)
-      : await options.drawnPageCache?.get(index + 1); }
+    try { checkpointDesenho = await comPrazo(Promise.resolve(checkpointPrefetch.has(index + 1)
+      ? checkpointPrefetch.get(index + 1)
+      : options.drawnPageCache?.get(index + 1)), 5000, 'ler checkpoint'); }
     catch { checkpointDesenho = null; }
     checkpointPrefetch.delete(index + 1);
     prefetchCheckpoint(index + 2); // leve, em paralelo com o desenho

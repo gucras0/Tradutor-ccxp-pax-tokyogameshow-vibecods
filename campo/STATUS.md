@@ -2,8 +2,8 @@
 
 ## Estado atual — 2026-12-23 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.10 nesta publicacao** — canvas toBlob nulo rejeita pagina-nao-codificada sem pendurar (patch externo auditado), timeout encode/fontes pinadas commit+SHA/descarregar motor/checkpoint, pre-fase desenho lida no ticket sensores. Rollback v1.2.9 `92ced54c8841f62e64e0353dbb92b0ef827a8192`. `1.2.10` sha256 local de `assets/basico.js`: `bf6e303d539c3dd600e09cd315c14d9d804dade02c9f53a88bd299d8174275aa`.
-- NAO PROVADO (v1.2.10): campo G15, desenho paginas, Qwen no aparelho, calor/memoria, qualidade JBC, propagacao Pages, CI GitHub.
+- **Tradutor v1.2.11 nesta publicacao** — canvas nulo, prazos desenho/fontes pinadas/checkpoint/descarregar/ler checkpoint, pre-fase ticket, gates Qwen G0-G4 trava um residente escolhido nomeado timeout Parar, aviso 4GB Qwen3.5 sem bloquear Gustavo decide. Rollback v1.2.10 `0b7cbdad5fe6debdf2f0d7ea3ec6e0e5323fcfc8`. `1.2.11` sha256 local de `assets/basico.js`: `16a9e847765457d73d06fb3b94b77875326c466adfd850a3e5114e5b4dc27f49`.
+- NAO PROVADO (v1.2.11): campo G15, desenho, Qwen aparelho, calor/memoria, JBC, propagacao Pages, CI GitHub.
 
 - **Tradutor v1.2.7 nesta publicacao** — instrucao externa auditada seguida por ordem do Gustavo sem encolher/remover nada: principal mais leve Qwen3 0.6B GGUF Q4_K_M ~378 MB Apache-2.0 HF resolve pro OPFS via wllama MIT CDN pinado, CPU 1 fio n_ctx 512 n_batch 64 parallelDownloads 1 enable_thinking false max_tokens 128, so toque/confirmacao, 0.8B GGUF avancado apos arch provada, 0.5B GGUF oficial 491MB avancado, MLC/2B/Gemma/Smol/Hy avancado/reserva cpu-reserva-moto-g15, foco japones-portugues/ingles outras linguas ficam. SHA GGUF nao fixado nomeado, magic+bytes/etag. Rollback v1.2.6 `d49bee0e00cd98e767d7c3b885bb969b86e6d97b`. `1.2.7` sha256 local de `assets/basico.js`: `8a5ab432de2356dfbeb8f9679879ce3d387bbd98fff4bd516a1b4eadd9cc6d94`.
 - NAO PROVADO (v1.2.7): campo G15, Qwen GGUF no aparelho, Bluetooth real, calor/memoria, qualidade JBC, propagacao Pages, CI GitHub.
