@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.32 — 2026-12-24 — ping local #183
+- Tickets recontados: 125 abertos, mais novo #183 v1.2.31 modelo-local pagina 1/30 balao 3-4/48, cerca de 40s/balao. Causa provada: visao/Google ja traduziu valido mas motor local retraduzia cada balao serial; agora local so falta/invalido, visao valida pula. Qwen: prompt curto, /no_think uma vez, max_tokens pelo tamanho do balao 32-128, fila serial medida filaMs/promptChars/retry/reload/motorMs/totalMs, prefill/decode null=nao medido. Teste ping-local-183. qualidade.js intocado. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.31 — 2026-12-24 — rota declarada todas as linguas
 - Rota por lingua da tela declarada (assets/rota-linguas.js): codigo NLLB, motor primario Google/IA geral, secundario NLLB+Qwen ou Qwen, fallback Qwen residente sem download oculto, RTL, estado parcial/nao-provado honesto; catalogo sem NLLB nao sai, cobertura real no teste rota-linguas-cobertura-1231 vermelho->verde. Cascata provada no caminho principal: metodo hybrid padrao chama fillMissingLocally hybrid (livro e manga). qualidade.js intocado. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
 

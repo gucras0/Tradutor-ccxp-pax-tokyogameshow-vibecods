@@ -14,13 +14,13 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.31';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.32';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
     .test(String(erro?.message || erro || ''));
 
-// Campo v1.2.31: Qwen devolveu "/ no_think" (eco da instrucao de
+// Campo v1.2.32: Qwen devolveu "/ no_think" (eco da instrucao de
 // controle) e virou traducao do balao, apagando a da visao.
 // Controle de prompt nunca e traducao: limpa think/no_think e,
 // se nao sobrar texto, a saida e invalida (fallback nomeado).
@@ -105,7 +105,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
     try {
       const saida = await motor.traduzir(texto,
         { signal: ctrl.signal, onProgress });
-      return { ok: true, texto: String(saida || '') };
+      return { ok: true, texto: String(saida?.texto ?? saida ?? ''), medicao: saida?.medicao || null };
     } catch (e) {
       if (signal?.aborted) {
         try { motor.cancelar?.('parar'); } catch {}
@@ -175,7 +175,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
             ultimoSucesso = motor.id;
             return { texto: limpo, motorId: motor.id,
               runtime: motor.runtime || 'nao-nomeado', tentativas,
-              saidaLocal: { bruto: String(r.texto || ''), pos: limpo,
+              medicao: r.medicao || null, saidaLocal: { bruto: String(r.texto || ''), pos: limpo,
                 caminho: 'aceito-local' } };
           }
           const motivo = r.ok ? 'saida-invalida-ou-residuo' : r.erro;

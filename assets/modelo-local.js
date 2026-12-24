@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.31';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.31';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.31';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.31';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.32';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.32';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.32';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.32';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -199,12 +199,11 @@ export const QWEN_GGUF_PINOS = Object.freeze({
     quemTrabalhou: 'wllama-qwen25-05', config: QWEN_GGUF_CONFIG,
     sha256: 'nao-fixado-nomeado' }),
 });
+export function maxTokensQwenGguf(texto=''){return Math.max(32,Math.min(128,24+Math.ceil(String(texto||'').length*1.2)));}
 export function promptQwenGguf(texto, { origem = 'Japanese',
     destino = 'Brazilian Portuguese', glossario = '', reforco = false } = {}) {
-  return '/no_think\nTranslate from ' + origem + ' to ' + destino +
-    '. Return only the translation in ' + destino +
-    ', no explanation, no summary, no source text, no Japanese characters. ' +
-    'Preserve names, numbers and line breaks.' +
+  return '/no_think\nTranslate ' + origem + ' to ' + destino +
+    '. Only translation, preserve names/numbers/breaks.' +
     (reforco ? ' The previous attempt kept source text: translate every word now.' : '') +
     (glossario ? ' Glossary: ' + glossario : '') +
     '\nSource:\n' + String(texto || '').slice(0, 1200) + '\nTranslation:';
@@ -1088,7 +1087,7 @@ function comWatchdog(promessa, ms, codigo) {
 // Cliente Qwen GGUF/wllama: Worker separado, so carrega no toque/
 // confirmacao (sem auto-reload apos queda), um residente por vez,
 // watchdog sem-progresso, fallback nomeado cpu-reserva-moto-g15.
-let qwenWorker = null, qwenSeq = 0, qwenCarregado = null, qwenTrava = Promise.resolve();
+let qwenWorker = null, qwenSeq = 0, qwenCarregado = null, qwenTrava = Promise.resolve(), qwenFila = Promise.resolve(), qwenCargas = 0;
 // Gates G0-G4 (externo auditado): G0 escolhido conhecido, G1 memoria
 // 4GB avisa Qwen3.5 sem bloquear (Gustavo decide), G2 trava um
 // residente, G3 timeout/Parar, G4 quem trabalhou nomeado.
@@ -1159,7 +1158,7 @@ export async function carregarMotorQwenGguf(modeloId, opts = {}) {
     if (qwenCarregado?.id === modeloId) return qwenCarregado;
     if (qwenCarregado) pararQwenGguf('um motor por vez: descarregar ' + qwenCarregado.id + ' antes de ' + modeloId);
     opts.onEstado?.('Modelo escolhido em uso: ' + gates.nome + ' (' + modeloId + '), quem vai trabalhar: ' + gates.g4QuemNomeado + '.');
-    const r = await qwenPedido({ tipo: 'carregar', pinos }, opts);
+    const r = await qwenPedido({ tipo: 'carregar', pinos }, opts); qwenCargas++;
     qwenCarregado = { id: modeloId, ...r, estado: 'rodando', gates };
     return qwenCarregado;
   });
@@ -1169,24 +1168,42 @@ export async function carregarMotorQwenGguf(modeloId, opts = {}) {
 export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
     origem = 'Japanese', destino = 'Brazilian Portuguese',
     glossario = '', promptPronto = '', ...opts } = {}) {
-  if (qwenCarregado?.id !== modeloId)
-    await carregarMotorQwenGguf(modeloId, opts);
-  const pedir = reforco => qwenPedido({ tipo: 'traduzir', mensagens: [
-    { role: 'system', content: 'You are a translator. Return only the translation.' },
-    { role: 'user', content: promptPronto || promptQwenGguf(texto,
-      { origem, destino, glossario, reforco }) }] },
-    { ...opts, timeoutMs: opts.timeoutMs || 120000 });
-  let r = await pedir(false);
-  let out = limparSaidaQwenGguf(r.texto);
-  // Campo 1.2.31: fallback saida-invalida-ou-residuo pagina 1 sem
-  // segunda chance. Uma nova tentativa reforçada, nomeada no log.
-  if (!saidaQwenValida(out, texto, destino)) {
-    opts.onEstado?.('Qwen devolveu eco/resíduo — nova tentativa reforçada, guardado intacto.');
-    r = await pedir(true);
-    const out2 = limparSaidaQwenGguf(r.texto);
-    if (saidaQwenValida(out2, texto, destino) || out2) out = out2;
-  }
-  return out;
+  const enfileirou = performance.now(); let filaMs = null;
+  const tarefa = qwenFila.then(async () => {
+    filaMs = Math.round(performance.now() - enfileirou);
+    const t0 = performance.now(); const cargasAntes = qwenCargas;
+    if (qwenCarregado?.id !== modeloId)
+      await carregarMotorQwenGguf(modeloId, opts);
+    const prompt = promptPronto || promptQwenGguf(texto,
+      { origem, destino, glossario, reforco: false });
+    const pedir = reforco => qwenPedido({ tipo: 'traduzir',
+      maxTokens: maxTokensQwenGguf(texto), mensagens: [
+      { role: 'system', content: 'Translator. Only translation.' },
+      { role: 'user', content: reforco ? promptQwenGguf(texto,
+        { origem, destino, glossario, reforco: true }) : prompt }] },
+      { ...opts, timeoutMs: opts.timeoutMs || 120000 });
+    let tentativas = 1, motorMs = 0;
+    let r = await pedir(false); motorMs += r.motorMs || 0;
+    let out = limparSaidaQwenGguf(r.texto);
+    if (!saidaQwenValida(out, texto, destino)) {
+      tentativas = 2;
+      opts.onEstado?.('Qwen devolveu eco/resíduo — nova tentativa reforçada, guardado intacto.');
+      r = await pedir(true); motorMs += r.motorMs || 0;
+      const out2 = limparSaidaQwenGguf(r.texto);
+      if (saidaQwenValida(out2, texto, destino) || out2) out = out2;
+    }
+    const medicao = { filaMs, promptChars: prompt.length,
+      fonteChars: String(texto || '').length,
+      maxTokens: maxTokensQwenGguf(texto), tentativas,
+      retry: tentativas - 1, motorMs: Math.round(motorMs),
+      reload: qwenCargas - cargasAntes, cargas: qwenCargas,
+      totalMs: Math.round(performance.now() - t0),
+      prefillMs: null, decodeMs: null };
+    opts.onMedicao?.(medicao);
+    return out;
+  });
+  qwenFila = tarefa.catch(() => {});
+  return tarefa;
 }
 export async function baixarEProvarQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
     confirmFn = null, onProgress = null, onEstado = () => {} } = {}) {
@@ -1493,9 +1510,10 @@ async function criarAdaptadoresDoisMotores({ language = 'português brasileiro',
       async traduzir(texto) {
         const destino = /english|ingl/i.test(String(language || ''))
           ? 'English' : 'Brazilian Portuguese';
-        return traduzirQwenGguf(texto, { modeloId: modeloSmol.id,
-          origem: 'Japanese', destino,
-          glossario: (glossary || []).map(g => g.original + ' = ' + g.translation).join('; ') }); },
+        let medicao=null; const out=await traduzirQwenGguf(texto, { modeloId: modeloSmol.id,
+          origem: 'Japanese', destino, onMedicao:m=>{medicao=m;},
+          glossario: (glossary || []).map(g => g.original + ' = ' + g.translation).join('; ') });
+        return medicao ? { texto: out, medicao } : out; },
       cancelar(motivo) { pararQwenGguf('motor local cancelado (' + (motivo || 'Parar') + ')'); },
       async descarregar() { pararQwenGguf('sequencia segura: descarregar Qwen GGUF antes do outro motor');
         await new Promise(r => setTimeout(r, 0)); } };
@@ -1901,7 +1919,7 @@ export function registroQuemTrabalhouAudit({ provider = '', model = '',
   localOn = false, localModelId = '', parts = [], keyStats = [],
   localManga = null } = {}) {
   const locais = parts.filter(p => p?.origin === 'local-llm');
-  // Campo v1.2.31: manga local nao vira part origin=local-llm;
+  // Campo v1.2.32: manga local nao vira part origin=local-llm;
   // aceitos do manga contam como trabalho local de verdade.
   const mangaAceitos = Math.max(0, Number(localManga?.aceitos) || 0);
   const mangaChamadas = Math.max(0, Number(localManga?.chamadas) || 0);

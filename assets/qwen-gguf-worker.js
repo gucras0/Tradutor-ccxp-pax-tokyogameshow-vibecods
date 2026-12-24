@@ -5,7 +5,7 @@
 // GPU parcial 4 camadas se adapter/device, fallback CPU 1 fio nomeado, contexto curto. SHA do GGUF ainda NAO fixado (nomeado):
 // confere magic GGUF + bytes/etag do download e guarda marcador;
 // nao inventa hash. Guardado/chaves/cache nunca sao limpos aqui.
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.31';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.32';
 let motor = null, pinosAtual = null, abortAtual = null, runtimeAtual = 'wllama-cpu';
 let arquivoAtual = null, modAtual = null, baseAtual = '', camadasAtual = 0, fallbackMotivoAtual = '';
 async function carregar(camadas) {
@@ -84,7 +84,7 @@ async function arquivoConferido(id, pinos) {
   return { arquivo: final, bytes: final.size, etag: r.etag || null };
 }
 self.onmessage = async e => {
-  const { id, tipo, pinos, mensagens } = e.data || {};
+  const { id, tipo, pinos, mensagens, maxTokens } = e.data || {};
   try {
     if (tipo === 'interromper') {
       abortAtual?.abort();
@@ -162,7 +162,7 @@ self.onmessage = async e => {
       abortAtual = new AbortController();
       const pedir = () => motor.createChatCompletion({
         abortSignal: abortAtual.signal,
-        messages: mensagens.map(m => m.role === 'user' && pinosAtual.id.startsWith('qwen3-') ? { ...m, content: m.content + ' /no_think' } : m), max_tokens: 128, temperature: 0.2,
+        messages: mensagens.map(m => m.role === 'user' && pinosAtual.id.startsWith('qwen3-') && !/no_think/.test(m.content) ? { ...m, content: m.content + ' /no_think' } : m), max_tokens: Math.max(16, Math.min(128, maxTokens || 128)), temperature: 0.2,
         top_p: 0.8, enable_thinking: false,
         chat_template_kwargs: { enable_thinking: false, preserve_thinking: false } });
       let r;

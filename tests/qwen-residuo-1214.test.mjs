@@ -5,7 +5,7 @@ import { promptQwenGguf, limparSaidaQwenGguf, saidaQwenValida } from '../assets/
 
 test('prompt Qwen reforçado sem eco', () => {
   const p = promptQwenGguf('こんにちは', { reforco: true });
-  assert.match(p, /no Japanese characters/);
+  assert.match(p, /Only translation/);
   assert.match(p, /previous attempt kept source/);
   assert.match(p, /Translation:$/);
 });

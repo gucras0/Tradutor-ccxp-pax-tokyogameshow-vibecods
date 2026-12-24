@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.32 nesta publicacao** — ping local #183: visao valida nao retraduz local, Qwen prompt curto/max_tokens por balao/fila medida. Rollback v1.2.31 (conferir GitHub). `1.2.32` sha256 basico `a15f519f8f9b925ef089868c4b25833c59e97b4aa7a476d5ba747a399879ec9f`.
+- NAO PROVADO (v1.2.32): campo G15, Actions/Pages ate conferir; nenhum ticket fechado nesta rodada/pela IA.
+
 - **Tradutor v1.2.31 nesta publicacao** — rota declarada todas linguas tela/catalogo cobertura real sem amputar, cascata hybrid caminho principal provada teste. Rollback v1.2.30 `c7aa331fa62f7bd4c737dc57b5ab880294f751c6`. `1.2.31` sha256 local de `assets/basico.js`: `1c4762fe1a89becb38a6d9362b01bf27ce8c60c89f34c15cc7edc8f777107244`.
 - NAO PROVADO (v1.2.31): campo G15, Actions/Pages ate conferir; nenhum ticket fechado nesta rodada/pela IA.
 
