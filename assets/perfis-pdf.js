@@ -3,7 +3,7 @@
 // Sem chave de API salva; Modo Missão nunca grava em disco.
 // Adaptado do patch da assistente: grafica/booklet separados, sem
 // chamar de "1:1 Fiel" o que não embute arte (ticket #31).
-import { PDF_PROFILES, normalizePrintOptions } from './layout.js?v=1.2.17';
+import { PDF_PROFILES, normalizePrintOptions } from './layout.js?v=1.2.18';
 
 export const PDF_PROFILE_STORAGE_KEY = 'tradutor-pdf-perfil';
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.18 — 2026-12-24 — ticket #176: espera no log do ticket
+- Visao pagina 21/30 por 64s sem linha de espera no log de sessao do ticket: heartbeat grava etapa+segundos no log de sessao, no maximo 1 linha a cada 15s, sem checkpoint; waiting unificado nomeia a etapa. Texto da tela: teto 60s e por tentativa da visao, nao da etapa. Campo G15/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado pela IA.
+
 ## 1.2.7 — 2026-12-23 — Qwen GGUF wllama leve, sem encolher nada
 - Instrucao externa auditada e seguida por ordem do Gustavo, sem remover lingua/funcao: principal mais leve Qwen3 0.6B GGUF Q4_K_M ~378 MB Apache-2.0 (unsloth HF resolve) via wllama MIT pinado CDN, OPFS streaming retomavel progresso bytes reais, CPU n_gpu_layers 0, n_ctx 512, n_batch 64, 1 fio, parallelDownloads 1, enable_thinking false, max_tokens 128, temp 0.2, so no toque/confirmacao, um motor por vez.
 - Qwen3.5 0.8B GGUF ~533 MB avancado so apos arch qwen35 provada no wllama; Qwen2.5 0.5B GGUF oficial ~491 MB Apache-2.0 tambem avancado (mais pesado que 0.6B unsloth e qualidade menor, nao principal); MLC 0.8B/2B, Gemma, Smol e Hy continuam catalogo avancado/reserva cpu-reserva-moto-g15. Foco japones-portugues e japones-ingles, outras linguas continuam.

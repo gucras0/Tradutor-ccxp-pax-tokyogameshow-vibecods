@@ -1,8 +1,14 @@
-import { stripSecrets } from './sanitizar.js?v=1.2.17';
+import { stripSecrets } from './sanitizar.js?v=1.2.18';
 // Terminal/ETA/log pt/en. Nada aqui faz rede; log nunca leva chave
 // nem texto do livro, só metadados fechados.
 export const termLang = lang =>
   String(lang || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+// Ticket #176: espera entra no log de sessao do ticket nomeando
+// etapa+segundos, no maximo 1 linha a cada 15s (sem checkpoint).
+export const deveRegistrarEsperaTicket = (waited = 0, agora = 0, ultimo = 0) =>
+  waited >= 15 && agora - ultimo >= 15000;
+export const esperaTicketTexto = (stage = '', waited = 0) =>
+  `Esperando há ${Math.max(0, Math.round(Number(waited) || 0))}s — ${String(stage || 'etapa sem nome').slice(0, 90)}`;
 export const STR = {
   pt: { translating: 'Traduzindo…', waitingAi: (s, who='') => `esperando ${who || 'a sua IA'} há ${s}s`, preparing: s => `preparando neste aparelho há ${s}s — nenhuma chamada de IA despachada ainda`,
     notStuck: 'Não travou: parte pronta está guardada; parar/fechar retoma daqui.',
@@ -107,7 +113,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'audit': return `${t} 🔍 ${en ? 'auditing glossary/markers (local first, no key spent)' : 'conferindo glossário/marcadores (local primeiro, sem gastar chave)'}`;
     case 'checkpoint': return `${t} 💾 ${en ? 'checkpoint saved' : 'checkpoint guardado'}: ${d.parts} ${en ? 'part(s) ready' : 'parte(s) pronta(s)'}`;
     case 'wait-limit': return `${t} ⏳ ${en ? 'AI asked to pause' : 'IA pediu pausa'}${d.statusCode ? ' HTTP ' + d.statusCode : ''} ~${Math.ceil((d.waitMs || 0) / 1000)}s (${en ? 'try' : 'tentativa'} ${d.attempt ?? 'nao-medido'})`;
-    case 'waiting': return `${t} ⏳ ${en ? 'waiting for' : 'esperando'} ${who || (en ? 'AI' : 'a IA')}${key ? ' · ' + key : ''}${part ? ' · ' + part : ''} ${d.seconds}s · ${en ? 'bar holds at real work done' : 'barra parada no trabalho real'}`;
+    case 'waiting': return `${t} ⏳ ${en ? 'waiting for' : 'esperando'} ${who || (en ? 'AI' : 'a IA')}${key ? ' · ' + key : ''}${part ? ' · ' + part : ''} ${d.seconds}s${d.what ? ' · ' + sanitizeLogText(String(d.what)).slice(0, 120) : ''} · ${en ? 'bar holds at real work done' : 'barra parada no trabalho real'}`;
     case 'preparing': return `${t} ⏳ ${en ? 'preparing on this device' : 'preparando neste aparelho'} ${d.seconds}s — ${en ? 'no AI call dispatched yet (extracting/pre-study)' : 'nenhuma chamada de IA despachada ainda (extração/pré-estudo)'}${d.what ? ' · ' + sanitizeLogText(String(d.what)).slice(0, 120) : ''}${d.heapMB != null ? ` · heapMB=${Math.round(d.heapMB)}` : ''}${d.vis ? ' · vis=' + cleanName(d.vis) : ''}`;
     case 'job': return `${t} ▶ ${String(d.label || '').slice(0, 60)}`;
     case 'finish': return `${t} ■ ${en ? 'finished' : 'terminou'}${d.ms != null ? ` (${Math.round(d.ms / 1000)}s)` : ''}`;
