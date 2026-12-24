@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// #181 v1.2.28: pagina 9/30 espera segunda leitura 16-96s e clique
+// #181 v1.2.29: pagina 9/30 espera segunda leitura 16-96s e clique
 // baixar Qwen durante corrida. Causas: espera dormia inteira sem
 // responder Parar; segunda leitura esperava chave em cooldown sem
 // girar p/ chave livre; UI Qwen montada durante corrida nascia
@@ -25,7 +25,7 @@ assert.match(modelo, /baixar Qwen durante a traducao nao comeca/, 'erro/feedback
 assert.doesNotMatch(modelo, /finally \{ btnB\.disabled = false; \}/, 'fim download nao destrava durante corrida');
 const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 assert.ok(index.indexOf('id="modelo-local-ui"') < index.indexOf('id="mais-opcoes"'), 'Qwen visivel fora de Mais opcoes');
-assert.match(basico, /Qwen obrigatoria: entra quando o Google\/visao travar/, 'estado/papel claro um toque');
+assert.match(basico, /Qwen obrigatoria se o Google travar/, 'estado/papel claro um toque');
 assert.match(manga, /soonest - now > 30000/, 'cooldown longo nao espera repetido: adia p/ OCR+Qwen nomeado');
 console.log('ticket181-qwen-espera-1228: ok');
 // NLLB configuracao: codigos ingles/ISO, WASM q8 1 fio, destino real

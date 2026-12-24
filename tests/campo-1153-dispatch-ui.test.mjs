@@ -87,6 +87,6 @@ assert.match(STR.en.preparing(42), /no AI call dispatched yet/);
 assert.equal(stageOf('Esperando a sua IA…'), 'extraindo', 'espera sem despacho não é traduzindo');
 assert.equal(stageOf('Traduzindo…'), 'traduzindo');
 const basico = read('assets/basico.js');
-assert.match(basico, /inflightApi\.size \? L\.waitingAi\(waited, inflightWho\(\)\) : L\.preparing\(waited\)/);
+assert.match(basico, /motor local trabalhando neste aparelho/); // #181 heartbeat honesto
 assert.match(basico, /logUnified\('preparing'/);
 console.log('campo-1153 dispatch-ui + preparo honesto ok (headers/body/carga, 1.1.56)');

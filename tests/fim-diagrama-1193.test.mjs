@@ -49,7 +49,7 @@ assert.ok(!basico.includes('relatar-problema-erro'), 'sem segundo botão de tick
 // Tutorial 3 passos virou o próprio formulário KISS em ordem
 // (arquivo -> chave -> Traduzir) + linha do assistente com a
 // sequência; texto 1)/2)/3) separado saiu do index enxuto.
-const steps = ['Adicionar o arquivo', 'id="lingua"', 'Traduzir - estou com sorte']; // v1.2.28 KISS: basico manga/anime/livro, Hy em Mais opcoes
+const steps = ['Adicionar o arquivo', 'id="lingua"', 'Traduzir - estou com sorte']; // v1.2.29 KISS: basico manga/anime/livro, Hy em Mais opcoes
 for (const step of steps)
   assert.ok(index.includes(step), 'tutorial 3 passos: ' + step);
 assert.ok(index.indexOf(steps[0]) < index.indexOf(steps[1])
