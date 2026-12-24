@@ -14,7 +14,7 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.34';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.35';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
@@ -193,14 +193,14 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
     },
     // Lote de pagina #183: uma chamada residente p/ N regioes;
     // motor sem lote devolve vazio e pipeline faz retry individual.
-    traduzirLote(textos, { signal = null, timeoutMs = 120000, onProgress = null } = {}) {
+    traduzirLote(textos, { signal = null, timeoutMs = 120000, onProgress = null, contextos = [] } = {}) {
       return enfileirar(async () => {
         if (signal?.aborted) throw Object.assign(new Error('parado pela pessoa'), { name: 'AbortError', code: 'aborted' });
         for (const motor of motores) {
           if (mortos.has(motor.id) || !motor.confirmado || motor.disponivel === false || !motor.traduzirLote) continue;
           try {
             await garantirMotor(motor, { signal, onProgress, timeoutMs: Math.max(timeoutMs, 90000) });
-            const r = await motor.traduzirLote(textos, { signal, onProgress });
+            const r = await motor.traduzirLote(textos, { signal, onProgress, contextos });
             const lista = (Array.isArray(r) ? r : r?.textos || []).map(t => limparSaidaLocal(t));
             if (lista.some(Boolean)) { ultimoSucesso = motor.id; if (!usados.includes(motor.id)) usados.push(motor.id);
               return { textos: lista, motorId: motor.id, medicao: r?.medicao || null }; }

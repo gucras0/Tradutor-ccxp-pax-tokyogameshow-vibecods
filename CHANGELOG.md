@@ -1,9 +1,12 @@
 # Changelog
 
-## 1.2.34 — 2026-12-24 — ZIP campo 30 paginas: duplicado, trace V6, QC regioes
+## 1.2.35 — 2026-12-24 — Qwen0.6 camada contextual apos pagePlan
+- Qwen3 0.6B apos pagePlan e antes do lettering, nao substitui geometria deterministica: contextoQwenPagina classifica dialogue/narration/caption/SFX/editorial/cover/vertical_text, previous/next, continuidade de frase entre baloes e regiao fraca (confianca baixa/texto vazio/curto sem visao); prompt do lote carrega kind/prev/next/weak/continuity por ID, motor-sequencia/modelo-local repassam contextos, concorrencia 1. aplicarDecisaoContextualQwen: uncertain/confianca baixa vira needs_review, regiao nunca removida, detected fica, bbox/lineBoxes/mascara congelados mesmo se decisao tentar mover, QC/Pronto falso. Trace V6 ganha qwen_contexto/needs_review/tokens_in=null/tokens_out=null/prefill_ms=null/decode_ms=null (null=nao medido, nunca 0); medicao lote tokensIn/tokensOut null, modelo/quantizacao/contexto nomeados. Teste qwen-contexto-1235 vermelho->verde. qualidade.js intocado. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
+
+## 1.2.35 — 2026-12-24 — ZIP campo 30 paginas: duplicado, trace V6, QC regioes
 - ZIP campo v1.2.33 auditado local (30 paginas, 203 baloes log, visao guardada 30/30, Qwen escolhido nao usado, alvo ingles): 112 pintados, 41 nota, 50 preservados; japones vivo capa/vertical/rodape, caixas brancas, traducao sobre arte/sobreposta, nota cortada. Duplicado provado p2 mesma traducao caixa alta parcial (IoU baixo, contencao 39%): merge mesma traducao sobreposicao>=25% menor caixa mantem caixa menor, isDuplicateDraw 25%. Trace V6 existia so stats.pipelinePaginas e nao saia no ZIP: agora V6_TRACE por pagina no relatorio, lotes/retry/ms por pagina (nao acumulado), falhas nota/preservado com CJK. QC final contava componente de tinta como regiao (501): agora regioes agregadas + componentes separados. qualidade.js intocado, paginas do ZIP nao publicadas. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
 
-## 1.2.34 — 2026-12-24 — pipeline pagina manga #183
+## 1.2.33 — 2026-12-24 — pipeline pagina manga #183
 - Pagina cena inteira: visao/OCR todas regioes, planoPaginaManga (id_regiao/bbox/lineBoxes/mascara/tipo/ordem), lote Qwen residente por pagina max 8 regioes/1200 chars (traduzirQwenGgufBatch, prompt numerado, uma fila/carga), retry so item invalido, visao valida nao retraduz, sem respiro 25ms por balao, uma composicao por pagina limpeza/reconstrucao/lettering/QC/checkpoint registrada stats.pipelinePaginas. Teste manga-page-pipeline-183: 10/20/40 regioes = 1 ciclo composicao, lote 1 chamada, retry so invalido. G0-G3, qualidade.js, guardado/Retomar intactos. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
 
 ## 1.2.32 — 2026-12-24 — ping local #183

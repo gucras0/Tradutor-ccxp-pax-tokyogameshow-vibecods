@@ -12,7 +12,7 @@
 // simulador). Sem ligar explicitamente, sem endpoint HTTPS dela, sem
 // confirmação e sem amostra curta digitada por ela, nenhum byte sai.
 // Livro, glossário, chave e texto restrito nunca entram neste caminho.
-import { assertEgressUrl } from './qualidade.js?v=1.2.34';
+import { assertEgressUrl } from './qualidade.js?v=1.2.35';
 
 export const QUANTUM_EXPERIMENT_DEFAULT = Object.freeze({
   enabled: false,

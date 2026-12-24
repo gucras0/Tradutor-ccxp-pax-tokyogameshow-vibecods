@@ -21,9 +21,57 @@ export function planoPaginaManga(bubbles = [], pagina = 1, { capaEditorial = fal
     fases: ['limpeza', 'reconstrucao', 'lettering', 'qc', 'checkpoint'],
     ciclosComposicao: 1, unidade: 'pagina-cena-inteira', capaEditorial: !!capaEditorial, estados: ESTADOS_REGIAO_V6 };
 }
-export function promptLotePagina(textos = [], { origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '' } = {}) {
-  const itens = textos.map((t, i) => `[${i + 1}] ${String(t || '').replace(/\s+/g, ' ').trim()}`).join('\n');
-  return `/no_think\nTranslate each numbered manga region from ${origem} to ${destino}. Keep order. Reply ONLY numbered lines "1: translation".${glossario ? ' Glossary: ' + glossario : ''}\n${itens}`;
+export const TIPOS_CONTEXTO_QWEN = ['dialogue','narration','caption','SFX','editorial','cover','vertical_text'];
+const TIPO_QWEN = { fala:'dialogue', manuscrito:'dialogue', legenda:'caption', narracao:'narration', onomatopeia:'SFX', titulo:'editorial', capa:'cover', vertical:'vertical_text' };
+// Camada contextual Qwen0.6 apos pagePlan, antes lettering:
+// Qwen ve contexto/continuidade/tipo/regiao fraca e traduz por ID;
+// geometria (bbox/lineBoxes/mascara) e deterministica e congelada,
+// Qwen nunca move nem remove regiao. uncertain -> needs_review.
+export function contextoQwenPagina(regioes = [], { capaEditorial = false } = {}) {
+  const ordenadas = [...(regioes || [])].sort((a,b)=>(a.order??a.ordem??0)-(b.order??b.ordem??0));
+  return ordenadas.map((b, i) => {
+    const texto = String(b.text || b.sourceText || '').trim();
+    const conf = b.confidence ?? b.confianca ?? null;
+    const fraca = !texto || (conf !== null && conf < 0.6) || !!b.untranslatedReason ||
+      ((b.fontes || []).length === 1 && !b.vision && conf === null && texto.length <= 2);
+    const prev = ordenadas[i-1], next = ordenadas[i+1];
+    const prevTrad = String(prev?.translation || '').trim();
+    const continuidade = !!(prev && (prevTrad && !/[.!?…。！？]$/.test(prevTrad) || /[,、…]$/.test(String(prev.text||'').trim())));
+    return { id_regiao: b.id_regiao || `r${i+1}`, ordem: b.order ?? b.ordem ?? i+1,
+      kind: capaEditorial && i === 0 ? 'cover' : (TIPO_QWEN[b.type || b.tipo] || 'dialogue'),
+      previousRegion: prev?.id_regiao || null, nextRegion: next?.id_regiao || null,
+      fraca, continuidade, confidence: conf, detected: true,
+      bbox: b.bbox ? { x0: Math.round(b.bbox.x0), y0: Math.round(b.bbox.y0), x1: Math.round(b.bbox.x1), y1: Math.round(b.bbox.y1) } : null };
+  });
+}
+export function aplicarDecisaoContextualQwen(regioes = [], decisoes = []) {
+  const porId = new Map((decisoes || []).map(d => [d.id_regiao || d.id, d]));
+  let needsReview = 0;
+  const out = (regioes || []).map(b => {
+    const d = porId.get(b.id_regiao) || {};
+    const geo = { bbox: b.bbox ? {...b.bbox} : null,
+      lineBoxes: (b.lineBoxes||[]).map(l=>({...l})),
+      maskRects: (b.maskRects||b.mascara||[]).map(m=>({...m})) };
+    const classificacaoRuim = d.kind !== undefined && d.kind !== null && !TIPOS_CONTEXTO_QWEN.includes(d.kind);
+    const incerto = d.status === 'uncertain' || d.uncertain === true || classificacaoRuim ||
+      (d.confidence !== undefined && d.confidence !== null && d.confidence < 0.5);
+    const kind = TIPOS_CONTEXTO_QWEN.includes(d.kind) ? d.kind : (b.contextoQwen?.kind || null);
+    if (incerto) needsReview++;
+    return { ...b, ...geo, detected: true, kind,
+      status: incerto ? 'needs_review' : (b.status || b.estado || 'detectado'),
+      needsReview: incerto || !!b.needsReview,
+      qwenContexto: { confidence: d.confidence ?? null, reason: d.reason || null,
+        suggestedAction: d.suggestedAction || (classificacaoRuim ? 'revisar-classificacao' : incerto ? 'revisar-regiao-fraca' : null),
+        prefillMs: null, decodeMs: null, tokensIn: null, tokensOut: null } };
+  });
+  return { regioes: out, needsReview, totalRegioes: out.length,
+    qcReady: needsReview === 0, pronto: needsReview === 0 };
+}
+export function promptLotePagina(textos = [], { origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', contextos = [] } = {}) {
+  const itens = textos.map((t, i) => { const c = contextos[i];
+    const ctx = c ? ` order=${c.ordem} kind=${c.kind} bbox=${c.bbox ? [c.bbox.x0,c.bbox.y0,c.bbox.x1,c.bbox.y1].join(',') : '-'} prev=${c.previousRegion||'-'} next=${c.nextRegion||'-'} weak=${c.fraca?1:0} continuity=${c.continuidade?1:0}` : '';
+    return `[${i + 1}]${ctx} ${String(t || '').replace(/\s+/g, ' ').trim()}`; }).join('\n');
+  return `/no_think\nTranslate each numbered manga region from ${origem} to ${destino} as one page: use kind/prev/next/continuity context, do not break a sentence across regions, weak regions stay uncertain rather than invented. Keep order and region identity. Reply ONLY numbered lines "1: translation".${glossario ? ' Glossary: ' + glossario : ''}\n${itens}`;
 }
 export function parseLoteNumerado(texto = '', total = 0) {
   const out = Array.from({ length: total }, () => '');
@@ -40,7 +88,9 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
   let textos = [];
   if (regioes.length && traduzirLote) {
     stats.chamadasLote++;
-    const r = await traduzirLote(regioes.map(b => b.text));
+    const contextos = contextoQwenPagina(regioes);
+    regioes.forEach((b,i)=>{ b.contextoQwen = contextos.find(c=>c.id_regiao===b.id_regiao) || contextos[i]; });
+    const r = await traduzirLote(regioes.map(b => b.text), { contextos });
     textos = Array.isArray(r) ? r : (r?.textos || parseLoteNumerado(r?.texto || '', regioes.length));
     stats.motorId = r?.motorId || null; stats.medicao = r?.medicao || null;
   }
@@ -53,7 +103,15 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
       const t2 = String(r?.texto ?? r ?? '').trim();
       if (t2 && validar(regioes[i], t2)) { t = t2; stats.motorId = r?.motorId || stats.motorId; if (r?.medicao) stats.medicaoRetry = r.medicao; }
     }
-    items.push({ text: validar(regioes[i], t) ? t : '', type: regioes[i].type || 'fala' });
+    const valido = validar(regioes[i], t);
+    const decisao = aplicarDecisaoContextualQwen([regioes[i]],
+      [{ id_regiao: regioes[i].id_regiao, status: valido ? 'ok' : 'uncertain',
+         kind: regioes[i].contextoQwen?.kind,
+         reason: valido ? null : 'qwen-saida-invalida-ou-fraca' }]).regioes[0];
+    regioes[i].status = decisao.status; regioes[i].needsReview = decisao.needsReview;
+    regioes[i].qwenContexto = decisao.qwenContexto; regioes[i].kind = decisao.kind;
+    if (decisao.needsReview) stats.needsReview = (stats.needsReview || 0) + 1;
+    items.push({ text: valido ? t : '', type: regioes[i].type || 'fala' });
   }
   return { items, stats };
 }
