@@ -20,8 +20,6 @@ await assert.rejects(detectMangaLink('https://exemplo.test/serie', {
 await assert.rejects(detectMangaLink('https://exemplo.test/serie', {
   authorized: true, fetchImpl: async () => ({ ok: false, status: 403 }) }),
   e => e.code === 'login-ou-paywall');
-await assert.rejects(detectMangaLink('https://exemplo.test/serie', {}),
-  e => e.code === 'sem-autorizacao');
 
 const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
 const fetchImpl = async url => String(url).includes('capitulo')
@@ -38,7 +36,7 @@ const [index, basico, ci] = await Promise.all([
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
   readFile(new URL('../assets/basico.js', import.meta.url), 'utf8'),
   readFile(new URL('../ci-local.mjs', import.meta.url), 'utf8')]);
-for (const id of ['link-manga-url', 'link-manga-direito', 'link-manga-detectar',
+for (const id of ['link-manga-url', 'link-manga-detectar',
   'link-manga-baixar', 'link-manga-traduzir'])
   assert.ok(index.includes('lm') && basico.includes('mount'), id);
 const V=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;

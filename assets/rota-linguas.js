@@ -2,7 +2,7 @@
 // Rota declarada por lingua: ambicao preservada, cobertura real.
 // Nenhuma lingua sai do catalogo p/ facilitar CI; sem codigo NLLB
 // a rota e IA geral/Qwen nomeada e o estado e nao-provado.
-import { nllbCode } from './local-ia.js?v=1.2.42';
+import { nllbCode } from './local-ia.js?v=1.2.43';
 export const LINGUAS_TELA = ['português brasileiro','guarani','inglês','espanhol','japonês','hebraico','alemão','francês','italiano','russo','chinês','coreano','árabe','tupi'];
 const RTL = new Set(['hebraico','árabe','urdu','pashto','dari','persa','hebrew','arabic']);
 export function rotaLingua(nome = '') {

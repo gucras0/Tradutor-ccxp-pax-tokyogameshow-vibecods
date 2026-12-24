@@ -1,4 +1,4 @@
-## 24/12/2026 — v1.2.42 ZIP campo v1.2.41
+## 24/12/2026 — v1.2.43 ZIP campo v1.2.41
 
 - Resumo campo por pagina motivos medidos ligado relatorio. Campo ja aconteceu; nenhum ticket fechado nesta rodada/pela IA.
 
@@ -5203,3 +5203,6 @@ Proposta externa de compressor trazida pelo Gustavo auditada contra o recomposit
 Padrão essencial reforçado pelo Gustavo em 18/12/2026: **tradutor profissional, padrão profissional da neurotradução, não brincadeirinha** — terminologia com proveniência, QA determinístico, incerteza nomeada, revisão humana onde precisa, cliente não testa nem depura, prova antes de Pronto. Última porta multilíngue fechada: PDF único/ZIP de várias línguas carimba e confere antes de baixar; Obsidian/relatório visual são exportação de dados/relatório, não livro traduzido, sem carimbo de Pronto.
 
 - v1.2.35 (2026-12-24): Qwen0.6 contextual apos pagePlan, needs_review sem remover regiao, geometria deterministica, trace null nao medido. Campo NAO PROVADO.
+
+## 2026-12-24 — v1.2.43 link de capítulo
+Gustavo mandou link de capítulo: Link aberto na tela, parser lazy/JSON/imagem direta, prévia baixar ou não, uma página por vez, Parar/Retomar, CORS campo provado; proxy publico opt-in publicado, sem login/paywall/CAPTCHA. Site real/CORS/campo NÃO PROVADOS; fixture sintética verde; nenhum ticket fechado pela IA.

@@ -1,17 +1,30 @@
-// Entrada por link autorizado (tipo MangaDownload, sem lista pirata):
-// a pessoa cola a página da série/capítulo que tem direito de baixar,
+// Entrada por link de mangá:
+// a pessoa cola a página da série/capítulo que a pessoa colou,
 // o navegador lê só se o site permitir (CORS), sem login/paywall/
 // CAPTCHA contornado. Erro é nomeado; nada de proxy escondido.
 import { createZip, verifyZipEntries } from './zip.js';
 
 export const LINK_MANGA_MAX_PAGES = 600;
+export const LINK_MANGA_PROXY = 'https://tradutor-link-manga-api.guca0.workers.dev/v1/link-manga?url=';
+export function fetchComProxyOptIn(fetchImpl = fetch, useProxy = false) {
+  return async (url, options) => {
+    try { return await fetchImpl(url, options); }
+    catch (e) {
+      if (!useProxy || e?.name === 'AbortError') throw e;
+      const r = await fetchImpl(LINK_MANGA_PROXY + encodeURIComponent(url), options);
+      const finalUrl = r.headers?.get?.('x-link-final-url') || url;
+      return { ok: r.ok, status: r.status, url: finalUrl, headers: r.headers,
+        text: () => r.text(), arrayBuffer: () => r.arrayBuffer() };
+    }
+  };
+}
 const IMG_EXT = /\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$)/i;
 const named = (code, message) => Object.assign(new Error(message), { code });
 
 export function validateAuthorizedUrl(raw) {
   let url;
   try { url = new URL(String(raw || '').trim()); }
-  catch { throw named('link-invalido', 'Link inválido: cole o endereço completo da página autorizada.'); }
+  catch { throw named('link-invalido', 'Link inválido: cole o endereço completo da página do capítulo.'); }
   if (!['https:', 'http:'].includes(url.protocol))
     throw named('link-invalido', 'Link inválido: só http/https.');
   if (url.username || url.password)
@@ -38,18 +51,26 @@ const abs = (value, base) => {
 export function parseMangaPage(html, baseUrl) {
   const text = String(html || '');
   if (/captcha|verify you are human|are you a robot/i.test(text))
-    throw named('captcha', 'A página pediu CAPTCHA: não contornamos. Baixe o CBZ no site autorizado e adicione o arquivo.');
+    throw named('captcha', 'A página pediu CAPTCHA: não contornamos. Baixe o CBZ no site e adicione o arquivo.');
   const images = [], seenImg = new Set();
-  for (const tag of text.match(/<img\b[^>]*>/gi) || []) {
-    const candidates = [attr(tag, 'data-src'), attr(tag, 'data-original'),
-      attr(tag, 'src'), ...(attr(tag, 'srcset').split(',').map(x => x.trim().split(/\s+/)[0]))];
-    for (const c of candidates) {
-      const href = c && abs(c, baseUrl);
-      if (href && IMG_EXT.test(href) && !seenImg.has(href)) {
-        seenImg.add(href); images.push(href); break;
-      }
-    }
+  const decorativa = u => /(?:logo|avatar|icon|favicon|banner|sprite|placeholder|loading|thumb(?:nail)?[-_]?small)/i.test(u);
+  const addImg = c => { const href = c && abs(String(c).replace(/\\\//g, '/'), baseUrl);
+    if (href && IMG_EXT.test(href) && !decorativa(href) && !seenImg.has(href)) {
+      seenImg.add(href); images.push(href); } };
+  for (const tag of text.match(/<(?:img|source)\b[^>]*>/gi) || []) {
+    const candidates = ['data-lazy-src','data-src','data-original','data-cfsrc','data-url','src']
+      .map(n => attr(tag, n));
+    for (const n of ['data-srcset','srcset'])
+      candidates.push(...attr(tag, n).split(',').map(x => x.trim().split(/\s+/)[0]));
+    for (const c of candidates) if (c && !/^(?:data:|blob:)/i.test(c)) { addImg(c); break; }
   }
+  // Leitores JS guardam paginas em JSON/script escapado, sem <img> inicial.
+  for (const m of text.matchAll(/https?:\\?\/\\?\/[^"'<>\s]+?\.(?:jpe?g|png|webp|gif|avif)(?:\?[^"'<>\s]*)?|\/(?:[^"'<>\s]+\/)?[^"'<>\s]+?\.(?:jpe?g|png|webp|gif|avif)(?:\?[^"'<>\s]*)?/gi))
+    addImg(m[0]);
+  const numeroPagina = u => { const m = decodeURIComponent(u).match(/(\d{1,4})(?=\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$))/i);
+    return m ? Number(m[1]) : null; };
+  if (images.length > 2 && images.every(u => numeroPagina(u) !== null))
+    images.sort((a,b) => numeroPagina(a) - numeroPagina(b));
   const chapters = [], seenCh = new Set();
   for (const m of text.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
     const href = abs(attr(m[1], 'href'), baseUrl);
@@ -64,19 +85,20 @@ export function parseMangaPage(html, baseUrl) {
   return { title, images: images.slice(0, LINK_MANGA_MAX_PAGES), chapters };
 }
 
-async function fetchNamed(url, fetchImpl, accept) {
+async function fetchNamed(url, fetchImpl, accept, signal) {
   let response;
   try {
-    response = await fetchImpl(url, { credentials: 'omit', redirect: 'follow',
+    response = await fetchImpl(url, { credentials: 'omit', redirect: 'follow', referrerPolicy: 'no-referrer', signal,
       headers: accept ? { accept } : undefined });
-  } catch {
+  } catch (e) {
+    if (e?.name === 'AbortError') throw named('parado', 'Parado por você. O progresso deste link fica para Retomar; nada guardado foi apagado.');
     throw named('cors-ou-rede',
       'CORS/rede: o site não permitiu ler esse link neste navegador. ' +
-      'Não usamos proxy nem contornamos. Baixe o CBZ no site autorizado e adicione o arquivo.');
+      'Direto e proxy opt-in não leram. Não contornamos login/paywall/CAPTCHA; adicione o arquivo CBZ se tiver.');
   }
   if ([401, 403].includes(response.status))
     throw named('login-ou-paywall',
-      `Login/paywall (${response.status}): não contornamos. Baixe o CBZ no site autorizado e adicione o arquivo.`);
+      `Login/paywall (${response.status}): não contornamos. Baixe o CBZ no site e adicione o arquivo.`);
   if (response.status === 429)
     throw named('limite-do-site', 'O site pediu para esperar (429). Tente depois, sem insistir.');
   if (!response.ok)
@@ -84,16 +106,43 @@ async function fetchNamed(url, fetchImpl, accept) {
   return response;
 }
 
-export async function detectMangaLink(rawUrl, { fetchImpl = fetch, authorized = false } = {}) {
-  if (!authorized)
-    throw named('sem-autorizacao', 'Confirme que você tem direito de baixar esse mangá antes de detectar.');
+export async function detectMangaLink(rawUrl, { fetchImpl = fetch, authorized = true, useProxy = false } = {}) {
+  const rawFetch = fetchImpl;
+  fetchImpl = fetchComProxyOptIn(fetchImpl, useProxy);
   const url = validateAuthorizedUrl(rawUrl);
-  const response = await fetchNamed(url.href, fetchImpl, 'text/html');
+  const md = url.hostname.endsWith('mangadex.org') &&
+    url.pathname.match(/\/(title|chapter)\/([0-9a-f-]{36})/i);
+  if (md) {
+    const apiJson = async path => {
+      const r = await fetchNamed('https://api.mangadex.org' + path, rawFetch, 'application/json');
+      return r.json ? r.json() : JSON.parse(await r.text());
+    };
+    if (md[1] === 'chapter') {
+      const at = await apiJson('/at-home/server/' + md[2]);
+      const images = (at.chapter?.data || []).map(f => `${at.baseUrl}/data/${at.chapter.hash}/${f}`);
+      if (!images.length) throw named('capitulo-sem-imagens', 'MangaDex API: capítulo sem páginas públicas.');
+      return { title: 'MangaDex capítulo', images, chapters: [], sourceUrl: url.href };
+    }
+    const [meta, feed] = await Promise.all([
+      apiJson('/manga/' + md[2]),
+      apiJson(`/manga/${md[2]}/feed?limit=100&order[chapter]=asc&contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica&contentRating[]=pornographic`)]);
+    const titles = meta.data?.attributes?.title || {};
+    const title = titles['pt-br'] || titles.en || titles.ja || Object.values(titles)[0] || 'MangaDex';
+    const chapters = (feed.data || []).filter(c => c.attributes?.pages > 0).map(c => ({
+      url: 'https://mangadex.org/chapter/' + c.id, apiChapterId: c.id,
+      label: `Capítulo ${c.attributes.chapter || '?'}${c.attributes.title ? ' — ' + c.attributes.title : ''} (${c.attributes.translatedLanguage || '?'}, ${c.attributes.pages} páginas)` }));
+    if (!chapters.length) throw named('nada-detectado', 'MangaDex API: nenhum capítulo público com páginas nesta série.');
+    return { title, images: [], chapters, sourceUrl: url.href };
+  }
+  if (IMG_EXT.test(url.href)) return { title: url.pathname.split('/').pop(), images: [url.href], chapters: [], sourceUrl: url.href };
+  const response = await fetchNamed(url.href, fetchImpl, 'text/html,application/json');
+  const tipo = response.headers?.get?.('content-type') || '';
+  if (/^image\//i.test(tipo)) return { title: url.pathname.split('/').pop(), images: [response.url || url.href], chapters: [], sourceUrl: response.url || url.href };
   const html = await response.text();
   const parsed = parseMangaPage(html, response.url || url.href);
   if (!parsed.images.length && !parsed.chapters.length)
     throw named('nada-detectado',
-      'Nada detectado: nenhuma imagem de página nem capítulo nesse link (pode precisar de JavaScript/login). Baixe o CBZ no site autorizado e adicione o arquivo.');
+      'Nada detectado: nenhuma imagem de página nem capítulo nesse link (pode precisar de JavaScript/login). Baixe o CBZ no site e adicione o arquivo.');
   return { ...parsed, sourceUrl: response.url || url.href };
 }
 
@@ -113,17 +162,25 @@ export function imageSignatureOk(bytes) {
     String.fromCharCode(...b.slice(4, 12)).includes('ftypavif');
 }
 
+export function linkCheckpoint(cp = {}) {
+  return { done: Array.isArray(cp.done) ? cp.done.filter(x => x?.url && x?.data) : [],
+    sourceUrl: cp.sourceUrl || '', updatedAt: cp.updatedAt || null };
+}
 export async function buildCbzFromLink({ title = 'manga-link', pages = [],
-  chapters = [], fetchImpl = fetch, authorized = false, onProgress = null } = {}) {
-  if (!authorized)
-    throw named('sem-autorizacao', 'Confirme que você tem direito de baixar esse mangá.');
+  chapters = [], fetchImpl = fetch, authorized = true, onProgress = null,
+  checkpoint = null, signal = null, useProxy = false } = {}) {
+  const rawFetchForBuild = fetchImpl;
+  fetchImpl = fetchComProxyOptIn(fetchImpl, useProxy);
   // Capítulos escolhidos viram um volume só, com pasta por capítulo
   // (ideia própria; nenhum código de projeto arquivado foi copiado).
   const groups = [];
   if (pages.length) groups.push({ label: 'paginas', urls: [...pages] });
   for (const chapter of chapters) {
-    const found = await detectMangaLink(chapter.url || chapter,
-      { fetchImpl, authorized: true });
+    const found = chapter.apiChapterId
+      ? await detectMangaLink('https://mangadex.org/chapter/' + chapter.apiChapterId,
+          { fetchImpl: rawFetchForBuild, authorized: true })
+      : await detectMangaLink(chapter.url || chapter,
+          { fetchImpl, authorized: true, useProxy });
     if (!found.images.length)
       throw named('capitulo-sem-imagens',
         `Capítulo sem imagens detectáveis: ${chapter.label || chapter.url || chapter}`);
@@ -134,25 +191,34 @@ export async function buildCbzFromLink({ title = 'manga-link', pages = [],
   if (urls.length > LINK_MANGA_MAX_PAGES)
     throw named('paginas-demais',
       `São ${urls.length} páginas; o limite por vez é ${LINK_MANGA_MAX_PAGES} para não esquentar o celular. Escolha menos capítulos.`);
+  const cp = linkCheckpoint(checkpoint || {}); const cache = new Map(cp.done.map(x => [x.url, x]));
   const files = []; let done = 0;
   for (let g = 0; g < groups.length; g++) {
     const seen = new Set();
     for (const url of groups[g].urls) {
       if (seen.has(url)) continue; seen.add(url);
-      const response = await fetchNamed(url, fetchImpl, 'image/*');
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      if (!bytes.length || !imageSignatureOk(bytes))
-        throw named('imagem-invalida', `Página ${done + 1} não veio como imagem válida; nada foi entregue.`);
-      files.push({ name: `capitulo-${String(g + 1).padStart(2, '0')}/p${String(seen.size).padStart(4, '0')}.${extOf(url, response.headers?.get?.('content-type') || '')}`,
-        data: bytes });
-      onProgress?.({ done: ++done, total: urls.length });
+      let item = cache.get(url);
+      if (!item) {
+        let response;
+        try { response = await fetchNamed(url, fetchImpl, 'image/*', signal); }
+        catch (e) { e.checkpoint = linkCheckpoint(cp); throw e; }
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        if (!bytes.length || !imageSignatureOk(bytes)) {
+          const e = named('imagem-invalida', `Página ${done + 1} não veio como imagem válida; Retomar tenta esta página de novo.`);
+          e.checkpoint = linkCheckpoint(cp); throw e; }
+        item = { url, data: bytes, type: response.headers?.get?.('content-type') || '' };
+        cp.done.push(item); cp.updatedAt = new Date().toISOString(); cache.set(url, item);
+      }
+      files.push({ name: `capitulo-${String(g + 1).padStart(2, '0')}/p${String(seen.size).padStart(4, '0')}.${extOf(url, item.type || '')}`,
+        data: item.data });
+      onProgress?.({ done: ++done, total: urls.length, checkpoint: linkCheckpoint(cp) });
     }
   }
   const xml = s2 => String(s2).replace(/[<>&"']/g, c =>
     ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]);
   files.unshift({ name: 'ComicInfo.xml', data:
     `<?xml version="1.0" encoding="UTF-8"?><ComicInfo><Title>${xml(title)}</Title>` +
-    `<PageCount>${files.length}</PageCount><Notes>Volume montado de link autorizado; ` +
+    `<PageCount>${files.length}</PageCount><Notes>Volume montado de link; ` +
     `OCR/PDF selecionável e compressão seguem as rotas próprias do Tradutor.</Notes></ComicInfo>` });
   const cbz = createZip(files);
   verifyZipEntries(cbz, files.map(f => f.name)); // reabre e confere o conjunto
@@ -165,7 +231,7 @@ export async function buildCbzFromLink({ title = 'manga-link', pages = [],
 // baixar, usar para traduzir ou não baixar. Nada baixa na detecção.
 export function previewModel(found={}){
  const images=found.images||[],chapters=found.chapters||[];
- return{titulo:found.title||'Link autorizado',paginas:images.length,capitulos:chapters.length,
+ return{titulo:found.title||'Link',paginas:images.length,capitulos:chapters.length,
   miniaturas:images.slice(0,12),restantes:Math.max(0,images.length-12),
   opcoes:['baixar-cbz','usar-para-traduzir','nao-baixar'],
   modos:['pagina','webtoon-vertical','balao-google','balao-ia']};
@@ -175,23 +241,27 @@ export function mount({ addBooks }) {
   const box = document.getElementById('lm');
   if (!box?.insertAdjacentHTML || document.getElementById('link-manga-url')) return;
   box.insertAdjacentHTML('beforeend',
-    '<p class=nota>Cole a página da série/capítulo que você tem direito de baixar. ' +
-    'Só lê se o site permitir neste navegador (CORS); sem contornar login, paywall ou CAPTCHA.</p>' +
-    '<input id="link-manga-url" type="url" inputmode="url" placeholder="https://site-autorizado/serie" aria-label="Link de mangá autorizado">' +
-    '<label class=check><input id="link-manga-direito" type="checkbox"> Tenho direito de baixar este mangá</label>' +
+    '<p class=nota>Cole o link da série/capítulo e aperte Detectar, depois Traduzir. ' +
+    'Lê direto; se CORS bloquear e você deixar marcado, usa o proxy público do Tradutor. Sem contornar login, paywall ou CAPTCHA.</p>' +
+    '<input id="link-manga-url" type="url" inputmode="url" placeholder="https://site/serie" aria-label="Link de mangá">' +
+    '<label class=check><input id="link-manga-proxy" type="checkbox" checked> Se CORS bloquear, usar proxy público do Tradutor (sem login, paywall ou CAPTCHA)</label>' +
     '<button id="link-manga-detectar" class=mini>Detectar capítulos/páginas</button>' +
     '<div id="link-manga-previa"></div><div id="link-manga-lista"></div><p id="link-manga-status" class=nota aria-live="polite"></p>' +
-    '<button id="link-manga-baixar" class=mini hidden>Baixar CBZ escolhido</button> ' +
-    '<button id="link-manga-traduzir" class=mini hidden>Usar CBZ para traduzir</button> ' +
-    '<button id="link-manga-nao-baixar" class=mini hidden>Não baixar</button>');
+    '<button id="link-manga-traduzir" class=mini hidden>Traduzir agora</button> ' +
+    '<button id="link-manga-baixar" class=mini hidden>Baixar CBZ (opcional)</button> ' +
+    '<button id="link-manga-nao-baixar" class=mini hidden>Não baixar</button> ' +
+    '<button id="link-manga-parar" class=mini hidden>Parar</button> ' +
+    '<button id="link-manga-retomar" class=mini hidden>Retomar link</button>');
   const $ = id => document.getElementById(id);
-  let found = null;
+  let found = null, checkpoint = null, controller = null, ultimaAcao = null;
+  try { const salvo = JSON.parse(localStorage.getItem('tradutor-link-manga-v1') || 'null');
+    if (salvo?.url) { $('link-manga-url').value = salvo.url; setTimeout(() => status(`Link guardado para Retomar: ${salvo.done || 0} página(s) já vistas. Detecte de novo; guardado/chaves/modelo intactos.`)); } } catch {}
   const status = msg => { $('link-manga-status').textContent = msg; };
   $('link-manga-detectar').addEventListener('click', async () => {
     try {
-      status('Lendo o link autorizado…');
+      status('Lendo o link…');
       found = await detectMangaLink($('link-manga-url').value,
-        { authorized: $('link-manga-direito').checked });
+        { useProxy: $('link-manga-proxy').checked });
       const list = $('link-manga-lista'); list.textContent = '';
       const mk = (label, value, kind) => { const l = document.createElement('label');
         l.className = 'check'; const c = document.createElement('input');
@@ -214,34 +284,41 @@ export function mount({ addBooks }) {
         `${found.images.length} página(s) aqui. Escolha e baixe o CBZ ou use para traduzir.`);
     } catch (e) { found = null; status(e.message || String(e)); }
   });
-  const build = () => {
+  const build = () => { controller = new AbortController(); $('link-manga-parar').hidden = false;
     const checked = [...document.querySelectorAll('#link-manga-lista input:checked')];
     return buildCbzFromLink({ title: found?.title,
-      authorized: $('link-manga-direito').checked,
+      useProxy: $('link-manga-proxy').checked,
       pages: checked.some(c => c.dataset.kind === 'pages') ? found.images : [],
       chapters: checked.filter(c => c.dataset.kind === 'chapter')
         .map(c => ({ url: c.value, label: c.parentElement.textContent })),
-      onProgress: ({ done, total }) => status(`Baixando página ${done} de ${total}…`) });
+      checkpoint, signal: controller?.signal,
+      onProgress: ({ done, total, checkpoint: cp }) => { checkpoint = cp;
+        try { localStorage.setItem('tradutor-link-manga-v1', JSON.stringify({ url: $('link-manga-url').value, done, total })); } catch {}
+        status(`Baixando página ${done} de ${total}… uma por vez.`); } });
   };
   $('link-manga-nao-baixar').addEventListener('click', () => {
     found=null; $('link-manga-previa').textContent=''; $('link-manga-lista').textContent='';
     $('link-manga-baixar').hidden=true; $('link-manga-traduzir').hidden=true;
     $('link-manga-nao-baixar').hidden=true; status('Não baixado. Nada foi baixado nem guardado.');
   });
-  $('link-manga-baixar').addEventListener('click', async () => {
+  $('link-manga-parar').addEventListener('click', () => controller?.abort());
+  $('link-manga-retomar').addEventListener('click', () => { $('link-manga-retomar').hidden = true; ultimaAcao?.(); });
+  $('link-manga-baixar').addEventListener('click', async () => { ultimaAcao = () => $('link-manga-baixar').click();
     try { const out = await build(); const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([out.bytes],
-        { type: 'application/vnd.comicbook+zip' })); // link-manga CBZ original autorizado
+        { type: 'application/vnd.comicbook+zip' })); // link-manga CBZ original
       a.download = out.name; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       status(`CBZ baixado: ${out.name} (${out.pages} páginas).`);
-    } catch (e) { status(e.message || String(e)); }
+    } catch (e) { checkpoint = e.checkpoint || checkpoint; $('link-manga-retomar').hidden = !checkpoint?.done?.length; status(e.message || String(e)); }
+    finally { $('link-manga-parar').hidden = true; }
   });
-  $('link-manga-traduzir').addEventListener('click', async () => {
+  $('link-manga-traduzir').addEventListener('click', async () => { ultimaAcao = () => $('link-manga-traduzir').click();
     try { const out = await build();
       status(`CBZ pronto (${out.pages} páginas), entrando na fila de tradução…`);
       await addBooks([new File([out.bytes], out.name,
         { type: 'application/vnd.comicbook+zip' })]);
-    } catch (e) { status(e.message || String(e)); }
+    } catch (e) { checkpoint = e.checkpoint || checkpoint; $('link-manga-retomar').hidden = !checkpoint?.done?.length; status(e.message || String(e)); }
+    finally { $('link-manga-parar').hidden = true; }
   });
 }

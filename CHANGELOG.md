@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.43 — 2026-12-24 — link de capitulo manga funcionar no site
+- Gustavo mandou link de capitulo e pediu funcionar no site. Entrada Link aberta na tela principal; parser le img/source lazy data-*, srcset, JSON/script escapado, imagem direta, filtra logo/avatar/banner, ordena paginas numeradas. Previa baixar/usar/nao baixar continua; download uma pagina por vez com progresso, Parar e Retomar link reaproveitando paginas ja baixadas na sessao, metadado do link guardado sem apagar guardado/chaves/modelo/cache. CORS/login/paywall/CAPTCHA nomeados, proxy publico opt-in do Tradutor publicado (Worker separado, origem do site, SSRF privado barrado, sem cookies/credenciais), sem contorno de login/paywall/CAPTCHA; estrutura real do site/CORS no aparelho NAO PROVADOS (leitura externa recusada, nenhuma pagina real baixada/publicada). Teste link-capitulo-1243 vermelho->verde fixture sintetica. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.42 — 2026-12-24 — ZIP campo v1.2.41 resumo motivos
 - ZIP auditado local 16 paginas 195 regioes visao 16/16 59 chamadas: 123 pintados 43 nota 29 preservados; antes 204/120/46/38. QC japones vivo 77 regioes/580 componentes 16 paginas Pronto barrado; paginas nao publicadas. resumoCampoPagina ligado ao relatorio RESUMO_CAMPO por pagina motivos medidos, motivoNaoPintado usa paintRejectReason, preservado decisao nao vira residuo. Teste zip-campo-1242. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
 
