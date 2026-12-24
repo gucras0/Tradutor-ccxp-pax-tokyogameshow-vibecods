@@ -2,8 +2,10 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.21 nesta publicacao** — H7 checkpoint grava sourceLanguage/targetLanguage/translationEngine, Retomar herda/padrao japones log retomar_inicio; H9 segunda leitura pass_reason + ritmo/cooldown; lifecycle page_lifecycle contadores. Rollback v1.2.20 `c64316d5a9c1924ca39500e65fca27eb854339dc`. `1.2.21` sha256 local de `assets/basico.js`: `756187d5de878777023100cabf501ec754806acb1f8756c0895be43603ec8f7c`.
-- NAO PROVADO (v1.2.21): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
+- **Tradutor v1.2.22 nesta publicacao** — GPU WebGPU auditada: Qwen GGUF tenta parcial n_gpu_layers=4 se adapter+device obtidos (exemplo oficial wllama), fallback=wllama-cpu nomeado, runtime/quemTrabalhou reais; -1/20 e Adreno no G15 nao provados/nao aplicados. Rollback v1.2.21 `c926ce40401cf2b27e0678b9feb69df100358d1f`. `1.2.22` sha256 local de `assets/basico.js`: `d18084008aaba941e03ab674c2a1c8662e1dd05d8632996b9c4bbdfb965794b1`.
+- NAO PROVADO (v1.2.22): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
+
+- **Tradutor v1.2.21** — H7/H9/lifecycle. Rollback v1.2.20 `c64316d5a9c1924ca39500e65fca27eb854339dc`.
 
 - **Tradutor v1.2.20 nesta publicacao** — padrao NLLB+Qwen3 hybrid escolhido, origem japones padrao, cleanForm preserva hybrid, visao ritmo 1200ms mais rapido. Rollback v1.2.19 `5d3cc34661ce60144c0e3b72507c9c94297c4eb0`. `1.2.20` sha256 local de `assets/basico.js`: `91fe9663723ea82681d6cd3b5e626c0e461333125f562d589127c22a4f434da3`.
 - NAO PROVADO (v1.2.20): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.

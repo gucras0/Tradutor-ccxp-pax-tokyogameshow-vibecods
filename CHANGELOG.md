@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.22 — 2026-12-24 — GPU WebGPU parcial com fallback CPU
+- Auditoria externa: wllama suporta WebGPU e n_gpu_layers (4 = parcial, 0 = CPU); -1/20 nao documentados e Moto G15 nao e Adreno/Snapdragon, nao aplicados. Qwen GGUF detecta adapter+device com prazo no Worker, tenta 4 camadas na GPU e resto CPU, falha vira fallback=wllama-cpu nomeado com motor novo; log/config/quemTrabalhou nomeiam runtime real. WebLLM Smol ja tinha fallback CPU/WASM. Teste gpu-webgpu-fallback-1222 vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.21 — 2026-12-24 — H7 checkpoint lingua, H9 segunda leitura, lifecycle
 - Auditoria DeepSeek: H7 provado (checkpoint nao gravava sourceLanguage) — meta do checkpoint grava sourceLanguage/targetLanguage/translationEngine, Retomar herda do checkpoint ou padrao japones e loga retomar_inicio source_lang. H9: segunda leitura ja era condicional a regiao perdida/fraca (nao always); agora loga pass_reason/vision_calls e respeita ritmo/cooldown antes de chamar, sem martelar chave. Lifecycle H1/H2/H3: contadores canvas/bitmap/url created/released e linha page_lifecycle por pagina da visao provam acumuulo ou zero. Teste h7-h9-lifecycle-1221 vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
 
