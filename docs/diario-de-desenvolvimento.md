@@ -1,3 +1,7 @@
+## 24/12/2026 — v1.2.46 ZIP campo 35p
+
+ZIP campo auditado local sem publicar paginas: 35 paginas, 263 regioes, 154 pintados, 44 nota, 65 preservados, residuo 41, Pronto 18/35. Long-task baloes 34,3s qc-final 26s. QC residuo intervalos por linha. Teste zip-campo-1246. Campo novo NAO PROVADO, nenhum ticket fechado nesta rodada/pela IA.
+
 ## 24/12/2026 — v1.2.45 link Rawkuma
 
 Gustavo mandou rawkuma.net/manga/tengoku-daimakyou funcionar e referencia no site/docs. Medido via intermedio fora do aparelho: serie 200, 88 capitulos; capitulo 1, 35 imagens pelo parser real. Capa da serie nao vira pagina marcada. Referencia Rawkuma/MangaDex tela e README. Teste link-rawkuma-1245 fixture sintetica. gpu_util medido camadas+tok/s, lote pagina residente. Campo aparelho NAO PROVADO, nenhum ticket fechado nesta rodada/pela IA.

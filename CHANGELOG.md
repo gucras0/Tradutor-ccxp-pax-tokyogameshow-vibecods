@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.46 — 2026-12-24 — ZIP campo 35p auditado, QC final rapido
+- ZIP campo novo auditado local, paginas nao publicadas: 35 paginas, 263 regioes, 154 pintados, 44 nota, 65 preservados, residuo barrando 41, Pronto 18/35. Motivos: legenda tipografia-nao-coube 7, titulo caixa-gigante 6, legenda caixa-gigante 5, texto-sobre-pintura-vizinha 5. Long-task desenho somado: baloes 34,3s, qc-final 26,0s, qc-detector 6,8s, refinamento 6,5s. Velocidade: mangaResiduoFinalNosBaloes pintado por pixel virou intervalos por linha precomputados, mesmo resultado, teste zip-campo-1246. Campo novo/Actions/Pages NAO PROVADOS. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.45 — 2026-12-24 — link Rawkuma funciona, referencia na tela/docs
 - Gustavo mandou https://rawkuma.net/manga/tengoku-daimakyou/ e links assim, depois referencia Rawkuma no site/docs. Medido fora do aparelho via intermedio do Tradutor: serie 200 com 88 capitulos detectados, capitulo 1 com 35 imagens detectadas pelo parser real; nenhuma pagina real baixada/publicada. Capa/miniaturas da serie nao viram mais "paginas" marcadas quando ha capitulos (primeiro capitulo marcado). Referencia Rawkuma/MangaDex na tela do Link e README pt/en. Teste link-rawkuma-1245 fixture sintetica formato Rawkuma. Velocidade: gpu_util medido camadas GPU/total + tok/s do usage, Qwen residente lote pagina n_batch 64, sem retraducao de visao valida. Campo no aparelho/Actions/Pages desta NAO PROVADOS. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
 
