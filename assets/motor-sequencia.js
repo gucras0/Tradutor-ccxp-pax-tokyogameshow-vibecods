@@ -14,7 +14,7 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.13';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.14';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
@@ -53,11 +53,19 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
     onEvento({ tipo: 'descarregado', motorId: motor?.id, motivo });
     if (descansoMs > 0) await sleep(descansoMs); // respiro entre motores
   };
-  const garantirMotor = async (motor, { signal = null, onProgress = null } = {}) => {
+  const garantirMotor = async (motor, { signal = null, onProgress = null, timeoutMs = 90000 } = {}) => {
     if (residente === motor.id) return;
     await descarregarAtual('trocar-de-motor');
     onEvento({ tipo: 'carregando', motorId: motor.id });
-    await motor.carregar({ signal, onProgress });
+    // Ticket 173: carga fora do timeout pendurou 127s e a aba caiu.
+    let timer;
+    try {
+      await Promise.race([motor.carregar({ signal, onProgress }),
+        new Promise((_, rej) => { timer = setTimeout(() => {
+          try { motor.cancelar?.('timeout-carga'); } catch {}
+          rej(Object.assign(new Error('timeout-carga-motor-local'), { code: 'timeout-carga' }));
+        }, timeoutMs); })]);
+    } finally { clearTimeout(timer); }
     residente = motor.id;
     onEvento({ tipo: 'residente', motorId: motor.id });
   };
@@ -66,7 +74,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
   // (interromper/terminar/pararHyMt3). Timeout ou morte marca o
   // motor morto: nao repete balao a balao travando a rodada.
   const tentar = async (motor, texto, { signal, timeoutMs, onProgress }) => {
-    await garantirMotor(motor, { signal, onProgress });
+    await garantirMotor(motor, { signal, onProgress, timeoutMs: Math.max(timeoutMs, 90000) });
     const ctrl = new AbortController();
     let estourou = false;
     const aoAbortarFora = () => ctrl.abort(signal?.reason);

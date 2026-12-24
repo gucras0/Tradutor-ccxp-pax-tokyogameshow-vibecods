@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.13';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.13';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.13';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.13';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.14';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.14';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.14';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.14';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -200,12 +200,27 @@ export const QWEN_GGUF_PINOS = Object.freeze({
     sha256: 'nao-fixado-nomeado' }),
 });
 export function promptQwenGguf(texto, { origem = 'Japanese',
-    destino = 'Brazilian Portuguese', glossario = '' } = {}) {
-  return 'Translate from ' + origem + ' to ' + destino +
-    '. Return only the translation, no explanation, no summary. ' +
+    destino = 'Brazilian Portuguese', glossario = '', reforco = false } = {}) {
+  return '/no_think\nTranslate from ' + origem + ' to ' + destino +
+    '. Return only the translation in ' + destino +
+    ', no explanation, no summary, no source text, no Japanese characters. ' +
     'Preserve names, numbers and line breaks.' +
+    (reforco ? ' The previous attempt kept source text: translate every word now.' : '') +
     (glossario ? ' Glossary: ' + glossario : '') +
-    '\n\n' + String(texto || '').slice(0, 1200);
+    '\nSource:\n' + String(texto || '').slice(0, 1200) + '\nTranslation:';
+}
+export function limparSaidaQwenGguf(saida) {
+  return String(saida || '')
+    .replace(/<think>[\s\S]*?<\/think>/g, '')
+    .replace(/^\s*(translation|tradução|traducao)\s*:\s*/i, '')
+    .replace(/^["“”']+|["“”']+$/g, '').trim();
+}
+export function saidaQwenValida(saida, entrada) {
+  const s = limparSaidaQwenGguf(saida);
+  if (!s || s === String(entrada || '').trim()) return false;
+  const cjk = (s.match(/[\u3040-\u30ff\u3400-\u9fff]/g) || []).length;
+  const lat = (s.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  return lat > 0 && cjk <= lat;
 }
 export function modeloLocalPorId(id) {
   return MODELOS_LOCAIS.find(m => m.id === id || m.modelId === id) || MODELO_LOCAL_PADRAO;
@@ -1154,12 +1169,22 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
     glossario = '', ...opts } = {}) {
   if (qwenCarregado?.id !== modeloId)
     await carregarMotorQwenGguf(modeloId, opts);
-  const r = await qwenPedido({ tipo: 'traduzir', mensagens: [
+  const pedir = reforco => qwenPedido({ tipo: 'traduzir', mensagens: [
     { role: 'system', content: 'You are a translator. Return only the translation.' },
     { role: 'user', content: promptQwenGguf(texto,
-      { origem, destino, glossario }) }] },
+      { origem, destino, glossario, reforco }) }] },
     { ...opts, timeoutMs: opts.timeoutMs || 120000 });
-  return r.texto;
+  let r = await pedir(false);
+  let out = limparSaidaQwenGguf(r.texto);
+  // Campo 1.2.14: fallback saida-invalida-ou-residuo pagina 1 sem
+  // segunda chance. Uma nova tentativa reforçada, nomeada no log.
+  if (!saidaQwenValida(out, texto)) {
+    opts.onEstado?.('Qwen devolveu eco/resíduo — nova tentativa reforçada, guardado intacto.');
+    r = await pedir(true);
+    const out2 = limparSaidaQwenGguf(r.texto);
+    if (saidaQwenValida(out2, texto) || out2) out = out2;
+  }
+  return out;
 }
 export async function baixarEProvarQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
     confirmFn = null, onProgress = null, onEstado = () => {} } = {}) {
