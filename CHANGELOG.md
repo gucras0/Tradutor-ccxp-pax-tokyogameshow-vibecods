@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.20 — 2026-12-24 — padrao NLLB+Qwen3 japones, mais rapido
+- Pedido Gustavo: NLLB + Qwen3 escolhido por padrao, lingua de origem japones por padrao funcionando (cleanForm nao derruba hybrid p/ llm nem origem p/ vazio), visao ritmo 3200->1200ms (429 cooldown protege). Teste padrao-nllb-qwen-japones-1220 vermelho->verde. Campo/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.19 — 2026-12-24 — prova GPU/threads no log
 - Pedido Gustavo: certeza nos proximos logs se GPU e threads estao conectados. Inicio de cada rodada grava linha prova gpu/threads: gpu=adapter-obtido/adapter-nulo/navigator-gpu-ausente, shaderF16, device obtido/nulo/erro nomeado, nucleos, workers pingando X/Y com ms, crossOriginIsolated, sharedArrayBuffer. Nao baixa nada, nao bloqueia traducao, e declara motorUsaGpu=nao-provado-nesta-linha (quem trabalhou nomeia a parte). Teste gpu-threads-1219 vermelho->verde. Campo G15/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
 

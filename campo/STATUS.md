@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.20 nesta publicacao** — padrao NLLB+Qwen3 hybrid escolhido, origem japones padrao, cleanForm preserva hybrid, visao ritmo 1200ms mais rapido. Rollback v1.2.19 `5d3cc34661ce60144c0e3b72507c9c94297c4eb0`. `1.2.20` sha256 local de `assets/basico.js`: `91fe9663723ea82681d6cd3b5e626c0e461333125f562d589127c22a4f434da3`.
+- NAO PROVADO (v1.2.20): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
+
 - **Tradutor v1.2.19 nesta publicacao** — prova GPU/threads no log (pedido Gustavo 24/12): inicio de cada rodada grava gpu=adapter-obtido/adapter-nulo/navigator-gpu-ausente, shaderF16, device, nucleos, workers pingando X/Y ms, crossOriginIsolated, sharedArrayBuffer, motorUsaGpu=nao-provado-nesta-linha; sem baixar nada, sem bloquear, sem limpar guardado. Teste gpu-threads-1219 vermelho→verde. Rollback v1.2.18 `2e6b7571be83d9721390d298fe8f5dec873839c1`. `1.2.19` sha256 local de `assets/basico.js`: `6600b5730e80d3c03df944cd6be6cae0f9b7609ac040c7b2ee013e364f48c126`.
 - NAO PROVADO (v1.2.19): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
 

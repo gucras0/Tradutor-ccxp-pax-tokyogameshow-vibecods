@@ -83,11 +83,11 @@ assert.equal(project.parts[1].translation, 'pronta guardada',
 
 // Formulário guarda método e origem; valor estranho volta ao padrão
 // atual (llm), nunca troca silenciosa para neural.
-assert.equal(cleanForm({}).translationEngine, 'llm');
+assert.equal(cleanForm({}).translationEngine, 'hybrid');
 assert.equal(cleanForm({ translationEngine: 'neural' }).translationEngine, 'neural');
-assert.equal(cleanForm({ translationEngine: 'magico' }).translationEngine, 'llm');
+assert.equal(cleanForm({ translationEngine: 'magico' }).translationEngine, 'hybrid');
 assert.equal(cleanForm({ sourceLanguage: 'guarani' }).sourceLanguage, 'guarani');
-assert.equal(cleanForm({}).sourceLanguage, '');
+assert.equal(cleanForm({}).sourceLanguage, 'japonês');
 
 // Tela: escolha explícita com aviso honesto de peso/licença/QA.
 const index = readFileSync('index.html', 'utf8');

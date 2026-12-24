@@ -279,7 +279,7 @@ for (const b of botoes)
     'botão morto sem handler: ' + (b.id || b.textContent.trim().slice(0, 40)));
 
 // LIC-289 defeito 1: origem automática, não português brasileiro
-assert.equal($('lingua-origem').value, '', 'lingua-origem deve nascer em Detectar automaticamente');
+assert.equal($('lingua-origem').value, 'japonês', 'padrao Gustavo 24/12: origem japones'); assert.equal($('metodo-traducao').value, 'hybrid', 'padrao NLLB+Qwen3');
 // pedido Gustavo: rótulo novo, mesmo id, aria-label claro
 assert.match($('traduzir').textContent, /Traduzir - estou com sorte/);
 assert.match($('traduzir').getAttribute('aria-label') || '', /Traduzir - estou com sorte: começar a traduzir/);
@@ -305,7 +305,8 @@ assert.match($('relatar-problema').href, /github\.com\/gucras0\/.*issues\/new/);
   sel.dispatchEvent({ type: 'change', bubbles: true }); await settle(150);
   assert.equal(document.documentElement.lang, 'en');
   sel.value = 'pt-BR'; sel.dispatchEvent({ type: 'change', bubbles: true }); await settle(100); }
-// fluxo principal mock: livro .txt inglês + chave falsa Gemini
+// fluxo principal mock: livro .txt inglês + chave falsa Gemini (escolha explicita IA geral; padrao hybrid ja conferido acima)
+$('metodo-traducao').value='llm'; $('lingua-origem').value='';
 const txt = 'The hero opened the blue door and entered the green room with the sword in his hand.';
 const bytes = new TextEncoder().encode(txt);
 const file = { name: 'livro.txt', size: bytes.length, lastModified: 1, type: 'text/plain',

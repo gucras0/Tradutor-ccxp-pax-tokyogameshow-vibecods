@@ -26,7 +26,7 @@ export function mountNeuroUi(container, { lingua, onChange } = {}) {
     const c = o.cloneNode(true); c.removeAttribute('selected'); c.selected = false;
     origem.append(c);
   }
-  origem.value = '';
+  origem.value = 'japonês'; // padrao Gustavo: japones
   const metodoLabel = mk('label', 'Método de tradução');
   metodoLabel.htmlFor = 'metodo-traducao';
   const metodo = mk('select');
@@ -37,7 +37,7 @@ export function mountNeuroUi(container, { lingua, onChange } = {}) {
   neural.value = 'neural';
   const hybrid = mk('option', 'NLLB rascunha + Qwen3 0.6B revisa (local)');
   hybrid.value = 'hybrid';
-  metodo.append(llm, neural, hybrid);
+  metodo.append(hybrid, llm, neural); metodo.value = 'hybrid'; // padrao NLLB+Qwen3
   const nota = mk('p',
     'Neurotradução: NLLB-200 neste aparelho, sem chave; ~600 MB na 1ª vez, ' +
     'pode esquentar. Licença CC-BY-NC 4.0 (não comercial), opcional. ' +
