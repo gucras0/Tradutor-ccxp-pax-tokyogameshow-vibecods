@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.2.30 — 2026-12-24 — patch KISS Qwen residente
+## 1.2.31 — 2026-12-24 — rota declarada todas as linguas
+- Rota por lingua da tela declarada (assets/rota-linguas.js): codigo NLLB, motor primario Google/IA geral, secundario NLLB+Qwen ou Qwen, fallback Qwen residente sem download oculto, RTL, estado parcial/nao-provado honesto; catalogo sem NLLB nao sai, cobertura real no teste rota-linguas-cobertura-1231 vermelho->verde. Cascata provada no caminho principal: metodo hybrid padrao chama fillMissingLocally hybrid (livro e manga). qualidade.js intocado. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
+
+## 1.2.31 — 2026-12-24 — patch KISS Qwen residente
 - Patch externo auditado (nao aplicado cego; base v1.2.28, import atualizado): 429/timeout/503/rede no livro online chama Qwen3 0.6B so se ja residente, sem download oculto de 378 MB; botao Qwen visivel obrigatorio pre-carrega com confirmacao de tamanho. quemTrabalhou por trecho, progresso Qwen assumiu, concorrencia online 2 AIMD inicio 1 deadline 30s, gate intacto. CI GitHub do commit intermediario c6b8a35 (parte 1/2 v1.2.28) falhou por arvore incompleta entre partes; correcao e publicar arvore completa e conferir Actions do commit final. Teste patch-kiss-1230 vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
 
 ## 1.2.29 — 2026-12-24 — progresso honesto e ms/balao

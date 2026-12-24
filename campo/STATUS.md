@@ -2,8 +2,11 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.30 nesta publicacao** — patch KISS Qwen residente sem download oculto, concorrencia 2 deadline 30s. Rollback v1.2.29 `63149b392c024e404cfe04b1b83d70a5ffe498b4`. `1.2.30` sha256 local de `assets/basico.js`: `ab7eae4d3d936cad30a00639030bcc7ef1393e4e8ea42257583565197e31e4ca`.
-- NAO PROVADO (v1.2.30): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
+- **Tradutor v1.2.31 nesta publicacao** — rota declarada todas linguas tela/catalogo cobertura real sem amputar, cascata hybrid caminho principal provada teste. Rollback v1.2.30 `c7aa331fa62f7bd4c737dc57b5ab880294f751c6`. `1.2.31` sha256 local de `assets/basico.js`: `1c4762fe1a89becb38a6d9362b01bf27ce8c60c89f34c15cc7edc8f777107244`.
+- NAO PROVADO (v1.2.31): campo G15, Actions/Pages ate conferir; nenhum ticket fechado nesta rodada/pela IA.
+
+- **Tradutor v1.2.31 nesta publicacao** — patch KISS Qwen residente sem download oculto, concorrencia 2 deadline 30s. Rollback v1.2.29 `63149b392c024e404cfe04b1b83d70a5ffe498b4`. `1.2.31` sha256 local de `assets/basico.js`: `ab7eae4d3d936cad30a00639030bcc7ef1393e4e8ea42257583565197e31e4ca`.
+- NAO PROVADO (v1.2.31): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
 
 - **Tradutor v1.2.29 nesta publicacao** — progresso honesto pagina atual nao pronta, heartbeat motor local, ms/balao medido no log. Rollback v1.2.28 `4a1f4ca4bd185d64d984fa9a2d0c57356cb61943`. `1.2.29` sha256 local de `assets/basico.js`: `ab7eae4d3d936cad30a00639030bcc7ef1393e4e8ea42257583565197e31e4ca`.
 - NAO PROVADO (v1.2.29): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
