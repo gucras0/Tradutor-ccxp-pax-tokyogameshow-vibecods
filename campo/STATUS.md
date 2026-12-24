@@ -2,7 +2,10 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.29 nesta publicacao** — progresso honesto pagina atual nao pronta, heartbeat motor local, ms/balao medido no log. Rollback v1.2.28 `4a1f4ca4bd185d64d984fa9a2d0c57356cb61943`. `1.2.29` sha256 local de `assets/basico.js`: `9b73eed4dd834d0f8157be9b39c463afb607b67771b3f580d734d28f18a483a0`.
+- **Tradutor v1.2.30 nesta publicacao** — patch KISS Qwen residente sem download oculto, concorrencia 2 deadline 30s. Rollback v1.2.29 `63149b392c024e404cfe04b1b83d70a5ffe498b4`. `1.2.30` sha256 local de `assets/basico.js`: `ab7eae4d3d936cad30a00639030bcc7ef1393e4e8ea42257583565197e31e4ca`.
+- NAO PROVADO (v1.2.30): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
+
+- **Tradutor v1.2.29 nesta publicacao** — progresso honesto pagina atual nao pronta, heartbeat motor local, ms/balao medido no log. Rollback v1.2.28 `4a1f4ca4bd185d64d984fa9a2d0c57356cb61943`. `1.2.29` sha256 local de `assets/basico.js`: `ab7eae4d3d936cad30a00639030bcc7ef1393e4e8ea42257583565197e31e4ca`.
 - NAO PROVADO (v1.2.29): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
 
 - **Tradutor v1.2.28 nesta publicacao** — ticket #181: espera visao em fatias com contagem/Parar, segunda leitura gira p/ chave livre e cooldown longo adia nomeado, UI Qwen montada durante corrida nasce travada e baixar Qwen paralelo nao comeca; Qwen visivel fora de Mais opcoes como fallback obrigatorio quando Google/visao travar, cooldown >30s adia pagina p/ OCR+Qwen local nomeado sem esperar 95s repetido; NLLB wasm/q8/1 fio, codigos ingles/ISO, unload finally, destino real. Rollback v1.2.27 `60dc62d78b3a8ade1c8e208ef7555e6dd0e9d2c3`. `1.2.28` sha256 local de `assets/basico.js`: `565bac9e72889c6fa2b75c7ad5aad0559df2aa74bc1cd21686109de8f7b7d626`.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// v1.2.29: id_regiao existia mas app nunca chamava (so teste).
+// v1.2.30: id_regiao existia mas app nunca chamava (so teste).
 // Registro por regiao ligado na traducao real: local completo,
 // baixar sanitizado sem texto (posicoes/tamanhos/len/hash/booleanos).
 import assert from 'node:assert/strict';

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// #181 v1.2.29: pagina 9/30 espera segunda leitura 16-96s e clique
+// #181 v1.2.30: pagina 9/30 espera segunda leitura 16-96s e clique
 // baixar Qwen durante corrida. Causas: espera dormia inteira sem
 // responder Parar; segunda leitura esperava chave em cooldown sem
 // girar p/ chave livre; UI Qwen montada durante corrida nascia
