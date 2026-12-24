@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.26 nesta publicacao** — patch merge por pagina (lista desenhada) + no_think variantes auditado/aplicado provado. Rollback v1.2.25 `d6617ebd49d0854ba63df1788061921f88b9bd77`. `1.2.26` sha256 local de `assets/basico.js`: `086481a74d7df516a3deec850632fd73cc53a7bfc03aec4bb8f1fdfa236881e3`.
+- NAO PROVADO (v1.2.26): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
+
 - **Tradutor v1.2.25 nesta publicacao** — sobra alta todas as linguas: escrita sem espaco segmenta no balao/forma/legenda, remedida mede area apagada (arte na caixa expandida nao manda p/ nota), merge IoU preserva letreiro original, nota caixa alta fora primeiro, log origem/mascara/caixaAlvo. Rollback v1.2.24 `d89d6057c49f1285aa3a22e69232af1450aa0405`. `1.2.25` sha256 local de `assets/basico.js`: `3e0f08174aaacd85fd27add6a04cbebf529221d282a4e1a73facdf6560570057`.
 - NAO PROVADO (v1.2.25): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
 

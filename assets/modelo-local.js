@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.25';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.25';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.25';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.25';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.26';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.26';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.26';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.26';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1176,7 +1176,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
     { ...opts, timeoutMs: opts.timeoutMs || 120000 });
   let r = await pedir(false);
   let out = limparSaidaQwenGguf(r.texto);
-  // Campo 1.2.25: fallback saida-invalida-ou-residuo pagina 1 sem
+  // Campo 1.2.26: fallback saida-invalida-ou-residuo pagina 1 sem
   // segunda chance. Uma nova tentativa reforçada, nomeada no log.
   if (!saidaQwenValida(out, texto)) {
     opts.onEstado?.('Qwen devolveu eco/resíduo — nova tentativa reforçada, guardado intacto.');
@@ -1893,7 +1893,7 @@ export function registroQuemTrabalhouAudit({ provider = '', model = '',
   localOn = false, localModelId = '', parts = [], keyStats = [],
   localManga = null } = {}) {
   const locais = parts.filter(p => p?.origin === 'local-llm');
-  // Campo v1.2.25: manga local nao vira part origin=local-llm;
+  // Campo v1.2.26: manga local nao vira part origin=local-llm;
   // aceitos do manga contam como trabalho local de verdade.
   const mangaAceitos = Math.max(0, Number(localManga?.aceitos) || 0);
   const mangaChamadas = Math.max(0, Number(localManga?.chamadas) || 0);
