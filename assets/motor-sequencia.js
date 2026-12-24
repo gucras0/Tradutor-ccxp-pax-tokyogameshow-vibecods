@@ -14,13 +14,13 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.28';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.29';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
     .test(String(erro?.message || erro || ''));
 
-// Campo v1.2.28: Qwen devolveu "/ no_think" (eco da instrucao de
+// Campo v1.2.29: Qwen devolveu "/ no_think" (eco da instrucao de
 // controle) e virou traducao do balao, apagando a da visao.
 // Controle de prompt nunca e traducao: limpa think/no_think e,
 // se nao sobrar texto, a saida e invalida (fallback nomeado).
