@@ -1,10 +1,10 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.55';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.55';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.55';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.55';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.55';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.56';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.56';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.56';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.56';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.56';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -239,17 +239,20 @@ export function promptQwenGguf(texto, { origem = 'Japanese',
 }
 export function limparSaidaQwenGguf(saida) {
   return String(saida || '')
-    .replace(/<think>[\s\S]*?<\/think>/g, '')
+    .replace(/<think>[\s\S]*?(<\/think>|$)/gi, '')
+    .replace(/[\/／]\s*no[\s_-]*think\b/gi, '')
     .replace(/^\s*(translation|tradução|traducao)\s*:\s*/i, '')
     .replace(/^["“”']+|["“”']+$/g, '').trim();
 }
 export function saidaQwenValida(saida, entrada, destino='') {
   const s = limparSaidaQwenGguf(saida);
   if (!s || s === String(entrada || '').trim()) return false;
-  const cjk = (s.match(/[\u3040-\u30ff\u3400-\u9fff]/g) || []).length;
-  const lat = (s.match(/[A-Za-zÀ-ÿ]/g) || []).length;
-  if(/japon|japanese|chin|chinese|corean|korean/i.test(destino))return cjk>0;
-  return lat > 0 && cjk <= lat;
+  // Destino chega como nome ("Japanese") ou código ("ja"); fora de
+  // japonês/chinês/coreano vale qualquer alfabeto, não só o latino.
+  const cjk = (s.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) || []).length;
+  const letras = (s.match(/\p{L}/gu) || []).length - cjk;
+  if (/^(ja|jpn|zh|zho|ko|kor)([-_]|$)|japon|japanese|chin|corean|korean/i.test(destino)) return cjk > 0;
+  return letras > 0 && cjk <= letras;
 }
 export function modeloLocalPorId(id) {
   return MODELOS_LOCAIS.find(m => m.id === id || m.modelId === id) || MODELO_LOCAL_PADRAO;
@@ -1144,7 +1147,7 @@ export function pararQwenGguf(motivo = 'parado pela pessoa') {
   const w = qwenWorker; qwenWorker = null; qwenCarregado = null;
   try { w?.terminate?.(); } catch {}
   for (const [, pend] of qwenPendentes) {
-    clearTimeout(pend.timer); pend.reject(new Error(motivo +
+    clearTimeout(pend.timer); clearTimeout(pend.teto); pend.reject(new Error(motivo +
       ' — guardado intacto, fallback cpu-reserva-moto-g15')); }
   qwenPendentes.clear();
   return { estado: 'parado', quemTrabalhou: [] };
@@ -1196,7 +1199,7 @@ function qwenPedido(msg, { onEstado = () => {}, onProgress = null,
           pend.onProgress?.({ baixados: m.loaded, total: m.total,
             totalAprox: !!m.totalAprox, fase: m.fase,
             texto: 'bytes reais OPFS: ' + m.loaded }); return; }
-        qwenPendentes.delete(m.id); clearTimeout(pend.timer);
+        qwenPendentes.delete(m.id); clearTimeout(pend.timer); clearTimeout(pend.teto);
         if (m.tipo === 'erro') pend.reject(new Error(m.erro));
         else pend.resolve(m);
       };
@@ -1209,8 +1212,8 @@ function qwenPedido(msg, { onEstado = () => {}, onProgress = null,
         pend.timer = setTimeout(() => pararQwenGguf(
           'Qwen GGUF timeout nomeado sem progresso'), timeoutMs); } };
     // Teto total: fase repetida nao renova para sempre (campo
-    // v1.2.55, 180s pagina 1). Carga/download mantem teto maior.
-    if (msg.tipo === 'traduzir') setTimeout(() => {
+    // v1.2.56, 180s pagina 1). Carga/download mantem teto maior.
+    if (msg.tipo === 'traduzir') pend.teto = setTimeout(() => {
       if (qwenPendentes.has(id)) pararQwenGguf(
         'Qwen GGUF teto total da traducao estourado — fallback nomeado, guardado intacto');
     }, Math.max(timeoutMs, 75000));
@@ -1248,7 +1251,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.55');
+      await import('./manga-page-pipeline.js?v=1.2.56');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1280,7 +1283,9 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
     let tentativas = 1, motorMs = 0;
     let r = await pedir(false); motorMs += r.motorMs || 0;
     let out = limparSaidaQwenGguf(r.texto);
-    if (!saidaQwenValida(out, texto, destino)) {
+    // Prompt pronto (cascata) tem língua e validação próprias: o retry
+    // genérico trocaria o destino pelo padrão.
+    if (!promptPronto && !saidaQwenValida(out, texto, destino)) {
       tentativas = 2;
       opts.onEstado?.('Qwen devolveu eco/resíduo — nova tentativa reforçada, guardado intacto.');
       r = await pedir(true); motorMs += r.motorMs || 0;
@@ -1306,7 +1311,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.55');
+    await import('./manga-page-pipeline.js?v=1.2.56');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,

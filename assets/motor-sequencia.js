@@ -14,7 +14,7 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.55';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.56';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
@@ -207,7 +207,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
           if (mortos.has(motor.id) || !motor.confirmado || motor.disponivel === false || !motor.traduzirLote) continue;
           try {
             await garantirMotor(motor, { signal, onProgress, timeoutMs: Math.max(timeoutMs, 90000) });
-            // Campo v1.2.55: lote sem teto prendeu pagina 1/36 por
+            // Campo v1.2.56: lote sem teto prendeu pagina 1/36 por
             // 180s. Teto total do lote: cancela, marca morto uma
             // vez e devolve vazio; visao/needs_review fica, capitulo
             // segue. Fase/progresso nao renova este teto.

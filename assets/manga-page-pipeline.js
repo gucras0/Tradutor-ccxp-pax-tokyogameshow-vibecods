@@ -143,7 +143,7 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
   }
   return { items, stats };
 }
-// Aulas professor v1.2.55: contexto Qwen 512 e orcamento fechado.
+// Aulas professor v1.2.56: contexto Qwen 512 e orcamento fechado.
 // Prompt estimado + saida reservada cabem no contexto; estimativa
 // conservadora (CJK ~1 token/caractere) so reparte lote, nunca
 // inventa medicao do tokenizer real (tokens seguem null no trace).
@@ -718,7 +718,7 @@ export function fonteMinimaLegivel({ tamanho = null, piso = 10 } = {}) {
     motivo: ok ? null : 'fonte-abaixo-do-piso-legivel' };
 }
 
-// v1.2.55 medidas aparelho real + prova pixel completa (diario):
+// v1.2.56 medidas aparelho real + prova pixel completa (diario):
 // objeto null honesto, nunca 0 inventado; calor sem sensor = null.
 export function medidasAparelhoReal(m = {}) {
   const num = v => Number.isFinite(v) ? v : null;
@@ -763,7 +763,7 @@ export function provaPixelCompleta({ antes, depois, largura = 0, mascara = [], r
     foraMascaraAlterados: base.foraMascaraAlterados };
 }
 
-// v1.2.55 bibliotecaria 12-14 auditada (externa Nemotron):
+// v1.2.56 bibliotecaria 12-14 auditada (externa Nemotron):
 // src/leitor/* citado NAO existe no repo; nada de arquitetura
 // falsa. Util adaptado aqui, no pipeline real: geometria
 // congelada sem tamanho inventado (externo chutava 360x640),
@@ -984,6 +984,14 @@ export function guardiaoEstadosDecisaoPendente({ estados = [],
 export const VOZES_SWARMY = Object.freeze(['guardiao',
   'trabalhadora', 'revisora', 'adversaria', 'bibliotecaria',
   'observador', 'integradora']);
+// Nomes reais dos catorze niveis (capsula superego/Forja);
+// externa 20:08 renomeou vozes e niveis e trouxe Python
+// conceitual: nome trocado nao vira arquitetura nem cobertura.
+export const NIVEIS_SWARMY = Object.freeze(['entrada',
+  'deteccao', 'ordem', 'plano', 'rascunho-sai-residencia',
+  'residente-contexto-fechado', 'barreira-geometria',
+  'teto-cancelamento', 'mascara', 'reconstrucao', 'letra',
+  'controle-tipo', 'medicao-honesta', 'licenca-campo']);
 export function matrizSwarmyInstitucionalExterna({ celulas = [],
     ator = 'ia', decisao = '', ticketAberto = true } = {}) {
   const preenchidas = new Set(), invalidas = [];
@@ -1176,4 +1184,92 @@ export async function pararSeguroObservadora({ comando = '', janela = null,
     checkpoint, checkpointConfirmado: true, janelaDescarregada: true,
     motorDescarregado, referenciasLiberadas: descarga.referenciasLiberadas,
     temperatura: null, memoriaLiberadaMB: null });
+}
+
+// Correcao Gustavo 24/12 19:10: o final externo estava errado
+// porque a Nemotron nao foi alimentada com todas as informacoes
+// para fazer o codigo direito como superego. Adaptar todas as
+// coisas: ROT13 e troca de caixa nao traduzem, placeholder e
+// esqueleto com reticencias nao implementam, checkpoint em
+// memoria nao confirma nada, capacidade de cache inventada nao
+// substitui o cache exato real teto 128, e NLLB/Qwen locais no
+// navegador nao pedem endpoint nem credencial. Auditoria nomeia
+// defeito a defeito; passar aqui nao decide nem fecha ticket.
+export function auditoriaCodigoExternoSuperego({ codigo = '',
+    arquivoReal = '', estados = [] } = {}) {
+  const texto = String(codigo || '');
+  const defeitos = [];
+  const marca = (cond, nome) => { if (cond) defeitos.push(nome); };
+  marca(/rot13|\+ ?13\) ?% ?26/i.test(texto), 'rot13-nao-traduz');
+  marca(/\^ ?0x20|toggle bit 6|case flip/i.test(texto),
+    'troca-caixa-nao-traduz');
+  marca(/\[["'] ?\+[^;\n]*->|placeholder|QWEN_STRUCTURE/i.test(texto),
+    'placeholder-nao-traduz');
+  marca(/\{\s*\.\.\.\s*\}|STATE_\.\.\./.test(texto),
+    'esqueleto-reticencias');
+  marca(/missingTranslatorImplementation[\s\S]{0,200}return STATE_MISSING/
+    .test(texto), 'funcao-vazia-nao-implementa');
+  marca(/(nllb|qwen)[^\n]{0,80}(endpoint|credencia|api ?key|token de inferencia)/i
+    .test(texto), 'credencial-motor-local-falso');
+  marca(/checkpoint[^\n]{0,160}(em memoria|confirmed: ?true)/i.test(texto),
+    'checkpoint-memoria-fingido');
+  marca(/key ?= ?\w+ ?\+ ?["']\|["'] ?\+ ?(i|pos|index)/.test(texto),
+    'cache-chave-posicao-inutil');
+  marca(/qwenReview|reviewer: ?["']QWEN["']/i.test(texto) &&
+    !/qwen-gguf|modelo-local|nllb-qwen-cascata/i.test(texto),
+    'revisao-qwen-estrutura');
+  marca(/ExactCache\((48|64)\)|maxCache ?= ?(48|64)/.test(texto),
+    'cache-capacidade-inventada');
+  // Externo 19:11: draft igual a fonte e reviewed igual ao draft
+  // e eco, nao rascunho nem revisao; autorizacao a cada etapa e
+  // binario/pasta instalados nao existem no navegador (peso baixa
+  // pro OPFS com tamanho na tela e confirmacao de download);
+  // contar operacoes nao e medicao de conta/calor.
+  marca(/draft: ?(text|texto|fonte|inputText)\b|reviewed: ?draft\b/
+    .test(texto), 'draft-fonte-eco-nao-traduz');
+  marca(/autoriza[cç][aã]o (expl[ií]cita|a cada etapa|de Gustavo a cada)/
+    .test(texto), 'autorizacao-por-etapa-inventada');
+  marca(/permiss[aã]o de execu[cç][aã]o na pasta|bin[aá]rios? (de modelo )?j[aá] instalados/
+    .test(texto), 'binario-pasta-inventado');
+  marca(/accountMeasured ?= ?[^\n]*ops ?> ?0|load: ?this\.ops ?\/ ?this\.max/
+    .test(texto), 'medicao-ops-fingida');
+  // Relatorio swarmy externo 24/12 20:06 (CI v1.2.56): campo
+  // novo e teste de campo no Moto G15, nao campo de dados/API;
+  // [skip ci] so na parte intermediaria de arvore incompleta
+  // substituida, parte final roda CI inteiro verde; IA nunca
+  // fecha ticket por decisao/prova do Gustavo, nao e backlog;
+  // qualidade.js intocado e arquivo nao editado, nao ausencia
+  // de melhoria. Permissao workflows pendente e decisao dele.
+  marca(/campo novo[^\n]{0,80}(integra|api|formul|contrato de dados)/i
+    .test(texto), 'campo-novo-como-campo-dados');
+  marca(/skip ci[^\n]{0,80}ponto cego|reexecutar ci da parte/i
+    .test(texto), 'skip-ci-intermediario-ponto-cego');
+  marca(/fechar tickets da rodada|backlog parado/i
+    .test(texto), 'ia-fechar-ticket-backlog');
+  marca(/qualidade intocada[^\n]{0,80}sem melhoria/i
+    .test(texto), 'qualidade-intocada-sem-melhoria');
+  // Correcao externa 20:08: vozes/niveis renomeados (tecnica/
+  // operacional/auditoria, sintaxe/ecossistema) e Python
+  // conceitual sem arquivo real nao substituem os nomes da
+  // capsula nem implementam o site JavaScript.
+  marca(/voz (t[eé]cnica|operacional|de auditoria|do usu[aá]rio|institucional)/i
+    .test(texto), 'vozes-swarmy-renomeadas');
+  marca(/n[ií]vel (1 sintaxe|14 ecossistema|12 [eé]tica)/i
+    .test(texto), 'niveis-swarmy-renomeados');
+  marca(/class (Campo|PipelineCI|Ticket):|exemplo ilustrativo|refer[eê]ncia conceitual/i
+    .test(texto), 'python-conceitual-sem-arquivo-real');
+  marca(/campo (gravado|persistente)[^\n]{0,60}campo de dados/i
+    .test(texto), 'campo-novo-como-campo-dados');
+  marca(!String(arquivoReal || '').trim(), 'arquivo-real-ausente');
+  const contrato = guardiaoEstadosDecisaoPendente({ estados });
+  return Object.freeze({
+    ok: defeitos.length === 0 && contrato.ok,
+    defeitos: Object.freeze(defeitos),
+    faltantes: contrato.faltantes,
+    desconhecidos: contrato.desconhecidos,
+    arquivoReal: String(arquivoReal || '') || null,
+    motorLocalSemCredencial: true,
+    decisaoPendente: true, fechamentoBloqueado: true,
+    ticketAberto: true, medido: null,
+  });
 }

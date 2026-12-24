@@ -108,7 +108,7 @@ export async function fecharFluxoCascata({ janela = null,
     fluxoConcluido: true, memoriaLiberadaMB: null });
 }
 
-const numeros = t => String(t || '').match(/\d+(?:[.,]\d+)?/g) || [];
+const numeros = t => String(t || '').normalize('NFKC').match(/\d+(?:[.,]\d+)*/g) || [];
 
 const entradasGlossario = glossario => String(glossario || '')
   .split(';').map(e => e.trim()).filter(Boolean).map(e => {
@@ -179,11 +179,11 @@ export function validarRevisao(revisao, fonte, rascunho, destino='', glossario='
   const lat = (s.match(/[A-Za-zÀ-ÿ]/g) || []).length;
   if (!/japon|japanese|chin|chinese|corean|korean/i.test(destino) && lat > 0 && (kana > 0 || han > Math.max(2, lat / 4)))
     return { ok: false, motivo: 'residuo-cjk' };
-  for (const n of numeros(fonte))
-    if (!s.includes(n) && !String(rascunho || '').includes(n))
-      return { ok: false, motivo: 'numero-perdido:' + n };
-  for (const n of numeros(rascunho))
-    if (!s.includes(n)) return { ok: false, motivo: 'numero-perdido:' + n };
+  // Número inteiro, nunca pedaço. A fonte manda: número que só o
+  // rascunho inventou pode ser corrigido pela revisão.
+  const naRevisao = new Set(numeros(s)), naFonte = numeros(fonte);
+  for (const n of naFonte.length ? naFonte : numeros(rascunho))
+    if (!naRevisao.has(n)) return { ok: false, motivo: 'numero-perdido:' + n };
   for (const e of entradasGlossario(glossario))
     if (String(fonte || '').toLowerCase().includes(e.original.toLowerCase()) &&
         !s.toLowerCase().includes(e.traducao.toLowerCase()))
@@ -205,6 +205,7 @@ export async function cascataNllbQwen({ fonte = '', origem = 'Japanese',
   try {
     onStage('NLLB rascunhando neste aparelho…');
     rascunho = String(await rascunhar(fonte) || '').trim();
+    if (!rascunho) throw new Error('rascunho vazio');
   } catch (e) {
     if (signal?.aborted) throw e;
     onStage('NLLB falhou (' + String(e?.message || e).slice(0, 120) +
@@ -273,7 +274,7 @@ export async function cascataNllbQwen({ fonte = '', origem = 'Japanese',
 export async function fillHybridLocally(project,{language,sourceLanguage='',onStage=()=>{},signal,glossary=[],onPartDone,progressBase=18,carregarModeloLocal,buildEvidence}={}){
  const missing=project.parts.filter(x=>!String(x.translation||'').trim());
  if(!missing.length)return 0;
- const nllb=await import('./local-ia.js?v=1.2.55');
+ const nllb=await import('./local-ia.js?v=1.2.56');
  const src=nllb.nllbCode(sourceLanguage), tgt=nllb.nllbCode(language);
  if(!src||!tgt)throw new Error('Cascata NLLB+Qwen: língua fora do NLLB ('+(sourceLanguage||'?')+' → '+language+') — nada inventado, nenhum modelo carregado, pronto guardado.');
  const confirmDownload=typeof confirm==='function'
