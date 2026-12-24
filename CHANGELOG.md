@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.21 — 2026-12-24 — H7 checkpoint lingua, H9 segunda leitura, lifecycle
+- Auditoria DeepSeek: H7 provado (checkpoint nao gravava sourceLanguage) — meta do checkpoint grava sourceLanguage/targetLanguage/translationEngine, Retomar herda do checkpoint ou padrao japones e loga retomar_inicio source_lang. H9: segunda leitura ja era condicional a regiao perdida/fraca (nao always); agora loga pass_reason/vision_calls e respeita ritmo/cooldown antes de chamar, sem martelar chave. Lifecycle H1/H2/H3: contadores canvas/bitmap/url created/released e linha page_lifecycle por pagina da visao provam acumuulo ou zero. Teste h7-h9-lifecycle-1221 vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.20 — 2026-12-24 — padrao NLLB+Qwen3 japones, mais rapido
 - Pedido Gustavo: NLLB + Qwen3 escolhido por padrao, lingua de origem japones por padrao funcionando (cleanForm nao derruba hybrid p/ llm nem origem p/ vazio), visao ritmo 3200->1200ms (429 cooldown protege). Teste padrao-nllb-qwen-japones-1220 vermelho->verde. Campo/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
 

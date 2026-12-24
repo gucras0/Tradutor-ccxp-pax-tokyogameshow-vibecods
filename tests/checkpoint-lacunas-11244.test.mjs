@@ -26,12 +26,14 @@ const old = {
 };
 
 assert.deepEqual(checkpointMetaFields(old), {
+  sourceLanguage: '', targetLanguage: '', translationEngine: '',
   totalParts: 4, totalPages: 8, readyParts: 2, readyPages: 4,
   coveragePages: 4, markerPages: 4,
   readyPagesUnit: 'coverage+markers-separated', usageReconciledTokens: 123,
 }, 'snapshot em memória preserva cobertura/marcadores/unidade');
 
 assert.deepEqual(mergeCheckpointMetaFields({ parts: saved, info, old, incoming: {} }), {
+  sourceLanguage: '', targetLanguage: '', translationEngine: '',
   totalParts: 4, totalPages: 8, readyParts: 2, readyPages: 4,
   coveragePages: 4, markerPages: 4,
   readyPagesUnit: 'coverage+markers-separated', usageReconciledTokens: 123,

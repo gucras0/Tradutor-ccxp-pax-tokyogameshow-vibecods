@@ -351,9 +351,12 @@ export function eraseSavedRunDecision({running=false,closing=false,erasing=false
     message:'Já estou apagando o guardado — espera terminar, nada foi apagado duas vezes.'};
   return {allowed:true,reason:'parado',message:''};
 }
+const cleanLangMeta=v=>String(v||'').slice(0,80);
 export function checkpointMetaFields(meta={}){
   const coveragePages=meta.coveragePages==null?null:Math.max(0,Number(meta.coveragePages)||0);
-  return {totalParts:Math.max(0,Number(meta.totalParts)||0),
+  return {sourceLanguage:cleanLangMeta(meta.sourceLanguage),
+    targetLanguage:cleanLangMeta(meta.targetLanguage),
+    translationEngine:cleanLangMeta(meta.translationEngine),totalParts:Math.max(0,Number(meta.totalParts)||0),
     totalPages:Math.max(0,Number(meta.totalPages)||0),
     readyParts:Math.max(0,Number(meta.readyParts)||0),
     readyPages:Math.max(0,Number(meta.readyPages)||0),
@@ -366,7 +369,10 @@ export function mergeCheckpointMetaFields({parts=[],info={parts:0,pages:0},old={
     Math.max(Number(old.coveragePages)||0,Number(incoming.coveragePages)||0);
   const totalParts=Math.max(Number(old.totalParts)||0,Number(incoming.totalParts)||0,parts.length);
   const totalPages=Math.max(Number(old.totalPages)||0,Number(incoming.totalPages)||0,Number(info.pages)||0);
-  return {totalParts,totalPages,
+  return {sourceLanguage:cleanLangMeta(incoming.sourceLanguage||old.sourceLanguage),
+    targetLanguage:cleanLangMeta(incoming.targetLanguage||old.targetLanguage),
+    translationEngine:cleanLangMeta(incoming.translationEngine||old.translationEngine),
+    totalParts,totalPages,
     readyParts:Math.min(totalParts||Infinity,Math.max(Number(old.readyParts)||0,Number(incoming.readyParts)||0,Number(info.parts)||0)),
     readyPages:Math.min(totalPages||Infinity,Math.max(Number(old.readyPages)||0,Number(incoming.readyPages)||0,Number(info.pages)||0,coveragePages||0)),
     coveragePages,
@@ -403,7 +409,10 @@ export function collectCheckpointMeta(entries=[],infoOf=()=>({parts:0,pages:0}))
     const job=String(key).slice(7),info=infoOf(rec.parts||[]);
     const totalParts=Number(rec.totalParts)||0,totalPages=Number(rec.totalPages)||0;
     const coveragePages=rec.coveragePages==null?null:Math.max(0,Number(rec.coveragePages)||0);
-    out.set(job,{pendingRepair:normalizePartList(rec.pendingRepair,totalParts),
+    out.set(job,{sourceLanguage:cleanLangMeta(rec.sourceLanguage),
+      targetLanguage:cleanLangMeta(rec.targetLanguage),
+      translationEngine:cleanLangMeta(rec.translationEngine),
+      pendingRepair:normalizePartList(rec.pendingRepair,totalParts),
       suspectParts:normalizePartList(rec.suspectParts,totalParts),
       legitEmpty:normalizePartList(rec.legitEmpty,totalParts),negativeMemory:cleanNegativeRing(rec.negativeMemory),quality:rec.quality||{},usageUnknown:Number(rec.usageUnknown)||0,usageReconciledTokens:Number(rec.usageReconciledTokens)||0,timeHistory:Array.isArray(rec.timeHistory)?rec.timeHistory:[],
       totalParts,totalPages,coveragePages,
@@ -433,7 +442,10 @@ export function checkpointMetaFor({parts=[],info={parts:0,pages:0},project=null,
   const coveragePages=coverageNow==null?(old.coveragePages==null?null:Math.max(0,Number(old.coveragePages)||0))
     :Math.max(coverageNow,Number(old.coveragePages)||0);
   const markerPages=Math.max(markerPagesOf(parts),Number(old.markerPages)||0);
-  return {pendingRepair:normalizePartList(pendingRepair,totalParts),
+  return {sourceLanguage:cleanLangMeta(project?.sourceLanguage||old.sourceLanguage),
+    targetLanguage:cleanLangMeta(project?.targetLanguage||old.targetLanguage),
+    translationEngine:cleanLangMeta(project?.translationEngine||old.translationEngine),
+    pendingRepair:normalizePartList(pendingRepair,totalParts),
     suspectParts:normalizePartList(suspectParts,totalParts),
     legitEmpty:normalizePartList(legitEmpty??old.legitEmpty,totalParts)
       .filter(n=>!cleanPartLen(parts[n-1])),
@@ -468,7 +480,7 @@ export function mergeCheckpointRecords(existing=null,incoming=null){
   const totalParts=Math.max(Number(existing.totalParts)||0,Number(incoming.totalParts)||0,parts.length);
   const totalPages=Math.max(Number(existing.totalPages)||0,Number(incoming.totalPages)||0);
   const winner=incomingWins?incoming:existing;
-  return {...existing,...incoming,jobKey:incoming.jobKey||existing.jobKey,parts,
+  return {...existing,...incoming,jobKey:incoming.jobKey||existing.jobKey,parts,sourceLanguage:cleanLangMeta(incoming.sourceLanguage||existing.sourceLanguage),targetLanguage:cleanLangMeta(incoming.targetLanguage||existing.targetLanguage),translationEngine:cleanLangMeta(incoming.translationEngine||existing.translationEngine),
     uncertain:normalizePartList([...(existing.uncertain||[]),...(incoming.uncertain||[])],totalParts)
       .filter(n=>!cleanPartLen(parts[n-1])),
     // LIC-186: com prontas iguais, quem manda nas listas é o
