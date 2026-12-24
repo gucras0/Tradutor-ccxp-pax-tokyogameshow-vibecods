@@ -116,17 +116,130 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
   }
   return { items, stats };
 }
-export function agruparLotesPagina(bubbles = [], { maxItens = 8, maxChars = 1200 } = {}) {
+// Aulas professor v1.2.48: contexto Qwen 512 e orcamento fechado.
+// Prompt estimado + saida reservada cabem no contexto; estimativa
+// conservadora (CJK ~1 token/caractere) so reparte lote, nunca
+// inventa medicao do tokenizer real (tokens seguem null no trace).
+export function estimarTokensTexto(texto = '') {
+  let tokens = 0;
+  for (const c of String(texto || ''))
+    tokens += /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(c) ? 1 : 0.28;
+  return Math.ceil(tokens);
+}
+export function orcamentoContextoLote(textos = [], { contextoTokens = 512,
+  glossarioChars = 0 } = {}) {
+  const lista = textos || [];
+  const promptTokensEstimados = 64 + Math.ceil(glossarioChars * 0.28) +
+    lista.reduce((s, t) => s + 18 + estimarTokensTexto(t), 0);
+  const saidaDesejada = lista.reduce((s, t) =>
+    s + Math.max(24, Math.min(96, 16 + Math.ceil(String(t || '').length * 1.1))), 0);
+  const maxTokensSaida = Math.max(32, Math.min(saidaDesejada || 32,
+    contextoTokens - promptTokensEstimados - 8));
+  return { contextoTokens, promptTokensEstimados, maxTokensSaida,
+    cabe: promptTokensEstimados + maxTokensSaida <= contextoTokens,
+    estimativa: 'conservadora-nao-tokenizer-real' };
+}
+export function agruparLotesPagina(bubbles = [], { maxItens = 8, maxChars = 1200,
+  contextoTokens = 512 } = {}) {
   const lotes = []; let atual = [], chars = 0, pagina = null;
   for (const b of bubbles || []) {
     const size = String(b.text || '').length;
-    if (atual.length && (b.page !== pagina || atual.length >= maxItens || chars + size > maxChars)) {
+    const candidato = [...atual, b];
+    const estouraContexto = atual.length &&
+      !orcamentoContextoLote(candidato.map(x => x.text), { contextoTokens }).cabe;
+    if (atual.length && (b.page !== pagina || atual.length >= maxItens ||
+        chars + size > maxChars || estouraContexto)) {
       lotes.push(atual); atual = []; chars = 0;
     }
     pagina = b.page; atual.push(b); chars += size;
   }
   if (atual.length) lotes.push(atual);
   return lotes;
+}
+// Pool de regioes 8-12: pagina por vez, chunk libera referencias e
+// cede a thread principal entre chunks (long tasks campo 420).
+// Lanes sao logicas; Android cap 2 workers pesados (Qwen residente
+// ja ocupa um), nunca 3 workers + modelo estourando 4 GB.
+export function planoExecucaoProfessor({ regioes = 0, paginas = 0,
+  deviceMemoryGB = null, cores = null, userAgent = '', heapMB = null,
+  longTasks = 0, loteMs = 0 } = {}) {
+  const android = /android/i.test(String(userAgent || ''));
+  const fraco = android || (deviceMemoryGB > 0 && deviceMemoryGB <= 4);
+  const pressao = (heapMB >= 64 ? 2 : 0) + (longTasks >= 200 ? 2 : longTasks >= 60 ? 1 : 0) +
+    (loteMs >= 45000 ? 2 : loteMs >= 15000 ? 1 : 0);
+  return { regioes, paginas, paginasSimultaneas: 1,
+    poolRegioes: Math.max(8, Math.min(12, (fraco ? 10 : 12) - pressao)),
+    maxWorkers: android ? 2 : Math.max(1, Math.min(4, Math.floor(cores || 2))),
+    lanes: ['deteccao-ocr', 'mascara-reconstrucao', 'lettering-qc'],
+    contextoTokens: 512, pausaMs: pressao >= 3 ? 4000 : fraco ? 2500 : 250,
+    estado: pressao >= 2 || fraco ? 'respiro-termico' : 'ritmo-normal',
+    temperatura: null };
+}
+export async function cederThreadPrincipal(nome = 'pool-regioes') {
+  const g = globalThis;
+  if (typeof g.scheduler?.yield === 'function') { await g.scheduler.yield(); return { nome, via: 'scheduler-yield' }; }
+  if (typeof g.requestIdleCallback === 'function')
+    return new Promise(resolve => g.requestIdleCallback(
+      () => resolve({ nome, via: 'request-idle-callback' }), { timeout: 50 }));
+  await new Promise(r => setTimeout(r, 0));
+  return { nome, via: 'set-timeout-0' };
+}
+export async function processarPoolRegioes(itens = [], fn,
+  { tamanho = 8, nome = 'pool-regioes', ceder = null, signal = null,
+    onChunk = null } = {}) {
+  const lista = itens || [], cap = Math.max(1, Math.min(12, Math.floor(tamanho) || 8));
+  const resultados = new Array(lista.length); let chunks = 0, cedidas = 0;
+  for (let i = 0; i < lista.length; i += cap) {
+    if (signal?.aborted) throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
+    let chunk = lista.slice(i, i + cap); chunks++;
+    for (let j = 0; j < chunk.length; j++)
+      resultados[i + j] = await fn(chunk[j], i + j);
+    onChunk?.({ nome, chunk: chunks, feitos: Math.min(lista.length, i + cap), total: lista.length });
+    chunk = null; // descarte imediato das referencias do chunk
+    if (i + cap < lista.length) { await (ceder ? ceder(nome) : cederThreadPrincipal(nome)); cedidas++; }
+  }
+  return { resultados, chunks, cedidas, nome, tamanho: cap, total: lista.length };
+}
+// Checklist P0 deterministico: mascara/destino/fonte/vazio/corte +
+// glossario checkpoint + painel/spread. Motivo nomeado por regiao;
+// Pronto continua decisao do Gustavo, isto so barra defeito medido.
+export function checklistP0Pagina(regioes = [], { glossarioCheckpoint = false,
+  painelSpreadRtl = false, pisoFonte = 10, foraMascaraAlterados = null } = {}) {
+  const motivos = [];
+  const dentro = (box, dest) => box && dest &&
+    box.x >= dest.x0 && box.y >= dest.y0 &&
+    box.x + box.width <= dest.x1 && box.y + box.height <= dest.y1;
+  for (const r of regioes || []) {
+    const id = r.id_regiao || r.id || 'sem-id';
+    const destino = r.destino?.tipo || r.destino || null;
+    const traducao = String(r.translation || r.traducao || '').trim();
+    if (destino === 'balao' && !traducao) motivos.push(id + ':balao-vazio');
+    if (r.fontSize != null && !fonteMinimaLegivel({ tamanho: r.fontSize, piso: pisoFonte }).cabe)
+      motivos.push(id + ':fonte-abaixo-do-piso-legivel');
+    const destinoBox = r.destinoBox || r.bbox;
+    if (r.letterBox && destinoBox && !dentro(r.letterBox, destinoBox))
+      motivos.push(id + ':lettering-fora-destino');
+    // Mascara e limpeza do original; lettering mora no destino
+    // (balao), maior que a mascara. So barra se nem encosta nela.
+    if (r.letterBox && (r.maskRects || []).length &&
+        !(r.maskRects || []).some(m => r.letterBox.x < m.x + m.width &&
+          r.letterBox.x + r.letterBox.width > m.x &&
+          r.letterBox.y < m.y + m.height &&
+          r.letterBox.y + r.letterBox.height > m.y))
+      motivos.push(id + ':lettering-fora-mascara');
+    if (r.cortado || r.letteringCortado) motivos.push(id + ':lettering-cortado');
+    if (r.residuo === true || r.qc?.residuo_origem?.ok === false)
+      motivos.push(id + ':residuo');
+  }
+  if (foraMascaraAlterados !== null && foraMascaraAlterados !== 0)
+    motivos.push('pagina:pixel-fora-mascara');
+  const itens = { fonteMinima: !motivos.some(m => m.includes('fonte-abaixo')),
+    glossarioCheckpoint: !!glossarioCheckpoint,
+    painelSpreadRtl: !!painelSpreadRtl,
+    mascaraDestino: !motivos.some(m => /fora-(destino|mascara)|pixel-fora/.test(m)),
+    qcResiduoVazioCorte: !motivos.some(m => /balao-vazio|lettering-cortado|:residuo/.test(m)) };
+  return { pronto: motivos.length === 0 && glossarioCheckpoint && painelSpreadRtl,
+    motivos, itens, total: (regioes || []).length };
 }
 // V6 deteccao ampla: uniao OCR atual + PP-OCR + visao, dedup
 // geometrica IoU>=0.5 mantendo texto mais rico e fontes nomeadas.

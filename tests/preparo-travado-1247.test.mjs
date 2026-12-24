@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { criarSequenciaMotores } from '../assets/motor-sequencia.js';
 import { ordenarLeituraPainelSpread, glossarioObraCheckpoint, fonteMinimaLegivel } from '../assets/manga-page-pipeline.js';
 
-// Campo v1.2.47: pagina 1/36, 180s, nenhuma chamada nomeada.
+// Campo v1.2.48: pagina 1/36, 180s, nenhuma chamada nomeada.
 // Lote local pendurado tem teto, cancela, marca morto e devolve
 // vazio (visao/needs_review fica) em vez de prender o capitulo.
 let cancelou = 0;

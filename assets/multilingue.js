@@ -21,12 +21,12 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=1.2.47';
-import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.2.47';
-import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.2.47';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.2.47';
-import { createZip, verifyZipEntries } from './zip.js?v=1.2.47';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.47';
+import { LANGUAGES } from './idioma.js?v=1.2.48';
+import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.2.48';
+import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.2.48';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.2.48';
+import { createZip, verifyZipEntries } from './zip.js?v=1.2.48';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.48';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).

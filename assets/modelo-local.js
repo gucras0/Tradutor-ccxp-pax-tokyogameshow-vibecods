@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.47';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.47';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.47';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.47';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.48';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.48';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.48';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.48';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1144,7 +1144,7 @@ function qwenPedido(msg, { onEstado = () => {}, onProgress = null,
         pend.timer = setTimeout(() => pararQwenGguf(
           'Qwen GGUF timeout nomeado sem progresso'), timeoutMs); } };
     // Teto total: fase repetida nao renova para sempre (campo
-    // v1.2.47, 180s pagina 1). Carga/download mantem teto maior.
+    // v1.2.48, 180s pagina 1). Carga/download mantem teto maior.
     if (msg.tipo === 'traduzir') setTimeout(() => {
       if (qwenPendentes.has(id)) pararQwenGguf(
         'Qwen GGUF teto total da traducao estourado — fallback nomeado, guardado intacto');
@@ -1212,14 +1212,32 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   return tarefa;
 }
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
-  const { promptLotePagina, parseLoteNumerado } = await import('./manga-page-pipeline.js?v=1.2.47');
+  const { promptLotePagina, parseLoteNumerado, orcamentoContextoLote } =
+    await import('./manga-page-pipeline.js?v=1.2.48');
+  // Aulas professor: contexto 512 fechado. Lote que estoura
+  // prompt+saida reparte em metades sequenciais (um residente),
+  // em vez de pedir 512 tokens de saida sem espaco pro prompt.
+  const orcamento = orcamentoContextoLote(textos,
+    { contextoTokens: 512, glossarioChars: String(glossario || '').length });
+  if (textos.length > 1 && !orcamento.cabe) {
+    const meio = Math.ceil(textos.length / 2);
+    const contextos = opts.contextos || [];
+    const a = await traduzirQwenGgufBatch(textos.slice(0, meio),
+      { modeloId, origem, destino, glossario, ...opts, contextos: contextos.slice(0, meio) });
+    const b = await traduzirQwenGgufBatch(textos.slice(meio),
+      { modeloId, origem, destino, glossario, ...opts, contextos: contextos.slice(meio) });
+    return { textos: [...a.textos, ...b.textos],
+      medicao: { ...b.medicao, regioes: textos.length, sublotes: 2,
+        promptTokensEstimados: orcamento.promptTokensEstimados,
+        contextoEstouradoRepartido: true } };
+  }
   const prompt = promptLotePagina(textos, { origem, destino, glossario, contextos: opts.contextos || [] });
   const enfileirou = performance.now(); let filaMs = null;
   const tarefa = qwenFila.then(async () => {
     filaMs = Math.round(performance.now() - enfileirou);
     const t0 = performance.now(); const cargasAntes = qwenCargas;
     if (qwenCarregado?.id !== modeloId) await carregarMotorQwenGguf(modeloId, opts);
-    const maxTokens = Math.min(512, Math.max(64, textos.reduce((a,t)=>a+maxTokensQwenGguf(t),0)));
+    const maxTokens = orcamento.maxTokensSaida;
     const r = await qwenPedido({ tipo: 'traduzir', maxTokens, mensagens: [
       { role: 'system', content: 'Translator. Only numbered translations.' },
       { role: 'user', content: prompt }] }, { ...opts, timeoutMs: opts.timeoutMs || 75000 });
@@ -1228,7 +1246,9 @@ export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRI
       maxTokens, tentativas: 1, retry: 0, motorMs: Math.round(r.motorMs || 0),
       reload: qwenCargas - cargasAntes, cargas: qwenCargas,
       totalMs: Math.round(performance.now() - t0), prefillMs: null, decodeMs: null,
-      tokensIn: null, tokensOut: null, modelo: modeloId, quantizacao: 'Q4_K_M', contexto: 512, concorrencia: 1, sha256: 'nao-fixado-nomeado' };
+      tokensIn: null, tokensOut: null, modelo: modeloId, quantizacao: 'Q4_K_M', contexto: 512, concorrencia: 1, sha256: 'nao-fixado-nomeado',
+      promptTokensEstimados: orcamento.promptTokensEstimados,
+      contextoCabe: orcamento.cabe };
     opts.onMedicao?.(medicao);
     return { textos: lista, medicao };
   });

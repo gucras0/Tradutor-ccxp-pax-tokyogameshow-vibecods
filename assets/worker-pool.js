@@ -14,6 +14,8 @@ export function createWorkerPool({ maxWorkers = androidWorkerCap(),
   const WorkerCtor = typeof Worker !== 'undefined' ? Worker : null;
   let seq = 0, active = 0;
   const queue = [];
+  const lanes = {}; // aulas professor: lane nomeada, cap igual
+  const laneStats = lane => lanes[lane || 'cpu'] ||= { ativas: 0, concluidas: 0, falhas: 0 };
   const canUseWorker = () => typeof makeWorker === 'function' || !!WorkerCtor;
   const spawn = () => typeof makeWorker === 'function'
     ? makeWorker() : new WorkerCtor(workerUrl, { type: 'module' });
@@ -24,8 +26,9 @@ export function createWorkerPool({ maxWorkers = androidWorkerCap(),
         job.reject(Object.assign(new Error('Tarefa de worker cancelada.'), { code: 'aborted' }));
         continue;
       }
-      active++;
-      runJob(job).finally(() => { active = Math.max(0, active - 1); pump(); });
+      active++; laneStats(job.lane).ativas++;
+      runJob(job).finally(() => { active = Math.max(0, active - 1);
+        laneStats(job.lane).ativas--; pump(); });
     }
   };
   const runJob = job => new Promise((resolve, reject) => {
@@ -60,15 +63,17 @@ export function createWorkerPool({ maxWorkers = androidWorkerCap(),
       };
       w.onerror = ev => done(reject,
         Object.assign(new Error(ev?.message || 'erro interno do worker'), { fallback: true }));
-      w.postMessage({ id: job.id, type: job.type, ...job.payload }, job.transfer || []);
+      w.postMessage({ id: job.id, type: job.type, lane: job.lane || 'cpu', ...job.payload }, job.transfer || []);
     } catch (e) { done(reject, e); }
-  }).then(job.resolve, job.reject);
+  }).then(v => { laneStats(job.lane).concluidas++; job.resolve(v); },
+    e => { laneStats(job.lane).falhas++; job.reject(e); });
   return {
     cap,
     available: canUseWorker,
-    stats: () => ({ cap, active, queued: queue.length }),
+    stats: () => ({ cap, active, queued: queue.length,
+      lanes: JSON.parse(JSON.stringify(lanes)) }),
     run(type, payload = {}, { transfer = [], signal = null,
-      timeoutMs = 180000, onProgress = null } = {}) {
+      timeoutMs = 180000, onProgress = null, lane = 'cpu' } = {}) {
       if (!canUseWorker())
         return Promise.reject(Object.assign(
           new Error('Web Worker indisponível'), { fallback: true }));
@@ -77,7 +82,7 @@ export function createWorkerPool({ maxWorkers = androidWorkerCap(),
           new Error('Tarefa cancelada.'), { code: 'aborted' }));
       return new Promise((resolve, reject) => {
         queue.push({ id: ++seq, type, payload, transfer, signal,
-          timeoutMs, onProgress, resolve, reject });
+          timeoutMs, onProgress, lane, resolve, reject });
         pump();
       });
     }

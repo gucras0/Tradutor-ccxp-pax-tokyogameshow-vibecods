@@ -1,3 +1,7 @@
+## 24/12/2026 — v1.2.48 aulas do professor
+
+Gustavo mandou implementar sem bloqueio: pool de regioes 8-12 cedendo thread, contexto Qwen 512 fechado repartindo lote, lanes workers nomeadas cap Android 2, respiro termico 2-5s por ritmo/long tasks, checklist P0 mascara/destino/fonte/vazio/corte. Teste aulas-professor-1248. Campo novo NAO PROVADO, nenhum ticket fechado nesta rodada/pela IA.
+
 ## 24/12/2026 — v1.2.47 preparo travado
 
 Campo v1.2.46 pagina 1/36 180s sem chamada nomeada, long tasks 420. Lote local ganhou teto total 75s sem renovar por fase, cancela/marca morto/seguir capitulo; log nomeia motor local; P0 painel/spread RTL, glossario obra checkpoint, fonte minima. Teste preparo-travado-1247. Campo novo NAO PROVADO, nenhum ticket fechado nesta rodada/pela IA.

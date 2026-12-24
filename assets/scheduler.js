@@ -69,21 +69,25 @@ export function thermalBatchPlan({ deviceMemoryGB = null, cores = null,
 }
 
 export function nextThermalBatch(plan = {}, { pages = 0, elapsedMs = 0,
-  baselineMsPerPage = 0 } = {}) {
+  baselineMsPerPage = 0, longTasks = 0 } = {}) {
   const cur = { ...thermalBatchPlan({}), ...plan };
   const n = Math.max(1, Math.floor(pages) || 1);
   const msPerPage = Math.max(0, Number(elapsedMs) || 0) / n;
   const base = Number(baselineMsPerPage) || 0;
   // Ritmo caiu de verdade: bem acima da base medida e lento em
   // absoluto (página rápida não paga pausa por ruído de relógio).
+  // Aulas professor: long tasks medidas tambem sao sinal de
+  // pressao; pausa de respiro fica entre 2-5s, nunca trava o livro.
   const slowed = (base > 0 && msPerPage >= base * 1.8 && msPerPage >= 250)
-    || msPerPage >= 1500; // lote inicial já lento também encolhe
+    || msPerPage >= 1500 // lote inicial já lento também encolhe
+    || (longTasks >= 60 && msPerPage >= 250);
   if (slowed) {
     return { ...cur,
-      batchSize: Math.max(5, Math.floor(cur.batchSize / 2)),
-      pauseMs: Math.min(10000, Math.max(cur.pauseMs * 2, 3000)), // pressão: pausa maior
-      state: 'respiro-termico', reason: 'ritmo-caiu',
-      msPerPage: Math.round(msPerPage), temperature: null };
+      batchSize: Math.max(3, Math.floor(cur.batchSize / 2)),
+      pauseMs: Math.min(5000, Math.max(cur.pauseMs * 2, 2000)),
+      state: 'respiro-termico',
+      reason: longTasks >= 60 ? 'long-tasks-medidas' : 'ritmo-caiu',
+      longTasks, msPerPage: Math.round(msPerPage), temperature: null };
   }
   // Estável: recupera um passo por lote até o teto do plano.
   const recovered = Math.min(cur.maxBatchSize || cur.batchSize, cur.batchSize + 2);

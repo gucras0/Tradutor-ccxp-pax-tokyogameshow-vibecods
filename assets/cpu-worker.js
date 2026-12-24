@@ -11,6 +11,22 @@ import { loadPdfLib, loadFontkit, loadPdfJs } from './cdn.js';
 self.onmessage = async e => {
   const { id, type, files } = e.data || {};
   try {
+    if (type === 'pipeline-regioes') {
+      // Aulas professor: lane CPU deterministica (sem canvas/modelo):
+      // ordem painel/spread + checklist P0 + QC por tipo fora da tela.
+      const { ordenarLeituraPainelSpread, checklistP0Pagina, qcPorTipo } =
+        await import('./manga-page-pipeline.js');
+      const regioes = e.data.regioes || [];
+      const ordem = ordenarLeituraPainelSpread(regioes,
+        { largura: e.data.largura || 0, altura: e.data.altura || 0,
+          direcao: e.data.direcao || 'rtl' });
+      self.postMessage({ id, ok: true, lane: e.data.lane || 'lettering-qc',
+        result: { spread: ordem.spread,
+          ordemIds: ordem.regioes.map(r => r.id_regiao || r.id || null),
+          checklist: checklistP0Pagina(regioes, e.data.checklist || {}),
+          qc: qcPorTipo(regioes) } });
+      return;
+    }
     if (type === 'zip') {
       const zip = createZip((files || []).map(f => ({
         name: f.name, data: new Uint8Array(f.data),

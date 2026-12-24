@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.48 nesta publicacao** — aulas professor: pool regioes 8-12, contexto Qwen 512 fechado, lanes workers cap Android 2, respiro termico 2-5s, checklist P0 mascara/destino. Rollback v1.2.47 `34832169fc79efb09acc5fc26f7886a94f63ce05`. `1.2.48` sha256 basico `8b226f4ca638e4d76a37cac534c0b5ca7d5700016f83b5b3c48fb555f201af29`.
+- NAO PROVADO (v1.2.48): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.47 nesta publicacao** — preparo travado campo v1.2.46: teto lote local, log motor local, P0 painel/spread/glossario/fonte minima. Rollback v1.2.46 `1323ff616d270a120c4b76658b54fe55871152ba`. `1.2.47` sha256 basico `f0772691e9337236e33a72729dbd8e43c3b839e57a0ef848ec6e13819d0e762c`.
 - NAO PROVADO (v1.2.47): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.46 nesta publicacao** — ZIP campo 35p auditado local, QC final rapido. Rollback v1.2.45 `fdf122675f897b483c410a5510329281b304e4c8`. `1.2.46` sha256 basico `05f39e3868a1f9989c812bd03ac51b4db5410dd246026f4ee936ccc90af7be9a`.
