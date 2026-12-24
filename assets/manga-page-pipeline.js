@@ -52,8 +52,9 @@ export function aplicarDecisaoContextualQwen(regioes = [], decisoes = []) {
     const geo = { bbox: b.bbox ? {...b.bbox} : null,
       lineBoxes: (b.lineBoxes||[]).map(l=>({...l})),
       maskRects: (b.maskRects||b.mascara||[]).map(m=>({...m})) };
+    const contratoRuim = validarContratoQwen(d, [b]).needsReview;
     const classificacaoRuim = d.kind !== undefined && d.kind !== null && !TIPOS_CONTEXTO_QWEN.includes(d.kind);
-    const incerto = d.status === 'uncertain' || d.uncertain === true || classificacaoRuim ||
+    const incerto = contratoRuim || d.status === 'uncertain' || d.uncertain === true || classificacaoRuim ||
       (d.confidence !== undefined && d.confidence !== null && d.confidence < 0.5);
     const kind = TIPOS_CONTEXTO_QWEN.includes(d.kind) ? d.kind : (b.contextoQwen?.kind || null);
     if (incerto) needsReview++;
@@ -164,4 +165,56 @@ export function tracePaginaV6({ pagina = 1, detectadas = 0, aposMerge = 0, lotes
     pronto: falhas === 0, qcBarrandoPronto: falhas > 0,
     msPagina: ms.total ?? null,
     msEtapa: Object.fromEntries(etapas.map(e => [e, ms[e] ?? null])) };
+}
+
+// Firewall Qwen p012/#183: allowlist semantica, geometria nunca
+// vem do modelo; id novo/duplicado/ausente e pronto=true nao
+// fecham nada. Regiao preservada, needs_review, ticket aberto.
+export const ALLOWLIST_QWEN = ['id_regiao','id','texto','traducao','kind','status','uncertain','confidence','reason','suggestedAction','notas'];
+export function validarContratoQwen(item = {}, regioes = []) {
+  const ilegais = Object.keys(item || {}).filter(k => !ALLOWLIST_QWEN.includes(k));
+  const ids = new Set((regioes || []).map(r => r.id_regiao));
+  const id = item?.id_regiao || item?.id || null;
+  const motivos = [];
+  if (ilegais.length) motivos.push('chaves-ilegais:' + ilegais.join(','));
+  if (ids.size && id && !ids.has(id)) motivos.push('id-novo');
+  if (item?.uncertain === true || item?.status === 'uncertain') motivos.push('uncertain');
+  if (item?.confidence != null && item.confidence < 0.5) motivos.push('confianca-baixa');
+  return { aceito: ilegais.length === 0 && !motivos.includes('id-novo'),
+    needsReview: motivos.length > 0, chavesIlegais: ilegais, motivos };
+}
+export function validarLoteQwen(decisoes = [], regioes = []) {
+  const vistos = new Set(), motivos = [];
+  for (const d of decisoes || []) { const id = d.id_regiao || d.id;
+    if (vistos.has(id)) motivos.push('id-duplicado:' + id); vistos.add(id);
+    motivos.push(...validarContratoQwen(d, regioes).motivos); }
+  for (const r of regioes || []) if (!vistos.has(r.id_regiao)) motivos.push('id-ausente:' + r.id_regiao);
+  return { ok: motivos.length === 0, needsReview: motivos.length > 0, motivos,
+    retryIds: [...new Set(motivos.map(m => m.split(':')[1]).filter(Boolean))] };
+}
+export function snapshotGeometria(regioes = []) {
+  return JSON.stringify((regioes || []).map(r => [r.id_regiao, r.pagina ?? null,
+    r.ordem ?? r.order ?? null, r.bbox || null, r.lineBoxes || [],
+    r.maskRects || r.mascara || [], r.blocoId || null]));
+}
+export function qcPaginaPronto({ foraMascaraAlterados = null, residuo = 0, vazios = 0,
+  duplicados = 0, foraBbox = 0, sobreposicoes = 0, needsReview = 0 } = {}) {
+  const motivos = [];
+  if (foraMascaraAlterados !== 0) motivos.push('fora-mascara');
+  if (residuo) motivos.push('residuo'); if (vazios) motivos.push('vazio');
+  if (duplicados) motivos.push('duplicado'); if (foraBbox) motivos.push('fora-bbox');
+  if (sobreposicoes) motivos.push('sobreposicao'); if (needsReview) motivos.push('needs_review');
+  return { pronto: motivos.length === 0, motivos };
+}
+export function letteringClamp(texto = '', bbox, medir = t => String(t).length * 8, alturaLinha = 16) {
+  if (!bbox) return { linhas: [], cabe: false };
+  const largura = Math.max(0, bbox.x1 - bbox.x0), maxLinhas = Math.max(0, Math.floor((bbox.y1 - bbox.y0) / alturaLinha));
+  const linhas = []; let atual = '';
+  for (const palavra of String(texto).split(/\s+/).filter(Boolean)) {
+    const tentativa = atual ? atual + ' ' + palavra : palavra;
+    if (medir(tentativa) <= largura) atual = tentativa;
+    else { if (atual) linhas.push(atual); atual = palavra; if (medir(atual) > largura) return { linhas, cabe: false }; }
+  }
+  if (atual) linhas.push(atual);
+  return { linhas, cabe: linhas.length <= maxLinhas };
 }

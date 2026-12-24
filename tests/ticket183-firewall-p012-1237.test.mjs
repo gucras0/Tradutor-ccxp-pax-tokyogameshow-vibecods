@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { validarContratoQwen, validarLoteQwen, snapshotGeometria, qcPaginaPronto, letteringClamp, aplicarDecisaoContextualQwen } from '../assets/manga-page-pipeline.js';
+const regs=[{id_regiao:'p012-b1',bbox:{x0:0,y0:0,x1:100,y1:50},lineBoxes:[],maskRects:[{x0:1,y0:1,x1:9,y1:9}]},{id_regiao:'p012-b2',bbox:{x0:0,y0:60,x1:100,y1:110},lineBoxes:[],maskRects:[]}];
+const antes=snapshotGeometria(regs);
+assert.equal(validarContratoQwen({id_regiao:'p012-b2',bbox:{}},regs).aceito,false);
+assert.equal(validarContratoQwen({id_regiao:'novo',texto:'x'},regs).aceito,false);
+assert.equal(validarContratoQwen({id_regiao:'p012-b1',pronto:true},regs).aceito,false);
+const lote=validarLoteQwen([{id_regiao:'p012-b1'},{id_regiao:'p012-b1'}],regs);
+assert.equal(lote.ok,false); assert.ok(lote.motivos.some(m=>m.startsWith('id-duplicado'))); assert.ok(lote.motivos.some(m=>m.startsWith('id-ausente')));
+const r=aplicarDecisaoContextualQwen(regs,[{id_regiao:'p012-b1',bbox:{x0:9,y0:9,x1:9,y1:9}},{id_regiao:'p012-b2',status:'ok'}]);
+assert.equal(r.regioes[0].needsReview,true); assert.equal(snapshotGeometria(r.regioes),antes); assert.equal(r.totalRegioes,2);
+assert.equal(qcPaginaPronto({foraMascaraAlterados:44}).pronto,false);
+assert.equal(qcPaginaPronto({foraMascaraAlterados:0}).pronto,true);
+assert.equal(letteringClamp('uma frase bem longa demais',regs[0].bbox,t=>t.length*10).cabe,true);
+assert.equal(letteringClamp('palavragigantesemquebra',regs[0].bbox,t=>t.length*10).cabe,false);
+console.log('ticket183 firewall p012 ok');

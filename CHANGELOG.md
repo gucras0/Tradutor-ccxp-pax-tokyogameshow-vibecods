@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.37 — 2026-12-24 — ticket #183 feedback firewall Qwen p012
+- Ticket aberto #183 (ping local balao a balao) como feedback, sem fechar: validarContratoQwen allowlist semantica rejeita bbox/pronto/id novo, validarLoteQwen id duplicado/ausente com retryIds, aplicarDecisaoContextualQwen contrato ruim vira needs_review regiao preservada, snapshotGeometria identico, qcPaginaPronto foraMascaraAlterados!=0 barra, letteringClamp measureText dentro bbox. Teste ticket183-firewall-p012-1237. qualidade.js intocado. Campo ja aconteceu ZIP substitui USB; Actions/Pages/campo novo NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.36 — 2026-12-24 — ZIP campo v1.2.35 trace honesto
 - ZIP campo auditado local (16 paginas, 204 regioes, visao 16/16 54 chamadas, alvo ingles): 120 pintados, 46 nota, 38 nao-pintado; QC japones vivo 72 regioes/417 componentes em 15 paginas, Pronto barrado; paginas nao publicadas. Trace mentia: translate_batches=0 nas 16 mas qwen_contexto=1 fixo, needs_review=0 com falhas=13. Agora qwen_contexto so com lote local real e needs_review=max(local,falhas). Teste zip-campo-1236-trace-honesto. qualidade.js intocado. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
 

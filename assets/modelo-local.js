@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.36';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.36';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.36';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.36';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.37';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.37';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.37';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.37';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1206,7 +1206,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   return tarefa;
 }
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
-  const { promptLotePagina, parseLoteNumerado } = await import('./manga-page-pipeline.js?v=1.2.36');
+  const { promptLotePagina, parseLoteNumerado } = await import('./manga-page-pipeline.js?v=1.2.37');
   const prompt = promptLotePagina(textos, { origem, destino, glossario, contextos: opts.contextos || [] });
   const enfileirou = performance.now(); let filaMs = null;
   const tarefa = qwenFila.then(async () => {
