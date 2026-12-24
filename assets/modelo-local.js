@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.14';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.14';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.14';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.14';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.15';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.15';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.15';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.15';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1166,17 +1166,17 @@ export async function carregarMotorQwenGguf(modeloId, opts = {}) {
 }
 export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
     origem = 'Japanese', destino = 'Brazilian Portuguese',
-    glossario = '', ...opts } = {}) {
+    glossario = '', promptPronto = '', ...opts } = {}) {
   if (qwenCarregado?.id !== modeloId)
     await carregarMotorQwenGguf(modeloId, opts);
   const pedir = reforco => qwenPedido({ tipo: 'traduzir', mensagens: [
     { role: 'system', content: 'You are a translator. Return only the translation.' },
-    { role: 'user', content: promptQwenGguf(texto,
+    { role: 'user', content: promptPronto || promptQwenGguf(texto,
       { origem, destino, glossario, reforco }) }] },
     { ...opts, timeoutMs: opts.timeoutMs || 120000 });
   let r = await pedir(false);
   let out = limparSaidaQwenGguf(r.texto);
-  // Campo 1.2.14: fallback saida-invalida-ou-residuo pagina 1 sem
+  // Campo 1.2.15: fallback saida-invalida-ou-residuo pagina 1 sem
   // segunda chance. Uma nova tentativa reforçada, nomeada no log.
   if (!saidaQwenValida(out, texto)) {
     opts.onEstado?.('Qwen devolveu eco/resíduo — nova tentativa reforçada, guardado intacto.');

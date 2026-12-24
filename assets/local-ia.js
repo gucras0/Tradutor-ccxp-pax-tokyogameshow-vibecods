@@ -153,8 +153,13 @@ export function nllbDownloadProgressText(files){
  if(!total)return `Baixando o modelo local… ${mb(loaded)} MB (só desta vez)`;
  return `Baixando o modelo local… ${mb(loaded)} MB de ${mb(total)} MB (${Math.min(100,Math.round(loaded/total*100))}%, só desta vez)`;
 }
-let loadedNllb=null,loadedNllbName=null;
-export function clearLocalAiCache(){loadedNllb=null;loadedNllbName=null;}
+let loadedNllb=null,loadedNllbName=null,loadedNllbPipe=null;
+export function clearLocalAiCache(){loadedNllb=null;loadedNllbName=null;loadedNllbPipe=null;}
+// Cascata NLLB+Qwen: um residente por vez — dispose real do
+// pipeline antes da Qwen entrar (cache de pesos fica, guardado fica).
+export async function unloadNllb(){
+ const pipe=loadedNllbPipe; clearLocalAiCache();
+ try{ await pipe?.dispose?.(); }catch{} }
 const abortErr=()=>Object.assign(
  new Error('Neurotradução cancelada pelo usuário'),{name:'AbortError'});
 export async function checkLocalAiStorage(nav=globalThis.navigator,
@@ -206,6 +211,6 @@ export async function loadNllb({onProgress,nav=globalThis.navigator,
   if(signal?.aborted)throw abortErr();
   const out=await pipe(text,{src_lang:src,tgt_lang:tgt});
   return out?.[0]?.translation_text||'' };
- loadedNllb=fn;loadedNllbName=model;
+ loadedNllb=fn;loadedNllbName=model;loadedNllbPipe=pipe;
  return fn;
 }

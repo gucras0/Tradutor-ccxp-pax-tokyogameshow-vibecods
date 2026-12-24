@@ -71,7 +71,7 @@ test('prompt oficial Terminology e parteLocal catalogo', () => {
 test('swarm mission control sanitizado musica sempre', () => {
   const html = readFileSync(new URL('../swarm.html', import.meta.url), 'utf8');
   assert.match(html, /Swarm Mission Control/); assert.match(html, /sete vozes/);
-  assert.match(html, /Música sempre/); assert.match(html, /v1.2.14/);
+  assert.match(html, /Música sempre/); assert.match(html, /v1.2.15/);
   assert.doesNotMatch(html, /sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}/);
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(index, /swarm\.html/);

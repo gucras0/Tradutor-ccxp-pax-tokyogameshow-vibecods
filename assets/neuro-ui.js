@@ -35,11 +35,14 @@ export function mountNeuroUi(container, { lingua, onChange } = {}) {
   const llm = mk('option', 'IA geral'); llm.value = 'llm';
   const neural = mk('option', 'Neurotradução neural — NLLB-200 local');
   neural.value = 'neural';
-  metodo.append(llm, neural);
+  const hybrid = mk('option', 'NLLB rascunha + Qwen3 0.6B revisa (local)');
+  hybrid.value = 'hybrid';
+  metodo.append(llm, neural, hybrid);
   const nota = mk('p',
     'Neurotradução: NLLB-200 neste aparelho, sem chave; ~600 MB na 1ª vez, ' +
     'pode esquentar. Licença CC-BY-NC 4.0 (não comercial), opcional. ' +
-    'Origem explícita; qualidade NÃO MEDIDA, QA e gate conferem.');
+    'Origem explícita; qualidade NÃO MEDIDA, QA e gate conferem. ' +
+    'Híbrido: NLLB rascunha, descarrega, Qwen3 0.6B (~378 MB, Apache-2.0) revisa; um por vez.');
   nota.className = 'nota';
   origem.addEventListener('change', () => onChange?.());
   metodo.addEventListener('change', () => onChange?.());

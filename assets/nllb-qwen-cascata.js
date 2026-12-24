@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// nllb-qwen-cascata.js — função NLLB + Qwen3 0.6B instalada
+// (pedido do Gustavo, 23/12/2026). Auditoria honesta:
+// - A pesquisa "One Pair Suffices" (ACL 2026) funde encoder NLLB
+//   congelado + decoder Qwen com adaptadores treinados (~5,25B,
+//   treino fora do aparelho). Isso NÃO cabe no Moto G15 4 GB nem
+//   no navegador sem pesos treinados publicados — não fingimos.
+// - O que instala aqui é a cascata sequencial provada em desenho:
+//   NLLB-200 distilled 600M rascunha (200 línguas, frase curta),
+//   DESCARREGA, e só então a Qwen3 0.6B GGUF revisa o rascunho
+//   contra a fonte. Um motor residente por vez, nunca os dois.
+// - Licenças: NLLB CC-BY-NC-4.0 (não comercial; o site é AGPL
+//   sem venda, decisão do Gustavo) e Qwen Apache-2.0, wllama MIT.
+//   Pesos baixam só com confirmação explícita de tamanho, como
+//   já era nas rotas separadas. Campo no G15: NÃO PROVADO.
+// - Fallback sempre nomeado: revisão inválida/falha mantém o
+//   rascunho NLLB; NLLB falhando, Qwen traduz sozinha. Quem
+//   trabalhou vai no resultado, nunca troca calada.
+
+export const CASCATA_META = Object.freeze({
+  nllb: Object.freeze({ modelo: 'Xenova/nllb-200-distilled-600M',
+    licenca: 'CC-BY-NC-4.0', bytesAprox: 600 * 1024 * 1024,
+    papel: 'rascunho' }),
+  qwen: Object.freeze({ modelo: 'qwen3-0.6b-gguf',
+    licenca: 'Apache-2.0', bytesAprox: 378 * 1024 * 1024,
+    papel: 'revisao' }),
+  residentesSimultaneos: 1,
+  campo: 'nao-provado',
+});
+
+const numeros = t => String(t || '').match(/\d+(?:[.,]\d+)?/g) || [];
+
+export function promptRevisaoQwen({ fonte = '', rascunho = '',
+    origem = 'Japanese', destino = 'Brazilian Portuguese',
+    glossario = '' } = {}) {
+  return '/no_think\nRevise the draft translation from ' + origem +
+    ' to ' + destino + '. Fix meaning, names, numbers and fluency' +
+    ' using the source. Preserve names, numbers and line breaks.' +
+    ' Return only the revised translation in ' + destino +
+    ', no explanation, no source text, no Japanese characters.' +
+    (glossario ? ' Glossary: ' + glossario : '') +
+    '\nSource:\n' + String(fonte).slice(0, 900) +
+    '\nDraft:\n' + String(rascunho).slice(0, 900) +
+    '\nRevised translation:';
+}
+
+// Revisão só entra se provar no determinístico: não vazia, não
+// eco da fonte, sem resíduo CJK, números da fonte preservados e
+// tamanho plausível contra o rascunho. Fora disso, rascunho fica.
+export function validarRevisao(revisao, fonte, rascunho) {
+  const s = String(revisao || '').trim();
+  if (!s) return { ok: false, motivo: 'vazia' };
+  if (s === String(fonte || '').trim())
+    return { ok: false, motivo: 'eco-da-fonte' };
+  const kana = (s.match(/[぀-ヿ]/g) || []).length;
+  const han = (s.match(/[㐀-鿿]/g) || []).length;
+  const lat = (s.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  if (lat > 0 && (kana > 0 || han > Math.max(2, lat / 4)))
+    return { ok: false, motivo: 'residuo-cjk' };
+  for (const n of numeros(fonte))
+    if (!s.includes(n) && !String(rascunho || '').includes(n))
+      return { ok: false, motivo: 'numero-perdido:' + n };
+  for (const n of numeros(rascunho))
+    if (!s.includes(n)) return { ok: false, motivo: 'numero-perdido:' + n };
+  const base = Math.max(1, String(rascunho || '').length);
+  if (s.length > base * 3 + 120)
+    return { ok: false, motivo: 'tamanho-implausivel' };
+  return { ok: true, motivo: 'ok' };
+}
+
+export async function cascataNllbQwen({ fonte = '', origem = 'Japanese',
+    destino = 'Brazilian Portuguese', glossario = '',
+    rascunhar, revisar, descarregarRascunho = async () => {},
+    signal, onStage = () => {} } = {}) {
+  if (typeof rascunhar !== 'function' || typeof revisar !== 'function')
+    throw new Error('cascata NLLB+Qwen: rascunhar e revisar são obrigatórios; nada traduzido.');
+  if (signal?.aborted) throw new Error('cascata NLLB+Qwen cancelada.');
+  let rascunho = '';
+  try {
+    onStage('NLLB rascunhando neste aparelho…');
+    rascunho = String(await rascunhar(fonte) || '').trim();
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    onStage('NLLB falhou (' + String(e?.message || e).slice(0, 120) +
+      ') — fallback nomeado: Qwen3 0.6B sozinha.');
+    const texto = String(await revisar(promptRevisaoQwen(
+      { fonte, rascunho: '', origem, destino, glossario })) || '').trim();
+    if (!texto) throw e;
+    return { texto, rascunho: '', quemTrabalhou: 'qwen06-sozinha-fallback-nllb-falhou' };
+  }
+  // Um residente por vez: NLLB sai da memória antes da Qwen entrar.
+  await descarregarRascunho();
+  if (signal?.aborted) throw new Error('cascata NLLB+Qwen cancelada.');
+  let revisao = '';
+  try {
+    onStage('Qwen3 0.6B revisando o rascunho NLLB…');
+    revisao = String(await revisar(promptRevisaoQwen(
+      { fonte, rascunho, origem, destino, glossario })) || '').trim();
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    return { texto: rascunho, rascunho,
+      quemTrabalhou: 'nllb-rascunho-fallback-qwen-falhou',
+      motivo: String(e?.message || e).slice(0, 160) };
+  }
+  const v = validarRevisao(revisao, fonte, rascunho);
+  if (!v.ok) return { texto: rascunho, rascunho,
+    quemTrabalhou: 'nllb-rascunho-fallback-revisao-invalida', motivo: v.motivo };
+  return { texto: revisao, rascunho,
+    quemTrabalhou: 'nllb-rascunho+qwen06-revisao' };
+}
+
+// Cascata NLLB+Qwen3 0.6B (23/12/2026): fase 1 NLLB rascunha
+// todas as partes faltantes em trechos curtos; descarrega o NLLB
+// (dispose real); fase 2 Qwen revisa parte a parte contra a fonte.
+// Um residente por vez. Fallback nomeado por parte em quemTrabalhou.
+export async function fillHybridLocally(project,{language,sourceLanguage='',onStage=()=>{},signal,glossary=[],onPartDone,progressBase=18,carregarModeloLocal,buildEvidence}={}){
+ const missing=project.parts.filter(x=>!String(x.translation||'').trim());
+ if(!missing.length)return 0;
+ const nllb=await import('./local-ia.js?v=1.2.15');
+ const src=nllb.nllbCode(sourceLanguage), tgt=nllb.nllbCode(language);
+ if(!src||!tgt)throw new Error('Cascata NLLB+Qwen: língua fora do NLLB ('+(sourceLanguage||'?')+' → '+language+') — nada inventado, nenhum modelo carregado, pronto guardado.');
+ const confirmDownload=typeof confirm==='function'
+  ? confirm('Baixar os dois modelos locais da cascata? NLLB-200 (~600 MB, CC-BY-NC-4.0) rascunha e descarrega; depois Qwen3 0.6B (~378 MB, Apache-2.0) revisa. Um por vez neste aparelho; pode demorar/esquentar. Cancelar não baixa nada e o pronto segue guardado.')
+  : false;
+ if(!confirmDownload)throw new Error('Cascata NLLB+Qwen cancelada antes de baixar — nada baixado, pronto guardado.');
+ const base=Math.min(89,Math.max(0,Number(progressBase)||0));
+ const pipe=await nllb.loadNllb({signal,checkStorage:true,confirmDownload,
+  onProgress:t=>onStage('Cascata NLLB+Qwen: NLLB',base,t)});
+ const rascunhos=new Map();
+ for(let i=0;i<missing.length;i++){
+  if(signal?.aborted)throw new Error('Cascata NLLB+Qwen cancelada — pronto guardado.');
+  const part=missing[i], out=[];
+  for(const chunk of nllb.splitNeuralChunks(part.source)){
+   if(!chunk.translate){out.push(chunk.text+chunk.sep);continue;}
+   out.push(String(await pipe(chunk.text,{src,tgt})||'').trim()+chunk.sep); }
+  rascunhos.set(part,out.join(''));
+  onStage('Cascata NLLB+Qwen: NLLB rascunhando',Math.round(base+(i+1)/missing.length*30),
+   'parte '+(i+1)+' de '+missing.length+' rascunhada e guardada na memória da rodada'); }
+ await nllb.unloadNllb();
+ onStage('Cascata NLLB+Qwen: NLLB descarregado',base+32,'um motor por vez — Qwen3 0.6B entra agora');
+ const ml=await carregarModeloLocal();
+ const destino=/english|ingl/i.test(language)?'English':'Brazilian Portuguese';
+ const glossario=(glossary||[]).map(g=>g.original+' = '+g.translation).join('; ');
+ let done=0;
+ for(let i=0;i<missing.length;i++){
+  if(signal?.aborted)throw new Error('Cascata NLLB+Qwen cancelada — pronto guardado.');
+  const part=missing[i];
+  const r=await cascataNllbQwen({fonte:part.source,origem:sourceLanguage,
+   destino,glossario,signal,
+   rascunhar:async()=>rascunhos.get(part),
+   descarregarRascunho:async()=>{},
+   revisar:prompt=>ml.traduzirQwenGguf(part.source,{promptPronto:prompt,
+     onEstado:t=>onStage('Cascata NLLB+Qwen: Qwen revisando',base+35,t)}),
+   onStage:t=>onStage('Cascata NLLB+Qwen: Qwen revisando',
+     Math.round(base+35+(i)/missing.length*50),t+' parte '+(i+1)+' de '+missing.length)});
+  part.translation=r.texto; part.origin='local-hibrido';
+  part.translationEngine='hybrid'; part.translationModel=r.quemTrabalhou;
+  part.quemTrabalhou=r.quemTrabalhou;
+  part.sourceLanguage=sourceLanguage; part.targetLanguage=language;
+  part.evidence=buildEvidence(part); done++;
+  onPartDone?.(project,{part:project.parts.indexOf(part)+1,status:'conferida'});
+  onStage('Cascata NLLB+Qwen: Qwen revisando',Math.round(base+35+done/missing.length*50),
+   'parte '+done+' de '+missing.length+' pronta ('+r.quemTrabalhou+') e guardada'); }
+ return done;}
