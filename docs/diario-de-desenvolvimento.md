@@ -1,4 +1,4 @@
-## 24/12/2026 — v1.2.51 diário retroativo: tudo que copiamos e colamos, desde o começo, e como cada coisa melhora o projeto
+## 24/12/2026 — v1.2.52 diário retroativo: tudo que copiamos e colamos, desde o começo, e como cada coisa melhora o projeto
 
 Gustavo pediu que todas as coisas que copiamos e colamos apareçam neste diário de desenvolvimento, desde o começo, retroativamente, com explicações coerentes de como cada uma melhora o projeto. Esta entrada cumpre esse pedido como índice narrado e honesto: o diário abaixo já guarda centenas de entradas datadas desde os primeiros dias, e aqui fica a leitura completa do caminho, ligando cada rodada de copia e cola ao que ela mudou no código, no método ou na decisão. A regra que atravessa tudo continua a mesma e não muda por causa de nenhuma IA externa: Gustavo decide, nenhuma IA fecha ticket, nenhuma IA declara Pronto, sugestão externa não é aprovação nem prova, e fato, hipótese, invenção, não lido, não medido e não provado ficam separados. Quando uma rodada externa acertou, ela entrou no código com teste; quando errou, foi recusada com prova registrada; quando só sugeriu, ficou como sugestão aguardando campo ou decisão. É assim que o copia e cola melhora o projeto sem virar dono dele: cada texto colado vira pergunta conferível, cada resposta vira auditoria no código real, e só o que passa em teste, medição e campo muda o produto.
 
@@ -5454,3 +5454,18 @@ Padrão essencial reforçado pelo Gustavo em 18/12/2026: **tradutor profissional
 
 ## 2026-12-24 — v1.2.43 link de capítulo
 Gustavo mandou link de capítulo: Link aberto na tela, parser lazy/JSON/imagem direta, prévia baixar ou não, uma página por vez, Parar/Retomar, CORS campo provado; proxy publico opt-in publicado, sem login/paywall/CAPTCHA. Site real/CORS/campo NÃO PROVADOS; fixture sintética verde; nenhum ticket fechado pela IA.
+
+## 2026-12-24 17:41 — Cápsula Swarm v1.2.52 recebida (entrada própria)
+Cópia externa registrou a cápsula v1.2.52 como eco organizado, sem prova nova; o link constado no texto externo vinha v1.2.50 e fica corrigido para v1.2.52. Fato: diário retroativo e Forja publicados, NLLB rascunha, descarrega e Qwen revisa, um motor por vez. Sugestão: medições e provas no aparelho real. Não provado: campo novo, Pages e Actions na mesma versão. Melhora o projeto porque o próximo passo nomeado vira código auditado na v1.2.52: medidas objeto null (frio/aquecido/página/lote/fila/leitura/geração/validação/retry/carregamento/memória/long tasks/calor-ausência), prova pixel fora da máscara igual, reconstrução sem caixa branca, letra dentro do destino e texto detectado sem destino barrando. Nenhum ticket fechado nesta rodada/pela IA; Gustavo decide.
+
+## 2026-12-24 17:44 — Cápsula 200 assuntos truncada na cópia (correção)
+Gustavo corrigiu: a cópia dele da cápsula de 200 assuntos só foi até o assunto 156, não 157; faltaram 157–200 na cópia recebida. O arquivo local tem os 200 conferidos. Truncamento não avança contador nem conta como cobertura completa. Melhora o projeto porque a próxima pergunta repete só a lista exata que faltou, fatiada menor.
+
+## 2026-12-24 17:45 — Cápsula 200, início 1–10 (entrada própria)
+Cópia externa trouxe os assuntos 1–10 completos e parou no 10 para não cortar. Fato: fatiar menor funcionou nessa cópia. Sugestão: nome externo worker-detecao.js, a auditar no código real antes de qualquer uso; arquivo inventado não vira arquitetura. Não provado: assuntos seguintes nessa cópia e campo. Nenhum ticket fechado nesta rodada/pela IA; Gustavo decide.
+
+## 2026-12-24 17:50 — Assuntos 11–20 com deriva narrativa (entrada própria)
+Cópia externa trouxe os assuntos 11–20, mas com deriva: falso negativo virou toque, ordem invertida foi inventada, geometria virou tremor, identidade da região virou lugar e decisões do Gustavo foram inventadas. Fato: a cópia existe e continua a sequência. Sugestão: só o que conferir no código real. Não provado e não decisão: toda a deriva acima. Melhora o projeto como registro do limite: resposta externa não substitui campo, código nem decisão do Gustavo. Nenhum ticket fechado nesta rodada/pela IA.
+
+## 2026-12-24 17:52 — Assuntos 21–30 com deriva de termos (entrada própria)
+Cópia externa trouxe os assuntos 21–30 com deriva nos termos motor, destino, ceder, rascunho, residência, revisão, contexto e teto. Fato: a sequência continuou. Sugestão: só o que conferir no código real. Não provado e não decisão: os sentidos derivados. No código real, rascunho sai da residência, modelo pequeno revisa, contexto é fechado e teto não renova fase. Nenhum ticket fechado nesta rodada/pela IA; Gustavo decide.

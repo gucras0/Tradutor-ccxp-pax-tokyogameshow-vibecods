@@ -116,7 +116,7 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
   }
   return { items, stats };
 }
-// Aulas professor v1.2.51: contexto Qwen 512 e orcamento fechado.
+// Aulas professor v1.2.52: contexto Qwen 512 e orcamento fechado.
 // Prompt estimado + saida reservada cabem no contexto; estimativa
 // conservadora (CJK ~1 token/caractere) so reparte lote, nunca
 // inventa medicao do tokenizer real (tokens seguem null no trace).
@@ -214,6 +214,8 @@ export function checklistP0Pagina(regioes = [], { glossarioCheckpoint = false,
     const destino = r.destino?.tipo || r.destino || null;
     const traducao = String(r.translation || r.traducao || '').trim();
     if (destino === 'balao' && !traducao) motivos.push(id + ':balao-vazio');
+    if (!destino && String(r.text || r.texto || '').trim()) motivos.push(id + ':texto-sem-destino');
+    if (r.caixaBranca) motivos.push(id + ':caixa-branca-reconstrucao');
     if (r.fontSize != null && !fonteMinimaLegivel({ tamanho: r.fontSize, piso: pisoFonte }).cabe)
       motivos.push(id + ':fonte-abaixo-do-piso-legivel');
     const destinoBox = r.destinoBox || r.bbox;
@@ -631,4 +633,49 @@ export function fonteMinimaLegivel({ tamanho = null, piso = 10 } = {}) {
   const ok = Number.isFinite(tamanho) && tamanho >= piso;
   return { cabe: ok, tamanho, piso, needsReview: !ok,
     motivo: ok ? null : 'fonte-abaixo-do-piso-legivel' };
+}
+
+// v1.2.52 medidas aparelho real + prova pixel completa (diario):
+// objeto null honesto, nunca 0 inventado; calor sem sensor = null.
+export function medidasAparelhoReal(m = {}) {
+  const num = v => Number.isFinite(v) ? v : null;
+  return { frioMs: num(m.frioMs), aquecidoMs: num(m.aquecidoMs),
+    paginaMs: num(m.paginaMs), loteMs: num(m.loteMs), filaMs: num(m.filaMs),
+    leituraMs: num(m.leituraMs), geracaoMs: num(m.geracaoMs),
+    validacaoMs: num(m.validacaoMs), retryMs: num(m.retryMs),
+    carregamentoModeloMs: num(m.carregamentoModeloMs),
+    memoriaMB: num(m.memoriaMB), longTasks: num(m.longTasks),
+    calorC: num(m.calorC), piorPagina: m.piorPagina ?? null };
+}
+export function provaPixelCompleta({ antes, depois, largura = 0, mascara = [], regioes = [] } = {}) {
+  const motivos = [];
+  const base = provaPixelPagina({ antes, depois, largura, mascara });
+  if (antes && depois && base.foraMascaraAlterados > 0) motivos.push('pagina:pixel-fora-mascara');
+  // Caixa branca: dentro da mascara virou branco uniforme onde
+  // antes havia variacao (textura/arte) = reconstrucao apagou.
+  if (antes && depois && largura && (mascara || []).length) {
+    const canais = 4, altura = Math.floor(antes.length / (largura * canais));
+    let dentro = 0, brancos = 0; const tons = new Set();
+    for (let y = 0; y < altura; y++) for (let x = 0; x < largura; x++) {
+      if (!(mascara || []).some(m => x >= m.x0 && x < m.x1 && y >= m.y0 && y < m.y1)) continue;
+      const b = (y * largura + x) * canais; dentro++;
+      tons.add(antes[b] + ',' + antes[b+1] + ',' + antes[b+2]);
+      if (depois[b] > 250 && depois[b+1] > 250 && depois[b+2] > 250) brancos++;
+    }
+    if (dentro >= 4 && tons.size > 2 && brancos / dentro > 0.95)
+      motivos.push('pagina:caixa-branca-reconstrucao');
+  }
+  for (const r of regioes || []) {
+    const id = r.id_regiao || r.id || 'sem-id';
+    const destino = r.destino?.tipo || r.destino || null;
+    if (!destino && String(r.text || r.texto || '').trim())
+      motivos.push(id + ':texto-sem-destino');
+    const db = r.destinoBox || r.bbox;
+    if (r.letterBox && db && !(r.letterBox.x >= db.x0 && r.letterBox.y >= db.y0 &&
+        r.letterBox.x + r.letterBox.width <= db.x1 &&
+        r.letterBox.y + r.letterBox.height <= db.y1))
+      motivos.push(id + ':lettering-fora-destino');
+  }
+  return { ok: motivos.length === 0, motivos,
+    foraMascaraAlterados: base.foraMascaraAlterados };
 }
