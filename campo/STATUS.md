@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.56 nesta publicacao** — correcoes ZIP auditoria Qwen/cascata auditadas/aplicadas + frentes locais pos-1.2.55. Rollback v1.2.55 `057d56e1c676d8e9dbdebc3840199c64f5c61770`. `1.2.56` sha256 basico `e363b558d967c2d903ebbc0f5532e419b4cce5830d9fa6b17c1ca543f806a28c`.
+- NAO PROVADO (v1.2.56): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.55 nesta publicacao** — coordenada swarmy/observadora/bibliotecaria/integradora/guardia/termico/multithreading/Qwen. Rollback v1.2.53 `ef8dc6f57cf3a8b52c24f38fe6f47a3c4daf5916`. `1.2.55` sha256 basico `9cdb7aafda15a3e3f1bc843337d0068c985184492da4c49278554d64f6f17f00`.
 - **Tradutor v1.2.51** — diario nemotron oito assuntos auditados. Rollback v1.2.50 `7afbc53bce6a1608184b458859250de55c3338b4`.
 - NAO PROVADO (v1.2.55): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.

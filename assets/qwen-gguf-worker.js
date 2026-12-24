@@ -5,8 +5,8 @@
 // GPU parcial 4 camadas se adapter/device, fallback CPU 1 fio nomeado, contexto curto. SHA do GGUF ainda NAO fixado (nomeado):
 // confere magic GGUF + bytes/etag do download e guarda marcador;
 // nao inventa hash. Guardado/chaves/cache nunca sao limpos aqui.
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.55';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.55';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.56';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.56';
 let motor = null, pinosAtual = null, abortAtual = null, runtimeAtual = 'wllama-cpu';
 let arquivoAtual = null, modAtual = null, baseAtual = '', camadasAtual = 0, fallbackMotivoAtual = '';
 let planoAtual = planoThreadsMotorLocal({ crossOriginIsolated: self.crossOriginIsolated,
@@ -164,7 +164,7 @@ self.onmessage = async e => {
           ' device=' + device + ' adapter=' + adapterInfo +
           ' n_gpu_layers=' + camadas + ' gpu_util=' + gpuUtilMedido(camadas) + (fallback ? ' ' + fallback : '') });
       post({ id, tipo: 'pronto', bytes, etag, runtime, gpu, device, fallbackMotivo: fallbackMotivoAtual || 'nenhum', gpuUtil: gpuUtilMedido(camadas),
-        quemTrabalhou: [pinos.quemTrabhou + '-' + runtime],
+        quemTrabalhou: [pinos.quemTrabalhou + '-' + runtime],
         config: { n_gpu_layers: camadas, n_ctx: 512, n_batch: 64,
           n_threads: planoAtual.nThreads, threadsMotivo: planoAtual.motivo,
           crossOriginIsolated: planoAtual.crossOriginIsolated,

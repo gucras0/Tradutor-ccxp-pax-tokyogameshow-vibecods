@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>Forja de Cápsula — Tradutor v1.2.55</title>
+<title>Forja de Cápsula — Tradutor v1.2.56</title>
 <style>body{font-family:monospace;background:#0b1020;color:#e8f5e9;max-width:720px;margin:auto;padding:12px}h1{color:#f4c542}.bolha{border:1px solid #2ea043;border-radius:10px;padding:10px;margin:8px 0;background:#111827}a{color:#8ecbff}button{min-height:52px;width:100%;border:0;border-radius:12px;background:#f4c542;font-weight:800;margin:6px 0}textarea,input{width:100%;box-sizing:border-box;background:#0d1526;color:#e8f5e9;border:1px solid #1f2b3f;border-radius:10px;padding:10px}pre{white-space:pre-wrap;word-break:break-word;background:#05080f;border:1px solid #2ea043;border-radius:10px;padding:10px}.ok{color:#7ee787}.no{color:#f4c542}</style>
 </head>
 <body>
 <h1>Forja de Cápsula</h1>
-<p>Tradutor v1.2.55 · uma cápsula, sete vozes, cole inteira — ou declare TRUNCADO. Nada publica sem ordem do dono. Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA.</p>
+<p>Tradutor v1.2.56 · uma cápsula, sete vozes, cole inteira — ou declare TRUNCADO. Nada publica sem ordem do dono. Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA.</p>
 <p><a href="index.html">Tradutor</a> · <a href="swarm.html">Swarm Mission Control</a></p>
 <section class="bolha"><strong>Diário retroativo — tudo que copiamos e colamos</strong>
 <p>Desde o começo, retroativamente, com explicação coerente de como cada rodada externa melhora o projeto: método de livro, auditorias, aulas Nemotron e do professor, Swarm e cápsulas, motor local Qwen/NLLB, página-cena com firewall, checklist completo e as cópias de 24/12 (videoaula código e prova, auditoria externa v1.2.48, cápsula registro de estado). Sugestão externa não é prova de campo; nenhum ticket fechado nesta rodada/pela IA; Gustavo decide.</p>
@@ -46,7 +46,7 @@ ticket #183 fechado</textarea></label>
 const $=id=>document.getElementById(id);
 function forjar(){
   const np=$('naoprov').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
-  const txt=['SWARM TRADUTOR v1.2.55 — CAPSULA FORJADA',
+  const txt=['SWARM TRADUTOR v1.2.56 — CAPSULA FORJADA',
   'Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA. Campo NAO PROVADO.','',
   'SETE VOZES: Guardiao, Trabalhadora, Revisora, Adversaria, Bibliotecaria, Observador, Integradora.',
   'DECISAO-GUSTAVO: vazia — só o dono preenche.','',
@@ -56,7 +56,7 @@ function forjar(){
   'DIARIO RETROATIVO: docs/diario-de-desenvolvimento.md — tudo que copiamos e colamos desde o comeco, explicacao coerente, sugestao nao e prova de campo.',
   'ARVORE REAL CONFERIDA: index.html swarm.html forja.html tux-math.html docs/diario-de-desenvolvimento.md assets/manga-page-pipeline.js assets/modelo-local.js assets/nllb-qwen-cascata.js assets/manga.js assets/basico.js tests/diario-retroativo-1249.test.mjs',
   'ANALISE EXTERNA COMPLETA EM CATORZE NIVEIS COM SUGESTAO DE CODIGO (completa, nivel por nivel, nao resumo tematico): 1 entrada isolada adaptador link/arquivo previa baixar-ou-nao; 2 deteccao uniao visao+OCR vertical/lateral/placa/SFX/editorial; 3 ordem painel/spread RTL; 4 pagePlan fonte unica mascara/reconstrucao/lettering/QC; 5 NLLB rascunha e sai da residencia, continua no produto; 6 Qwen residente revisa original+rascunho+glossario lote contexto fechado teto total; 7 firewall geometria congelada regiao nunca some incerteza needs_review; 8 teto sem renovar fase cancela nomeado morto uma vez capitulo continua; 9 mascara so regiao prova pixel fora igual; 10 reconstrucao screentone sem caixa branca; 11 lettering destino fonte legivel sem cortar; 12 QC tipo residuo/vazio/corte/fora/falso-negativo amostral barra; 13 medicao honesta frio/aquecido/pagina/lote/fila/memoria/long-tasks/calor-ou-ausencia/pior-pagina null nao medido; 14 licenca codigo/pesos/fontes matriz e campo Gustavo decide publicar/fechar/continuar.',
-  'LINKS: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.55 swarm.html forja.html',
+  'LINKS: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.56 swarm.html forja.html',
   'PERGUNTA UNICA: '+$('pergunta').value.trim(),
   'pagina'].join('\n');
   $('saida').textContent=txt;
