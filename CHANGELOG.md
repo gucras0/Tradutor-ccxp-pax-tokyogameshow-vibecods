@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.42 — 2026-12-24 — ZIP campo v1.2.41 resumo motivos
+- ZIP auditado local 16 paginas 195 regioes visao 16/16 59 chamadas: 123 pintados 43 nota 29 preservados; antes 204/120/46/38. QC japones vivo 77 regioes/580 componentes 16 paginas Pronto barrado; paginas nao publicadas. resumoCampoPagina ligado ao relatorio RESUMO_CAMPO por pagina motivos medidos, motivoNaoPintado usa paintRejectReason, preservado decisao nao vira residuo. Teste zip-campo-1242. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.41 — 2026-12-24 — externa linhas reais fonte glossario SFX legenda medicao
 - Externa leu GitHub real (CI #80 verde v1.2.39, Pages propagado, #183 aberto, 38 nao-pintados 29 legenda). Auditado v1.2.40: README/forja ja corrigidos nela. Novo: medirComFonte/alturaLinhaFonte measureText real sem ctx null, validarTermosTravados troca rejeita needs_review, matrizSfx so-kana manter aviso diegetico traduzir incerto needs_review, motivoNaoPintado nomeado por regiao legenda, normalizarMedicao null nunca 0. SHA GGUF segue nao-fixado-nomeado (nao inventar hash). Teste externa-linhas-1241 vermelho->verde. qualidade.js intocado. Campo ja aconteceu ZIP; nenhum ticket fechado nesta rodada/pela IA.
 

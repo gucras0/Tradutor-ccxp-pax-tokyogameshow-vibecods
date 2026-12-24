@@ -450,8 +450,10 @@ export function matrizSfx(regiao = {}) {
   return { politica: null, needsReview: true, motivo: 'sfx-incerto' };
 }
 export function motivoNaoPintado(regiao = {}) {
-  // 13: cada nao-pintado (29 legenda no ZIP) ganha motivo nomeado
-  const tipo = regiao.tipo || regiao.kind || 'desconhecido';
+  // ZIP v1.2.41: motivo medido da pintura vence generico.
+  const tipo = regiao.tipo || regiao.type || regiao.kind || 'desconhecido';
+  const medido = regiao.paintRejectReason || regiao.motivoRejeicaoPintura || regiao.redrawReason || regiao.motivoRedesenho;
+  if (medido) return tipo + ':' + medido;
   if (regiao.needsReview || regiao.needs_review) return tipo + ':needs-review';
   if (!String(regiao.translation || regiao.traducao || '').trim()) return tipo + ':sem-traducao';
   if (regiao.cabe === false) return tipo + ':nao-cabe-no-piso';
@@ -463,4 +465,26 @@ export function normalizarMedicao(m) {
   const num = v => Number.isFinite(v) ? v : null;
   return { tokensIn: num(m?.tokensIn), tokensOut: num(m?.tokensOut),
     prefillMs: num(m?.prefillMs), decodeMs: num(m?.decodeMs) };
+}
+
+// ZIP campo v1.2.41 (16p/195 regioes): resumo antes/depois por pagina
+// ligado ao relatorio; preservado por decisao nao vira residuo falho,
+// nota/preserve com CJK barra Pronto nomeado por motivo medido.
+export function resumoCampoPagina(bubbles = []) {
+  const cjk = /[\u3040-\u30ff\u4e00-\u9fff]/;
+  const out = { total: bubbles.length, pintados: 0, nota: 0, preservados: 0,
+    residuoBarrando: 0, motivos: {} };
+  for (const b of bubbles || []) {
+    const acao = b.redraw || b.redesenho || b.estadoFinal || '';
+    if (acao === 'paint' || acao === 'pintado' || acao === 'espelho') out.pintados++;
+    else if (acao === 'note' || acao === 'em-nota') out.nota++;
+    else if (acao === 'preserve' || acao === 'preservado') out.preservados++;
+    const preservadoDecisao = /invariante|onomatopeia-asterisco|titulo-invariante/.test(b.redrawReason || b.motivoRedesenho || '');
+    if (acao !== 'paint' && acao !== 'pintado' && cjk.test(String(b.text || b.textoOriginal || '')) && !preservadoDecisao) {
+      out.residuoBarrando++;
+      const m = motivoNaoPintado(b); out.motivos[m] = (out.motivos[m] || 0) + 1;
+    }
+  }
+  out.pronto = out.residuoBarrando === 0;
+  return out;
 }

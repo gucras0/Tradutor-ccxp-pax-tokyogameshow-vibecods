@@ -1,3 +1,7 @@
+## 24/12/2026 — v1.2.42 ZIP campo v1.2.41
+
+- Resumo campo por pagina motivos medidos ligado relatorio. Campo ja aconteceu; nenhum ticket fechado nesta rodada/pela IA.
+
 # Diário de desenvolvimento
 
 ## 24/12/2026 — v1.2.41 externa linhas reais

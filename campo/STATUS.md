@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.42 nesta publicacao** — ZIP campo v1.2.41 resumo motivos RESUMO_CAMPO. Rollback v1.2.41 `bde578a3f85581188c456c07f07269bd48a66a52`. `1.2.42` sha256 basico `2e9c76dc2310fe4a85e46f0dddce220e4e9e0083cfcf01fb1b524036b8cf265b`.
+- NAO PROVADO (v1.2.42): Actions/Pages desta; campo ja aconteceu ZIP; nenhum ticket fechado nesta rodada/pela IA.
+
 - **Tradutor v1.2.41 nesta publicacao** — externa linhas reais fonte real/term locking/matriz SFX/motivo legenda/medicao null. Rollback v1.2.40 `fa0d5a71f55ddb388b0aaddc77d9ad4b91636a18`. `1.2.41` sha256 basico `ced7afeb68bb5cc24688ae637c923969523b262355210643d4a60be9c89c6b00`.
 - NAO PROVADO (v1.2.41): Actions/Pages desta; campo ja aconteceu ZIP; nenhum ticket fechado nesta rodada/pela IA.
 
