@@ -180,7 +180,13 @@ export function validarContratoQwen(item = {}, regioes = []) {
   if (ids.size && id && !ids.has(id)) motivos.push('id-novo');
   if (item?.uncertain === true || item?.status === 'uncertain') motivos.push('uncertain');
   if (item?.confidence != null && item.confidence < 0.5) motivos.push('confianca-baixa');
-  return { aceito: ilegais.length === 0 && !motivos.includes('id-novo'),
+  // Allowlist de VALORES (externa 14 niveis): kind/status/confidence
+  // fora do contrato nao passa, mesmo com chave permitida.
+  if (item?.kind != null && !TIPOS_CONTEXTO_QWEN.includes(item.kind)) motivos.push('kind-fora-allowlist');
+  if (item?.status != null && !['ok','uncertain','needs_review'].includes(item.status)) motivos.push('status-fora-allowlist');
+  if (item?.confidence != null && !(item.confidence >= 0 && item.confidence <= 1)) motivos.push('confianca-fora-faixa');
+  const valorRuim = motivos.some(m => m.endsWith('fora-allowlist') || m === 'confianca-fora-faixa');
+  return { aceito: ilegais.length === 0 && !motivos.includes('id-novo') && !valorRuim,
     needsReview: motivos.length > 0, chavesIlegais: ilegais, motivos };
 }
 export function validarLoteQwen(decisoes = [], regioes = []) {
@@ -198,9 +204,12 @@ export function snapshotGeometria(regioes = []) {
     r.maskRects || r.mascara || [], r.blocoId || null]));
 }
 export function qcPaginaPronto({ foraMascaraAlterados = null, residuo = 0, vazios = 0,
-  duplicados = 0, foraBbox = 0, sobreposicoes = 0, needsReview = 0 } = {}) {
+  duplicados = 0, foraBbox = 0, sobreposicoes = 0, needsReview = 0,
+  cobertas = null, total = null } = {}) {
   const motivos = [];
   if (foraMascaraAlterados !== 0) motivos.push('fora-mascara');
+  // Cobertura QC (ZIP: 72/204): Pronto so com todas regioes checadas.
+  if (total != null && (cobertas == null || cobertas < total)) motivos.push('qc-cobertura');
   if (residuo) motivos.push('residuo'); if (vazios) motivos.push('vazio');
   if (duplicados) motivos.push('duplicado'); if (foraBbox) motivos.push('fora-bbox');
   if (sobreposicoes) motivos.push('sobreposicao'); if (needsReview) motivos.push('needs_review');
@@ -217,4 +226,42 @@ export function letteringClamp(texto = '', bbox, medir = t => String(t).length *
   }
   if (atual) linhas.push(atual);
   return { linhas, cabe: linhas.length <= maxLinhas };
+}
+
+// Externa 14 niveis v1.2.38 (sugestao auditada no codigo real):
+// ID estavel por geometria, freeze de texto, SFX com decisao,
+// trace em cadeia com null honesto, autoridade humana.
+export function idRegiaoEstavel(pagina = 1, bbox) {
+  if (!bbox) return `p${pagina}-sem-geometria`;
+  const g = [bbox.x0, bbox.y0, bbox.x1, bbox.y1].map(v => Math.round(v)).join('-');
+  let h = 0x811c9dc5;
+  for (const c of `${pagina}:${g}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return `p${pagina}-g${h.toString(36)}`;
+}
+export function hashTextoFreeze(texto = '') {
+  let h = 0x811c9dc5;
+  for (const c of String(texto)) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+export function conferirFreeze(hash, texto = '') { return !!hash && hash === hashTextoFreeze(texto); }
+export const POLITICAS_SFX = ['traduzir', 'manter', 'anotar'];
+export function resolverSfx(regiao = {}, decisoes = {}) {
+  const politica = decisoes[regiao.id_regiao];
+  if (!POLITICAS_SFX.includes(politica))
+    return { ...regiao, needsReview: true, status: 'needs_review', reason: 'sfx-sem-decisao' };
+  return { ...regiao, sfxPolicy: politica };
+}
+export const CADEIA_TRACE = ['deteccao', 'pageplan', 'qwen', 'decisao', 'render'];
+export function verificarTraceRegiao(regiao = {}) {
+  const trace = regiao.trace || {};
+  return { id: regiao.id_regiao || null,
+    missing: CADEIA_TRACE.filter(e => !(e in trace)),
+    qwenState: trace.qwen?.state ?? null,
+    temperatura: null, shaModelo: null }; // nao medido/nao fixado, nunca inventado
+}
+export function autoridadeDecisao(ator, acao) {
+  const soGustavo = ['fechar-ticket', 'liberar-pronto', 'decidir'];
+  if (soGustavo.includes(acao) && ator !== 'gustavo')
+    return { permitido: false, motivo: 'IA sugere; Gustavo decide' };
+  return { permitido: true };
 }

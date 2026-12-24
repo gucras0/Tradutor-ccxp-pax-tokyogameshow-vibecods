@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.38 — 2026-12-24 — externa 14 niveis auditada no codigo real
+- Externa nao abriu links (arquivo:linha a localizar); sugestoes conferidas em assets/manga-page-pipeline.js: firewall agora valida VALORES kind/status/confidence, qcPaginaPronto barra Pronto sem cobertura total (72/204 do ZIP), idRegiaoEstavel por geometria, hashTextoFreeze/conferirFreeze, resolverSfx sem decisao vira needs_review, verificarTraceRegiao cadeia deteccao-pageplan-qwen-decisao-render com temperatura/sha null, autoridadeDecisao IA nao fecha ticket nem libera Pronto. Um residente ja existia em motor-sequencia (descarrega antes de subir outro). Teste externa-14niveis-1238 vermelho->verde. qualidade.js intocado. Campo ja aconteceu ZIP substitui USB; Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.37 — 2026-12-24 — ticket #183 feedback firewall Qwen p012
 - Ticket aberto #183 (ping local balao a balao) como feedback, sem fechar: validarContratoQwen allowlist semantica rejeita bbox/pronto/id novo, validarLoteQwen id duplicado/ausente com retryIds, aplicarDecisaoContextualQwen contrato ruim vira needs_review regiao preservada, snapshotGeometria identico, qcPaginaPronto foraMascaraAlterados!=0 barra, letteringClamp measureText dentro bbox. Teste ticket183-firewall-p012-1237. qualidade.js intocado. Campo ja aconteceu ZIP substitui USB; Actions/Pages/campo novo NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
 

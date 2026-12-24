@@ -2,7 +2,9 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.37 nesta publicacao** — ticket #183 feedback firewall Qwen p012 allowlist/snapshot/QC/clamp. Rollback v1.2.36 `0986529805da414bb867389ce7eb57a7f5031b59`. `1.2.37` sha256 basico `791f6631b085e5023be78031e5054967fdb746da096000f7df2dea6c9522dfb5`.
+- **Tradutor v1.2.38 nesta publicacao** — externa 14 niveis: firewall valores, QC cobertura, ID estavel, freeze, SFX, trace, autoridade. Rollback v1.2.37 `8323597ede44f953ec204bd4d8f9f73b0b048b72`. `1.2.38` sha256 basico `7b0438dc4a846cb0270119dc401132b984c5543efaa7701fdfc3ff2bebb051d0`.
+- NAO PROVADO (v1.2.38): Actions/Pages; campo ja aconteceu ZIP; nenhum ticket fechado nesta rodada/pela IA.
+- **Tradutor v1.2.37 publicacao anterior** — ticket #183 feedback firewall Qwen p012 allowlist/snapshot/QC/clamp. Rollback v1.2.36 `0986529805da414bb867389ce7eb57a7f5031b59`. `1.2.37` sha256 basico `791f6631b085e5023be78031e5054967fdb746da096000f7df2dea6c9522dfb5`.
 - NAO PROVADO (v1.2.37): Actions/Pages/campo novo; campo ja aconteceu ZIP; nenhum ticket fechado nesta rodada/pela IA.
 
 - **Tradutor v1.2.36 nesta publicacao** — ZIP campo v1.2.35: trace honesto qwen_contexto/needs_review. Rollback v1.2.35 `29ba2ecfa75cbf1e7977c921e3a37e02dd2c3f98`. `1.2.36` sha256 basico `e71b15601b6da59b8e3ea29ef2dff1f6639cde2243695fd4f9012d755a8e9089`.
