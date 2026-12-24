@@ -2,9 +2,9 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.53 nesta publicacao** — diario assuntos 31-200 entradas proprias, eco 157-200 sem cobertura, derivas marcadas. Rollback v1.2.52 `1e161c31435cd16bdb2e5c817fb0475e84d081bc`. `1.2.53` sha256 basico `5bf74b3bcbf3a152a5cfd2241e7810cc1a6a3515cfe4770d467bbe22b8accc80`.
+- **Tradutor v1.2.55 nesta publicacao** — coordenada swarmy/observadora/bibliotecaria/integradora/guardia/termico/multithreading/Qwen. Rollback v1.2.53 `ef8dc6f57cf3a8b52c24f38fe6f47a3c4daf5916`. `1.2.55` sha256 basico `9cdb7aafda15a3e3f1bc843337d0068c985184492da4c49278554d64f6f17f00`.
 - **Tradutor v1.2.51** — diario nemotron oito assuntos auditados. Rollback v1.2.50 `7afbc53bce6a1608184b458859250de55c3338b4`.
-- NAO PROVADO (v1.2.53): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
+- NAO PROVADO (v1.2.55): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
 
 - **Tradutor v1.2.50 nesta publicacao** — diario entrada DUAS CENTENAS PARTE 2, originais 119-135 faltando nomeados. Rollback v1.2.49 `e5a37249a8cb7e888d2942fb303d7ea7075dbe22`. `1.2.50` sha256 basico `6dc71235cf697d3851ec4ea22081febc46b9ea22f12bfd45c216d10e86bd846c`.
 - NAO PROVADO (v1.2.50): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.

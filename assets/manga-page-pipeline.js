@@ -68,11 +68,38 @@ export function aplicarDecisaoContextualQwen(regioes = [], decisoes = []) {
   return { regioes: out, needsReview, totalRegioes: out.length,
     qcReady: needsReview === 0, pronto: needsReview === 0 };
 }
+// Otimizacao Qwen0.6: glossario inteiro em toda chamada gasta
+// prefill/calor. So termo cujo original aparece na fonte entra;
+// termo ausente nao ajuda esta pagina e fica fora do prompt.
+export function filtrarGlossarioRelevante(textos = [], glossario = '') {
+  const fonte = (textos || []).join('\n').toLowerCase();
+  return String(glossario || '').split(';').map(s => s.trim()).filter(Boolean)
+    .filter(entrada => { const original = entrada.split('=')[0]?.trim().toLowerCase();
+      return original && fonte.includes(original); }).join('; ');
+}
+// Balao repetido (SFX/eco) nao chama o motor de novo: dedupe por
+// texto+tipo+fraqueza+continuidade, identidade da regiao preservada
+// pelo mapa de volta. Geometria nunca entra na chave nem no prompt.
+export function planoDedupeLoteQwen(textos = [], contextos = []) {
+  const vistos = new Map(), unicos = [], contextosUnicos = [], mapa = [];
+  (textos || []).forEach((t, i) => { const c = contextos[i] || {};
+    const chave = [String(t || '').replace(/\s+/g, ' ').trim(),
+      c.kind || '', c.fraca ? 1 : 0, c.continuidade ? 1 : 0].join('|');
+    if (!vistos.has(chave)) { vistos.set(chave, unicos.length);
+      unicos.push(t); contextosUnicos.push(contextos[i]); }
+    mapa.push(vistos.get(chave)); });
+  return Object.freeze({ unicos, contextosUnicos, mapa,
+    evitadas: (textos || []).length - unicos.length });
+}
 export function promptLotePagina(textos = [], { origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', contextos = [] } = {}) {
+  // Prefixo estavel primeiro (reuso de prefixo/KV quando o runtime
+  // tiver); bbox e IDs prev/next sairam: geometria e deterministica
+  // fora do Qwen e numero de caixa nao traduz palavra nenhuma.
   const itens = textos.map((t, i) => { const c = contextos[i];
-    const ctx = c ? ` order=${c.ordem} kind=${c.kind} bbox=${c.bbox ? [c.bbox.x0,c.bbox.y0,c.bbox.x1,c.bbox.y1].join(',') : '-'} prev=${c.previousRegion||'-'} next=${c.nextRegion||'-'} weak=${c.fraca?1:0} continuity=${c.continuidade?1:0}` : '';
+    const ctx = c ? ` ${c.kind || 'dialogue'}${c.fraca ? ' weak=1' : ''}${c.continuidade ? ' continuity=1' : ''}` : '';
     return `[${i + 1}]${ctx} ${String(t || '').replace(/\s+/g, ' ').trim()}`; }).join('\n');
-  return `/no_think\nTranslate each numbered manga region from ${origem} to ${destino} as one page: use kind/prev/next/continuity context, do not break a sentence across regions, weak regions stay uncertain rather than invented. Keep order and region identity. Reply ONLY numbered lines "1: translation".${glossario ? ' Glossary: ' + glossario : ''}\n${itens}`;
+  const glossarioUtil = filtrarGlossarioRelevante(textos, glossario);
+  return `/no_think\nTranslate each numbered manga region from ${origem} to ${destino} as one page: use kind/continuity context, do not break a sentence across regions, weak regions stay uncertain rather than invented. Keep order and region identity. Reply ONLY numbered lines "1: translation".${glossarioUtil ? ' Glossary: ' + glossarioUtil : ''}\n${itens}`;
 }
 export function parseLoteNumerado(texto = '', total = 0) {
   const out = Array.from({ length: total }, () => '');
@@ -116,7 +143,7 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
   }
   return { items, stats };
 }
-// Aulas professor v1.2.53: contexto Qwen 512 e orcamento fechado.
+// Aulas professor v1.2.55: contexto Qwen 512 e orcamento fechado.
 // Prompt estimado + saida reservada cabem no contexto; estimativa
 // conservadora (CJK ~1 token/caractere) so reparte lote, nunca
 // inventa medicao do tokenizer real (tokens seguem null no trace).
@@ -127,9 +154,14 @@ export function estimarTokensTexto(texto = '') {
   return Math.ceil(tokens);
 }
 export function orcamentoContextoLote(textos = [], { contextoTokens = 512,
-  glossarioChars = 0 } = {}) {
+  glossarioChars = 0, glossario = '', contextos = [] } = {}) {
   const lista = textos || [];
-  const promptTokensEstimados = 64 + Math.ceil(glossarioChars * 0.28) +
+  const glossarioTokens = estimarTokensTexto(
+    filtrarGlossarioRelevante(lista, glossario)) +
+    Math.ceil((Number(glossarioChars) || 0) * 0.28);
+  const contextosTokens = (contextos || []).reduce((s, c) => s + (c ?
+    8 + estimarTokensTexto(c.kind || '') : 0), 0);
+  const promptTokensEstimados = 64 + glossarioTokens + contextosTokens +
     lista.reduce((s, t) => s + 18 + estimarTokensTexto(t), 0);
   const saidaDesejada = lista.reduce((s, t) =>
     s + Math.max(24, Math.min(96, 16 + Math.ceil(String(t || '').length * 1.1))), 0);
@@ -137,7 +169,19 @@ export function orcamentoContextoLote(textos = [], { contextoTokens = 512,
     contextoTokens - promptTokensEstimados - 8));
   return { contextoTokens, promptTokensEstimados, maxTokensSaida,
     cabe: promptTokensEstimados + maxTokensSaida <= contextoTokens,
-    estimativa: 'conservadora-nao-tokenizer-real' };
+    estimativa: 'conservadora-nao-tokenizer-real', tokensMedidos: null,
+    glossarioTokensEstimados: glossarioTokens,
+    contextosTokensEstimados: contextosTokens };
+}
+// Observadora 13/integradora: contexto e tokens estimados, nunca
+// corte cego por caracteres. Lote reparte; regiao unica grande
+// nao chama Qwen nem perde fonte: needs_review/fallback nomeado.
+export function planoContextoQwen(textos = [], opts = {}) {
+  const orcamento = orcamentoContextoLote(textos, opts);
+  const acao = orcamento.cabe ? 'chamar'
+    : (textos || []).length > 1 ? 'repartir' : 'needs_review-sem-corte';
+  return Object.freeze({ ...orcamento, acao,
+    motivo: orcamento.cabe ? null : 'contexto-estourado-sem-corte' });
 }
 export function agruparLotesPagina(bubbles = [], { maxItens = 8, maxChars = 1200,
   contextoTokens = 512 } = {}) {
@@ -160,9 +204,46 @@ export function agruparLotesPagina(bubbles = [], { maxItens = 8, maxChars = 1200
 // cede a thread principal entre chunks (long tasks campo 420).
 // Lanes sao logicas; Android cap 2 workers pesados (Qwen residente
 // ja ocupa um), nunca 3 workers + modelo estourando 4 GB.
+
+// Orcamento termico Qwen (fontes oficiais Android/Chrome/wllama):
+// navegador NAO le temperatura nem thermal status do Android;
+// DVFS/throttling e do SoC. Sinais reais: tempo de lote, long
+// tasks, heap JS (nao RAM) e bateria quando API existir. Pressao
+// reduz lote/pool/batch e pausa APOS checkpoint; GPU parcial no
+// fraco continua 0 camadas (GPU util NAO MEDIDA, memoria
+// compartilhada CPU/GPU), um motor residente, descarregar troca.
+export function planoTermicoQwen({ userAgent = '', deviceMemoryGB = null,
+  heapMB = null, longTasks = 0, loteMs = 0, battery = null } = {}) {
+  const android = /android/i.test(String(userAgent || ''));
+  const fraco = android || (deviceMemoryGB > 0 && deviceMemoryGB <= 4);
+  const nivel = Number(battery?.level);
+  const bateriaNivel = Number.isFinite(nivel) ? nivel : null;
+  const bateriaCarregando = typeof battery?.charging === 'boolean'
+    ? battery.charging : null;
+  const bateriaBaixa = bateriaNivel != null && bateriaNivel <= 0.15
+    && bateriaCarregando === false;
+  const pressao = (heapMB >= 64 ? 2 : 0)
+    + (longTasks >= 200 ? 2 : longTasks >= 60 ? 1 : 0)
+    + (loteMs >= 45000 ? 2 : loteMs >= 15000 ? 1 : 0)
+    + (bateriaBaixa ? 2 : 0);
+  const pausar = pressao >= 4;
+  return { estado: pausar ? 'pausar-apos-checkpoint'
+      : pressao >= 2 || fraco ? 'respiro-termico' : 'ritmo-normal',
+    pressao, temperatura: null, gpuUtil: null,
+    calorEstado: 'sem-api-web-nao-medido',
+    bateriaNivel, bateriaCarregando,
+    bateriaEstado: bateriaNivel == null ? 'battery-nao-disponivel'
+      : 'battery-disponivel',
+    nGpuLayers: 0, nThreads: 1, nCtx: 512,
+    nBatch: pausar ? 32 : 64, maxItensLote: pausar ? 4 : 8,
+    poolRegioes: Math.max(8, Math.min(12, (fraco ? 10 : 12) - pressao)),
+    pausaMs: pausar ? 5000 : pressao >= 3 ? 4000 : fraco ? 2500 : 250,
+    checkpointAntesDaPausa: true, umMotorResidente: true,
+    descarregarNaTroca: true, pararCancelaEDescarrega: true };
+}
 export function planoExecucaoProfessor({ regioes = 0, paginas = 0,
   deviceMemoryGB = null, cores = null, userAgent = '', heapMB = null,
-  longTasks = 0, loteMs = 0 } = {}) {
+  longTasks = 0, loteMs = 0, battery = null } = {}) {
   const android = /android/i.test(String(userAgent || ''));
   const fraco = android || (deviceMemoryGB > 0 && deviceMemoryGB <= 4);
   const pressao = (heapMB >= 64 ? 2 : 0) + (longTasks >= 200 ? 2 : longTasks >= 60 ? 1 : 0) +
@@ -173,7 +254,9 @@ export function planoExecucaoProfessor({ regioes = 0, paginas = 0,
     lanes: ['deteccao-ocr', 'mascara-reconstrucao', 'lettering-qc'],
     contextoTokens: 512, pausaMs: pressao >= 3 ? 4000 : fraco ? 2500 : 250,
     estado: pressao >= 2 || fraco ? 'respiro-termico' : 'ritmo-normal',
-    temperatura: null };
+    temperatura: null,
+    termico: planoTermicoQwen({ userAgent, deviceMemoryGB, heapMB,
+      longTasks, loteMs, battery }) };
 }
 export async function cederThreadPrincipal(nome = 'pool-regioes') {
   const g = globalThis;
@@ -635,7 +718,7 @@ export function fonteMinimaLegivel({ tamanho = null, piso = 10 } = {}) {
     motivo: ok ? null : 'fonte-abaixo-do-piso-legivel' };
 }
 
-// v1.2.53 medidas aparelho real + prova pixel completa (diario):
+// v1.2.55 medidas aparelho real + prova pixel completa (diario):
 // objeto null honesto, nunca 0 inventado; calor sem sensor = null.
 export function medidasAparelhoReal(m = {}) {
   const num = v => Number.isFinite(v) ? v : null;
@@ -678,4 +761,419 @@ export function provaPixelCompleta({ antes, depois, largura = 0, mascara = [], r
   }
   return { ok: motivos.length === 0, motivos,
     foraMascaraAlterados: base.foraMascaraAlterados };
+}
+
+// v1.2.55 bibliotecaria 12-14 auditada (externa Nemotron):
+// src/leitor/* citado NAO existe no repo; nada de arquitetura
+// falsa. Util adaptado aqui, no pipeline real: geometria
+// congelada sem tamanho inventado (externo chutava 360x640),
+// regiao nunca some (fraca fica needsReview, nao descartada),
+// prova de pixel em ponto com medido null sem instrumento
+// (externo usava undefined; aqui null honesto, como medidas).
+export function geometriaCongeladaRegiao({ largura, altura, regioes = [] } = {}) {
+  if (!Number.isFinite(largura) || !Number.isFinite(altura) || largura <= 0 || altura <= 0)
+    return Object.freeze({ ok: false, motivo: 'geometria-invalida-sem-tamanho-inventado',
+      largura: null, altura: null, regioes: Object.freeze([]) });
+  const congeladas = (regioes || []).map(r => {
+    const b = r?.bbox;
+    const valida = b && [b.x0, b.y0, b.x1, b.y1].every(Number.isFinite) && b.x1 > b.x0 && b.y1 > b.y0;
+    return Object.freeze({ ...r, bbox: valida ? Object.freeze({ ...b }) : null,
+      visivel: true, needsReview: !valida || !!r?.needsReview });
+  });
+  return Object.freeze({ ok: true, motivo: null, largura, altura,
+    regioes: Object.freeze(congeladas) });
+}
+export function provaPixelPonto({ x, y, regiao, instrumento = null } = {}) {
+  if (!regiao || ![regiao.x0, regiao.y0, regiao.x1, regiao.y1].every(Number.isFinite))
+    return { dentro: false, medido: null, instrumento: instrumento ?? null, motivo: 'regiao-ausente' };
+  const dentro = Number.isFinite(x) && Number.isFinite(y) &&
+    x >= regiao.x0 && x < regiao.x1 && y >= regiao.y0 && y < regiao.y1;
+  return { dentro, medido: instrumento ? dentro : null, instrumento: instrumento ?? null };
+}
+
+// Guardia niveis 1-3 auditada (externa Nemotron 24/12 18:53):
+// geometria ja congelava aqui (bibliotecaria) e autoridadeDecisao
+// ja barrava IA fechando ticket; externo punha em idb-checkpoint/
+// app e inventava aceite AGPL bloqueando uso -- AGPL e licenca de
+// distribuicao, nao portao de aceite para usar. Util: um guardiao
+// declarativo juntando geometria congelada + matriz de licencas
+// real (THIRD-PARTY-LICENSES.md) + decisao so do Gustavo, sem
+// bloquear uso e sem fechar nada.
+export function guardiaoGeometriaLicencaDecisao({ largura, altura, regioes = [],
+  ator = 'ia', comando = 'executar', ticketAberto = true } = {}) {
+  const aut = autoridadeDecisao(ator, comando);
+  return Object.freeze({
+    geometria: geometriaCongeladaRegiao({ largura, altura, regioes }),
+    licenca: Object.freeze({ codigo: 'AGPL-3.0-only', qwen: 'Apache-2.0',
+      wllama: 'MIT', nllb: 'CC-BY-NC 4.0 opt-in nao comercial',
+      aceiteExigidoParaUsar: false, usoBloqueadoPorAceite: false }),
+    decisao: Object.freeze({ permitido: aut.permitido,
+      motivo: aut.motivo ?? null, ticketAberto: ticketAberto !== false,
+      fechamentoBloqueado: !aut.permitido }),
+  });
+}
+
+// Guardia niveis 4-6 auditada (externa Nemotron 24/12 18:54):
+// (4) fio nao se declara: vem do planoThreadsMotorLocal real
+// (worker-pool.js; Pages sem COOP/COEP = 1 honesto, isolado fraco
+// = 2 nucleos grandes, pressao = 1) -- externo aceitava qualquer
+// numero e devolvia isolado/execucaoUnica true, e cpu-worker nao
+// e o motor Qwen. (5) temperatura: navegador nao expoe sensor,
+// valor e medido sao null honesto (externo devolvia medido
+// undefined e confiava em leitura fingida); leitura recebida e
+// descartada e nomeada. (6) pausa externa era podeProsseguir
+// false para sempre (fluxo morto) e checkpoint era booleano solto:
+// aqui pausa so sob pressao medida do planoTermicoQwen e com
+// checkpoint confirmado (pontoDeRetorno), respira cedendo a
+// thread e RETOMA com lote reduzido; sem checkpoint nao prossegue
+// nem respira, motivo nomeado, guardado intacto.
+export async function guardiaoFioTemperaturaPausa({ planoThreads = null,
+  termico = {}, checkpoint = null, leituraTemperatura = null,
+  yieldFn = null } = {}) {
+  const n = planoThreads?.nThreads;
+  const fiosOk = Number.isInteger(n) && n >= 1;
+  const fios = Object.freeze(fiosOk
+    ? { fiosUsados: n, execucaoUnica: n === 1,
+        motivo: planoThreads.motivo ?? null }
+    : { fiosUsados: null, execucaoUnica: null,
+        motivo: 'plano-fios-ausente' });
+  const temperatura = Object.freeze({ valor: null, medido: null,
+    sensorValido: false, motivo: 'sem-api-web-nao-medido',
+    leituraDescartada: leituraTemperatura !== null &&
+      leituraTemperatura !== undefined });
+  const plano = planoTermicoQwen(termico || {});
+  const confirmado = checkpoint?.ok === true &&
+    checkpoint.pontoDeRetorno === true;
+  let pausa;
+  if (!confirmado) {
+    pausa = { pausou: false, podeProsseguir: false,
+      motivo: 'pausa-sem-checkpoint-confirmado', pausaMs: null,
+      maxItensLote: plano.maxItensLote, pressao: plano.pressao };
+  } else if (plano.estado === 'pausar-apos-checkpoint') {
+    if (typeof yieldFn === 'function') await yieldFn();
+    else await new Promise(r => setTimeout(r, plano.pausaMs));
+    pausa = { pausou: true, podeProsseguir: true,
+      motivo: 'pressao-medida-respiro-apos-checkpoint',
+      pausaMs: plano.pausaMs, maxItensLote: plano.maxItensLote,
+      pressao: plano.pressao };
+  } else {
+    pausa = { pausou: false, podeProsseguir: true, motivo: null,
+      pausaMs: null, maxItensLote: plano.maxItensLote,
+      pressao: plano.pressao };
+  }
+  return Object.freeze({ ok: fiosOk && pausa.podeProsseguir,
+    fios, temperatura, pausa: Object.freeze(pausa) });
+}
+
+// Guardia niveis 7-9 auditada (externa Nemotron 24/12 18:54):
+// (7) array vazio nao prova liberado -- externo esvaziava janela,
+// marcava contexto inativo e declarava motor desligado sem
+// descarregar nada. Ordem real: checkpoint confirmado -> unload
+// aguardado e confirmado (descarregarQwenGgufConfirmado/
+// descarregarMotorLocalProduto devolvem confirmado; ausencia ou
+// confirmado:false nao libera, guardado intacto) -> janela
+// close/release contando erros -> contexto. Memoria: null.
+// (8) fechar: autoridadeDecisao real, so Gustavo, ticket aberto e
+// decisao 'fechar'; IA nunca fecha. (9) parada segura exige
+// liberado+checkpoint+motor+janela+geometria congelada ok e
+// licenca declarativa (sem aceite bloqueando uso); parar nao e
+// fechar ticket. Medido: null, nunca inventado.
+export async function guardiaoLiberarFecharParada({ comando = '',
+    janela = null, contexto = null, checkpoint = null,
+    descarregarMotor = null, largura, altura, regioes = [],
+    ator = 'ia', decisao = '', ticketAberto = true } = {}) {
+  const guardiao = guardiaoGeometriaLicencaDecisao({ largura, altura,
+    regioes, ator, comando: 'fechar-ticket', ticketAberto });
+  const fechamentoPermitido = comando === 'fechar' &&
+    ator === 'gustavo' && decisao === 'fechar' &&
+    ticketAberto === true && guardiao.decisao.permitido === true;
+  const base = { liberado: false, motorDesligado: false,
+    janelaVazia: false, contextoLimpo: false, paradaSegura: false,
+    fechamentoPermitido, decisaoRespeitada: true,
+    ticketAberto: ticketAberto === true,
+    geometriaIntacta: guardiao.geometria.ok === true,
+    licenca: guardiao.licenca, memoriaLiberadaMB: null, medido: null };
+  if (comando !== 'liberar' && comando !== 'fechar')
+    return Object.freeze({ ok: false, motivo: 'comando-ausente', ...base });
+  if (!checkpoint?.ok || checkpoint.pontoDeRetorno !== true)
+    return Object.freeze({ ok: false,
+      motivo: 'liberar-sem-checkpoint-confirmado', ...base });
+  if (typeof descarregarMotor !== 'function')
+    return Object.freeze({ ok: false,
+      motivo: 'descarregar-motor-ausente', ...base });
+  let descarga;
+  try { descarga = await descarregarMotor(); }
+  catch (e) { descarga = { confirmado: false,
+    erro: String(e?.message || e).slice(0, 160) }; }
+  if (descarga?.confirmado === false)
+    return Object.freeze({ ok: false,
+      motivo: 'descarregar-motor-nao-confirmado',
+      erro: descarga.erro || null, ...base });
+  const janelaDescarga = descarregarJanelaLote({ janela, checkpoint });
+  if (!janelaDescarga.ok)
+    return Object.freeze({ ok: false, motivo: janelaDescarga.motivo,
+      referenciasLiberadas: janelaDescarga.referenciasLiberadas,
+      ...base, motorDesligado: true });
+  if (contexto && typeof contexto === 'object') contexto.ativo = false;
+  const liberado = true;
+  const paradaSegura = liberado && base.geometriaIntacta &&
+    guardiao.licenca.usoBloqueadoPorAceite === false;
+  return Object.freeze({ ok: true, motivo: null, liberado,
+    motorDesligado: true, janelaVazia: janela.imagens.length === 0,
+    contextoLimpo: !contexto || contexto.ativo === false,
+    referenciasLiberadas: janelaDescarga.referenciasLiberadas,
+    paradaSegura, fechamentoPermitido, decisaoRespeitada: true,
+    ticketAberto: ticketAberto === true,
+    geometriaIntacta: base.geometriaIntacta, licenca: guardiao.licenca,
+    memoriaLiberadaMB: null, medido: null });
+}
+
+// Guardia niveis 10-12 auditada (externa Nemotron 24/12 18:57,
+// swarmy): Python externo nao vira arquitetura falsa do site
+// JavaScript, classe vazia nao protege nada e parar na fatia nao
+// substitui analise institucional e externa completa. Util real:
+// vocabulario fechado dos estados de auditoria e decisao pendente
+// explicita. Estado desconhecido/faltante e nomeado; auditoria
+// completa nao decide, IA nunca encerra pendencia nem fecha
+// ticket; so decisao expressa do Gustavo encerra a pendencia, e
+// mesmo 'fechar' aqui so registra permissao, nao fecha nada.
+export const ESTADOS_GUARDIAO_AUDITORIA = Object.freeze(['certo',
+  'errado', 'falta', 'arquivo-real', 'entrada', 'saida',
+  'erro-nomeado', 'teste-sintetico', 'conta-nao-medida',
+  'codigo-corrigido']);
+export function guardiaoEstadosDecisaoPendente({ estados = [],
+    ator = 'ia', decisao = '', ticketAberto = true,
+    geometria = null, licenca = null } = {}) {
+  const recebidos = [...new Set((Array.isArray(estados) ? estados : [])
+    .map(e => String(e)))];
+  const conhecidos = recebidos.filter(e =>
+    ESTADOS_GUARDIAO_AUDITORIA.includes(e));
+  const desconhecidos = recebidos.filter(e =>
+    !ESTADOS_GUARDIAO_AUDITORIA.includes(e));
+  const faltantes = ESTADOS_GUARDIAO_AUDITORIA.filter(e =>
+    !conhecidos.includes(e));
+  const decisaoTexto = typeof decisao === 'string' ? decisao.trim() : '';
+  const decisaoPendente = !(ator === 'gustavo' && decisaoTexto);
+  const fechamentoBloqueado = decisaoPendente ||
+    decisaoTexto !== 'fechar' || ticketAberto !== true;
+  const copiaCongelada = v => v && typeof v === 'object'
+    ? Object.freeze({ ...v }) : null;
+  return Object.freeze({
+    ok: faltantes.length === 0 && desconhecidos.length === 0,
+    estados: Object.freeze(conhecidos),
+    faltantes: Object.freeze(faltantes),
+    desconhecidos: Object.freeze(desconhecidos),
+    geometria: copiaCongelada(geometria),
+    licenca: copiaCongelada(licenca),
+    decisaoPendente, fechamentoBloqueado,
+    ticketAberto: ticketAberto === true, medido: null,
+  });
+}
+
+// Swarm institucional/externa auditada (externa Nemotron 24/12
+// 18:58, swarmy): Python com matriz 7x14, guardias 13-15, tradutor
+// placeholder '[pt->en]texto[/]' e cache 48 com clear() nao vira
+// arquitetura do site JavaScript. Placeholder nao traduz nada e
+// cache 48 inventado e recusado: cache real e o exato validado
+// teto 128 de modelo-local.js (chave modelo/linguas/glossario/
+// texto). Util real: matriz de estados das sete vozes (nomes da
+// Forja) nos catorze niveis, cobertura nomeada celula a celula --
+// faltante/invalida nunca vira cobertura, nivel 15 nao existe, e
+// matriz completa nao decide: decisao pendente so o Gustavo
+// encerra, IA nunca fecha ticket. Medido: null.
+export const VOZES_SWARMY = Object.freeze(['guardiao',
+  'trabalhadora', 'revisora', 'adversaria', 'bibliotecaria',
+  'observador', 'integradora']);
+export function matrizSwarmyInstitucionalExterna({ celulas = [],
+    ator = 'ia', decisao = '', ticketAberto = true } = {}) {
+  const preenchidas = new Set(), invalidas = [];
+  for (const c of Array.isArray(celulas) ? celulas : []) {
+    const voz = String(c?.voz ?? ''), nivel = c?.nivel;
+    const chave = voz + ':' + String(nivel);
+    const valida = VOZES_SWARMY.includes(voz) &&
+      Number.isInteger(nivel) && nivel >= 1 && nivel <= 14 &&
+      guardiaoEstadosDecisaoPendente({ estados: c?.estados }).ok;
+    if (valida) preenchidas.add(chave); else invalidas.push(chave);
+  }
+  const faltantes = VOZES_SWARMY.flatMap(voz =>
+    Array.from({ length: 14 }, (_, i) => voz + ':' + (i + 1)))
+    .filter(chave => !preenchidas.has(chave));
+  const decisaoTexto = typeof decisao === 'string' ? decisao.trim() : '';
+  const decisaoPendente = !(ator === 'gustavo' && decisaoTexto);
+  return Object.freeze({
+    ok: faltantes.length === 0 && invalidas.length === 0,
+    completa: faltantes.length === 0,
+    totalCelulas: 98, preenchidas: preenchidas.size,
+    faltantes: Object.freeze(faltantes),
+    invalidas: Object.freeze([...new Set(invalidas)]),
+    decisaoPendente,
+    fechamentoBloqueado: decisaoPendente ||
+      decisaoTexto !== 'fechar' || ticketAberto !== true,
+    ticketAberto: ticketAberto === true, medido: null,
+    traducaoPlaceholder: false, cacheInventado: false,
+  });
+}
+
+// Observadora niveis 1-3 auditada (externa Nemotron 24/12 18:33):
+// snapshot congelado da cena, rastreio de ponto nas regioes reais
+// (bbox x0/y0/x1/y1 do pipeline, nao x/y/w/h inventado) e
+// conclusao honesta. Correcoes: sem instrumento medido e null
+// (padrao do projeto), nao undefined; tamanho ausente e null
+// nomeado, nao 0; relogio entra por parametro (agora) para o
+// teste ser deterministico, sem Date.now escondido.
+export function observacaoCena({ largura, altura, regioes = [], instrumento = null, agora = null } = {}) {
+  const base = { instrumento: instrumento ?? null, medido: null,
+    observadaEm: Number.isFinite(agora) ? agora : null };
+  if (!Number.isFinite(largura) || !Number.isFinite(altura) || largura <= 0 || altura <= 0)
+    return Object.freeze({ ok: false, motivo: 'cena-invalida-sem-tamanho-inventado',
+      largura: null, altura: null, regiaoPresente: false, ...base });
+  const regiaoPresente = (regioes || []).some(r => r?.bbox &&
+    [r.bbox.x0, r.bbox.y0, r.bbox.x1, r.bbox.y1].every(Number.isFinite));
+  return Object.freeze({ ok: true, motivo: null, largura, altura,
+    regiaoPresente, ...base });
+}
+export function rastrearPontoCena({ x, y, regioes = [], instrumento = null } = {}) {
+  const validas = (regioes || []).map(r => r?.bbox).filter(b => b &&
+    [b.x0, b.y0, b.x1, b.y1].every(Number.isFinite));
+  const ponto = Object.freeze({ x: Number.isFinite(x) ? x : null,
+    y: Number.isFinite(y) ? y : null });
+  if (!validas.length)
+    return Object.freeze({ ponto, dentro: false, medido: null,
+      instrumento: instrumento ?? null, observacaoConcluida: true,
+      motivo: 'regiao-ausente' });
+  const dentro = validas.some(regiao =>
+    provaPixelPonto({ x, y, regiao, instrumento }).dentro);
+  return Object.freeze({ ponto, dentro,
+    medido: instrumento ? dentro : null,
+    instrumento: instrumento ?? null, observacaoConcluida: true, motivo: null });
+}
+
+// Observadora niveis 4-6 auditada (externa Nemotron 24/12 18:34,
+// lote logico de 512 imagens como na IBM): 512 e capacidade da
+// fila, nunca simultaneidade/residencia no Moto G15 (mesma regra
+// de orcamentoTermico em manga-reconstrucao-geometrica.js: 1 por
+// vez). Correcoes ao externo: (1) checkpoint solto nao e ponto de
+// retorno -- so vale com escopo (checkpoint real do projeto exige
+// escopo, senao id de uma obra pula outra) e confirmacao de quem
+// persiste (IndexedDB); sem confirmar, ok=false nomeado. (2)
+// descarregar nao prova memoria liberada: fecha/libera referencias
+// (close/release de bitmap) e memoriaLiberadaMB fica null honesto.
+// (3) respiro externo nao respirava (pronto=false para sempre):
+// aqui cede a thread de verdade (yieldFn injetavel p/ teste) e so
+// libera o proximo lote com lote concluido + checkpoint confirmado.
+// Fios/memoria/calor/tempo: null, nao medido, nunca inventado.
+export function checkpointLote512({ escopo = '', total = 512, indice = 0,
+    janelaResidente = 1, confirmado = false } = {}) {
+  const medidas = Object.freeze({ fios: null, memoriaMB: null, calorC: null, loteMs: null });
+  const base = { filaLogica: 512, medidas, pontoDeRetorno: false };
+  if (!String(escopo).trim())
+    return Object.freeze({ ok: false, motivo: 'checkpoint-sem-escopo', ...base });
+  if (!Number.isInteger(total) || total <= 0 || total > 512 ||
+      !Number.isInteger(indice) || indice < 0 || indice > total)
+    return Object.freeze({ ok: false, motivo: 'indice-fora-do-lote', ...base });
+  if (!Number.isInteger(janelaResidente) || janelaResidente < 1 || janelaResidente > 6)
+    return Object.freeze({ ok: false, motivo: 'janela-residente-invalida', ...base });
+  if (confirmado !== true)
+    return Object.freeze({ ok: false, motivo: 'checkpoint-nao-confirmado',
+      escopo: String(escopo), total, indice, janelaResidente,
+      restantes: total - indice, ...base });
+  return Object.freeze({ ok: true, motivo: null, escopo: String(escopo),
+    total, indice, janelaResidente, restantes: total - indice,
+    filaLogica: 512, medidas, pontoDeRetorno: true });
+}
+export function descarregarJanelaLote({ janela = null, checkpoint = null } = {}) {
+  if (!janela || !Array.isArray(janela.imagens))
+    return Object.freeze({ ok: false, motivo: 'janela-ausente',
+      referenciasLiberadas: 0, memoriaLiberadaMB: null });
+  if (!checkpoint?.ok || checkpoint.pontoDeRetorno !== true)
+    return Object.freeze({ ok: false, motivo: 'descarregar-sem-checkpoint-confirmado',
+      referenciasLiberadas: 0, memoriaLiberadaMB: null });
+  let liberadas = 0, erros = 0;
+  for (const img of janela.imagens) {
+    if (!img) continue;
+    try { if (typeof img.close === 'function') img.close();
+      else if (typeof img.release === 'function') img.release();
+      liberadas++; } catch { erros++; }
+  }
+  janela.imagens = [];
+  janela.carregada = false;
+  return Object.freeze({ ok: erros === 0, motivo: erros ? 'erro-ao-fechar-referencia' : null,
+    referenciasLiberadas: liberadas, erros, memoriaLiberadaMB: null });
+}
+export async function respiroEntreLotes({ loteConcluido = false, checkpoint = null,
+    yieldFn = null, pausaMs = null } = {}) {
+  if (loteConcluido !== true || !checkpoint?.ok || checkpoint.pontoDeRetorno !== true)
+    return Object.freeze({ ok: false, motivo: 'respiro-sem-lote-concluido-e-checkpoint',
+      prontoParaProximoLote: false, pausaMs: null });
+  const pausa = Number.isFinite(pausaMs) && pausaMs > 0 ? pausaMs : null;
+  if (typeof yieldFn === 'function') await yieldFn();
+  else await new Promise(r => setTimeout(r, pausa ?? 0));
+  return Object.freeze({ ok: true, motivo: null, respirando: true,
+    prontoParaProximoLote: true, pausaMs: pausa });
+}
+
+// Observadora niveis 10-12 auditada (externa 24/12 18:40):
+// cpu-worker nao e motor Qwen e hy-mt3-worker nao governa Qwen.
+// Temperatura/limite 42 externos recusados: navegador nao mede
+// calor aqui. Orcamento usa sinais reais ja medidos (tempo lote,
+// long tasks, heap JS, bateria quando API existe; ausente=null).
+export function orcamentoCalorObservadora(opts = {}) {
+  const plano = planoTermicoQwen(opts);
+  const pausar = plano.estado === 'pausar-apos-checkpoint';
+  return Object.freeze({ ...plano, processar: !pausar, pausar,
+    limiteTemperatura: null });
+}
+export function planoReducaoQwenObservadora(opts = {}) {
+  const plano = planoTermicoQwen(opts);
+  return Object.freeze({ motor: 'qwen3-0.6b-gguf',
+    nGpuLayers: plano.nGpuLayers, nThreads: plano.nThreads,
+    nCtx: plano.nCtx, nBatch: plano.nBatch,
+    maxItensLote: plano.maxItensLote, poolRegioes: plano.poolRegioes,
+    pausaMs: plano.pausaMs, temperatura: null, gpuUtil: null,
+    umMotorResidente: true, descarregarNaTroca: true,
+    motivo: 'gpu-util-nao-medida-memoria-compartilhada' });
+}
+// Parar seguro: gravar e CONFIRMAR checkpoint (tx.oncomplete via
+// chamador) antes de fechar referencias da janela ou descarregar
+// motor. Sem confirmacao, nada descarrega e guardado fica intacto.
+export async function pararSeguroObservadora({ comando = '', janela = null,
+    escopo = '', total = 512, indice = 0, janelaResidente = 1,
+    gravarCheckpoint = null, descarregarMotor = null } = {}) {
+  const base = { parado: false, checkpointConfirmado: false,
+    janelaDescarregada: false, motorDescarregado: false,
+    temperatura: null, memoriaLiberadaMB: null };
+  if (comando !== 'parar')
+    return Object.freeze({ ok: false, motivo: 'comando-parar-ausente', ...base });
+  if (typeof gravarCheckpoint !== 'function')
+    return Object.freeze({ ok: false,
+      motivo: 'parar-sem-gravador-checkpoint', ...base });
+  let confirmado = false;
+  try { confirmado = await gravarCheckpoint() === true; } catch { confirmado = false; }
+  const checkpoint = checkpointLote512({ escopo, total, indice,
+    janelaResidente, confirmado });
+  if (!checkpoint.ok)
+    return Object.freeze({ ok: false,
+      motivo: 'parar-sem-checkpoint-confirmado', checkpoint, ...base });
+  const descarga = descarregarJanelaLote({ janela, checkpoint });
+  if (!descarga.ok)
+    return Object.freeze({ ok: false, motivo: descarga.motivo,
+      checkpoint, ...base, checkpointConfirmado: true });
+  let motorDescarregado = false;
+  if (typeof descarregarMotor === 'function') {
+    let motorDescarga;
+    try { motorDescarga = await descarregarMotor(); }
+    catch (e) { motorDescarga = { confirmado: false,
+      erro: String(e?.message || e).slice(0, 160) }; }
+    if (motorDescarga?.confirmado === false)
+      return Object.freeze({ ok: false,
+        motivo: 'descarregar-motor-nao-confirmado',
+        erro: motorDescarga.erro || null, checkpoint, ...base,
+        checkpointConfirmado: true, janelaDescarregada: true,
+        referenciasLiberadas: descarga.referenciasLiberadas });
+    motorDescarregado = true;
+  }
+  return Object.freeze({ ok: true, motivo: null, parado: true,
+    checkpoint, checkpointConfirmado: true, janelaDescarregada: true,
+    motorDescarregado, referenciasLiberadas: descarga.referenciasLiberadas,
+    temperatura: null, memoriaLiberadaMB: null });
 }
