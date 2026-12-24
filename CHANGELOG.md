@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.2.53 — 2026-12-24 — diario nemotron oito assuntos auditados
+## 1.2.55 — 2026-12-24 — publicacao coordenada swarmy observadora bibliotecaria integradora guardia termico multithreading Qwen
+- Coordenada de todas as frentes locais desde v1.2.53: observadora 1-14, bibliotecaria 12-14, integradora 1-14, guardia 1-12, matriz swarmy institucional/externa 7x14 (98 celulas, faltantes nomeadas, placeholder/cache inventado recusados), estudo termico e multithreading Moto G15, otimizacao Qwen (prompt sem peso morto, glossario relevante, dedupe, cache exato validado, tokens runtime ou null, retry so invalido teto 2, unload confirmado, um motor residente). Gustavo nao proibiu nada; analise institucional e externa completa no swarmy sem parar no meio do raciocinio. Diario com entrada propria por copia. Campo novo/Actions/Pages NAO PROVADOS ate conferir mesmo commit. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
+- Bibliotecaria niveis 12-14 e observadora niveis 1-3, codigo externo Nemotron auditado no clone real (src/leitor inventado nao criado), geometria congelada/regiao nunca some/prova pixel/observacao cena com null honesto. Estudo multithreading Moto G15/Helio G81 em docs/estudo-multithreading-moto-g15.md (MediaTek/Arm/web.dev/wllama/Android/SciELO/manutenção IN-JP-CN, LIDO/NAO LIDO, sem Sci-Hub): planoThreadsMotorLocal sem COOP/COEP+SharedArrayBuffer = 1 fio honesto (Pages), com isolamento Android fraco maximo 2 fios nucleos grandes, pressao medida volta a 1, temperatura null. Worker Qwen usa o plano e loga motivo. Testes bibliotecaria-1254, observadora-1255, multithreading-g15-1255. Campo novo/Actions/Pages NAO PROVADOS. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
+
+## 1.2.54 — 2026-12-24 — diario nemotron oito assuntos auditados
 - Entrada propria no diario retroativo. Campo novo/Actions/Pages NAO PROVADOS. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
 
 ## 1.2.50 — 2026-12-24 — diario duas centenas parte 2 entrada propria
