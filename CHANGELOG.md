@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.51 — 2026-12-24 — diario nemotron oito assuntos auditados
+- Entrada propria no diario retroativo. Campo novo/Actions/Pages NAO PROVADOS. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.50 — 2026-12-24 — diario duas centenas parte 2 entrada propria
 - Entrada propria DUAS CENTENAS PARTE 2 item136 + 137-200 agrupados; 137-200 novos/diferentes da lista original, originais 119-135 continuam faltando, sem fingir cobertura completa. Sugestoes a auditar, nao prova. Campo novo/Actions/Pages NAO PROVADOS. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
 

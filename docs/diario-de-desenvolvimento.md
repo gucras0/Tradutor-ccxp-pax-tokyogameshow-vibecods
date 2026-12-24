@@ -1,4 +1,4 @@
-## 24/12/2026 — v1.2.50 diário retroativo: tudo que copiamos e colamos, desde o começo, e como cada coisa melhora o projeto
+## 24/12/2026 — v1.2.51 diário retroativo: tudo que copiamos e colamos, desde o começo, e como cada coisa melhora o projeto
 
 Gustavo pediu que todas as coisas que copiamos e colamos apareçam neste diário de desenvolvimento, desde o começo, retroativamente, com explicações coerentes de como cada uma melhora o projeto. Esta entrada cumpre esse pedido como índice narrado e honesto: o diário abaixo já guarda centenas de entradas datadas desde os primeiros dias, e aqui fica a leitura completa do caminho, ligando cada rodada de copia e cola ao que ela mudou no código, no método ou na decisão. A regra que atravessa tudo continua a mesma e não muda por causa de nenhuma IA externa: Gustavo decide, nenhuma IA fecha ticket, nenhuma IA declara Pronto, sugestão externa não é aprovação nem prova, e fato, hipótese, invenção, não lido, não medido e não provado ficam separados. Quando uma rodada externa acertou, ela entrou no código com teste; quando errou, foi recusada com prova registrada; quando só sugeriu, ficou como sugestão aguardando campo ou decisão. É assim que o copia e cola melhora o projeto sem virar dono dele: cada texto colado vira pergunta conferível, cada resposta vira auditoria no código real, e só o que passa em teste, medição e campo muda o produto.
 
@@ -217,6 +217,10 @@ O que foi corrigido pelo Gustavo: análise externa em catorze níveis não pode 
 #### 24/12/2026 17:24 — REGISTRO caminho para funcionar o site, seis blocos e circuito
 
 O que foi colado: registro do caminho para o site funcionar, organizado em seis blocos com circuito. Como melhora o projeto: deixa o caminho inteiro visível de uma vez para conferir onde cada bloco entra e onde trava. Estado: eco e registro, sem prova nova, não avança contador; análise em catorze níveis continua completa nível por nível, não resumo temático; não fecha ticket, Gustavo decide.
+
+#### 24/12/2026 17:26 — Nemotron respondeu completa os oito assuntos
+
+O que foi colado: resposta completa da Nemotron sobre oito assuntos, música, interface, opções avançadas, tutorial, botão, medições do ticket, ticket nunca acumula e contagem de tickets. Como melhora o projeto: cada assunto vira sugestão auditável contra decisão já tomada, em vez de ordem nova disfarçada de resposta. Auditoria registrada: música sempre é decisão do Gustavo, pausa de música é só sugestão externa e não muda o padrão; ticket nunca acumula significa ticket novo entra na hora com triagem saneada e conferência no código, nunca fechar nem substituir ticket automaticamente; contagem de tickets é completa, todos, mais novos primeiro, sem parar nos primeiros cinquenta. Estado: sugestões auditadas, não prova de campo, nenhum ticket fechado nesta rodada ou pela IA, Gustavo decide.
 
 ### O que fica aberto, dito sem trava
 

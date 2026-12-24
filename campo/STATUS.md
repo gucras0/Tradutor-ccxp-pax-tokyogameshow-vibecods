@@ -2,14 +2,17 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.51 nesta publicacao** — diario nemotron oito assuntos auditados. Rollback v1.2.50 `7afbc53bce6a1608184b458859250de55c3338b4`. `1.2.51` sha256 basico `d3bde8bb18ef7db7d8158149c3e86cb8e29384efa9ccd163c5cfe5eada6014b1`.
+- NAO PROVADO (v1.2.51): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
+
 - **Tradutor v1.2.50 nesta publicacao** — diario entrada DUAS CENTENAS PARTE 2, originais 119-135 faltando nomeados. Rollback v1.2.49 `e5a37249a8cb7e888d2942fb303d7ea7075dbe22`. `1.2.50` sha256 basico `6dc71235cf697d3851ec4ea22081febc46b9ea22f12bfd45c216d10e86bd846c`.
 - NAO PROVADO (v1.2.50): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
 
 - **Tradutor v1.2.49 nesta publicacao** — diario retroativo: tudo que copiamos e colamos desde o comeco com explicacao coerente de como cada rodada melhora o projeto. Rollback v1.2.48 `fbb8e37a47c0837ee021106436e5726fba7514ca`. `1.2.49` sha256 basico `eb45e712317ada6d2c469627f824845cb60140edbd3b7dc99acfb73410595e74`.
-- NAO PROVADO (v1.2.50): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
+- NAO PROVADO (v1.2.51): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
 
 - **Tradutor v1.2.48 nesta publicacao** — aulas professor: pool regioes 8-12, contexto Qwen 512 fechado, lanes workers cap Android 2, respiro termico 2-5s, checklist P0 mascara/destino. Rollback v1.2.47 `34832169fc79efb09acc5fc26f7886a94f63ce05`. `1.2.48` sha256 basico `8b226f4ca638e4d76a37cac534c0b5ca7d5700016f83b5b3c48fb555f201af29`.
-- NAO PROVADO (v1.2.50): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
+- NAO PROVADO (v1.2.51): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.47 nesta publicacao** — preparo travado campo v1.2.46: teto lote local, log motor local, P0 painel/spread/glossario/fonte minima. Rollback v1.2.46 `1323ff616d270a120c4b76658b54fe55871152ba`. `1.2.47` sha256 basico `f0772691e9337236e33a72729dbd8e43c3b839e57a0ef848ec6e13819d0e762c`.
 - NAO PROVADO (v1.2.47): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.46 nesta publicacao** — ZIP campo 35p auditado local, QC final rapido. Rollback v1.2.45 `fdf122675f897b483c410a5510329281b304e4c8`. `1.2.46` sha256 basico `05f39e3868a1f9989c812bd03ac51b4db5410dd246026f4ee936ccc90af7be9a`.

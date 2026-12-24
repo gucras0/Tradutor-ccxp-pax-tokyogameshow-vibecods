@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.50';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.50';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.50';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.50';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.51';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.51';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.51';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.51';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1144,7 +1144,7 @@ function qwenPedido(msg, { onEstado = () => {}, onProgress = null,
         pend.timer = setTimeout(() => pararQwenGguf(
           'Qwen GGUF timeout nomeado sem progresso'), timeoutMs); } };
     // Teto total: fase repetida nao renova para sempre (campo
-    // v1.2.50, 180s pagina 1). Carga/download mantem teto maior.
+    // v1.2.51, 180s pagina 1). Carga/download mantem teto maior.
     if (msg.tipo === 'traduzir') setTimeout(() => {
       if (qwenPendentes.has(id)) pararQwenGguf(
         'Qwen GGUF teto total da traducao estourado — fallback nomeado, guardado intacto');
@@ -1213,7 +1213,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 }
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, orcamentoContextoLote } =
-    await import('./manga-page-pipeline.js?v=1.2.50');
+    await import('./manga-page-pipeline.js?v=1.2.51');
   // Aulas professor: contexto 512 fechado. Lote que estoura
   // prompt+saida reparte em metades sequenciais (um residente),
   // em vez de pedir 512 tokens de saida sem espaco pro prompt.
