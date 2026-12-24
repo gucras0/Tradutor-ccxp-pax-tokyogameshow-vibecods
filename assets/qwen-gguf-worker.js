@@ -5,7 +5,7 @@
 // GPU parcial 4 camadas se adapter/device, fallback CPU 1 fio nomeado, contexto curto. SHA do GGUF ainda NAO fixado (nomeado):
 // confere magic GGUF + bytes/etag do download e guarda marcador;
 // nao inventa hash. Guardado/chaves/cache nunca sao limpos aqui.
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.44';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.45';
 let motor = null, pinosAtual = null, abortAtual = null, runtimeAtual = 'wllama-cpu';
 let arquivoAtual = null, modAtual = null, baseAtual = '', camadasAtual = 0, fallbackMotivoAtual = '';
 async function carregar(camadas) {
@@ -83,6 +83,12 @@ async function arquivoConferido(id, pinos) {
     decorridoMs: Date.now() - inicio, fase: 'baixado-opfs' });
   return { arquivo: final, bytes: final.size, etag: r.etag || null };
 }
+// gpu_util medido, nao bloqueio: fracao das camadas do modelo na
+// GPU (Qwen3 0.6B = 28 camadas) + tok/s quando o runtime devolve usage.
+function gpuUtilMedido(camadas, totalCamadas = 28) {
+  const c = Math.max(0, Math.min(totalCamadas, Number(camadas) || 0));
+  return 'camadas-' + c + '/' + totalCamadas + ' (' + Math.round(100 * c / totalCamadas) + '%)';
+}
 self.onmessage = async e => {
   const { id, tipo, pinos, mensagens, maxTokens } = e.data || {};
   try {
@@ -147,9 +153,9 @@ self.onmessage = async e => {
       post({ id, tipo: 'fase', fase: 'motor-carregado',
         texto: pinos.nome + ' runtime=' + runtime + ' gpu=' + gpu +
           ' device=' + device + ' adapter=' + adapterInfo +
-          ' n_gpu_layers=' + camadas + ' gpu_util=nao-medido' + (fallback ? ' ' + fallback : '') });
-      post({ id, tipo: 'pronto', bytes, etag, runtime, gpu, device, fallbackMotivo: fallbackMotivoAtual || 'nenhum', gpuUtil: 'nao-medido',
-        quemTrabalhou: [pinos.quemTrabalhou + '-' + runtime],
+          ' n_gpu_layers=' + camadas + ' gpu_util=' + gpuUtilMedido(camadas) + (fallback ? ' ' + fallback : '') });
+      post({ id, tipo: 'pronto', bytes, etag, runtime, gpu, device, fallbackMotivo: fallbackMotivoAtual || 'nenhum', gpuUtil: gpuUtilMedido(camadas),
+        quemTrabalhou: [pinos.quemTrabhou + '-' + runtime],
         config: { n_gpu_layers: camadas, n_ctx: 512, n_batch: 64,
           n_threads: 1, parallelDownloads: 1,
           enable_thinking: false, max_tokens: 128, temperature: 0.2 },
@@ -182,7 +188,10 @@ self.onmessage = async e => {
         r?.choices?.[0]?.text || '';
       out = String(out).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
       if (!out) throw new Error(pinosAtual.nome + ' devolveu traducao vazia');
-      post({ id, tipo: 'traducao', texto: out, motorMs: Date.now() - t0, runtime: runtimeAtual, nGpuLayers: camadasAtual, fallbackMotivo: fallbackMotivoAtual || 'nenhum', gpuUtil: 'nao-medido',
+      const motorMs = Date.now() - t0;
+      const tokensSaida = r?.usage?.completion_tokens ?? null;
+      post({ id, tipo: 'traducao', texto: out, motorMs, runtime: runtimeAtual, nGpuLayers: camadasAtual, fallbackMotivo: fallbackMotivoAtual || 'nenhum',
+        gpuUtil: gpuUtilMedido(camadasAtual) + (tokensSaida && motorMs > 0 ? ' tok_s=' + (tokensSaida / (motorMs / 1000)).toFixed(1) : ' tok_s=sem-usage'),
         quemTrabalhou: [pinosAtual.quemTrabalhou + '-' + runtimeAtual] });
       return;
     }

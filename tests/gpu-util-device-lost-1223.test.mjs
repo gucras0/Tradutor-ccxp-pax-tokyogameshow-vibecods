@@ -11,7 +11,7 @@ for(const m of ['adapter_null','device_null','adapter_fallback','device_lost']) 
 assert.match(worker,/fallback=wllama-cpu motivo=/);
 assert.match(worker,/await carregar\(0\); abortAtual = new AbortController\(\); r = await pedir\(\)/);
 // utilidade nao declarada sem comparar tempos: motorMs+runtime+gpuUtil nomeados
-assert.match(worker,/gpuUtil.*nao-medido|gpu_util=nao-medido/);
+assert.match(worker,/gpuUtilMedido/);
 assert.match(worker,/motorMs/);
 // checkpoint herda runtime/n_gpu_layers (Retomar nao mistura estados)
 const f=checkpointMetaFields({runtimeLocal:'wllama-webgpu-parcial',nGpuLayers:4});

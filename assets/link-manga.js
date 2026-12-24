@@ -253,7 +253,8 @@ export function mount({ addBooks }) {
   if (!box?.insertAdjacentHTML || document.getElementById('link-manga-url')) return;
   box.insertAdjacentHTML('beforeend',
     '<p class=nota>Cole o link da série/capítulo e aperte Detectar, depois Traduzir agora. ' +
-    'O Tradutor faz o intermédio sozinho: lê direto e, se o site bloquear, lê pelo intermédio público do Tradutor.</p>' +
+    'O Tradutor faz o intermédio sozinho: lê direto e, se o site bloquear, lê pelo intermédio público do Tradutor. ' +
+    'Funciona com links assim: Rawkuma (https://rawkuma.net/manga/tengoku-daimakyou/) e MangaDex.</p>' +
     '<input id="link-manga-url" type="url" inputmode="url" placeholder="https://site/serie" aria-label="Link de mangá">' +
     '<button id="link-manga-detectar" class=mini>Detectar capítulos/páginas</button>' +
     '<div id="link-manga-previa"></div><div id="link-manga-lista"></div><p id="link-manga-status" class=nota aria-live="polite"></p>' +
@@ -289,7 +290,7 @@ export function mount({ addBooks }) {
         img.style.cssText='width:72px;height:auto;margin:2px;border-radius:6px';img.dataset.modo='webtoon-vertical';img.onclick=()=>{const w=img.style.width==='100%';img.style.width=w?'72px':'100%';img.style.display=w?'':'block'};box2.append(img);}
       if(pv.restantes){const more=document.createElement('p');more.className='nota';
         more.textContent=`+ ${pv.restantes} página(s) sem miniatura para não esquentar o celular.`;box2.append(more);}
-      if (found.images.length) mk(`Páginas desta página (${found.images.length})`, '', 'pages');
+      if (found.images.length && !found.chapters.length) mk(`Páginas desta página (${found.images.length})`, '', 'pages');
       for (const ch of found.chapters) mk(ch.label, ch.url, 'chapter', ch.apiChapterId);
       $('link-manga-baixar').hidden = false;
       $('link-manga-traduzir').hidden = false; $('link-manga-nao-baixar').hidden = false;
