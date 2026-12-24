@@ -1,5 +1,5 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.2.8';
-import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.8';
+import { fieldRunRecord } from './campo-frio.js?v=1.2.9';
+import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.9';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
@@ -216,7 +216,7 @@ export async function coletarSensores({
         'desconhecido'),
     },
     sinais: sinaisSensor(sinais), medicoes: coletarMedicoes({ nav, pressao: pressaoEstado,
-      tempos: medicoes?.tempos || {}, perf: medicoes?.perf }), campoFrio: campoFrioSensor(campoFrio?.reasons || campoFrio?.valid !== undefined
+      tempos: medicoes?.tempos || {}, perf: medicoes?.perf, motor: medicoes?.motor || {} }), campoFrio: campoFrioSensor(campoFrio?.reasons || campoFrio?.valid !== undefined
       ? campoFrio : fieldRunRecord(campoFrio || {
         versionExpected: versao, versionSeen: doc?.querySelector?.('footer')
           ?.textContent?.match(/v[\d.]+/)?.[0] || '' })),

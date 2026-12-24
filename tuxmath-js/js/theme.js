@@ -18,7 +18,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 
-const DEF_BASE="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/images/";
+const DEF_BASE="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/images/";
 
 const THEME_DEFAULT_BACKGROUDS=[
   DEF_BASE+"backgrounds/0.jpg",
@@ -61,25 +61,25 @@ const THEME_DEFAULT_IMAGE_CONSOLETUX_ANIMIGLOODESTROYED=DEF_BASE+"sprites/tux-fi
 
 
 const THEME_DEFAULT_BACKGROUND_MUSICS=[
-  "https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/01_rush.ogg",
-  "https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/02_on_the_edge_of_the_universe.ogg",
-  "https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/03_gravity.ogg",
-  "https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/game.ogg",
-  "https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/game2.ogg",
-  "https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/game3.ogg"
+  "https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/01_rush.ogg",
+  "https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/02_on_the_edge_of_the_universe.ogg",
+  "https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/03_gravity.ogg",
+  "https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/game.ogg",
+  "https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/game2.ogg",
+  "https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/music/game3.ogg"
 ];
 
-const THEME_DEFAULT_SFX_LEVELSTART="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/alarm.wav";
-const THEME_DEFAULT_SFX_ANSWER_BAD="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/buzz.wav";
-const THEME_DEFAULT_SFX_COMETDESTROY="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/sizzling.wav";
-const THEME_DEFAULT_SFX_COMETDESTROY_MULTIPLE="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/cheer.wav";
-const THEME_DEFAULT_SFX_LASER="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/laser.wav";
-const THEME_DEFAULT_SFX_IGLOO_DESTROY_HALF="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/sizzling.wav";
-const THEME_DEFAULT_SFX_IGLOO_DESTROY_FULL="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/sizzling.wav";
-const THEME_DEFAULT_SFX_IGLOO_DESTROY_LASER="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/explosion.wav";
-const THEME_DEFAULT_SFX_KEYPRESS="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/tock.wav";
-const THEME_DEFAULT_SFX_BONUS_INCOMING="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/towerclock.wav";
-const THEME_DEFAULT_SFX_BONUS_DESTROYED="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/cheer.wav";
+const THEME_DEFAULT_SFX_LEVELSTART="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/alarm.wav";
+const THEME_DEFAULT_SFX_ANSWER_BAD="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/buzz.wav";
+const THEME_DEFAULT_SFX_COMETDESTROY="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/sizzling.wav";
+const THEME_DEFAULT_SFX_COMETDESTROY_MULTIPLE="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/cheer.wav";
+const THEME_DEFAULT_SFX_LASER="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/laser.wav";
+const THEME_DEFAULT_SFX_IGLOO_DESTROY_HALF="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/sizzling.wav";
+const THEME_DEFAULT_SFX_IGLOO_DESTROY_FULL="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/sizzling.wav";
+const THEME_DEFAULT_SFX_IGLOO_DESTROY_LASER="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/explosion.wav";
+const THEME_DEFAULT_SFX_KEYPRESS="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/tock.wav";
+const THEME_DEFAULT_SFX_BONUS_INCOMING="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/towerclock.wav";
+const THEME_DEFAULT_SFX_BONUS_DESTROYED="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/cheer.wav";
 
 
 class Theme
@@ -160,8 +160,8 @@ const THEME_CLASSIC_IGLOOHEALTHSTATUS=[
   DEF_BASE+"sprites/theme-classic/city-orange-shield-anim.png"
 ];
 
-const THEME_AFRIKALAN_SFX_IGLOO_DESTROY_HALF="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/theme-classic/shieldsdown.wav";
-const THEME_AFRIKALAN_SFX_IGLOO_DESTROY_FULL="https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/explosion.wav";
+const THEME_AFRIKALAN_SFX_IGLOO_DESTROY_HALF="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/theme-classic/shieldsdown.wav";
+const THEME_AFRIKALAN_SFX_IGLOO_DESTROY_FULL="https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/sfx/explosion.wav";
 
 class Theme_original extends Theme
 {

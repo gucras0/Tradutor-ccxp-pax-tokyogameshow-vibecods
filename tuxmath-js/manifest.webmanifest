@@ -5,11 +5,11 @@
   "description": "Play tuxMath online. Tuxmath is a math game to practice additions subtractions multiplications divisions tables, based from the popular TuxMath for PC. This is a javascript version playable on the web. Tux math is free educational software under open source license.",
   "display": "standalone",
   "icons": [{
-    "src": "https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/images/favicon-small.png",
+    "src": "https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/images/favicon-small.png",
     "sizes": "32x32",
     "type": "image/png"
   }, {
-    "src": "https://gitlab.com/Afrikalan/tuxmath-js/-/raw/7b0a32f64b38776bafb8e167f720d23d5e9070ce/images/favicon.png",
+    "src": "https://cdn.statically.io/gl/Afrikalan/tuxmath-js@7b0a32f64b38776bafb8e167f720d23d5e9070ce/images/favicon.png",
     "sizes": "64x64 96x96 128x128 192x192",
     "type": "image/png"
   }],

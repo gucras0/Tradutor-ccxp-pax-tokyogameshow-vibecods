@@ -1,4 +1,4 @@
-import { stripSecrets } from './sanitizar.js?v=1.2.8';
+import { stripSecrets } from './sanitizar.js?v=1.2.9';
 // 1.1.132: ticket automático sem conta. O toque no botão é o
 // consentimento; sai só o ticket já sanitizado (DIAG/log com teto),
 // nunca chave, livro ou nome de arquivo. O token do GitHub vive só
