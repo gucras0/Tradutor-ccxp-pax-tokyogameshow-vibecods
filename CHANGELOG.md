@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.2.33 — 2026-12-24 — pipeline pagina manga #183
+## 1.2.34 — 2026-12-24 — ZIP campo 30 paginas: duplicado, trace V6, QC regioes
+- ZIP campo v1.2.33 auditado local (30 paginas, 203 baloes log, visao guardada 30/30, Qwen escolhido nao usado, alvo ingles): 112 pintados, 41 nota, 50 preservados; japones vivo capa/vertical/rodape, caixas brancas, traducao sobre arte/sobreposta, nota cortada. Duplicado provado p2 mesma traducao caixa alta parcial (IoU baixo, contencao 39%): merge mesma traducao sobreposicao>=25% menor caixa mantem caixa menor, isDuplicateDraw 25%. Trace V6 existia so stats.pipelinePaginas e nao saia no ZIP: agora V6_TRACE por pagina no relatorio, lotes/retry/ms por pagina (nao acumulado), falhas nota/preservado com CJK. QC final contava componente de tinta como regiao (501): agora regioes agregadas + componentes separados. qualidade.js intocado, paginas do ZIP nao publicadas. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
+
+## 1.2.34 — 2026-12-24 — pipeline pagina manga #183
 - Pagina cena inteira: visao/OCR todas regioes, planoPaginaManga (id_regiao/bbox/lineBoxes/mascara/tipo/ordem), lote Qwen residente por pagina max 8 regioes/1200 chars (traduzirQwenGgufBatch, prompt numerado, uma fila/carga), retry so item invalido, visao valida nao retraduz, sem respiro 25ms por balao, uma composicao por pagina limpeza/reconstrucao/lettering/QC/checkpoint registrada stats.pipelinePaginas. Teste manga-page-pipeline-183: 10/20/40 regioes = 1 ciclo composicao, lote 1 chamada, retry so invalido. G0-G3, qualidade.js, guardado/Retomar intactos. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
 
 ## 1.2.32 — 2026-12-24 — ping local #183

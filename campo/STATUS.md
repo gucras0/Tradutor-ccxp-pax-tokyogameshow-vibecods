@@ -2,8 +2,11 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.33 nesta publicacao** — pipeline pagina manga #183: lote Qwen residente, retry so invalido, uma composicao/pagina. Rollback v1.2.32 (conferir GitHub). `1.2.33` sha256 basico `14de3e93e89840db73899d06772abcd19adb1c6443c091d9ccf99b56b6f1e85c`.
-- NAO PROVADO (v1.2.33): campo G15, Actions/Pages ate conferir; nenhum ticket fechado nesta rodada/pela IA.
+- **Tradutor v1.2.34 nesta publicacao** — ZIP campo 30p: duplicado mesma traducao contido funde, V6_TRACE no relatorio por pagina, QC regioes/componentes separados. Rollback v1.2.33 `4217074b10bb28d12efa627a88d348a8137f274f`. `1.2.34` sha256 basico `cc8566afdb3f8972e713a0f814d7f3590ee846b695e11321a84e4c04f1fc1eb2`.
+- NAO PROVADO (v1.2.34): campo G15, Actions/Pages ate conferir; nenhum ticket fechado nesta rodada/pela IA.
+
+- **Tradutor v1.2.34 nesta publicacao** — pipeline pagina manga #183: lote Qwen residente, retry so invalido, uma composicao/pagina. Rollback v1.2.32 (conferir GitHub). `1.2.34` sha256 basico `14de3e93e89840db73899d06772abcd19adb1c6443c091d9ccf99b56b6f1e85c`.
+- NAO PROVADO (v1.2.34): campo G15, Actions/Pages ate conferir; nenhum ticket fechado nesta rodada/pela IA.
 
 - **Tradutor v1.2.32 nesta publicacao** — ping local #183: visao valida nao retraduz local, Qwen prompt curto/max_tokens por balao/fila medida. Rollback v1.2.31 (conferir GitHub). `1.2.32` sha256 basico `a15f519f8f9b925ef089868c4b25833c59e97b4aa7a476d5ba747a399879ec9f`.
 - NAO PROVADO (v1.2.32): campo G15, Actions/Pages ate conferir; nenhum ticket fechado nesta rodada/pela IA.

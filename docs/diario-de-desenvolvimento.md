@@ -1,6 +1,6 @@
 # Diário de desenvolvimento
 
-## 24/12/2026 — Diagramação, sobra alta e registro por região (v1.2.24–v1.2.33)
+## 24/12/2026 — Diagramação, sobra alta e registro por região (v1.2.24–v1.2.34)
 
 Registro público para qualquer pessoa acompanhar. Fato é o que foi provado em teste local/CI; campo no Moto G15 é outra prova e segue **NÃO PROVADO** quando dito. Nenhum ticket foi fechado por IA nestas rodadas; quem decide é o Gustavo, com correção, prova e campo.
 
@@ -12,8 +12,9 @@ Registro público para qualquer pessoa acompanhar. Fato é o que foi provado em 
 - **v1.2.29** — progresso honesto: página atual não conta como pronta (antes tela dizia 95% e ETA pronto com balão 10/48 na página 1), heartbeat nomeia motor local trabalhando e log mostra ms por balão medido. Demora balão a balão porque o motor local é serial, um residente por vez.
 - **v1.2.30** — patch KISS auditado: limite/timeout online chama Qwen só já residente, sem download oculto; botão Qwen visível pré-carrega com confirmação. Concorrência 2, deadline 30s.
 - **v1.2.32** — rota declarada para cada língua da tela e cobertura real do catálogo sem amputar idioma; cascata híbrida provada no caminho principal por teste.
-- **v1.2.33** — pipeline de página #183: página cena inteira, lote Qwen residente, retry só inválido, uma composição por página.
-- **Não provado:** campo frio no Moto G15 da v1.2.33, posição errada/curta como causa da página comparada, desenho dentro do balão e balão preto (fora deste patch), velocidade/GPU útil do motor local. Links: [site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.33) · [código](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods) · [CHANGELOG](../CHANGELOG.md) · [STATUS](../campo/STATUS.md).
+- **v1.2.34** — pipeline de página #183: página cena inteira, lote Qwen residente, retry só inválido, uma composição por página.
+- **v1.2.34** — ZIP campo 30 páginas: duplicado contido funde, V6_TRACE exportado, QC por região.
+- **Não provado:** campo frio no Moto G15 da v1.2.34, posição errada/curta como causa da página comparada, desenho dentro do balão e balão preto (fora deste patch), velocidade/GPU útil do motor local. Links: [site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.34) · [código](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods) · [CHANGELOG](../CHANGELOG.md) · [STATUS](../campo/STATUS.md).
 
 - 18/12/2026 v1.1.394: patch único integrado P0/P1 autorizado pelo Gustavo (tofu bloqueante UNICODE_FONT_MISSING, contratos patch-394 neuro/cápsula/Retomar/RTL/capa/página 44); campo NÃO PROVADO, nenhum ticket fechado.
 ## 18/12/2026 — Recompositor de revista Shonen Jump (v1.1.390)
