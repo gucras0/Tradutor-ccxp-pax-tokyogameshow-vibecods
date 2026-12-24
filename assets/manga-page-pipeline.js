@@ -488,3 +488,34 @@ export function resumoCampoPagina(bubbles = []) {
   out.pronto = out.residuoBarrando === 0;
   return out;
 }
+
+// P0 checklist v1.2.47 (externa auditada, Gustavo decide):
+// painel/spread RTL, glossario da obra no checkpoint, piso de
+// fonte legivel. Deterministico, sem IA decidindo geometria.
+export function ordenarLeituraPainelSpread(regioes = [], { largura = 0, altura = 0, direcao = 'rtl' } = {}) {
+  const spread = largura > 0 && altura > 0 && largura / altura > 1.2;
+  const meio = largura / 2;
+  const lado = r => !spread ? 0 : ((r.bbox?.x0 ?? 0) + (r.bbox?.x1 ?? 0)) / 2 >= meio ? 0 : 1;
+  const ordenadas = [...(regioes || [])].sort((a, b) => {
+    if (direcao === 'rtl' && spread && lado(a) !== lado(b)) return lado(a) - lado(b);
+    const dy = (a.bbox?.y0 ?? 0) - (b.bbox?.y0 ?? 0);
+    if (Math.abs(dy) > 24) return dy;
+    return direcao === 'rtl' ? (b.bbox?.x0 ?? 0) - (a.bbox?.x0 ?? 0)
+      : (a.bbox?.x0 ?? 0) - (b.bbox?.x0 ?? 0);
+  }).map((r, i) => ({ ...r, ordemLeitura: i + 1, spread, painel: spread ? (lado(r) === 0 ? 'direita' : 'esquerda') : 'pagina' }));
+  return { spread, regioes: ordenadas };
+}
+export function glossarioObraCheckpoint(guardado = [], novos = []) {
+  const porOriginal = new Map();
+  for (const t of guardado || []) if (t?.original) porOriginal.set(String(t.original), { ...t });
+  for (const t of novos || []) {
+    if (!t?.original || porOriginal.has(String(t.original))) continue;
+    porOriginal.set(String(t.original), { ...t, fonte: t.fonte || 'glossario-obra-checkpoint' });
+  }
+  return [...porOriginal.values()];
+}
+export function fonteMinimaLegivel({ tamanho = null, piso = 10 } = {}) {
+  const ok = Number.isFinite(tamanho) && tamanho >= piso;
+  return { cabe: ok, tamanho, piso, needsReview: !ok,
+    motivo: ok ? null : 'fonte-abaixo-do-piso-legivel' };
+}

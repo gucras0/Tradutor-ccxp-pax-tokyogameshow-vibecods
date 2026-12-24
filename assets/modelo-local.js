@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.46';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.46';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.46';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.46';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.47';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.47';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.47';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.47';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1126,9 +1126,9 @@ function qwenPedido(msg, { onEstado = () => {}, onProgress = null,
       qwenWorker.onmessage = e => {
         const m = e.data || {}; const pend = qwenPendentes.get(m.id);
         if (!pend) return;
-        if (m.tipo === 'fase') { pend.renova(); onEstado(m.texto); return; }
+        if (m.tipo === 'fase') { pend.renova(); pend.onEstado?.(m.texto); return; }
         if (m.tipo === 'progresso') { pend.renova();
-          onProgress?.({ baixados: m.loaded, total: m.total,
+          pend.onProgress?.({ baixados: m.loaded, total: m.total,
             totalAprox: !!m.totalAprox, fase: m.fase,
             texto: 'bytes reais OPFS: ' + m.loaded }); return; }
         qwenPendentes.delete(m.id); clearTimeout(pend.timer);
@@ -1139,10 +1139,16 @@ function qwenPedido(msg, { onEstado = () => {}, onProgress = null,
         'Qwen GGUF worker quebrou: ' + (e?.message || 'erro sem detalhe'));
     }
     const id = ++qwenSeq;
-    const pend = { resolve, reject, timer: null,
+    const pend = { resolve, reject, timer: null, onEstado, onProgress,
       renova() { clearTimeout(pend.timer);
         pend.timer = setTimeout(() => pararQwenGguf(
           'Qwen GGUF timeout nomeado sem progresso'), timeoutMs); } };
+    // Teto total: fase repetida nao renova para sempre (campo
+    // v1.2.47, 180s pagina 1). Carga/download mantem teto maior.
+    if (msg.tipo === 'traduzir') setTimeout(() => {
+      if (qwenPendentes.has(id)) pararQwenGguf(
+        'Qwen GGUF teto total da traducao estourado — fallback nomeado, guardado intacto');
+    }, Math.max(timeoutMs, 75000));
     qwenPendentes.set(id, pend); pend.renova();
     if (signal?.aborted) { pararQwenGguf('parado pela pessoa (Parar)'); return; }
     signal?.addEventListener?.('abort', () => pararQwenGguf('parado pela pessoa (Parar)'), { once:true });
@@ -1181,7 +1187,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
       { role: 'system', content: 'Translator. Only translation.' },
       { role: 'user', content: reforco ? promptQwenGguf(texto,
         { origem, destino, glossario, reforco: true }) : prompt }] },
-      { ...opts, timeoutMs: opts.timeoutMs || 120000 });
+      { ...opts, timeoutMs: opts.timeoutMs || 60000 });
     let tentativas = 1, motorMs = 0;
     let r = await pedir(false); motorMs += r.motorMs || 0;
     let out = limparSaidaQwenGguf(r.texto);
@@ -1206,7 +1212,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   return tarefa;
 }
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
-  const { promptLotePagina, parseLoteNumerado } = await import('./manga-page-pipeline.js?v=1.2.46');
+  const { promptLotePagina, parseLoteNumerado } = await import('./manga-page-pipeline.js?v=1.2.47');
   const prompt = promptLotePagina(textos, { origem, destino, glossario, contextos: opts.contextos || [] });
   const enfileirou = performance.now(); let filaMs = null;
   const tarefa = qwenFila.then(async () => {
@@ -1216,7 +1222,7 @@ export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRI
     const maxTokens = Math.min(512, Math.max(64, textos.reduce((a,t)=>a+maxTokensQwenGguf(t),0)));
     const r = await qwenPedido({ tipo: 'traduzir', maxTokens, mensagens: [
       { role: 'system', content: 'Translator. Only numbered translations.' },
-      { role: 'user', content: prompt }] }, { ...opts, timeoutMs: opts.timeoutMs || 180000 });
+      { role: 'user', content: prompt }] }, { ...opts, timeoutMs: opts.timeoutMs || 75000 });
     const lista = parseLoteNumerado(limparSaidaQwenGguf(r.texto), textos.length);
     const medicao = { filaMs, promptChars: prompt.length, regioes: textos.length,
       maxTokens, tentativas: 1, retry: 0, motorMs: Math.round(r.motorMs || 0),
@@ -1566,9 +1572,9 @@ export async function prepararSequenciaDoisMotores(opts = {}) {
       ' ' + (e.motorId || ''), 20, e.motivo || e.erro || ''); } });
   sequenciaProduto = {
     traduzir: (texto, o = {}) => sequencia.traduzir(texto,
-      { timeoutMs: 60000, signal: opts.signal || null, ...o }),
+      { timeoutMs: 45000, signal: opts.signal || null, ...o }),
     traduzirLote: (textos, o = {}) => sequencia.traduzirLote(textos,
-      { timeoutMs: 180000, signal: opts.signal || null, ...o }),
+      { timeoutMs: 75000, signal: opts.signal || null, ...o }),
     estado: () => sequencia.estado(),
     descarregar: () => sequencia.descarregarAtual('parar-ou-fechar'),
   };

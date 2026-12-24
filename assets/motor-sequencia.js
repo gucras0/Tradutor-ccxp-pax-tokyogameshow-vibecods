@@ -14,7 +14,7 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.46';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.47';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
@@ -200,12 +200,26 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
           if (mortos.has(motor.id) || !motor.confirmado || motor.disponivel === false || !motor.traduzirLote) continue;
           try {
             await garantirMotor(motor, { signal, onProgress, timeoutMs: Math.max(timeoutMs, 90000) });
-            const r = await motor.traduzirLote(textos, { signal, onProgress, contextos });
+            // Campo v1.2.47: lote sem teto prendeu pagina 1/36 por
+            // 180s. Teto total do lote: cancela, marca morto uma
+            // vez e devolve vazio; visao/needs_review fica, capitulo
+            // segue. Fase/progresso nao renova este teto.
+            let timerLote;
+            const r = await Promise.race([
+              motor.traduzirLote(textos, { signal, onProgress, contextos }),
+              new Promise((_, rej) => { timerLote = setTimeout(() => {
+                try { motor.cancelar?.('timeout-lote'); } catch {}
+                rej(Object.assign(new Error('timeout-lote-motor-local'), { code: 'timeout-lote' }));
+              }, timeoutMs); }),
+            ]).finally(() => clearTimeout(timerLote));
             const lista = (Array.isArray(r) ? r : r?.textos || []).map(t => limparSaidaLocal(t));
             if (lista.some(Boolean)) { ultimoSucesso = motor.id; if (!usados.includes(motor.id)) usados.push(motor.id);
               return { textos: lista, motorId: motor.id, medicao: r?.medicao || null }; }
           } catch (e) { if (e?.code === 'aborted' || signal?.aborted) throw e;
-            if (erroMotorMorto(e)) { mortos.add(motor.id); await descarregarAtual('motor-morto'); } }
+            if (e?.code === 'timeout-lote' || erroMotorMorto(e)) {
+              mortos.add(motor.id);
+              onEvento({ tipo: 'motor-morto', motorId: motor.id, erro: limparErro(e) });
+              await descarregarAtual(e?.code === 'timeout-lote' ? 'timeout-lote' : 'motor-morto'); } }
         }
         return { textos: textos.map(() => ''), motorId: null, medicao: null };
       });

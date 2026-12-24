@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.47 — 2026-12-24 — preparo travado campo v1.2.46, teto lote local
+- Campo v1.2.46 print Gustavo: pagina 1/36, 180s preparando, nenhuma chamada nomeada, tarefas longas 420 total 125s max 8,2s heap 16MB. Causa no codigo: lote local Qwen sem teto total (watchdog renovava a cada fase, ate 180s+) e log chamava motor local de preparo sem chamada. Correcao: teto total lote 75s/individual 45-60s sem renovacao por fase, timeout cancela e marca motor morto uma vez, devolve vazio e capitulo segue com visao/needs_review; handler do worker usa callbacks do pedido atual; log nomeia motor-local/qwen3-0.6b-gguf; respiro antes do detector de pagina inteira. P0 checklist externa auditada: ordenarLeituraPainelSpread RTL, glossarioObraCheckpoint pessoa manda, fonteMinimaLegivel piso needs_review. Teste preparo-travado-1247 vermelho->verde. Campo novo/Actions/Pages NAO PROVADOS. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.46 — 2026-12-24 — ZIP campo 35p auditado, QC final rapido
 - ZIP campo novo auditado local, paginas nao publicadas: 35 paginas, 263 regioes, 154 pintados, 44 nota, 65 preservados, residuo barrando 41, Pronto 18/35. Motivos: legenda tipografia-nao-coube 7, titulo caixa-gigante 6, legenda caixa-gigante 5, texto-sobre-pintura-vizinha 5. Long-task desenho somado: baloes 34,3s, qc-final 26,0s, qc-detector 6,8s, refinamento 6,5s. Velocidade: mangaResiduoFinalNosBaloes pintado por pixel virou intervalos por linha precomputados, mesmo resultado, teste zip-campo-1246. Campo novo/Actions/Pages NAO PROVADOS. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
 

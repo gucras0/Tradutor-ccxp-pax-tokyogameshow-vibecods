@@ -1,3 +1,7 @@
+## 24/12/2026 — v1.2.47 preparo travado
+
+Campo v1.2.46 pagina 1/36 180s sem chamada nomeada, long tasks 420. Lote local ganhou teto total 75s sem renovar por fase, cancela/marca morto/seguir capitulo; log nomeia motor local; P0 painel/spread RTL, glossario obra checkpoint, fonte minima. Teste preparo-travado-1247. Campo novo NAO PROVADO, nenhum ticket fechado nesta rodada/pela IA.
+
 ## 24/12/2026 — v1.2.46 ZIP campo 35p
 
 ZIP campo auditado local sem publicar paginas: 35 paginas, 263 regioes, 154 pintados, 44 nota, 65 preservados, residuo 41, Pronto 18/35. Long-task baloes 34,3s qc-final 26s. QC residuo intervalos por linha. Teste zip-campo-1246. Campo novo NAO PROVADO, nenhum ticket fechado nesta rodada/pela IA.
