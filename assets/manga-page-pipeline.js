@@ -228,7 +228,7 @@ export function letteringClamp(texto = '', bbox, medir = t => String(t).length *
   return { linhas, cabe: linhas.length <= maxLinhas };
 }
 
-// Externa 14 niveis v1.2.40 (sugestao auditada no codigo real):
+// Externa 14 niveis v1.2.41 (sugestao auditada no codigo real):
 // ID estavel por geometria, freeze de texto, SFX com decisao,
 // trace em cadeia com null honesto, autoridade humana.
 export function idRegiaoEstavel(pagina = 1, bbox) {
@@ -266,7 +266,7 @@ export function autoridadeDecisao(ator, acao) {
   return { permitido: true };
 }
 
-// v1.2.40 QC por tipo + allowlist positiva + lote ctx + trace regressao.
+// v1.2.41 QC por tipo + allowlist positiva + lote ctx + trace regressao.
 // ZIP mesmo reprocessado: fala 78 legenda 82 titulo 31 onomatopeia 13;
 // destino balao 120 nota 46 nao-pintado 38 (legenda 29 nao-pintado).
 export function qcPorTipo(regioes = []) {
@@ -311,7 +311,7 @@ export function compararTraceV6(trace = {}) {
   return { ok: motivos.length === 0, motivos };
 }
 
-// v1.2.40 A lettering / C glossario / B costura (ordem A->C->B,
+// v1.2.41 A lettering / C glossario / B costura (ordem A->C->B,
 // adversaria auditada). Qwen so texto; fitting/costura/QC sao
 // deterministicos. Piso e parametro pre-registrado, nao exemplo.
 export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).length * fs * 0.5,
@@ -412,4 +412,55 @@ export function provaPixelPagina({ antes, depois, largura = 0, mascara = [] } = 
     for (let c = 0; c < canais; c++) if (antes[base+c] !== depois[base+c]) { fora++; break; }
   }
   return { foraMascaraAlterados: fora, ok: fora === 0 };
+}
+
+// v1.2.41 externa linhas reais: fonte real, term locking, matriz SFX,
+// motivo nomeado nao-pintado (29 legenda), medicao canal null honesto.
+export function medirComFonte(ctx, familia = 'sans-serif') {
+  // A1: injeta measureText real; sem ctx devolve null (nao inventa metrica)
+  if (!ctx?.measureText) return null;
+  return (t, fs) => { ctx.font = `${fs}px ${familia}`; return ctx.measureText(String(t)).width; };
+}
+export function alturaLinhaFonte(ctx, familia = 'sans-serif', fs = 16) {
+  if (!ctx?.measureText) return null;
+  ctx.font = `${fs}px ${familia}`;
+  const m = ctx.measureText('Mg');
+  const a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent;
+  return Number.isFinite(a) && Number.isFinite(d) ? Math.ceil(a + d) : null;
+}
+export function validarTermosTravados(regiao = {}, glossario = []) {
+  // C2: termo travado trocado pelo Qwen rejeita -> needs_review, nao pinta
+  const t = String(regiao.translation || regiao.traducao || '');
+  const orig = String(regiao.text || regiao.texto || '');
+  const motivos = [];
+  for (const g of glossario || []) {
+    const termo = g.termo || g.origem, alvo = g.alvo || g.destino;
+    if (termo && alvo && orig.includes(termo) && !t.includes(alvo))
+      motivos.push('termo-travado-ausente:' + termo);
+  }
+  return { ok: motivos.length === 0, needsReview: motivos.length > 0, motivos };
+}
+export function matrizSfx(regiao = {}) {
+  // D: so-kana estilizado manter=aviso; diegetico/significado traduzir;
+  // incerto needs_review (nunca decide sozinho)
+  const txt = String(regiao.text || regiao.texto || '');
+  if (regiao.diegetico || regiao.tipo === 'placa') return { politica: 'traduzir', aviso: false };
+  if (regiao.significado) return { politica: 'anotar', aviso: true };
+  if (/^[ァ-ヶー・…!！?？]+$/.test(txt) && txt) return { politica: 'manter', aviso: true };
+  return { politica: null, needsReview: true, motivo: 'sfx-incerto' };
+}
+export function motivoNaoPintado(regiao = {}) {
+  // 13: cada nao-pintado (29 legenda no ZIP) ganha motivo nomeado
+  const tipo = regiao.tipo || regiao.kind || 'desconhecido';
+  if (regiao.needsReview || regiao.needs_review) return tipo + ':needs-review';
+  if (!String(regiao.translation || regiao.traducao || '').trim()) return tipo + ':sem-traducao';
+  if (regiao.cabe === false) return tipo + ':nao-cabe-no-piso';
+  if (tipo === 'legenda' || tipo === 'caption') return 'legenda:caiu-em-nota-ou-encaixe-rejeitou';
+  return tipo + ':nao-pintado-sem-motivo-nomeado';
+}
+export function normalizarMedicao(m) {
+  // 9: canal existe; sem medicao real null fica null, nunca 0 chutado
+  const num = v => Number.isFinite(v) ? v : null;
+  return { tokensIn: num(m?.tokensIn), tokensOut: num(m?.tokensOut),
+    prefillMs: num(m?.prefillMs), decodeMs: num(m?.decodeMs) };
 }

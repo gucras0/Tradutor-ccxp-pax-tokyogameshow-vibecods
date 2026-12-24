@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.41 — 2026-12-24 — externa linhas reais fonte glossario SFX legenda medicao
+- Externa leu GitHub real (CI #80 verde v1.2.39, Pages propagado, #183 aberto, 38 nao-pintados 29 legenda). Auditado v1.2.40: README/forja ja corrigidos nela. Novo: medirComFonte/alturaLinhaFonte measureText real sem ctx null, validarTermosTravados troca rejeita needs_review, matrizSfx so-kana manter aviso diegetico traduzir incerto needs_review, motivoNaoPintado nomeado por regiao legenda, normalizarMedicao null nunca 0. SHA GGUF segue nao-fixado-nomeado (nao inventar hash). Teste externa-linhas-1241 vermelho->verde. qualidade.js intocado. Campo ja aconteceu ZIP; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.40 — 2026-12-24 — A lettering C glossario B costura QC tipo prova pixel
 - Gustavo: nao tem trava nenhuma. A letteringFit fitting com piso pre-registrado, sem hifenizar balao, sem orfa/pontuacao inicial, alinhamento por tipo, nao cabe no piso vira needs_review. C validarGlossarioTravado termo travado ausente rejeita, chaveCachePagina inclui glossario+lettering. B detectarCosturas continuacao sem terminal, negativo frase fechada mesmo falante nao costura, ordem incerta needs_review, redistribuirCostura proporcional capacidade sem regiao vazia. QC por tipo: onomatopeia/capa preservada por decisao (manter/anotar/legenda rodape) vira aviso nao barra Pronto, sem decisao barra, fala residuo barra. provaPixelPagina fora mascara pixel igual. Teste lettering-glossario-costura-1240 vermelho->verde. qualidade.js intocado. Campo ja aconteceu ZIP substitui USB; nenhum ticket fechado nesta rodada/pela IA.
 

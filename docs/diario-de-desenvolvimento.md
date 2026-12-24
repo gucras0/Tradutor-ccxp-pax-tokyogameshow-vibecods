@@ -1,5 +1,9 @@
 # Diário de desenvolvimento
 
+## 24/12/2026 — v1.2.41 externa linhas reais
+
+- Fonte real measureText, term locking, matriz SFX, motivo nomeado das legendas não-pintadas, medição null honesto. Campo já aconteceu; Actions/Pages v1.2.41 NÃO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 24/12/2026 — v1.2.40 A lettering, C glossário, B costura
 
 - Gustavo disse que não há trava. Lettering com fitting e piso, glossário travado com cache incluindo glossário/lettering, costura entre regiões com caso negativo, QC por tipo com onomatopeia preservada como aviso e prova de pixel fora da máscara. Campo já aconteceu (ZIP substitui USB); Actions/Pages da v1.2.40 NÃO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
