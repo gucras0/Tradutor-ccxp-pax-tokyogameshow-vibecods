@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.24 — 2026-12-24 — ZIP campo: diagramacao, /no_think, auditoria local
+- ZIP campo v1.2.23 (1 pagina, 9 baloes, alvo ingles): balao 2 virou "/ no_think" (eco do controle Qwen aceito como traducao), baloes 3+4 eram o mesmo balao partido (IoU 0,81; um pintou, outro nota, japones vivo), nota da faixa de baixo fugiu p/ meio da pagina, relatorio dizia Smol primeiro com Qwen trabalhando, auditoria dizia local nao usado com 8 chamadas/162589ms e timeout. Correcoes: limparSaidaLocal barra think/no_think (fallback visao fica), fragmentos sobrepostos IoU>=0,5 fundem antes de traduzir/desenhar, nota sem lugar livre perto fica no lugar do original, relatorio nomeia motores reais, auditoria conta chamadas/aceitos/fallback do manga e quemTrabalhou. QC barrando Pronto estava certo (16 regioes japones vivo, 5 em nota) e segue. Teste zip-campo-1224-diagramacao vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.23 — 2026-12-24 — GPU util nao declarada, device lost com fallback
 - Auditoria: GPU obtida nao e GPU util. Adapter isFallbackAdapter nao tenta GPU (adapter_fallback); motivos canonicos adapter_null/device_null/device_lost no log; erro/device lost na inferencia WebGPU parcial faz exit, recarrega wllama CPU e repete 1x nomeado (device interno do wllama nao acessivel p/ handler device.lost, nao fingido). gpu_util=nao-medido com motorMs/runtime/n_gpu_layers p/ comparar campo 4 vs 0 camadas; gpu_lenta nao declarado sem medicao. Checkpoint herda runtimeLocal/nGpuLayers. WebGL2 nao e fallback de inferencia (WASM/CPU e). Teste gpu-util-device-lost-1223 vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
 

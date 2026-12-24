@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.24 nesta publicacao** — ZIP campo v1.2.23 auditado: /no_think barrado, fragmentos sobrepostos fundem (diagramacao), nota nao foge longe, relatorio/auditoria nomeiam motor local real e aceitos. Rollback v1.2.23 `9e4b308cd66ceb4417c26a1b17ae55c9ae6df6b6`. `1.2.24` sha256 local de `assets/basico.js`: `711eca367212b9dbb7f23f64a4d206531c92c57ee79fdfd4004708db6964659c`.
+- NAO PROVADO (v1.2.24): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
+
 - **Tradutor v1.2.23 nesta publicacao** — GPU util/device lost auditados: isFallbackAdapter barra GPU, motivos adapter_null/device_null/adapter_fallback/device_lost, inferencia GPU que cai recarrega CPU e repete 1x, gpu_util=nao-medido com motorMs p/ comparar 4 vs 0, checkpoint herda runtimeLocal/nGpuLayers. Rollback v1.2.22 `36625f217acb037d66cd6f605226f48a8a68115e`. `1.2.23` sha256 local de `assets/basico.js`: `72208d14af24d1f8abe31a5186a8e7878de5cda5e0d8f522af11aeaa5dbf5438`.
 - NAO PROVADO (v1.2.23): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
 

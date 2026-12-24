@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.23';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.23';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.23';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.23';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.24';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.24';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.24';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.24';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1176,7 +1176,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
     { ...opts, timeoutMs: opts.timeoutMs || 120000 });
   let r = await pedir(false);
   let out = limparSaidaQwenGguf(r.texto);
-  // Campo 1.2.23: fallback saida-invalida-ou-residuo pagina 1 sem
+  // Campo 1.2.24: fallback saida-invalida-ou-residuo pagina 1 sem
   // segunda chance. Uma nova tentativa reforçada, nomeada no log.
   if (!saidaQwenValida(out, texto)) {
     opts.onEstado?.('Qwen devolveu eco/resíduo — nova tentativa reforçada, guardado intacto.');
@@ -1890,23 +1890,31 @@ export function ligarApagarCacheLocal({ $, say, confirmFn = confirm, cliente = n
 // Parcial8: logs acusavam gemini, modelo local nao acusado.
 // Auditoria nomeia quem trabalhou de verdade pelas partes.
 export function registroQuemTrabalhouAudit({ provider = '', model = '',
-  localOn = false, localModelId = '', parts = [], keyStats = [] } = {}) {
+  localOn = false, localModelId = '', parts = [], keyStats = [],
+  localManga = null } = {}) {
   const locais = parts.filter(p => p?.origin === 'local-llm');
+  // Campo v1.2.24: manga local nao vira part origin=local-llm;
+  // aceitos do manga contam como trabalho local de verdade.
+  const mangaAceitos = Math.max(0, Number(localManga?.aceitos) || 0);
+  const mangaChamadas = Math.max(0, Number(localManga?.chamadas) || 0);
   const quem = [];
   if (provider) quem.push(provider + (model ? '/' + model : '') + ' trabalhou');
   for (const k of keyStats) if (k?.provider && !quem.some(q => q.startsWith(k.provider)))
     quem.push(k.provider + (k.model ? '/' + k.model : '') + ' trabalhou');
-  if (locais.length) quem.push('local-llm/' +
-    (locais[0].translationModel || localModelId) + ' trabalhou em ' +
-    locais.length + ' parte(s)');
+  if (locais.length || mangaAceitos) quem.push('local-llm/' +
+    (locais[0]?.translationModel || localManga?.ultimoMotor || localModelId) +
+    ' trabalhou em ' + (locais.length + mangaAceitos) + ' parte(s)/balao(oes)');
+  else if (mangaChamadas) quem.push((localManga?.ultimoMotor || localModelId) +
+    ' tentou ' + mangaChamadas + ' balao(oes), nenhum aceito (fallback visao)');
   // Parcial13: escolhido nao e usado. Sem parte local, o log nomeia
   // o escolhido como nao usado, sem fingir que ele trabalhou.
   else if (localOn && localModelId)
     quem.push(localModelId + ' escolhido, nao usado');
   return { quemTrabalhou: quem,
     modeloLocal: { ligado: !!localOn, escolhido: localModelId || null,
-      usadoDeVerdade: locais.length > 0, partesLocais: locais.length,
-      estado: locais.length ? 'usado'
+      usadoDeVerdade: locais.length + mangaAceitos > 0,
+      partesLocais: locais.length + mangaAceitos,
+      estado: locais.length + mangaAceitos ? 'usado'
         : (localOn && localModelId ? 'escolhido-nao-usado' : 'desligado') } };
 }
 

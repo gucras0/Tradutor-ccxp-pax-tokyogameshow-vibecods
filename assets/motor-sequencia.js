@@ -14,11 +14,23 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.23';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.24';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
     .test(String(erro?.message || erro || ''));
+
+// Campo v1.2.24: Qwen devolveu "/ no_think" (eco da instrucao de
+// controle) e virou traducao do balao, apagando a da visao.
+// Controle de prompt nunca e traducao: limpa think/no_think e,
+// se nao sobrar texto, a saida e invalida (fallback nomeado).
+export function limparSaidaLocal(saida = '') {
+  return String(saida || '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, ' ')
+    .replace(/<\/?think>/gi, ' ')
+    .replace(/(^|\s)\/?\s*no[_-]?think\b/gi, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
 
 const limparErro = (e) => String(e?.message || e || 'erro sem detalhe')
   .replace(/[A-Za-z0-9_\-]{24,}/g, '[removido]').slice(0, 200);
@@ -111,7 +123,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
     }
   };
   const validarPadrao = (saida, entrada) => {
-    const s = String(saida || '').trim();
+    const s = limparSaidaLocal(saida);
     if (!s) return false;
     if (s === String(entrada || '').trim()) return false; // eco
     // Entrada japonesa com residuo japones na saida: necessario
@@ -152,11 +164,12 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
             r = { ok: false, erro: limparErro(e) };
             if (erroMotorMorto(e)) mortos.add(motor.id);
           }
-          if (r.ok && (validar ? validar(r.texto, texto)
-              : validarPadrao(r.texto, texto))) {
+          const limpo = r.ok ? limparSaidaLocal(r.texto) : '';
+          if (r.ok && limpo && (validar ? validar(limpo, texto)
+              : validarPadrao(limpo, texto))) {
             if (!usados.includes(motor.id)) usados.push(motor.id);
             ultimoSucesso = motor.id;
-            return { texto: r.texto.trim(), motorId: motor.id,
+            return { texto: limpo, motorId: motor.id,
               runtime: motor.runtime || 'nao-nomeado', tentativas };
           }
           const motivo = r.ok ? 'saida-invalida-ou-residuo' : r.erro;
