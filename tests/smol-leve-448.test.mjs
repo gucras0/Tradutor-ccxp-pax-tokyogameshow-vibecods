@@ -9,8 +9,8 @@ const index = readFileSync('index.html', 'utf8');
 const posLocal = index.indexOf('id="modelo-local-ui"');
 const posTraduzir = index.indexOf('id="traduzir"');
 const posMais = index.indexOf('id="mais-opcoes"');
-ok(posLocal > 0 && posMais > 0 && posLocal > posMais,
-  'modelo local em Mais opcoes (interface simples v1.2.27, decisao Gustavo)');
+ok(posLocal > 0 && posMais > 0 && posLocal < posMais,
+  'Qwen visivel fora de Mais opcoes (obrigatoria #181, decisao Gustavo)');
 // baixar + prova curta nomeia quem trabalhou
 let carregou = null, gerou = null;
 const cliente = { modeloCarregado: null,

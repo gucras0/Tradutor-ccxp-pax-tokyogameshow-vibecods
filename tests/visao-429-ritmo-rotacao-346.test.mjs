@@ -73,7 +73,7 @@ const outSingle = await makeManga([], { pages: [page], pdf: false,
   vision: { enabled: true, confirmFn: () => true, fetchImpl, paceMs: 0,
     sleepImpl: async ms => { waits.push(ms); } } });
 assert.equal(outSingle.stats.visionPages, 1, 'chave única também recupera do 429');
-assert.ok(waits.some(ms => ms >= 6000), 'esperou o Retry-After: ' + waits.join(','));
+assert.ok(waits.reduce((a,ms)=>a+ms,0) >= 6000 && waits.every(ms=>ms<=1000), 'esperou o Retry-After em fatias Parar-responsivas: ' + waits.join(',')); // #181
 // Redesenho ZIP83: português dentro da caixa exata do balão
 // vertical, sem vazar; máscara apaga o letreiro inteiro.
 const redrawPlan = planMangaRedraw({ text: '待ってください、もう少しだけ',

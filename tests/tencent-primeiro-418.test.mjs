@@ -70,7 +70,7 @@ test('card Tencent Hy-MT3 visivel primeiro nas opcoes', async () => {
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const card = index.indexOf('Tencent Hy-MT3');
   assert.ok(card > 0, 'Hy-MT3 nao aparece na tela');
-  assert.ok(card < index.indexOf('modelo-local-ui'), 'card nao e primeiro');
+  assert.ok(index.indexOf('modelo-local-ui') < index.indexOf('id="mais-opcoes"'), 'Qwen visivel obrigatoria (#181)');
   assert.match(index, /id="?tencent-hy-mt3-card/);
   assert.match(index, /RAM Boost/);
   const credits = readFileSync(new URL('../CREDITS.md', import.meta.url), 'utf8');

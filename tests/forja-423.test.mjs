@@ -8,7 +8,7 @@ test('404 swarm: .nojekyll e swarm.html no shell e no rodapé', () => {
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)), '.nojekyll existe p/ Pages servir arquivo como está');
   const swarm = read('swarm.html');
   assert.match(swarm, /Swarm Mission Control/);
-  assert.match(swarm, /v1.2.27/);
+  assert.match(swarm, /v1.2.28/);
   assert.match(swarm, /forja\.html/);
   assert.match(swarm, /Música sempre/);
   const sw = read('sw.js');
@@ -17,13 +17,13 @@ test('404 swarm: .nojekyll e swarm.html no shell e no rodapé', () => {
   const index = read('index.html');
   assert.match(index, /href="swarm\.html"/);
   assert.match(index, /href="forja\.html"/);
-  assert.match(index, /v1.2.27/);
+  assert.match(index, /v1.2.28/);
 });
 
 test('forja de cápsula: sete vozes, sete níveis, teto, loop lock, pagina', () => {
   const forja = read('forja.html');
   assert.match(forja, /Forja de Cápsula/);
-  assert.match(forja, /v1.2.27/);
+  assert.match(forja, /v1.2.28/);
   for (const v of ['Guardião', 'Trabalhadora', 'Revisora', 'Adversária', 'Bibliotecária', 'Observador', 'Integradora'])
     assert.match(forja, new RegExp(v));
   for (const n of ['Fato', 'Mecanismo', 'Causa', 'Consequência', 'Alternativa', 'Risco', 'Decisão'])
@@ -40,8 +40,8 @@ test('forja de cápsula: sete vozes, sete níveis, teto, loop lock, pagina', () 
 });
 
 test('versão 423 única nos arquivos de código', () => {
-  assert.equal(read('versao.txt').trim(), '1.2.27');
-  assert.equal(JSON.parse(read('package.json')).version, '1.2.27');
+  assert.equal(read('versao.txt').trim(), '1.2.28');
+  assert.equal(JSON.parse(read('package.json')).version, '1.2.28');
 });
 
 import { mangaJapaneseReaderPlan, orderProvidersByProof } from '../assets/manga.js';
@@ -63,7 +63,7 @@ test('japonês: Hy-MT3 offline primeiro, opções escondidas', () => {
     assert.ok(principal.includes(id), id + ' na tela principal');
   for (const id of ['id="carga"', 'id="chave"', 'id="avancado"'])
     assert.ok(recolhido.includes(id) && !principal.includes(id), id + ' escondido em Mais opções');
-  for (const id of ['tencent-hy-mt3-card', 'id="modelo-local-ui"'])
-    assert.ok(recolhido.includes(id) && !principal.includes(id), id + ' em Mais opcoes (KISS v1.2.27)');
+  assert.ok(recolhido.includes('tencent-hy-mt3-card') && !principal.includes('tencent-hy-mt3-card'), 'Hy em Mais opcoes');
+  assert.ok(principal.includes('id="modelo-local-ui"'), 'Qwen visivel obrigatoria fora de Mais opcoes (#181)');
   assert.match(recolhido, /Hy-MT3 offline/);
 });

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// v1.2.27: sobra alta/diagramacao em TODAS as linguas, nao so PT/JA.
+// v1.2.28: sobra alta/diagramacao em TODAS as linguas, nao so PT/JA.
 // Sintetico local (nunca campo quente): escrita sem espaco quebra
 // entre segmentos/grafemas no lugar exato; palavra com espaco nunca
 // parte; remedida da sobra mede a area apagada, nao a caixa expandida.

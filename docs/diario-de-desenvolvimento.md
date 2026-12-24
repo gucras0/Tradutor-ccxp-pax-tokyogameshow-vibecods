@@ -1,6 +1,6 @@
 # Diário de desenvolvimento
 
-## 24/12/2026 — Diagramação, sobra alta e registro por região (v1.2.24–v1.2.27)
+## 24/12/2026 — Diagramação, sobra alta e registro por região (v1.2.24–v1.2.28)
 
 Registro público para qualquer pessoa acompanhar. Fato é o que foi provado em teste local/CI; campo no Moto G15 é outra prova e segue **NÃO PROVADO** quando dito. Nenhum ticket foi fechado por IA nestas rodadas; quem decide é o Gustavo, com correção, prova e campo.
 
@@ -8,7 +8,8 @@ Registro público para qualquer pessoa acompanhar. Fato é o que foi provado em 
 - **v1.2.25** — sobra alta em todas as línguas: escrita sem espaço segmenta, remedida mede a área apagada, merge preserva o letreiro original, nota de caixa alta não nasce no centro alto. Hipótese de RAM/fonte sem medição não virou fato.
 - **v1.2.26** — patch de pessoa auditado e integrado: balão gêmeo sai também da lista desenhada, variantes de `no_think` barradas sem apagar inglês de verdade. Actions e Pages conferidos verdes em 1.2.26 antes do campo.
 - **v1.2.27** — registro por região ligado na tradução real: antes `id_regiao` existia mas o app nunca chamava, só o teste. Agora cada página registra posição lida antes do ajuste, merge, máscara que apagou, destino onde escreveu e QC. Log completo fica no aparelho; o arquivo `*-posicoes-sem-texto.json` baixa só posições, tamanhos, len/hash e booleanos, sem texto, para mandar e saber se o erro nasce na leitura ou no desenho. Patch de pessoa auditado/integrado; desenho não mudou nesta rodada.
-- **Não provado:** campo frio no Moto G15 da v1.2.27, posição errada/curta como causa da página comparada, desenho dentro do balão e balão preto (fora deste patch), velocidade/GPU útil do motor local. Links: [site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.27) · [código](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods) · [CHANGELOG](../CHANGELOG.md) · [STATUS](../campo/STATUS.md).
+- **v1.2.28** — ticket #181 (visão página 9/30, espera da segunda leitura até 96s e clique baixar Qwen durante a corrida): espera agora anda em fatias com contagem e Parar responde; segunda leitura gira para chave livre e cooldown longo adia nomeado sem martelar; UI do Qwen montada durante a corrida nasce travada e baixar durante a tradução não começa (um motor residente). Qwen fica visível fora de Mais opções, obrigatória como fallback quando o Google/visão travar; cooldown longo adia a página para OCR+Qwen local nomeado, sem espera repetida. NLLB configurado simples: WASM q8 com 1 fio, códigos de língua em português/inglês/ISO, descarrega mesmo com erro e, se a Qwen não carregar, o rascunho NLLB fica nomeado. Teste novo vermelho→verde.
+- **Não provado:** campo frio no Moto G15 da v1.2.28, posição errada/curta como causa da página comparada, desenho dentro do balão e balão preto (fora deste patch), velocidade/GPU útil do motor local. Links: [site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.28) · [código](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods) · [CHANGELOG](../CHANGELOG.md) · [STATUS](../campo/STATUS.md).
 
 - 18/12/2026 v1.1.394: patch único integrado P0/P1 autorizado pelo Gustavo (tofu bloqueante UNICODE_FONT_MISSING, contratos patch-394 neuro/cápsula/Retomar/RTL/capa/página 44); campo NÃO PROVADO, nenhum ticket fechado.
 ## 18/12/2026 — Recompositor de revista Shonen Jump (v1.1.390)

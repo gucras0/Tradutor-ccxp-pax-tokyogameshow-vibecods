@@ -32,7 +32,7 @@ test('Hy-MT3 primeiro visivel, sem small escondido', () => {
   assert.match(RECOMPILE_PROVIDERS[0].nome, /Tencent Hy-MT3/);
   const index = read('index.html');
   const card = index.indexOf('Tencent Hy-MT3');
-  assert.ok(card > 0 && card < index.indexOf('modelo-local-ui'));
+  assert.ok(card > 0 && index.indexOf('modelo-local-ui') < index.indexOf('id="mais-opcoes"'), 'Qwen visivel antes de Mais opcoes (#181)');
   assert.match(index, /id="tencent-hy-mt3-botao"/);
   assert.match(index, /id="tencent-hy-mt3-estado"[^>]*aria-live/);
   assert.match(index, /Não funcionou\? Clique aqui/);

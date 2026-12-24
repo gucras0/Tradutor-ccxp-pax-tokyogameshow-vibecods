@@ -100,8 +100,20 @@ export async function opfsStatus(nav=globalThis.navigator){
   return {available:true,usage:est?.usage??null,quota:est?.quota??null};
  }catch{ return {available:false} }
 }
-export const NLLB_CODES={'português brasileiro':'por_Latn','português':'por_Latn',inglês:'eng_Latn',espanhol:'spa_Latn',guarani:'grn_Latn',japonês:'jpn_Jpan',chinês:'zho_Hans',coreano:'kor_Hang',árabe:'arb_Arab',russo:'rus_Cyrl',ucraniano:'ukr_Cyrl',alemão:'deu_Latn',francês:'fra_Latn',italiano:'ita_Latn',hebraico:'heb_Hebr',iorubá:'yor_Latn',suaíli:'swh_Latn',amárico:'amh_Ethi',haúça:'hau_Latn',zulu:'zul_Latn',tupi:'tup_Latn',urdu:'urd_Arab',pashto:'pbt_Arab',sindhi:'snd_Arab',panjabi:'pan_Guru',shahmukhi:'pnb_Arab',dari:'prs_Arab',persa:'pes_Arab'};
-export const nllbCode=name=>NLLB_CODES[String(name||'').toLowerCase()]||(/^[a-z]{3}_[A-Z][a-z]{3}$/.test(name||'')?name:null);
+export const NLLB_CODES={'português brasileiro':'por_Latn','português':'por_Latn',inglês:'eng_Latn',espanhol:'spa_Latn',español:'spa_Latn',guarani:'grn_Latn',japonês:'jpn_Jpan',chinês:'zho_Hans',coreano:'kor_Hang',árabe:'arb_Arab',russo:'rus_Cyrl',ucraniano:'ukr_Cyrl',alemão:'deu_Latn',francês:'fra_Latn',italiano:'ita_Latn',hebraico:'heb_Hebr',iorubá:'yor_Latn',suaíli:'swh_Latn',amárico:'amh_Ethi',haúça:'hau_Latn',zulu:'zul_Latn',tupi:'tup_Latn',urdu:'urd_Arab',pashto:'pbt_Arab',sindhi:'snd_Arab',panjabi:'pan_Guru',shahmukhi:'pnb_Arab',dari:'prs_Arab',persa:'pes_Arab',
+ // nomes em ingles e ISO: cascata/UI nem sempre falam portugues
+ 'brazilian portuguese':'por_Latn',portuguese:'por_Latn',english:'eng_Latn',spanish:'spa_Latn',japanese:'jpn_Jpan',chinese:'zho_Hans',korean:'kor_Hang',arabic:'arb_Arab',russian:'rus_Cyrl',ukrainian:'ukr_Cyrl',german:'deu_Latn',french:'fra_Latn',italian:'ita_Latn',hebrew:'heb_Hebr',yoruba:'yor_Latn',swahili:'swh_Latn',amharic:'amh_Ethi',hausa:'hau_Latn',persian:'pes_Arab',
+ pt:'por_Latn','pt-br':'por_Latn',en:'eng_Latn',es:'spa_Latn',ja:'jpn_Jpan',zh:'zho_Hans',ko:'kor_Hang',ar:'arb_Arab',ru:'rus_Cyrl',uk:'ukr_Cyrl',de:'deu_Latn',fr:'fra_Latn',it:'ita_Latn',he:'heb_Hebr',gn:'grn_Latn',yo:'yor_Latn',sw:'swh_Latn',am:'amh_Ethi',ha:'hau_Latn',zu:'zul_Latn',ur:'urd_Arab',ps:'pbt_Arab',sd:'snd_Arab',pa:'pan_Guru',fa:'pes_Arab'};
+export const nllbCode=name=>{
+ const raw=String(name||'').trim();
+ const norm=raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ for(const [k,v] of Object.entries(NLLB_CODES))
+  if(k.normalize('NFD').replace(/[\u0300-\u036f]/g,'')===norm)return v;
+ return /^[a-z]{3}_[A-Z][a-z]{3}$/.test(raw)?raw:null;};
+// NLLB no G15: WASM q8 1 fio sempre. WebGPU q4 do decoder NLLB
+// ja foi relatado gerando lixo e GPU obtida nao e util medida;
+// CPU/WASM e o caminho provavel, sem esquentar com threads.
+export const NLLB_CONFIG=Object.freeze({device:'wasm',dtype:'q8',threads:1});
 export const NLLB_MODEL='Xenova/nllb-200-distilled-600M';
 // LIC-265 (Google08 Q2): pré-voo antes do degrau 1 parágrafo.
 // Tamanho é estimativa declarada (~600 MB, como a tela já dizia),
@@ -192,13 +204,14 @@ export async function loadNllb({onProgress,nav=globalThis.navigator,
  }
  if(signal?.aborted)throw abortErr();
  const gpu=await detectWebGpu(nav); const opfs=await opfsStatus(nav);
- onProgress?.(`Baixando o NLLB-200 local (~600 MB, só desta vez; ${gpu.available?'WebGPU':'WASM — pode demorar'}${opfs.available?', OPFS disponível':''})…`);
+ onProgress?.(`Baixando o NLLB-200 local (~600 MB, só desta vez; device=wasm dtype=q8 threads=1${opfs.available?', cache do navegador/OPFS disponível':''})…`);
  const {pipeline,env}=await import(/* @vite-ignore */CDN.transformers);
  if(signal?.aborted)throw abortErr();
- if(env) env.useBrowserCache=true; // pesos no cache/OPFS do navegador
+ if(env){env.useBrowserCache=true; // pesos no cache do navegador
+  try{env.backends.onnx.wasm.numThreads=NLLB_CONFIG.threads;}catch{}}
  const downloadFiles=new Map(); let lastProgressAt=0;
  const pipe=await pipeline('translation',model,
-  {dtype:gpu.available?'q4':'q8',...(gpu.available?{device:'webgpu'}:{}),
+  {dtype:NLLB_CONFIG.dtype,device:NLLB_CONFIG.device,
    progress_callback:r=>{
     if(r?.file&&(r.loaded!=null||r.total!=null))
      downloadFiles.set(r.file,{loaded:r.loaded||0,total:r.total||0});
