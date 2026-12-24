@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.33 — 2026-12-24 — pipeline pagina manga #183
+- Pagina cena inteira: visao/OCR todas regioes, planoPaginaManga (id_regiao/bbox/lineBoxes/mascara/tipo/ordem), lote Qwen residente por pagina max 8 regioes/1200 chars (traduzirQwenGgufBatch, prompt numerado, uma fila/carga), retry so item invalido, visao valida nao retraduz, sem respiro 25ms por balao, uma composicao por pagina limpeza/reconstrucao/lettering/QC/checkpoint registrada stats.pipelinePaginas. Teste manga-page-pipeline-183: 10/20/40 regioes = 1 ciclo composicao, lote 1 chamada, retry so invalido. G0-G3, qualidade.js, guardado/Retomar intactos. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.32 — 2026-12-24 — ping local #183
 - Tickets recontados: 125 abertos, mais novo #183 v1.2.31 modelo-local pagina 1/30 balao 3-4/48, cerca de 40s/balao. Causa provada: visao/Google ja traduziu valido mas motor local retraduzia cada balao serial; agora local so falta/invalido, visao valida pula. Qwen: prompt curto, /no_think uma vez, max_tokens pelo tamanho do balao 32-128, fila serial medida filaMs/promptChars/retry/reload/motorMs/totalMs, prefill/decode null=nao medido. Teste ping-local-183. qualidade.js intocado. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
 

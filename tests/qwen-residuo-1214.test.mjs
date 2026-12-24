@@ -19,5 +19,5 @@ test('retry e progresso por balão no código', () => {
   const m = readFileSync(new URL('../assets/modelo-local.js', import.meta.url), 'utf8');
   assert.match(m, /nova tentativa reforçada/);
   const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
-  assert.match(manga, /balão \$\{balaoLocal\} de \$\{batch\.length\}/);
+  assert.match(manga, /lote de \$\{lote\.length\} regioes/);
 });

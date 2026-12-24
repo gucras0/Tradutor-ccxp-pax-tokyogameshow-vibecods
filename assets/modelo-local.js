@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.32';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.32';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.32';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.32';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.33';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.33';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.33';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.33';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1205,6 +1205,29 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   qwenFila = tarefa.catch(() => {});
   return tarefa;
 }
+export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
+  const { promptLotePagina, parseLoteNumerado } = await import('./manga-page-pipeline.js?v=1.2.33');
+  const prompt = promptLotePagina(textos, { origem, destino, glossario });
+  const enfileirou = performance.now(); let filaMs = null;
+  const tarefa = qwenFila.then(async () => {
+    filaMs = Math.round(performance.now() - enfileirou);
+    const t0 = performance.now(); const cargasAntes = qwenCargas;
+    if (qwenCarregado?.id !== modeloId) await carregarMotorQwenGguf(modeloId, opts);
+    const maxTokens = Math.min(512, Math.max(64, textos.reduce((a,t)=>a+maxTokensQwenGguf(t),0)));
+    const r = await qwenPedido({ tipo: 'traduzir', maxTokens, mensagens: [
+      { role: 'system', content: 'Translator. Only numbered translations.' },
+      { role: 'user', content: prompt }] }, { ...opts, timeoutMs: opts.timeoutMs || 180000 });
+    const lista = parseLoteNumerado(limparSaidaQwenGguf(r.texto), textos.length);
+    const medicao = { filaMs, promptChars: prompt.length, regioes: textos.length,
+      maxTokens, tentativas: 1, retry: 0, motorMs: Math.round(r.motorMs || 0),
+      reload: qwenCargas - cargasAntes, cargas: qwenCargas,
+      totalMs: Math.round(performance.now() - t0), prefillMs: null, decodeMs: null };
+    opts.onMedicao?.(medicao);
+    return { textos: lista, medicao };
+  });
+  qwenFila = tarefa.catch(() => {});
+  return tarefa;
+}
 export async function baixarEProvarQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
     confirmFn = null, onProgress = null, onEstado = () => {} } = {}) {
   const t0 = Date.now();
@@ -1514,6 +1537,10 @@ async function criarAdaptadoresDoisMotores({ language = 'português brasileiro',
           origem: 'Japanese', destino, onMedicao:m=>{medicao=m;},
           glossario: (glossary || []).map(g => g.original + ' = ' + g.translation).join('; ') });
         return medicao ? { texto: out, medicao } : out; },
+      async traduzirLote(textos) {
+        const destino = /english|ingl/i.test(String(language || '')) ? 'English' : 'Brazilian Portuguese';
+        return traduzirQwenGgufBatch(textos, { modeloId: modeloSmol.id, origem: 'Japanese', destino,
+          glossario: (glossary || []).map(g => g.original + ' = ' + g.translation).join('; ') }); },
       cancelar(motivo) { pararQwenGguf('motor local cancelado (' + (motivo || 'Parar') + ')'); },
       async descarregar() { pararQwenGguf('sequencia segura: descarregar Qwen GGUF antes do outro motor');
         await new Promise(r => setTimeout(r, 0)); } };
@@ -1539,6 +1566,8 @@ export async function prepararSequenciaDoisMotores(opts = {}) {
   sequenciaProduto = {
     traduzir: (texto, o = {}) => sequencia.traduzir(texto,
       { timeoutMs: 60000, signal: opts.signal || null, ...o }),
+    traduzirLote: (textos, o = {}) => sequencia.traduzirLote(textos,
+      { timeoutMs: 180000, signal: opts.signal || null, ...o }),
     estado: () => sequencia.estado(),
     descarregar: () => sequencia.descarregarAtual('parar-ou-fechar'),
   };
