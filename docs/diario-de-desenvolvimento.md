@@ -1,4 +1,4 @@
-## 24/12/2026 — v1.2.49 diário retroativo: tudo que copiamos e colamos, desde o começo, e como cada coisa melhora o projeto
+## 24/12/2026 — v1.2.50 diário retroativo: tudo que copiamos e colamos, desde o começo, e como cada coisa melhora o projeto
 
 Gustavo pediu que todas as coisas que copiamos e colamos apareçam neste diário de desenvolvimento, desde o começo, retroativamente, com explicações coerentes de como cada uma melhora o projeto. Esta entrada cumpre esse pedido como índice narrado e honesto: o diário abaixo já guarda centenas de entradas datadas desde os primeiros dias, e aqui fica a leitura completa do caminho, ligando cada rodada de copia e cola ao que ela mudou no código, no método ou na decisão. A regra que atravessa tudo continua a mesma e não muda por causa de nenhuma IA externa: Gustavo decide, nenhuma IA fecha ticket, nenhuma IA declara Pronto, sugestão externa não é aprovação nem prova, e fato, hipótese, invenção, não lido, não medido e não provado ficam separados. Quando uma rodada externa acertou, ela entrou no código com teste; quando errou, foi recusada com prova registrada; quando só sugeriu, ficou como sugestão aguardando campo ou decisão. É assim que o copia e cola melhora o projeto sem virar dono dele: cada texto colado vira pergunta conferível, cada resposta vira auditoria no código real, e só o que passa em teste, medição e campo muda o produto.
 
@@ -197,6 +197,26 @@ O que foi colado: repetição consolidada da entrada de correção do NLLB com a
 #### 24/12/2026 17:18 — DUAS CENTENAS DE ASSUNTOS PARTE 1, truncada no assunto 118
 
 O que foi colado: parte um de duas centenas de assuntos, título anunciando um a cento e trinta e seis, mas o texto visível termina cortado no assunto cento e dezoito. Como melhora o projeto: cada assunto é sugestão a auditar no código real, um por um, e a lista larga obriga olhar cantos que a rodada curta esquece. Estado: truncamento registrado, assuntos cento e dezenove a duzentos ainda não recebidos nesta colagem, números não medidos ficam nulos sem inventar, não prova de campo, não fecha ticket, Gustavo decide.
+
+#### 24/12/2026 17:20 — DUAS CENTENAS PARTE 2, item 136 e 137 a 200 agrupados
+
+O que foi colado: parte dois das duas centenas de assuntos, com o item cento e trinta e seis e os assuntos cento e trinta e sete a duzentos agrupados. Como melhora o projeto: completa o mapa de sugestões a auditar no código real, assunto por assunto, sem transformar lista em prova. Marca honesta: os assuntos cento e trinta e sete a duzentos são novos e diferentes da lista original enviada, e os originais cento e dezenove a cento e trinta e cinco continuam faltando nesta resposta; não fingir cobertura completa da lista original. Estado: sugestões a auditar, números não medidos nulos, não prova de campo, não fecha ticket, Gustavo decide.
+
+#### 24/12/2026 17:23 — Swarm melhor da cápsula da Forja, pedido do Gustavo
+
+O que foi pedido: a cápsula Swarm da Forja na sua melhor forma, guardando história, campo, circuito, árvore conferida no código real, sete vozes, análise externa completa em catorze níveis e aprendizado dos duzentos assuntos. Como melhora o projeto: a Forja deixa de ser enfeite e vira o lugar onde história, cápsula, contas e provas ficam juntas para quem chegar depois, com nome de arquivo real conferido no repositório e arquivo inventado fora da arquitetura. Estado: base aplicada na Forja e neste diário, sem nome completo, sem página de mangá, sem ZIP e sem print; campo novo não provado, nenhum ticket fechado nesta rodada ou pela IA, Gustavo decide.
+
+#### 24/12/2026 17:22 — CÁPSULA SWARM DA FORJA REGISTRO RECEBIDO
+
+O que foi colado: eco organizado da cápsula melhorada da Forja. Como melhora o projeto: confirma que a cápsula circulou e voltou legível, o que ajuda a conferir formato antes da próxima pergunta. Estado: eco e registro, sem prova nova, não avança contador, não fecha ticket, Gustavo decide.
+
+#### 24/12/2026 17:23 — correção: catorze níveis é análise completa, não resumo temático
+
+O que foi corrigido pelo Gustavo: análise externa em catorze níveis não pode ser resumo temático agrupando níveis por tema; tem que ser análise externa completa, com a resposta da primeira pergunta, nível por nível. Como melhora o projeto: cada nível responde inteiro com fato, sugestão de código e prova, sem esconder nível fraco dentro de tema bonito. Estado: correção aplicada no diário, na Forja, nas cápsulas e nos relatórios desta rodada; sugestão continua sugestão até código, teste e campo, Gustavo decide.
+
+#### 24/12/2026 17:24 — REGISTRO caminho para funcionar o site, seis blocos e circuito
+
+O que foi colado: registro do caminho para o site funcionar, organizado em seis blocos com circuito. Como melhora o projeto: deixa o caminho inteiro visível de uma vez para conferir onde cada bloco entra e onde trava. Estado: eco e registro, sem prova nova, não avança contador; análise em catorze níveis continua completa nível por nível, não resumo temático; não fecha ticket, Gustavo decide.
 
 ### O que fica aberto, dito sem trava
 

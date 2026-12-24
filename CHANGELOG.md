@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.50 — 2026-12-24 — diario duas centenas parte 2 entrada propria
+- Entrada propria DUAS CENTENAS PARTE 2 item136 + 137-200 agrupados; 137-200 novos/diferentes da lista original, originais 119-135 continuam faltando, sem fingir cobertura completa. Sugestoes a auditar, nao prova. Campo novo/Actions/Pages NAO PROVADOS. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.49 — 2026-12-24 — diario retroativo copia e cola desde o comeco
 - Gustavo: todas as coisas copiadas e coladas no diario de desenvolvimento, desde o comeco retroativamente, com explicacoes coerentes de como cada uma melhora o projeto. Entrada completa no topo do diario ligando metodo de livro, auditorias DeepSeek/Grok/OpenAI, aulas Nemotron, Swarm/sete vozes/capsulas, motor local Qwen/NLLB, pagina-cena/firewall/composicao, checklist completo e sua analise, aulas do professor v1.2.48 e regra de coerencia, separando fato/sugestao/nao provado, sem nome completo, sem pagina de manga/ZIP/print. Teste diario-retroativo-1249. Campo novo/Actions/Pages NAO PROVADOS. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
 

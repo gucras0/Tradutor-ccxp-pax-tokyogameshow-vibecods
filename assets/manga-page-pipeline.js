@@ -116,7 +116,7 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
   }
   return { items, stats };
 }
-// Aulas professor v1.2.49: contexto Qwen 512 e orcamento fechado.
+// Aulas professor v1.2.50: contexto Qwen 512 e orcamento fechado.
 // Prompt estimado + saida reservada cabem no contexto; estimativa
 // conservadora (CJK ~1 token/caractere) so reparte lote, nunca
 // inventa medicao do tokenizer real (tokens seguem null no trace).
