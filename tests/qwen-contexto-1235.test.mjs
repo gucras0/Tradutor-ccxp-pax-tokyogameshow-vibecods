@@ -8,7 +8,7 @@ assert.equal(ctx[0].kind,'dialogue'); assert.equal(ctx[1].kind,'SFX'); assert.eq
 assert.equal(ctx[1].previousRegion,'p49-r1'); assert.equal(ctx[1].nextRegion,'p49-r3');
 assert.equal(ctx[1].continuidade,true); assert.equal(ctx[2].fraca,true);
 const prompt=promptLotePagina(regs.map(r=>r.text),{contextos:ctx});
-assert.match(prompt,/order=2 kind=SFX bbox=20,0,30,10 prev=p49-r1 next=p49-r3/); assert.match(prompt,/weak=1/);
+assert.match(prompt,/\[2\] SFX/); assert.doesNotMatch(prompt,/bbox=|prev=|next=/); assert.match(prompt,/weak=1/);
 assert.match(prompt,/do not break a sentence/);
 // uncertain nunca remove, geometria congelada mesmo se decisao tentar mover
 const r=aplicarDecisaoContextualQwen(regs,[{id_regiao:'p49-r3',status:'uncertain',confidence:0.2,bbox:{x0:999},detected:false,reason:'fraca'}]);
@@ -23,7 +23,7 @@ let visto=null; const lote=await traduzirPaginaEmLote(regs.map(x=>({...x})),{
 assert.equal(visto.length,3); assert.equal(lote.stats.needsReview,1);
 const manga=fs.readFileSync('assets/manga.js','utf8'), modelo=fs.readFileSync('assets/modelo-local.js','utf8'), motor=fs.readFileSync('assets/motor-sequencia.js','utf8');
 assert.match(manga,/qwen_contexto=\$\{localPagina\.lotes > 0 \? 1 : 0\}/); assert.match(manga,/Math\.max\(localPagina\.needsReview/); assert.match(manga,/tokens_in=null/);
-assert.match(modelo,/contextos: opts\.contextos/); assert.match(modelo,/tokensIn: null, tokensOut: null/);
+assert.match(modelo,/contextos: opts\.contextos/); assert.match(modelo,/tokensIn: r\.tokensIn \?\? null/);
 assert.match(motor,/contextos = \[\]/);
 const ruim=aplicarDecisaoContextualQwen(regs,[{id_regiao:'p49-r1',kind:'balao-magico'}]);
 assert.equal(ruim.regioes[0].status,'needs_review'); assert.equal(ruim.qcReady,false);

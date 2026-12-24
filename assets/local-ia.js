@@ -171,7 +171,10 @@ export function clearLocalAiCache(){loadedNllb=null;loadedNllbName=null;loadedNl
 // pipeline antes da Qwen entrar (cache de pesos fica, guardado fica).
 export async function unloadNllb(){
  const pipe=loadedNllbPipe; clearLocalAiCache();
- try{ await pipe?.dispose?.(); }catch{} }
+ try{ await pipe?.dispose?.();
+  return {confirmado:true,motorId:'nllb',estado:pipe?'descarregado':'nenhum-residente'};
+ }catch(e){ return {confirmado:false,motorId:'nllb',
+  estado:'descarregar-erro',erro:String(e?.message||e).slice(0,160)}; } }
 const abortErr=()=>Object.assign(
  new Error('Neurotradução cancelada pelo usuário'),{name:'AbortError'});
 export async function checkLocalAiStorage(nav=globalThis.navigator,

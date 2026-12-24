@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const third = readFileSync(new URL('../THIRD-PARTY-LICENSES.md', import.meta.url), 'utf8');
+const modelo = readFileSync(new URL('../assets/modelo-local.js', import.meta.url), 'utf8');
+assert.match(third, /AGPL-3\.0-only/);
+assert.match(third, /Qwen3 0\.6B[^\n]*Apache-2\.0/);
+assert.match(third, /wllama[^\n]*MIT/);
+assert.match(third, /NLLB-200[^\n]*CC-BY-NC 4\.0/);
+assert.match(modelo, /descarregarMotorLocalProduto/);
+assert.match(modelo, /await sequenciaProduto\.descarregar\(\)/);
+console.log('integradora-14-1262 ok');

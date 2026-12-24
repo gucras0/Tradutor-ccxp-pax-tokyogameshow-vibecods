@@ -25,6 +25,8 @@ opt-in e nunca exigidos** — estão marcados como tal.
 | kokoro-js 1.2.1 + modelo Kokoro | voz local do audiolivro opt-in | Apache-2.0 | https://github.com/hexgrad/kokoro |
 | WebLLM (`@mlc-ai/web-llm` 0.2.79) | motor local pesado opt-in | Apache-2.0 | https://github.com/mlc-ai/web-llm |
 | Whisper (modelo, via Transformers.js) | transcrição local opt-in | MIT | https://github.com/openai/whisper |
+| wllama 4.1.0 | runtime GGUF local opt-in | MIT | https://github.com/ngxson/wllama |
+| Modelo Qwen3 0.6B GGUF Q4_K_M | revisão local opt-in, pesos não embutidos | Apache-2.0 | https://huggingface.co/unsloth/Qwen3-0.6B-GGUF |
 
 ## Fontes livres (CDN, lazy, só o bloco presente)
 

@@ -28,26 +28,148 @@ export const CASCATA_META = Object.freeze({
   campo: 'nao-provado',
 });
 
+// Integradora 2: papel nomeado, residente nao fingido. Quem
+// confirma residencia/descarregar e a sequencia real aguardada.
+export function planoAlternanciaCascata({ motor = '', modo = '' } = {}) {
+  const papel = { nllb: 'rascunho', qwen: 'revisa' }[motor];
+  if (!papel || papel !== modo)
+    throw Object.assign(new Error('motor-incompativel: NLLB rascunha, Qwen revisa'),
+      { code: 'motor-incompativel' });
+  return Object.freeze({ motorAtivo: motor, modo, unicoMotor: true,
+    residente: null,
+    proximo: motor === 'nllb' ? 'descarregar-aguardado' : 'revisar-e-descarregar' });
+}
+// Integradora 3: token nao e caractere. Estimativa conservadora
+// (CJK ~1/caractere, resto 0.28) so decide chamar/repartir/revisao;
+// tokensMedidos null. Fonte+rascunho+glossario+saida no orcamento.
+const estimarTokens = t => { let n = 0;
+  for (const c of String(t || ''))
+    n += /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(c) ? 1 : 0.28;
+  return Math.ceil(n); };
+export function planoContextoRevisaoQwen({ fonte = '', rascunho = '',
+    glossario = '', contextoTokens = 512 } = {}) {
+  const promptTokensEstimados = 64 + estimarTokens(fonte) +
+    estimarTokens(rascunho) + estimarTokens(glossario);
+  const saidaTokensReservados = Math.max(32, Math.min(128,
+    16 + estimarTokens(rascunho || fonte)));
+  const cabe = promptTokensEstimados + saidaTokensReservados <= contextoTokens;
+  return Object.freeze({ contextoTokens, promptTokensEstimados,
+    saidaTokensReservados, cabe, tokensMedidos: null,
+    estimativa: 'conservadora-nao-tokenizer-real',
+    motivo: cabe ? null : 'contexto-estourado-sem-corte' });
+}
+
+// Integradora 5-7 auditada: objeto congelado externo nao prova
+// passagem. Ordem real: checkpoint confirmado -> unload aguardado
+// e confirmado -> proximo motor. Sem confirmacao, nada sobe junto
+// e memoria liberada nao e fingida (null, nao medido).
+export async function passagemEntreMotores({ gravarCheckpoint = null,
+    descarregarAnterior = null } = {}) {
+  const base = { ok: false, unicoMotor: true,
+    checkpointConfirmado: false, motorAnteriorDescarregado: false,
+    memoriaLiberadaMB: null };
+  if (typeof gravarCheckpoint !== 'function' ||
+      typeof descarregarAnterior !== 'function')
+    return Object.freeze({ ...base, motivo: 'passagem-sem-checkpoint-ou-unload' });
+  let confirmado = false;
+  try { confirmado = await gravarCheckpoint() === true; } catch { confirmado = false; }
+  if (!confirmado)
+    return Object.freeze({ ...base,
+      motivo: 'checkpoint-entre-motores-nao-confirmado' });
+  let descarga;
+  try { descarga = await descarregarAnterior(); }
+  catch (e) { descarga = { confirmado: false,
+    erro: String(e?.message || e).slice(0, 160) }; }
+  if (descarga?.confirmado === false)
+    return Object.freeze({ ...base, checkpointConfirmado: true,
+      motivo: 'descarregar-nllb-nao-confirmado',
+      erro: descarga.erro || null });
+  return Object.freeze({ ok: true, motivo: null, unicoMotor: true,
+    checkpointConfirmado: true, motorAnteriorDescarregado: true,
+    memoriaLiberadaMB: null });
+}
+export async function fecharFluxoCascata({ janela = null,
+    gravarCheckpoint = null, descarregarMotor = null } = {}) {
+  const passagem = await passagemEntreMotores({
+    gravarCheckpoint, descarregarAnterior: descarregarMotor });
+  if (!passagem.ok)
+    return Object.freeze({ ...passagem, parado: false,
+      janelaDescarregada: false, fluxoConcluido: false });
+  let liberadas = 0;
+  if (janela && Array.isArray(janela.imagens)) {
+    for (const img of janela.imagens) {
+      try { img?.close?.(); img?.release?.(); liberadas++; } catch {}
+    }
+    janela.imagens = []; janela.carregada = false;
+  }
+  return Object.freeze({ ok: true, motivo: null, parado: true,
+    checkpointConfirmado: true, motorDescarregado: true,
+    janelaDescarregada: true, referenciasLiberadas: liberadas,
+    fluxoConcluido: true, memoriaLiberadaMB: null });
+}
+
 const numeros = t => String(t || '').match(/\d+(?:[.,]\d+)?/g) || [];
 
+const entradasGlossario = glossario => String(glossario || '')
+  .split(';').map(e => e.trim()).filter(Boolean).map(e => {
+    const i = e.indexOf('=');
+    return i < 0 ? null : { original: e.slice(0, i).trim(),
+      traducao: e.slice(i + 1).trim(), entrada: e };
+  }).filter(e => e?.original && e?.traducao);
+// Integradora 8-9: glossario inteiro em toda chamada gasta
+// prefill/calor. So termo cujo original aparece na fonte entra;
+// prefixo estavel ajuda se o runtime reusar KV, mas cache de
+// prefixo do wllama aqui e NAO PROVADO (sem API conferida).
+export function glossarioRelevanteCascata(fonte = '', glossario = '') {
+  const f = String(fonte || '').toLowerCase();
+  return entradasGlossario(glossario)
+    .filter(e => f.includes(e.original.toLowerCase()))
+    .map(e => e.entrada).join('; ');
+}
 export function promptRevisaoQwen({ fonte = '', rascunho = '',
     origem = 'Japanese', destino = 'Brazilian Portuguese',
-    glossario = '' } = {}) {
+    glossario = '', reforcoMotivo = '' } = {}) {
   return '/no_think\nRevise the draft translation from ' + origem +
     ' to ' + destino + '. Fix meaning, names, numbers and fluency' +
     ' using the source. Preserve names, numbers and line breaks.' +
     ' Return only the revised translation in ' + destino +
     ', no explanation, no source text, no leftover source-language characters.' +
+    (reforcoMotivo ? ' Previous revision was invalid (' + reforcoMotivo +
+      '): fix that defect now.' : '') +
     (glossario ? ' Glossary: ' + glossario : '') +
-    '\nSource:\n' + String(fonte).slice(0, 900) +
-    '\nDraft:\n' + String(rascunho).slice(0, 900) +
+    '\nSource:\n' + String(fonte) +
+    '\nDraft:\n' + String(rascunho) +
     '\nRevised translation:';
+}
+// Integradora 8: montar prompt nao corta fonte por caracteres.
+// Token != caractere: plano estimado decide; estourado devolve
+// prompt null para fallback/revisao, fonte intacta.
+export function montarPromptRevisaoQwen({ fonte = '', rascunho = '',
+    origem = 'Japanese', destino = 'Brazilian Portuguese',
+    glossario = '', contextoTokens = 512, reforcoMotivo = '' } = {}) {
+  const glossarioUtil = glossarioRelevanteCascata(fonte, glossario);
+  const plano = planoContextoRevisaoQwen(
+    { fonte, rascunho, glossario: glossarioUtil, contextoTokens });
+  return Object.freeze({ ...plano, glossarioUtil,
+    prompt: plano.cabe ? promptRevisaoQwen({ fonte, rascunho, origem,
+      destino, glossario: glossarioUtil, reforcoMotivo }) : null,
+    fonteIntacta: true,
+    cachePrefixo: 'prefixo-estavel-sem-prova-kv' });
+}
+// Integradora 9: retry so para saida invalida, teto duro de
+// duas tentativas no total; valida nunca repete (calor/bateria).
+export function planoRetryRevisaoQwen(validacao = {}, tentativa = 1) {
+  const t = Math.max(1, Number(tentativa) || 1);
+  return Object.freeze({ retry: validacao?.ok === false && t < 2,
+    tentativa: t, maxTentativas: 2,
+    motivo: validacao?.ok === false ? (validacao.motivo || 'invalida')
+      : null });
 }
 
 // Revisão só entra se provar no determinístico: não vazia, não
 // eco da fonte, sem resíduo CJK, números da fonte preservados e
 // tamanho plausível contra o rascunho. Fora disso, rascunho fica.
-export function validarRevisao(revisao, fonte, rascunho, destino='') {
+export function validarRevisao(revisao, fonte, rascunho, destino='', glossario='') {
   const s = String(revisao || '').trim();
   if (!s) return { ok: false, motivo: 'vazia' };
   if (s === String(fonte || '').trim())
@@ -62,6 +184,10 @@ export function validarRevisao(revisao, fonte, rascunho, destino='') {
       return { ok: false, motivo: 'numero-perdido:' + n };
   for (const n of numeros(rascunho))
     if (!s.includes(n)) return { ok: false, motivo: 'numero-perdido:' + n };
+  for (const e of entradasGlossario(glossario))
+    if (String(fonte || '').toLowerCase().includes(e.original.toLowerCase()) &&
+        !s.toLowerCase().includes(e.traducao.toLowerCase()))
+      return { ok: false, motivo: 'glossario-perdido:' + e.traducao };
   const base = Math.max(1, String(rascunho || '').length);
   if (s.length > base * 3 + 120)
     return { ok: false, motivo: 'tamanho-implausivel' };
@@ -83,29 +209,60 @@ export async function cascataNllbQwen({ fonte = '', origem = 'Japanese',
     if (signal?.aborted) throw e;
     onStage('NLLB falhou (' + String(e?.message || e).slice(0, 120) +
       ') — fallback nomeado: Qwen3 0.6B sozinha.');
-    const texto = String(await revisar(promptRevisaoQwen(
-      { fonte, rascunho: '', origem, destino, glossario })) || '').trim();
+    const montado = montarPromptRevisaoQwen(
+      { fonte, rascunho: '', origem, destino, glossario });
+    if (!montado.cabe) throw e;
+    const texto = String(await revisar(montado.prompt) || '').trim();
     if (!texto) throw e;
     return { texto, rascunho: '', quemTrabalhou: 'qwen06-sozinha-fallback-nllb-falhou' };
   }
-  // Um residente por vez: NLLB sai da memória antes da Qwen entrar.
-  await descarregarRascunho();
+  // Um residente por vez: unload aguardado E confirmado antes
+  // da Qwen; falha nao sobe os dois juntos nem finge liberado.
+  let descarga;
+  try { descarga = await descarregarRascunho(); }
+  catch (e) { descarga = { confirmado: false,
+    erro: String(e?.message || e).slice(0, 160) }; }
+  if (descarga?.confirmado === false)
+    return { texto: rascunho, rascunho,
+      quemTrabalhou: 'nllb-rascunho-fallback-descarregar-nllb-nao-confirmado',
+      motivo: descarga.erro || 'descarregar-nao-confirmado' };
   if (signal?.aborted) throw new Error('cascata NLLB+Qwen cancelada.');
-  let revisao = '';
+  const montado = montarPromptRevisaoQwen(
+    { fonte, rascunho, origem, destino, glossario });
+  if (!montado.cabe)
+    return { texto: rascunho, rascunho,
+      quemTrabalhou: 'nllb-rascunho-fallback-contexto-estourado-sem-corte',
+      motivo: montado.motivo, planoContexto: montado };
+  let revisao = '', v = null, tentativasQwen = 0;
   try {
     onStage('Qwen3 0.6B revisando o rascunho NLLB…');
-    revisao = String(await revisar(promptRevisaoQwen(
-      { fonte, rascunho, origem, destino, glossario })) || '').trim();
+    let prompt = montado.prompt;
+    while (tentativasQwen < 2) {
+      tentativasQwen++;
+      revisao = String(await revisar(prompt) || '').trim();
+      v = validarRevisao(revisao, fonte, rascunho, destino,
+        montado.glossarioUtil);
+      const planoRetry = planoRetryRevisaoQwen(v, tentativasQwen);
+      if (!planoRetry.retry) break;
+      onStage('Qwen3 0.6B revisao invalida (' + planoRetry.motivo +
+        ') — um retry reforcado, teto de duas tentativas.');
+      prompt = montarPromptRevisaoQwen({ fonte, rascunho, origem,
+        destino, glossario, reforcoMotivo: planoRetry.motivo }).prompt;
+      if (!prompt) break;
+    }
   } catch (e) {
     if (signal?.aborted) throw e;
-    return { texto: rascunho, rascunho,
+    return { texto: rascunho, rascunho, tentativasQwen,
+      retryQwen: Math.max(0, tentativasQwen - 1),
       quemTrabalhou: 'nllb-rascunho-fallback-qwen-falhou',
       motivo: String(e?.message || e).slice(0, 160) };
   }
-  const v = validarRevisao(revisao, fonte, rascunho, destino);
-  if (!v.ok) return { texto: rascunho, rascunho,
-    quemTrabalhou: 'nllb-rascunho-fallback-revisao-invalida', motivo: v.motivo };
-  return { texto: revisao, rascunho,
+  if (!v?.ok) return { texto: rascunho, rascunho, tentativasQwen,
+    retryQwen: Math.max(0, tentativasQwen - 1),
+    quemTrabalhou: 'nllb-rascunho-fallback-revisao-invalida',
+    motivo: v?.motivo || 'invalida' };
+  return { texto: revisao, rascunho, tentativasQwen,
+    retryQwen: Math.max(0, tentativasQwen - 1),
     quemTrabalhou: 'nllb-rascunho+qwen06-revisao' };
 }
 
@@ -116,7 +273,7 @@ export async function cascataNllbQwen({ fonte = '', origem = 'Japanese',
 export async function fillHybridLocally(project,{language,sourceLanguage='',onStage=()=>{},signal,glossary=[],onPartDone,progressBase=18,carregarModeloLocal,buildEvidence}={}){
  const missing=project.parts.filter(x=>!String(x.translation||'').trim());
  if(!missing.length)return 0;
- const nllb=await import('./local-ia.js?v=1.2.53');
+ const nllb=await import('./local-ia.js?v=1.2.55');
  const src=nllb.nllbCode(sourceLanguage), tgt=nllb.nllbCode(language);
  if(!src||!tgt)throw new Error('Cascata NLLB+Qwen: língua fora do NLLB ('+(sourceLanguage||'?')+' → '+language+') — nada inventado, nenhum modelo carregado, pronto guardado.');
  const confirmDownload=typeof confirm==='function'
@@ -126,7 +283,7 @@ export async function fillHybridLocally(project,{language,sourceLanguage='',onSt
  const base=Math.min(89,Math.max(0,Number(progressBase)||0));
  const pipe=await nllb.loadNllb({signal,checkStorage:true,confirmDownload,
   onProgress:t=>onStage('Cascata NLLB+Qwen: NLLB',base,t)});
- const rascunhos=new Map();
+ const rascunhos=new Map(); let erroRascunho=null;
  try{
  for(let i=0;i<missing.length;i++){
   if(signal?.aborted)throw new Error('Cascata NLLB+Qwen cancelada — pronto guardado.');
@@ -137,7 +294,25 @@ export async function fillHybridLocally(project,{language,sourceLanguage='',onSt
   rascunhos.set(part,out.join(''));
   onStage('Cascata NLLB+Qwen: NLLB rascunhando',Math.round(base+(i+1)/missing.length*30),
    'parte '+(i+1)+' de '+missing.length+' rascunhada e guardada na memória da rodada'); }
- }finally{await nllb.unloadNllb();}
+ }catch(e){ erroRascunho=e; }
+ // Checkpoint entre motores: rascunho entra na parte com quem
+ // trabalhou nomeado e onPartDone persiste antes da troca; se
+ // Qwen falhar/cancelar, rascunho guardado nao se perde.
+ for(const part of missing){ const draft=rascunhos.get(part);
+  if(draft){ part.translation=draft; part.origin='local-hibrido';
+   part.translationEngine='hybrid';
+   part.translationModel='nllb-rascunho-checkpoint-entre-motores';
+   part.quemTrabalhou='nllb-rascunho-checkpoint-entre-motores';
+   part.sourceLanguage=sourceLanguage; part.targetLanguage=language;
+   part.evidence=buildEvidence(part);
+   onPartDone?.(project,{part:project.parts.indexOf(part)+1,
+    status:'rascunho-checkpoint'}); } }
+ const descargaNllb=await nllb.unloadNllb();
+ if(erroRascunho)throw erroRascunho;
+ if(descargaNllb?.confirmado===false){
+  onStage('Cascata NLLB+Qwen: descarregar NLLB nao confirmado',base+32,
+   'fallback nomeado nllb-rascunho-fallback-descarregar-nllb-nao-confirmado — Qwen nao sobe junto, rascunho guardado fica');
+  return missing.length; }
  onStage('Cascata NLLB+Qwen: NLLB descarregado',base+32,'um motor por vez — Qwen3 0.6B entra agora');
  let ml=null, erroQwen='';
  try{ml=await carregarModeloLocal();}catch(e){erroQwen=String(e?.message||e).slice(0,160);
@@ -152,7 +327,7 @@ export async function fillHybridLocally(project,{language,sourceLanguage='',onSt
   const r=await cascataNllbQwen({fonte:part.source,origem:sourceLanguage,
    destino,glossario,signal,
    rascunhar:async()=>rascunhos.get(part),
-   descarregarRascunho:async()=>{},
+   descarregarRascunho:async()=>descargaNllb,
    revisar:prompt=>{if(!ml)throw new Error(erroQwen||'Qwen nao carregou');return ml.traduzirQwenGguf(part.source,{promptPronto:prompt,
      onEstado:t=>onStage('Cascata NLLB+Qwen: Qwen revisando',base+35,t)});},
    onStage:t=>onStage('Cascata NLLB+Qwen: Qwen revisando',

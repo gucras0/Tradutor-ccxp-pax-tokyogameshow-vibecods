@@ -5,13 +5,18 @@
 // GPU parcial 4 camadas se adapter/device, fallback CPU 1 fio nomeado, contexto curto. SHA do GGUF ainda NAO fixado (nomeado):
 // confere magic GGUF + bytes/etag do download e guarda marcador;
 // nao inventa hash. Guardado/chaves/cache nunca sao limpos aqui.
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.53';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.55';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.55';
 let motor = null, pinosAtual = null, abortAtual = null, runtimeAtual = 'wllama-cpu';
 let arquivoAtual = null, modAtual = null, baseAtual = '', camadasAtual = 0, fallbackMotivoAtual = '';
+let planoAtual = planoThreadsMotorLocal({ crossOriginIsolated: self.crossOriginIsolated,
+  sharedArrayBuffer: typeof SharedArrayBuffer !== 'undefined',
+  hardwareConcurrency: navigator.hardwareConcurrency ?? null,
+  deviceMemoryGB: navigator.deviceMemory ?? null, userAgent: navigator.userAgent || '' });
 async function carregar(camadas) {
   motor = new modAtual.Wllama({ default: baseAtual + 'wasm/wllama.wasm' }, { parallelDownloads: 1 });
   try { motor.setCompat?.('default'); } catch {}
-  await motor.loadModel([arquivoAtual], { n_gpu_layers: camadas, n_ctx: 512, n_batch: 64, n_ubatch: 64, n_threads: 1, cache_type_k: 'q8_0', cache_type_v: 'q8_0', warmup: false, n_parallel: 1, cont_batching: false });
+  await motor.loadModel([arquivoAtual], { n_gpu_layers: camadas, n_ctx: 512, n_batch: 64, n_ubatch: 64, n_threads: planoAtual.nThreads, cache_type_k: 'q8_0', cache_type_v: 'q8_0', warmup: false, n_parallel: 1, cont_batching: false });
   camadasAtual = camadas; runtimeAtual = camadas ? 'wllama-webgpu-parcial' : 'wllama-cpu';
 }
 const post = m => self.postMessage(m);
@@ -100,9 +105,13 @@ self.onmessage = async e => {
     }
     if (tipo === 'descarregar') {
       abortAtual?.abort();
-      try { await motor?.exit?.(); } catch {}
+      // Confirmacao honesta: exit que falha vira erro nomeado,
+      // nunca estado descarregado fingido. Cliente termina o
+      // worker de qualquer forma e nao sobe outro motor junto.
+      await motor?.exit?.();
       motor = null; pinosAtual = null; arquivoAtual = null; modAtual = null; runtimeAtual = 'wllama-cpu'; camadasAtual = 0;
-      post({ id, tipo: 'pronto', estado: 'descarregado', quemTrabalhou: [] });
+      post({ id, tipo: 'pronto', estado: 'descarregado',
+        memoriaLiberadaMB: null, quemTrabalhou: [] });
       return;
     }
     if (tipo === 'carregar') {
@@ -147,7 +156,7 @@ self.onmessage = async e => {
       } else {
         fallbackMotivoAtual = motivo; fallback = 'fallback=wllama-cpu motivo=' + motivo + ' gpu=' + gpu + ' device=' + device;
         post({ id, tipo: 'fase', fase: 'carregando-wllama',
-          texto: pinos.nome + ' ' + fallback + ' carregando CPU 1 fio (n_ctx 512).' });
+          texto: pinos.nome + ' ' + fallback + ' carregando CPU ' + planoAtual.nThreads + ' fio(s) motivo=' + planoAtual.motivo + ' (n_ctx 512).' });
         await carregar(0);
       }
       post({ id, tipo: 'fase', fase: 'motor-carregado',
@@ -157,7 +166,9 @@ self.onmessage = async e => {
       post({ id, tipo: 'pronto', bytes, etag, runtime, gpu, device, fallbackMotivo: fallbackMotivoAtual || 'nenhum', gpuUtil: gpuUtilMedido(camadas),
         quemTrabalhou: [pinos.quemTrabhou + '-' + runtime],
         config: { n_gpu_layers: camadas, n_ctx: 512, n_batch: 64,
-          n_threads: 1, parallelDownloads: 1,
+          n_threads: planoAtual.nThreads, threadsMotivo: planoAtual.motivo,
+          crossOriginIsolated: planoAtual.crossOriginIsolated,
+          sharedArrayBuffer: planoAtual.sharedArrayBuffer, parallelDownloads: 1,
           enable_thinking: false, max_tokens: 128, temperature: 0.2 },
         sha256: 'nao-fixado-nomeado' });
       return;
@@ -191,6 +202,7 @@ self.onmessage = async e => {
       const motorMs = Date.now() - t0;
       const tokensSaida = r?.usage?.completion_tokens ?? null;
       post({ id, tipo: 'traducao', texto: out, motorMs, runtime: runtimeAtual, nGpuLayers: camadasAtual, fallbackMotivo: fallbackMotivoAtual || 'nenhum',
+        tokensIn: r?.usage?.prompt_tokens ?? null, tokensOut: tokensSaida,
         gpuUtil: gpuUtilMedido(camadasAtual) + (tokensSaida && motorMs > 0 ? ' tok_s=' + (tokensSaida / (motorMs / 1000)).toFixed(1) : ' tok_s=sem-usage'),
         quemTrabalhou: [pinosAtual.quemTrabalhou + '-' + runtimeAtual] });
       return;

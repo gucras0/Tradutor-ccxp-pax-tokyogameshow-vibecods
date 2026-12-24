@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const mod = await import('../assets/modelo-local.js');
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-assert.equal(read('versao.txt').trim(), '1.2.53');
+assert.equal(read('versao.txt').trim(), '1.2.55');
 assert.equal(mod.MODELO_PRINCIPAL_ID, 'qwen3-0.6b-gguf');
 assert.equal(mod.MODELO_LOCAL_PADRAO.id, 'qwen3-0.6b-gguf');
 const p = mod.QWEN_GGUF_PINOS['qwen3-0.6b-gguf'];
@@ -30,7 +30,7 @@ assert.match(fonte, /cpu-reserva-moto-g15/);
 assert.doesNotMatch(fonte, /MODELO_PRINCIPAL_ID = 'gemma|MODELO_PRINCIPAL_ID = 'qwen3\.5-2b'/);
 const worker = read('assets/qwen-gguf-worker.js');
 for (const trecho of ['parallelDownloads: 1', 'carregar(0)', 'n_ctx: 512',
-  'n_batch: 64', 'n_threads: 1', 'enable_thinking: false', 'max_tokens: 128',
+  'n_batch: 64', 'n_threads: planoAtual.nThreads', 'enable_thinking: false', 'max_tokens: 128',
   'createWritable', 'GGUF', 'quemTrabalhou', '/no_think'])
   assert.ok(worker.includes(trecho), trecho);
 assert.match(read('licencas-js.html'), /qwen-gguf-worker\.js/);

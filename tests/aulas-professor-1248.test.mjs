@@ -21,7 +21,7 @@ const longas = Array.from({ length: 8 }, (_, i) => ({ page: 1, order: i + 1,
 const lotes = p.agruparLotesPagina(longas);
 assert.ok(lotes.length > 1, 'batch reparte por contexto, nao so 8 itens');
 for (const lote of lotes) {
-  const orc = p.orcamentoContextoLote(lote.map(x => x.text), { contextoTokens: 512 });
+  const orc = p.planoContextoQwen(lote.map(x => x.text), { contextoTokens: 512 });
   assert.ok(orc.promptTokensEstimados + orc.maxTokensSaida <= 512, JSON.stringify(orc));
   assert.ok(orc.maxTokensSaida >= 32);
 }
@@ -87,7 +87,7 @@ const cpu = readFileSync(new URL('../assets/cpu-worker.js', import.meta.url), 'u
 assert.match(manga, /processarPoolRegioes/);
 assert.match(manga, /checklistP0Pagina/);
 assert.match(manga, /planoExecucaoProfessor/);
-assert.match(modelo, /orcamentoContextoLote/);
+assert.match(modelo, /planoContextoQwen/);
 assert.doesNotMatch(modelo, /Math\.min\(512, Math\.max\(64/);
 assert.match(cpu, /pipeline-regioes/);
 console.log('aulas-professor-1248 ok');

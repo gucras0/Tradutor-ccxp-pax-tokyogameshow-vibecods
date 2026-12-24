@@ -38,5 +38,5 @@ assert.equal(nllbCode('español'), 'spa_Latn');
 assert.deepEqual(NLLB_CONFIG, { device: 'wasm', dtype: 'q8', threads: 1 });
 const cascata = await readFile(new URL('../assets/nllb-qwen-cascata.js', import.meta.url), 'utf8');
 assert.doesNotMatch(cascata, /const destino=\/english/, 'destino nao cai p/ portugues por padrao');
-assert.match(cascata, /finally\{await nllb\.unloadNllb\(\)/, 'NLLB descarrega mesmo com erro');
+assert.match(cascata, /catch\(e\)\{ erroRascunho=e; \}[\s\S]*const descargaNllb=await nllb\.unloadNllb\(\)/, 'NLLB descarrega mesmo com erro, com confirmacao');
 assert.match(cascata, /nllb-rascunho-fallback-qwen-falhou/, 'Qwen nao carrega: rascunho fica nomeado');

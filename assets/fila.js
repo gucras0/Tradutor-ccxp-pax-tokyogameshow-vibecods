@@ -84,6 +84,26 @@ export function queuePlan(items = [], doneIds = new Set()) {
   return { skipped, pending, ambiguous, total: items.length };
 }
 
+// Observadora 8 auditada (externa Nemotron 24/12 18:37): lote
+// logico de ate 512 nunca vira residencia. Janela pequena de
+// verdade: padrao 1, teto 6 (mesmo teto de checkpointLote512 no
+// pipeline); fatia so referencias, nao copia imagem nem metadado.
+export function janelaResidenteLote(itens, indice = 0, limite = 1) {
+  const base = { bloco: Object.freeze([]), prox: null, fim: false,
+    janelaPequena: false };
+  if (!Array.isArray(itens))
+    return Object.freeze({ ok: false, motivo: 'lote-invalido', ...base });
+  if (!Number.isInteger(limite) || limite < 1 || limite > 6)
+    return Object.freeze({ ok: false, motivo: 'janela-residente-invalida', ...base });
+  if (!Number.isInteger(indice) || indice < 0 || indice > itens.length)
+    return Object.freeze({ ok: false, motivo: 'indice-fora-do-lote', ...base });
+  const bloco = Object.freeze(itens.slice(indice, indice + limite));
+  const prox = indice + bloco.length;
+  return Object.freeze({ ok: true, motivo: null, indiceInicial: indice,
+    bloco, prox, fim: prox >= itens.length, janelaPequena: true,
+    limite });
+}
+
 export function queueSummary({ done = 0, failed = 0, skipped = 0, total = 0 } = {}) {
   return { done, failed, skipped, total, remaining: Math.max(0, total - done - skipped) };
 }

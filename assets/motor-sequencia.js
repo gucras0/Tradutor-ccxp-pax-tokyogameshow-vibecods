@@ -14,7 +14,7 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.53';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.55';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
@@ -59,15 +59,22 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
     return resultado;
   };
   const descarregarAtual = async (motivo) => {
-    if (!residente) return;
+    if (!residente) return Object.freeze({ confirmado: true,
+      motorId: null, motivo, estado: 'nenhum-residente' });
     const motor = porId.get(residente);
     residente = null; // antes de aguardar: ninguem sobe junto
     onEvento({ tipo: 'descarregando', motorId: motor?.id, motivo });
     try { await motor?.descarregar?.(); }
-    catch (e) { onEvento({ tipo: 'descarregar-erro', motorId: motor?.id,
-      motivo, erro: limparErro(e) }); }
+    catch (e) { const erro = limparErro(e);
+      onEvento({ tipo: 'descarregar-erro', motorId: motor?.id,
+        motivo, erro });
+      if (descansoMs > 0) await sleep(descansoMs);
+      return Object.freeze({ confirmado: false, motorId: motor?.id || null,
+        motivo, estado: 'descarregar-erro', erro }); }
     onEvento({ tipo: 'descarregado', motorId: motor?.id, motivo });
     if (descansoMs > 0) await sleep(descansoMs); // respiro entre motores
+    return Object.freeze({ confirmado: true, motorId: motor?.id || null,
+      motivo, estado: 'descarregado' });
   };
   const garantirMotor = async (motor, { signal = null, onProgress = null, timeoutMs = 90000 } = {}) => {
     if (residente === motor.id) return;
@@ -200,7 +207,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
           if (mortos.has(motor.id) || !motor.confirmado || motor.disponivel === false || !motor.traduzirLote) continue;
           try {
             await garantirMotor(motor, { signal, onProgress, timeoutMs: Math.max(timeoutMs, 90000) });
-            // Campo v1.2.53: lote sem teto prendeu pagina 1/36 por
+            // Campo v1.2.55: lote sem teto prendeu pagina 1/36 por
             // 180s. Teto total do lote: cancela, marca morto uma
             // vez e devolve vazio; visao/needs_review fica, capitulo
             // segue. Fase/progresso nao renova este teto.
