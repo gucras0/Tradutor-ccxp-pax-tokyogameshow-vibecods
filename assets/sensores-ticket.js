@@ -1,5 +1,5 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.2.9';
-import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.9';
+import { fieldRunRecord } from './campo-frio.js?v=1.2.10';
+import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.10';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
@@ -153,8 +153,14 @@ export async function coletarSensores({
   versao = '', site = 'tradutor', categoria = 'auto', gravarLog = true,
   progresso = {}, sinais = {}, contexto = {}, nav = globalThis.navigator,
   win = globalThis.window, doc = globalThis.document,
-  pressaoEstado = null, agora = null, campoFrio = null, medicoes = null,
+  pressaoEstado = null, agora = null, campoFrio = null, medicoes = null, preFase = null,
 } = {}) {
+  if(preFase==null){ try{ preFase=JSON.parse(globalThis.localStorage?.getItem('tradutor-manga-pre-fase')||'null'); }catch{} }
+  const preFaseLimpa = preFase && typeof preFase==='object' ? {
+    fase:/^[a-z-]{1,40}$/.test(String(preFase.fase||''))?String(preFase.fase):'fase-nao-nomeada',
+    pagina:Math.max(0,Math.round(Number(preFase.pagina)||0)),
+    total:Math.max(0,Math.round(Number(preFase.total)||0)),
+    sequencia:Math.max(0,Math.round(Number(preFase.sequencia)||0)) } : null;
   const mm = q => { try { return !!win?.matchMedia?.(q)?.matches; } catch { return false; } };
   const display = mm('(display-mode: standalone)') ? 'pwa'
     : mm('(display-mode: fullscreen)') ? 'tela-cheia'
@@ -205,8 +211,8 @@ export async function coletarSensores({
     bateria, storage, pressao,
     progresso: progressoSensor(progresso),
     contexto: {
-      etapa: umDe(contexto?.etapa, ['preparo','ocr','traducao','reparo','pdf','sala','desconhecida'], 'desconhecida'),
-      provedor: umDe(contexto?.provedor, ['gemini','openrouter','sambanova','nvidia','claude','chatgpt','openai','deepseek','groq','cerebras','mistral','qwen','xai','together','github','huggingface','cloudflare','watson','azure','bedrock','vertex','oracle','kimi','local','outro','desconhecido'], 'desconhecido'),
+      etapa: umDe(contexto?.etapa, ['preparo','ocr','visao','traducao','desenhando','modelo-local','reparo','pdf','sala','desconhecida'], 'desconhecida'),
+      provedor: umDe(contexto?.provedor, ['gemini','openrouter','sambanova','nvidia','claude','chatgpt','openai','deepseek','groq','cerebras','mistral','qwen','xai','together','github','huggingface','cloudflare','watson','azure','bedrock','vertex','oracle','kimi','local','local-webllm','wllama-gguf','wllama-gguf-cpu','wllama-qwen06','wllama-qwen08','tencent-hy-mt3','outro','desconhecido'], 'desconhecido'),
       modelo: /^[a-z0-9][a-z0-9._/-]{1,60}$/.test(String(contexto?.modelo||'').toLowerCase())
         && !/^(aiza|nvapi|sk-|gsk_|xai-|hf_)/.test(String(contexto.modelo).toLowerCase())
         ? String(contexto.modelo).toLowerCase() : 'desconhecido',
@@ -215,6 +221,7 @@ export async function coletarSensores({
         ['completo','reparo-pendente','incompleto','apagado-nesta-sessao','sem-guardado','desconhecido'],
         'desconhecido'),
     },
+    preFase: preFaseLimpa,
     sinais: sinaisSensor(sinais), medicoes: coletarMedicoes({ nav, pressao: pressaoEstado,
       tempos: medicoes?.tempos || {}, perf: medicoes?.perf, motor: medicoes?.motor || {} }), campoFrio: campoFrioSensor(campoFrio?.reasons || campoFrio?.valid !== undefined
       ? campoFrio : fieldRunRecord(campoFrio || {
@@ -248,6 +255,7 @@ export function sensoresLinha(s) {
     + (s.campoFrio?.motivos?.length
       ? '|campoMotivos=' + s.campoFrio.motivos.join(',') : '')
     + '|temperatura=nao-medida'
+    + (s.preFase ? '|preFase='+s.preFase.fase+'|prePagina='+s.preFase.pagina+'/'+s.preFase.total+'|preSeq='+s.preFase.sequencia : '')
     + (p ? '|progresso=' + p : '') + (sin ? '|sinais=' + sin : '') + (s.medicoes ? medicoesLinha(s.medicoes) : '');
 }
 export function sensoresHumano(s, { links = [] } = {}) {
@@ -284,6 +292,7 @@ export function sensoresHumano(s, { links = [] } = {}) {
       ? ['- Progresso só em contagens: '
         + Object.entries(s.progresso).map(([k, v]) => k + ' ' + v).join(' · ')] : []),
     medicoesTexto(s.medicoes || {}),
+    ...(s.preFase ? ['- Última fase de desenho salva: '+s.preFase.fase+' · página '+s.preFase.pagina+'/'+s.preFase.total+' · sequência '+s.preFase.sequencia] : []),
     '- Estado guardado ' + (s.contexto.estadoGuardado || 'desconhecido')
       + ' (guardado × sessão nas contagens acima; apagado nesta sessão não é Retomar que falhou)',
     '- Contexto: etapa ' + s.contexto.etapa + ' · provedor ' + s.contexto.provedor

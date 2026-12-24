@@ -57,11 +57,15 @@ export function mangaDrawnCheckpointValido(hit = null, identity = null,
 // (no IDB real, idbOp resolve no tx.oncomplete, nao no put).
 // Timestamp entra no valor e na auditoria; pagina 4 nomeada.
 export async function mangaGravarCheckpointDesenho(cache, pagina, valor,
-    { agora = () => new Date().toISOString() } = {}) {
+    { agora = () => new Date().toISOString(), timeoutMs = 15000 } = {}) {
   const paginaQuatro = Number(pagina) === 4;
   if (!cache?.set) return { gravado: false, motivo: 'sem-cache',
     checkpointEm: null, paginaQuatro };
   const checkpointEm = agora();
-  await cache.set(pagina, { ...valor, gravadoEm: checkpointEm });
+  let t; const corrida=Promise.race([cache.set(pagina, { ...valor, gravadoEm: checkpointEm }),
+    new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('checkpoint tempo esgotado pagina '+pagina)),Math.max(1,timeoutMs)); if(timeoutMs>=1000)t?.unref?.();})]);
+  corrida.catch(()=>{}); // quem nao aguarda nao gera unhandled; quem aguarda ve o erro
+  try{ await corrida; }
+  finally{ clearTimeout(t); }
   return { gravado: true, checkpointEm, paginaQuatro };
 }

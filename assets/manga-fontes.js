@@ -11,15 +11,15 @@ export const FONTES_MANGA_LIVRES = Object.freeze([
   { id: 'fala', familia: 'Comic Neue', peso: 700, licenca: 'OFL-1.1',
     bytes: 55716,
     sha256: '3e7e5fccfd7e0788f317b43312151c1bd5cf058c9697a8d83eac3939050bd61e',
-    url: 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/comicneue/ComicNeue-Bold.ttf' },
+    url: 'https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/comicneue/ComicNeue-Bold.ttf' },
   { id: 'legenda', familia: 'Patrick Hand', peso: 400, licenca: 'OFL-1.1',
     bytes: 214772,
     sha256: '0f173b3e6cb6d1af25babf7f0057c5ac4ee11f9992b0469bb817e967ef4ad0fc',
-    url: 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/patrickhand/PatrickHand-Regular.ttf' },
+    url: 'https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/patrickhand/PatrickHand-Regular.ttf' },
   { id: 'titulo', familia: 'Bangers', peso: 400, licenca: 'OFL-1.1',
     bytes: 93148,
     sha256: '4160a7311de9342674cce9160cde9fcbb30f48190397d86ff1b70b455af65824',
-    url: 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bangers/Bangers-Regular.ttf' },
+    url: 'https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bangers/Bangers-Regular.ttf' },
 ]);
 let estadoFontes = { estado: 'nao-carregadas', fontes: [] };
 export function mangaFonteStatus() {
@@ -34,13 +34,17 @@ async function sha256Hex(buffer) {
 export async function carregarFontesManga({ fetchFn = globalThis.fetch,
     FontFaceCtor = globalThis.FontFace,
     fonts = globalThis.document?.fonts,
-    verificarSha = true } = {}) {
+    verificarSha = true, timeoutMs = 8000 } = {}) {
   const fontes = [];
   for (const f of FONTES_MANGA_LIVRES) {
     const t0 = Date.now();
     try {
       if (!FontFaceCtor || !fonts) throw new Error('FontFace-indisponivel');
-      const r = await fetchFn(f.url, { credentials: 'omit' });
+      const ctl = typeof AbortController!=='undefined'?new AbortController():null;
+      const timer = ctl?setTimeout(()=>ctl.abort(),Math.max(1,timeoutMs)):null;
+      let r; try{ r = await fetchFn(f.url, { credentials: 'omit', signal: ctl?.signal }); }
+      catch(e){ if(e?.name==='AbortError') throw new Error('fonte-tempo-esgotado'); throw e; }
+      finally{ if(timer) clearTimeout(timer); }
       if (!r?.ok) throw new Error(`fonte-http-${r?.status ?? 'sem-resposta'}`);
       const buffer = await r.arrayBuffer();
       if (buffer.byteLength !== f.bytes)
@@ -50,7 +54,7 @@ export async function carregarFontesManga({ fetchFn = globalThis.fetch,
         throw new Error('fonte-sha-divergente');
       const face = new FontFaceCtor(f.familia, buffer,
         { weight: String(f.peso), style: 'normal' });
-      await face.load();
+      await Promise.race([face.load(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('fonte-tempo-esgotado')),Math.max(1,timeoutMs)))]);
       fonts.add(face);
       if (fonts.check && !fonts.check(`${f.peso} 20px "${f.familia}"`))
         throw new Error('fonte-check-recusou');
