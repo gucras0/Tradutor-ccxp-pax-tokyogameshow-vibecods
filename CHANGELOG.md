@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.39 — 2026-12-24 — QC por tipo, allowlist positiva, lote ctx, trace regressao
+- Pages/Actions v1.2.37 verdes informados externamente (nao reverificado aqui). Mesmo ZIP campo reprocessado local: 204 regioes fala 78 legenda 82 titulo 31 onomatopeia 13; balao 120 nota 46 nao-pintado 38 (legenda 29); residuo fala 28 legenda 14 titulo 7; qcPorTipo pronto=false motivos por tipo. filtrarAllowlistQwen constroi so campos permitidos, montarLoteContexto lote com ctx prev/next/kind, compararTraceV6 pega qwen_contexto sem lote e needs_review<falhas. Teste qc-tipo-allowlist-lote-trace-1239 vermelho->verde. qualidade.js intocado. Campo ja aconteceu; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.38 — 2026-12-24 — externa 14 niveis auditada no codigo real
 - Externa nao abriu links (arquivo:linha a localizar); sugestoes conferidas em assets/manga-page-pipeline.js: firewall agora valida VALORES kind/status/confidence, qcPaginaPronto barra Pronto sem cobertura total (72/204 do ZIP), idRegiaoEstavel por geometria, hashTextoFreeze/conferirFreeze, resolverSfx sem decisao vira needs_review, verificarTraceRegiao cadeia deteccao-pageplan-qwen-decisao-render com temperatura/sha null, autoridadeDecisao IA nao fecha ticket nem libera Pronto. Um residente ja existia em motor-sequencia (descarrega antes de subir outro). Teste externa-14niveis-1238 vermelho->verde. qualidade.js intocado. Campo ja aconteceu ZIP substitui USB; Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
 

@@ -228,7 +228,7 @@ export function letteringClamp(texto = '', bbox, medir = t => String(t).length *
   return { linhas, cabe: linhas.length <= maxLinhas };
 }
 
-// Externa 14 niveis v1.2.38 (sugestao auditada no codigo real):
+// Externa 14 niveis v1.2.39 (sugestao auditada no codigo real):
 // ID estavel por geometria, freeze de texto, SFX com decisao,
 // trace em cadeia com null honesto, autoridade humana.
 export function idRegiaoEstavel(pagina = 1, bbox) {
@@ -264,4 +264,43 @@ export function autoridadeDecisao(ator, acao) {
   if (soGustavo.includes(acao) && ator !== 'gustavo')
     return { permitido: false, motivo: 'IA sugere; Gustavo decide' };
   return { permitido: true };
+}
+
+// v1.2.39 QC por tipo + allowlist positiva + lote ctx + trace regressao.
+// ZIP mesmo reprocessado: fala 78 legenda 82 titulo 31 onomatopeia 13;
+// destino balao 120 nota 46 nao-pintado 38 (legenda 29 nao-pintado).
+export function qcPorTipo(regioes = []) {
+  const porTipo = {}, motivos = new Set();
+  for (const r of regioes || []) {
+    const tipo = r.tipo || r.type || 'fala';
+    const destino = r.destino?.tipo || r.destino || 'nao-pintado';
+    const t = porTipo[tipo] ||= { total: 0, balao: 0, nota: 0, naoPintado: 0, residuo: 0, needsReview: 0 };
+    t.total++;
+    if (destino === 'balao') t.balao++; else if (destino === 'nota') t.nota++;
+    else { t.naoPintado++; motivos.add(tipo + ':nao-pintado'); }
+    const residuo = r.residuo === true || r.qc?.residuo_origem?.ok === false;
+    if (residuo) { t.residuo++; motivos.add(tipo + ':residuo'); }
+    if (r.needsReview || r.status === 'needs_review') { t.needsReview++; motivos.add(tipo + ':needs_review'); }
+  }
+  return { porTipo, motivos: [...motivos], pronto: motivos.size === 0,
+    total: (regioes || []).length };
+}
+export function filtrarAllowlistQwen(item = {}) {
+  const out = {};
+  for (const k of ALLOWLIST_QWEN) if (k in (item || {})) out[k] = item[k];
+  return out;
+}
+export function montarLoteContexto(regioes = [], opts = {}) {
+  const contextos = contextoQwenPagina(regioes, opts);
+  const itens = (regioes || []).map((r, i) => ({ id_regiao: r.id_regiao, text: r.text,
+    page: r.page, ctx: contextos.find(c => c.id_regiao === r.id_regiao) || contextos[i] }));
+  return agruparLotesPagina(itens, opts);
+}
+export const ETAPAS_TRACE_V6 = ['detect','merge','plan','translate','retry','freeze','clean1','reconstruct1','letter1','QC1','checkpoint'];
+export function compararTraceV6(trace = {}) {
+  const motivos = [];
+  if (!trace.translate_batches && trace.qwen_contexto) motivos.push('qwen-contexto-sem-lote');
+  if ((trace.needs_review ?? 0) < (trace.falhas ?? 0)) motivos.push('needs-review-menor-que-falhas');
+  if (trace.etapas && ETAPAS_TRACE_V6.some(e => !trace.etapas.includes(e))) motivos.push('etapas-faltando');
+  return { ok: motivos.length === 0, motivos };
 }
