@@ -1,3 +1,207 @@
+## 24/12/2026 — v1.2.49 diário retroativo: tudo que copiamos e colamos, desde o começo, e como cada coisa melhora o projeto
+
+Gustavo pediu que todas as coisas que copiamos e colamos apareçam neste diário de desenvolvimento, desde o começo, retroativamente, com explicações coerentes de como cada uma melhora o projeto. Esta entrada cumpre esse pedido como índice narrado e honesto: o diário abaixo já guarda centenas de entradas datadas desde os primeiros dias, e aqui fica a leitura completa do caminho, ligando cada rodada de copia e cola ao que ela mudou no código, no método ou na decisão. A regra que atravessa tudo continua a mesma e não muda por causa de nenhuma IA externa: Gustavo decide, nenhuma IA fecha ticket, nenhuma IA declara Pronto, sugestão externa não é aprovação nem prova, e fato, hipótese, invenção, não lido, não medido e não provado ficam separados. Quando uma rodada externa acertou, ela entrou no código com teste; quando errou, foi recusada com prova registrada; quando só sugeriu, ficou como sugestão aguardando campo ou decisão. É assim que o copia e cola melhora o projeto sem virar dono dele: cada texto colado vira pergunta conferível, cada resposta vira auditoria no código real, e só o que passa em teste, medição e campo muda o produto.
+
+### O começo: método de livro, um botão e a recusa do fingimento
+
+As primeiras rodadas, ainda na fase do tradutor de livros de RPG, ensinaram o método que até hoje manda no projeto inteiro. Copiar e colar originais e traduções oficiais existentes mostrou que terminologia não se inventa: o glossário nasce da obra e da tradução publicada, os termos ficam uniformes do começo ao fim, a diagramação respeita a página original e cada parte pronta é entregue sem esperar aprovação para existir. Isso melhora o Tradutor porque troca a opinião solta da IA por fonte conferível; quando o livro diz um termo, o programa usa o termo do livro. Da mesma época veio a exigência do botão único e da linguagem simples: quem usa só quer traduzir, não quer configurar um painel de engenharia. As rodadas externas que tentaram encher a tela de opções perderam para essa decisão, e o produto ficou KISS, com o avançado escondido em Mais opções. Também nasceu cedo a regra de honestidade que protege tudo o resto: código existir não é estar ligado, estar ligado não é executar, executar não é medir, e medir no computador não é funcionar na mão da pessoa no celular. Cada copia e cola posterior foi lido com essa régua, e é por isso que o diário repete tanto NÃO PROVADO: não é trava, é o mapa do que ainda falta provar.
+
+### DeepSeek, Grok, OpenAI e as primeiras auditorias: arquitetura sem silêncio
+
+Nas rodadas de dezembro com DeepSeek, Grok e OpenAI, o assunto era arquitetura de JavaScript no navegador: como um site sem servidor aguenta livro grande, chave da própria pessoa, fila de APIs, checkpoint que sobrevive à aba morta e erro que aparece em vez de sumir. A melhora concreta foi o desenho de fronteiras: dado que entra torto é validado antes de tocar o estado, promessa nenhuma fica órfã sem desfecho visível, tarefa longa tem dono e nome, e o guardado nunca recomeça do zero porque Retomar a tradução é direito de quem já gastou tempo e fichinha. As sugestões de cluster multi-API e de confiança com recusa honesta ajudaram a pensar o rodízio de chaves e o limite que pausa sem retry infinito, mas o que era especulação sobre hardware, rede ou comportamento de aparelho ficou marcado como hipótese até o campo decidir. Quando uma externa afirmou ler o que não lê, por exemplo repositório ou URL que ela não abre, a correção ficou registrada e o formato da pergunta mudou: para quem não lê link, cola-se o trecho exato; para quem lê, manda-se o link certo. Isso melhora o projeto porque a pergunta seguinte nasce autossuficiente, carregando o contexto que a outra IA não tem, em vez de repetir o estado e cair em loop.
+
+### Nemotron e as aulas de JavaScript: a calculadora que ensina o circuito
+
+A Nemotron entrou como professora de JavaScript e virou a grande calculadora do projeto: ela não entende link, então recebe tudo descrito em texto humano, coerente e completo, com árvore de arquivos em ASCII, contas de memória, threads, contexto, lote e calor. As aulas dela sobre ociosidade do modelo local, atomicidade de checkpoint, dado torto na fronteira, tarefa pequena que cede ao navegador e promessa nunca órfã viraram código e teste em várias versões, sempre conferidos no clone antes de aceitar. A melhora é direta no celular fraco: worker travado morre com nome em vez de congelar a tela, parte pronta não se perde se o Android mata a aba, segunda aba não gasta em dobro e o erro aparece para a pessoa em linguagem simples. Ao mesmo tempo, patches dela que quebravam invariante foram recusados com prova, e essa recusa também está no diário, porque aprender com a externa inclui dizer não quando o código real discorda. O formato evoluiu por correção do Gustavo: nada de duzentas palavras telegráficas para a Nemotron, nada de meia dúzia de palavras sem sentido; pergunta completa, como para um humano, em seis mil caracteres ou palavras quando ele pede, regenerando até ficar coerente. Pergunta bem feita melhora o projeto porque a resposta volta utilizável, e resposta utilizável vira código no mesmo dia em vez de virar outra rodada de esclarecimento.
+
+### Swarm, sete vozes e cápsulas: pensar junto sem perder o fio
+
+O Swarm nasceu do copia e cola como método de trabalho: sete vozes com papéis distintos, guardião do enquadramento, trabalhadora, revisora, adversária, bibliotecária, observador do processo e integradora, olhando o mesmo problema sem se calarem. A cápsula Swarm, com circuito visual em ASCII, árvore de arquivos atualizada, links certos e lista completa de falhas conhecidas, melhora o projeto porque nenhuma IA externa recebe só o pedaço bonito; ela recebe o estado inteiro, inclusive o que está quebrado, e responde sobre o todo. O gancho conversacional, que o Gustavo corrigiu para nunca virar loop travado, faz cada resposta virar resuminho do novo, conferência no código e próxima pergunta única carregando o que não foi respondido. A escala das perguntas cresceu por decisão dele, de duzentos tópicos para duzentas e cinquenta e seis vozes coerentes e depois mil e vinte e quatro assuntos com arquivo em Markdown no final, sempre com a mesma exigência: voz completa com fato, hipótese, invenção, não lido, não medido e não provado, e contrato de entrada, saída, erro, teste, prova e campo. Isso melhora o projeto porque obriga a externa a cobrir o sistema inteiro, do link que entra até a licença que sai, sem esconder o canto onde o defeito mora.
+
+### Qwen, NLLB e o motor local: sem motor o produto não funciona
+
+As rodadas sobre modelos locais mudaram o coração do Tradutor. O campo mostrou Hy travando, Smol fraco e Qwen sem adaptador de GPU, e o copia e cola com Qwen, ChatGPT e outras externas ajudou a fechar o desenho que hoje está no código: a visão da própria pessoa lê a página, o NLLB rascunha e sai da memória, o Qwen3 de zero ponto seis bilhão em GGUF fica residente revisando em lote, um motor residente por vez, descarregar aguardado, contexto curto, botão Qwen obrigatório e visível quando o Google trava, sem esperar e sem baixar modelo escondido. A melhora é o produto existir offline no Moto G15 de quatro gigabytes, com o log nomeando quem trabalhou, quantos tokens entraram e saíram, quantas camadas foram para a GPU e o que não foi medido, sem inventar número. As externas também trouxeram o alerta de licença que fica registrado para sempre: código AGPL não transforma peso de modelo em AGPL, o NLLB carrega licença não comercial que precisa ser declarada, e cada checkpoint e fonte tem a sua licença própria conferida antes de usar. Isso melhora o projeto porque protege a entrega final e impede prometer liberdade que o peso não tem.
+
+### Página como cena, firewall do Qwen e composição física: a virada do mangá
+
+A maior virada técnica veio das auditorias externas de vinte e quatro de dezembro, coladas e conferidas uma a uma. Elas mostraram que o balão como unidade de execução era o erro: a unidade certa é a página inteira como cena gráfica, com detecção ampla de balão, caixa, legenda, vertical, lateral, placa, SFX, título e editorial, mapa de regiões com identidade estável, plano de página fechado antes de traduzir, tradução em lote por identidade, retry só dos inválidos e composição única de limpar, reconstruir, letrar e conferir. O Qwen ganhou papel claro e limitado atrás de firewall: ele interpreta contexto, continuidade, pronome e classificação, mas nunca cria, apaga, move ou redimensiona região, nunca decide geometria, limpeza ou Pronto, e região incerta vira needs_review preservada em vez de sumir. A melhora aparece no pixel: máscara só na região, nunca retângulo branco apagando arte, reconstrução preservando screentone e textura, lettering dentro do destino com piso de fonte legível, glossário travado antes de pintar, costura entre regiões do mesmo falante e QC nomeando cada defeito, resíduo vertical, arte apagada fora da máscara, balão vazio, letra cortada, nota cortada e SFX sem legenda. O ZIP de campo que o Gustavo mandou substituiu o celular no USB: auditar todas as páginas e regiões localmente, sem publicar página nenhuma, comparar antes e depois por região e por pixel, e só então publicar. Isso melhora o projeto porque a prova deixa de ser opinião sobre print e vira medição sobre o arquivo que ele já mandou.
+
+### Checklist completo, análise do checklist e as aulas do professor
+
+O checklist completo até o fim do projeto, colado pelo Gustavo, organizou o resto do caminho em etapas conferíveis: link de capítulo funcionando, detecção união cobrindo vertical, lateral, placa, SFX e editorial, plano de página como fonte única, NLLB rascunhando e saindo, Qwen residente em lote, firewall, máscara só na região, reconstrução, lettering, QC, velocidade medida, regressão no ZIP de campo, CI local e Actions e Pages no mesmo commit, link direto, interface simples Planeta Mangá com música, voz livre e a palavra final do Gustavo antes de entregar ao Dr. Richard Stallman. A análise externa desse checklist apontou os pontos cegos que entraram como trabalho: ordem de leitura por painel, spread e RTL, Qwen recebendo original mais rascunho mais glossário da obra, checkpoint por página, fonte mínima legível, amostragem humana para falso negativo de detecção e tabela de licenças antes de qualquer promessa de liberdade total. Depois vieram as aulas do professor e da Nemotron, da elementar à oitava, com contas do Moto G15, árvore ASCII, circuito da página, dificuldades completas e código de correção: uma página por vez, pool de regiões de oito a doze cedendo a thread, workers nomeados com teto no Android, contexto fechado repartindo lote, detector de respiro por calor e tarefas longas, máscara cirúrgica e checklist P0 no relatório. A v1.2.48 implementou essas aulas sem bloqueio, porque o Gustavo disse que não bloqueou nada e que era para implementar sim. A melhora é o celular respirar enquanto traduz: menos tarefa longa prendendo a tela, menos memória retida, lote que cabe no contexto e pausa antes de esquentar, tudo medido ou nomeado como não medido.
+
+### Apresentação, post e coerência: o projeto explicado inteiro
+
+Nem todo copia e cola é código. As rodadas de apresentação em inglês, post para os anons, review de mil caracteres e descrição igual à do GitHub ensinaram a regra de coerência que o Gustavo cobrou várias vezes: resumir demais perde informação, mudar de assunto para detalhe pequeno perde a apresentação inteira, e texto telegráfico não é texto. A melhora é o projeto poder ser explicado inteiro para quem chega de fora, no tamanho pedido, sem fingir e sem esconder dificuldade, e o diário seguir a mesma regra: registro completo e coerente para as pessoas acompanharem o desenvolvimento, com checklist etapa a etapa e tempo de cada avanço. Quem lê este diário daqui a um ano precisa entender não só o que mudou, mas por que mudou, quem sugeriu, quem decidiu, o que foi provado e o que continuou aberto.
+
+### As cópias de 24/12 à tarde e a Forja como superfície do diário
+
+Três cópias externas chegaram depois das aulas e entram neste registro pelo mesmo critério das outras: sugestão auditável, não prova de campo, ticket aberto, Gustavo decide. A primeira, PRÓXIMA VIDEOAULA IMPLEMENTAR AULAS CÓDIGO E PROVA, ainda citava a v1.2.47 quando a publicada já era a v1.2.48; ela amarra implementação passo a passo, prova por CI e benchmark com P95, tokens por segundo e uso de GPU, checklist P0 e análise em catorze níveis. Ela melhora o projeto como roteiro de prova, porque obriga cada afirmação de velocidade a nascer de medição nomeada, mas não é prova nova e não repete a v1.2.48 como se fosse campo. A segunda, AUDITORIA EXTERNA v1.2.48, propõe auditar o código na sequência página por página, lote, máscara, lettering, QC e benchmark frio e aquecido antes de falar em velocidade, com circuito, árvore, contas, análise em catorze níveis e checklist P0; ela melhora o projeto como ordem de auditoria, porque impede declarar rápido o que só foi lido, e fica como sugestão para conferir no código real. A terceira, CAPSULA RECEBIDA e REGISTRO DE ESTADO v1.2.48, resume pool de regiões de oito a doze, contexto quinhentos e doze, lanes com teto dois no Android, respiro de dois a cinco segundos com temperatura nula não medida, CI local verde e Pages, Actions e campo não provados, nenhum ticket fechado nesta rodada ou pela IA; ela melhora o projeto como fotografia de estado conferível, porque quem lê sabe exatamente o que existe, o que foi medido e o que continua aberto. E a Forja do site passa a ser superfície deste conteúdo: a cápsula forjada carrega o imprint do diário retroativo, com link para o diário completo, para que tudo que copiamos e colamos desde o começo possa ser lido, copiado inteiro e auditado por qualquer pessoa, sem nome completo, sem página de mangá, sem ZIP e sem print. Registro feito a partir de transcrição imperfeita do pedido sobre a Forja, interpretado com cautela e sem fingir que a transcrição estava clara.
+
+### Entrada por entrada: a história do que a gente fez, colagem por colagem
+
+Esta é a história contada entrada por entrada. Cada colagem recuperável tem a sua entrada, com data e origem quando conhecidas, resumo fiel e sanitizado do que foi colado, explicação coerente de como melhorou o projeto e a separação entre fato, sugestão e não provado, com o efeito no código quando houve. As centenas de entradas datadas abaixo neste mesmo diário são o registro original desde o começo e continuam valendo uma a uma; esta seção amarra as rodadas principais e as que faltavam separadas. O que não foi recuperável dos primeiros dias fica nomeado como não lido e não recuperado, sem inventar texto, autor ou prova. Nenhuma página de mangá, ZIP, print, segredo ou nome completo entra aqui.
+
+#### 05/12/2026 — método de tradução de livro colado pelo Gustavo
+
+O que foi colado: Originais e traduções oficiais existentes são a única fonte de terminologia, glossário e proveniência, termos uniformes, diagramação igual página por página, verificação visual de todas, entregar cada parte pronta. Como melhora o projeto: Melhora porque o programa para de inventar termo e passa a obedecer à obra; é a raiz da fidelidade do Tradutor inteiro. Estado: Fato: decisão do Gustavo registrada. Efeito: método permanente de livro, glossário travado e conferência visual.
+
+#### 09–10/12/2026 — AGPL sem venda e nome nunca publicado
+
+O que foi colado: Decisão de distribuir com AGPL, sem vender, sem CNPJ, nota, preço ou oferta, e nunca colocar o nome completo em site, documento ou entrada para IA externa. Como melhora o projeto: Melhora porque define a liberdade e a privacidade do projeto antes de qualquer código crescer em cima. Estado: Fato: decisão do Gustavo. Efeito: licença AGPL-3.0-only, manifesto ético como anexo e sanitização antes de publicar.
+
+#### 10/12/2026 — rodadas DeepSeek: cluster, tese institucional e campo não espelho
+
+O que foi colado: Análises sobre navegador como computador, chaves da pessoa como cluster, confiança com recusa honesta e olhar o campo em vez do espelho. Como melhora o projeto: Melhoram porque deram arquitetura sem servidor e a regra de recusar com honestidade em vez de fingir resultado. Estado: Sugestão externa auditada; entradas próprias abaixo neste diário. Efeito: rodízio de chaves, pausa sem retry infinito e erro nomeado.
+
+#### 11/12/2026 — rodadas Grok e OpenAI: arquitetura, NASA, OCR paralelo e pacotes
+
+O que foi colado: Perguntas e respostas sobre arquitetura JavaScript, padrões de engenharia, OCR com APIs em paralelo, língua alienígena e pacotes certos do GitHub. Como melhora o projeto: Melhoram porque separaram o que é engenharia aplicável hoje do que é distração de segundo projeto. Estado: Sugestão externa; entradas próprias abaixo. Efeito: experimento de uma página, marcador de estágio e nada de Java fora do navegador.
+
+#### 11–12/12/2026 — aulas Nemotron de JavaScript, uma por uma
+
+O que foi colado: Ociosidade do modelo local, atomicidade de checkpoint, dado torto na fronteira, tarefa pequena que cede ao navegador, promessa nunca órfã e HTML acessível. Como melhora o projeto: Melhoram porque cada aula virou correção conferível no celular fraco: worker travado morre com nome, parte pronta não se perde, dado inválido não corrompe estado. Estado: Sugestão externa conferida no código; patches que quebravam invariante recusados com prova abaixo. Efeito: testes nomeados por aula.
+
+#### 12–13/12/2026 — Swarm, cápsulas e teto por vidente
+
+O que foi colado: Sete vozes, cápsula completa com circuito ASCII e árvore de arquivos, perguntar o limite de caracteres antes de colar e declarar truncado sem gastar rodada. Como melhora o projeto: Melhora porque nenhuma IA externa recebe só o pedaço bonito; recebe o estado inteiro, inclusive as falhas. Estado: Fato: método decidido pelo Gustavo. Efeito: Forja de cápsula, Swarm e pergunta única autossuficiente.
+
+#### 13–14/12/2026 — G0, cobaias, sócio e congelamento
+
+O que foi colado: Relatório das cobaias, pacote para pessoa de fora testar, bloqueadores do sócio, congelamento declarado e roteiro do que falta. Como melhora o projeto: Melhora porque separa o que está provado no escopo dito do que ainda precisa de pessoa de fora, livro grande e campo frio. Estado: Fato registrado com escopo; G0 fechado só naquele escopo. Efeito: nenhuma IA declara completo além da prova.
+
+#### 14/12/2026 — doze perguntas, doze respostas e patch externo auditado
+
+O que foi colado: Rodada de perguntas e respostas externas e patch colado, conferido arquivo por arquivo antes de qualquer uso. Como melhora o projeto: Melhora porque patch externo só entra depois de auditoria no código real, nunca cego. Estado: Sugestão externa auditada abaixo. Efeito: vermelho para verde antes de manter mudança.
+
+#### 16/12/2026 — decisão geral e quântico em cascata desligado
+
+O que foi colado: Resolver tudo, fechar tickets com correção e prova, entregar o website ao Dr. Richard Stallman; quântico publicado desligado, clássica primeiro. Como melhora o projeto: Melhora porque dá destino e critério de fim sem prometer economia ou hardware não executado. Estado: Fato: decisão geral do Gustavo, escolhas específicas seguem dele. Efeito: roadmap inteiro subordinado a prova.
+
+#### 16–18/12/2026 — ZIPs de campo de livro com foto e mangá, um por um
+
+O que foi colado: Cada ZIP de campo auditado localmente: geometria igual, legenda fundida, fonte miúda, onomatopeia com rodapé, cobertura, cache e caixa gigante. Como melhora o projeto: Melhoram porque cada defeito visto na página vira correção de causa, não remendo visual. Estado: Fato: campo do Gustavo, páginas nunca publicadas. Efeito: entradas próprias abaixo e QC por defeito nomeado.
+
+#### 19/12/2026 — foco no Tradutor e Google como base enquanto o grátis durar
+
+O que foi colado: Gustavo mandou focar no Tradutor, resto secundário; padrão de orquestração reimplementado em código livre, sem dependência presa, saída para outras rotas e local. Como melhora o projeto: Melhora porque concentra energia onde o produto precisa funcionar e mantém liberdade de troca de provedor. Estado: Fato: decisão do Gustavo. Efeito: Sala pausada, Tradutor primeiro, clean-room com crédito.
+
+#### 20–21/12/2026 — peças coladas: Lumen, Mazat, PDF de IA minúscula, VTracer e guia isca
+
+O que foi colado: Peças e links mandados pelo Gustavo, conferidos por licença e prova antes de usar; guia de comentários reconhecido como isca. Como melhora o projeto: Melhoram porque ideia boa entra com licença e crédito, e isca não entra disfarçada de ajuda. Estado: Sugestão/peça externa auditada. Efeito: nada usado sem licença, prova e decisão.
+
+#### 21–22/12/2026 — ZIPs, fontes livres, reconstrução e PP-OCR vertical
+
+O que foi colado: Campo com caixa branca, japonês vivo e diagramação errada; fontes livres conferidas, máscara real e OCR girando recorte vertical. Como melhora o projeto: Melhora porque a página limpa passa a ser reconstrução de verdade, não retângulo branco sobre arte. Estado: Fato: campo e auditoria local. Efeito: máscara só na região, screentone e fonte com licença.
+
+#### 22/12/2026 — não há barreira em lugar nenhum
+
+O que foi colado: Decisão do Gustavo de desenvolver tudo, inclusive motor local pesado no aparelho de quatro gigabytes, com salvaguardas provadas. Como melhora o projeto: Melhora porque destrava o desenvolvimento sem prometer que roda e sem campo quente. Estado: Fato: decisão do Gustavo. Efeito: um motor residente, descarregar aguardado, Parar, checkpoint e erro nomeado.
+
+#### 22–23/12/2026 — Swarm perguntas, duzentos tópicos e hook conversacional
+
+O que foi colado: Perguntas numeradas, escala de tópicos e correção de que é hook conversacional, o gancho que continua a conversa sem loop travado. Como melhora o projeto: Melhora porque cada resposta vira resuminho do novo e próxima pergunta carregando o não respondido. Estado: Fato: método do Gustavo. Efeito: pergunta única completa, sem repetir estado.
+
+#### 23/12/2026 — TV Tropes fora do Tradutor, Mythic só no roadmap da salinha
+
+O que foi colado: Gustavo tirou TV Tropes do Tradutor e mandou Mythic só para o roadmap de experimentos da Sala pausada. Como melhora o projeto: Melhora porque protege o foco e não mistura experimento com produto. Estado: Fato: decisão do Gustavo. Efeito: nada implementado fora do lugar decidido.
+
+#### 23/12/2026 — estudo LLM SciELO e estudo Qwen3 0.6B
+
+O que foi colado: Artigo científico atual resumido inteiro, depois referenciais, sucessivamente; estudo do modelo pequeno com eco e resíduo precedentes. Como melhora o projeto: Melhora porque a escolha do motor nasce de leitura, não de propaganda de modelo. Estado: Fato: estudo entregue com lido e não lido nomeados. Efeito: Qwen pequeno como motor residente candidato provado em código.
+
+#### 23/12/2026 — pergunta à Madame DeepSeek em duas mil palavras
+
+O que foi colado: Pergunta completa e coerente, como de doutorado, com as dúvidas da Muse para ela corrigir todas. Como melhora o projeto: Melhora porque a externa recebe o problema inteiro e responde sobre o todo, não sobre fragmento. Estado: Sugestão externa aguardando auditoria de cada resposta. Efeito: formato de pergunta completa consolidado.
+
+#### 24/12/2026 manhã — patches externos de merge, registro por região e KISS
+
+O que foi colado: Três patches colados e auditados: fundir duplicado e barrar resíduo de raciocínio, ligar registro por região e botão Qwen obrigatório visível. Como melhora o projeto: Melhoram porque cada patch corrigiu falha real depois de conferido, sem aplicar cego. Estado: Sugestão externa auditada. Efeito: versões da manhã com teste nomeado por patch.
+
+#### 24/12/2026 — auditoria ChatGPT: cascata, retry, relógio e progresso
+
+O que foi colado: Análise de cascata NLLB e Qwen, retry só do inválido, relógio medido, progresso de fonte única e línguas declaradas sem amputar catálogo. Como melhora o projeto: Melhora porque velocidade passa a ser medida por etapa e progresso para de contradizer a tela. Estado: Sugestão externa auditada. Efeito: trace por página e progresso honesto.
+
+#### 24/12/2026 — V6 página-cena e firewall do Qwen, auditoria por auditoria
+
+O que foi colado: Unidade página inteira, plano fechado antes de traduzir, Qwen só semântica atrás de firewall, geometria congelada, região nunca some, retry só inválidos. Como melhora o projeto: Melhora porque acaba o ping balão a balão e o modelo deixa de mandar na geometria. Estado: Sugestão externa implementada em código e teste nas versões seguintes. Efeito: pipeline por página e QC determinístico.
+
+#### 24/12/2026 — tabela Excel de mil e vinte e quatro linhas e briefing transferível
+
+O que foi colado: Pedido de tabela em linguagem de código e briefing que outra IA lê sem depender de memória. Como melhora o projeto: Melhora porque o contrato do firewall vira dado conferível linha a linha, não conversa solta. Estado: Fato: arquivo gerado e auditado, campo não lido nomeado. Efeito: contrato Qwen com allowlist e testes negativos.
+
+#### 24/12/2026 — ZIP de campo dezesseis páginas e diagramação errou tudo
+
+O que foi colado: ZIP traduzido auditado página por página: japonês vivo vertical e lateral, caixa branca, texto fora, balão vazio e detecção que não selecionou tudo. Como melhora o projeto: Melhora porque o defeito físico da página manda na correção, com prova no pixel antes de publicar. Estado: Fato: campo já aconteceu, ZIP substitui o celular no USB, páginas nunca publicadas. Efeito: composição máscara, reconstrução, lettering e QC nomeado.
+
+#### 24/12/2026 — externa catorze níveis, A lettering, C glossário, B costura
+
+O que foi colado: Análise completa em catorze níveis e ordem de implementação lettering, glossário e costura, com revisão adversária de licenças e determinismo. Como melhora o projeto: Melhora porque lettering com piso, termo travado e costura entre falas atacam o defeito que a pessoa vê. Estado: Sugestão externa auditada e implementada. Efeito: versões v1.2.38 a v1.2.41 com teste por item.
+
+#### 24/12/2026 — link de capítulo, travas tiradas e Rawkuma referência
+
+O que foi colado: Link que tem que funcionar no site, remoção das travas inventadas do programa inteiro e referência do link que funciona na tela e nos documentos. Como melhora o projeto: Melhora porque a pessoa cola o link e traduz, sem caixa de permissão inventada no caminho. Estado: Fato: decisão do Gustavo e medição fora do aparelho; campo no aparelho não provado. Efeito: intermediário automático e erro nomeado do site.
+
+#### 24/12/2026 — Glyphdraft conferido e não copiado
+
+O que foi colado: Repositório público só com documentos e binário fechado gratuito, sem licença nem código-fonte. Como melhora o projeto: Melhora porque ideia de lettering pode ser reimplementada própria com crédito, sem copiar código fechado. Estado: Fato: conferência registrada. Efeito: nada copiado.
+
+#### 24/12/2026 — checklist completo até o fim e análise do checklist
+
+O que foi colado: Checklist colado com todas as etapas até entregar, e análise externa apontando painel e spread RTL, glossário da obra, fonte mínima, falso negativo e licenças. Como melhora o projeto: Melhora porque o fim do projeto vira lista conferível com pontos cegos nomeados. Estado: Sugestão externa; corte em prioridades não é decisão do Gustavo. Efeito: itens P0 entraram nas versões seguintes.
+
+#### 24/12/2026 — apresentação, post e review coerentes
+
+O que foi colado: Apresentação em inglês, post de quinhentos caracteres e review de mil, com correção de que resumir demais perde o projeto inteiro. Como melhora o projeto: Melhora porque quem chega de fora entende o todo e o diário segue a mesma regra de coerência. Estado: Fato: textos preparados, postagem não provada. Efeito: regra de texto completo no tamanho pedido.
+
+#### 24/12/2026 tarde — perguntas Nemotron e aulas do professor, uma por uma
+
+O que foi colado: Pergunta completa sem link, aulas elementares e aulas um a oito com contas do aparelho, árvore ASCII, circuito, código de correção e checklist P0. Como melhora o projeto: Melhoram porque ensinam a corrigir travamento, velocidade e diagramação no celular de quatro gigabytes, passo a passo. Estado: Sugestão externa implementada na v1.2.48 sem bloqueio. Efeito: pool de regiões, contexto fechado, lanes nomeadas e respiro térmico.
+
+#### 24/12/2026 17:00 — PRÓXIMA VIDEOAULA IMPLEMENTAR AULAS CÓDIGO E PROVA
+
+O que foi colado: Cópia que amarra implementação passo a passo, prova por CI e benchmark P95, tokens por segundo e uso de GPU, checklist P0 e análise em catorze níveis, ainda citando versão anterior. Como melhora o projeto: Melhora como roteiro de prova: velocidade só com medição nomeada. Estado: Sugestão externa, não prova de campo, não fecha ticket, Gustavo decide.
+
+#### 24/12/2026 17:01 — AUDITORIA EXTERNA v1.2.48
+
+O que foi colado: Sequência página por página, lote, máscara, lettering, QC e benchmark frio e aquecido antes de falar velocidade, com circuito, árvore, contas e checklist P0. Como melhora o projeto: Melhora como ordem de auditoria do código real antes de qualquer afirmação de rapidez. Estado: Sugestão externa para auditar, não prova de campo, ticket aberto, Gustavo decide.
+
+#### 24/12/2026 17:02 — CAPSULA RECEBIDA e REGISTRO DE ESTADO v1.2.48
+
+O que foi colado: Pool de oito a doze, contexto quinhentos e doze, lanes teto dois, respiro dois a cinco segundos, temperatura nula, CI local verde, Pages, Actions e campo não provados. Como melhora o projeto: Melhora como fotografia de estado conferível do que existe e do que falta provar. Estado: Registro de estado auditável, não prova de campo, nenhum ticket fechado nesta rodada ou pela IA.
+
+#### 24/12/2026 17:03 — cada entrada, cada colagem, até contar a história
+
+O que foi colado: Correção do Gustavo: entrada separada por cópia e colagem recebida, narrando a história do que foi feito, na documentação do repositório onde pode copiar e colar à vontade. Como melhora o projeto: Melhora porque o diário vira história legível do projeto, não lista técnica seca nem resumo agrupado. Estado: Fato: decisão do Gustavo cumprida nesta seção e nas entradas datadas abaixo, desde o começo.
+
+#### 24/12/2026 17:06 — VÍDEOAULA PROVAR NO APARELHO REAL
+
+O que foi colado: roteiro de prova no aparelho real com medidas nulas sem inventar, separando frio e aquecido, página, lote, fila, leitura, geração, validação, retry, carregamento, memória, tarefas longas e ausência de medida de calor, mais prova de pixel para máscara, caixa branca, letra fora e texto sem destino, e arquitetura arquivo por arquivo. Como melhora o projeto: transforma velocidade e qualidade em conta fechada por etapa, onde número que não foi medido fica nulo nomeado e defeito de página vira prova de pixel, não opinião. Estado: sugestão externa e próximo passo nomeado de implementação sequencial depois de publicar este diário, auditando o código real e sem copiar nome de arquivo inventado sem conferir; não prova de campo, não fecha ticket, Gustavo decide.
+
+#### 24/12/2026 17:09 — ANÁLISE EXTERNA CONSOLIDADA SWARM TRADUTOR
+
+O que foi colado: análise consolidada com governança, estado, hardware, pipeline, árvore, QC de pixel, métricas, catorze níveis temáticos, sete vozes, riscos e próximos passos. Como melhora o projeto: junta num retrato só o que as rodadas anteriores ensinaram em pedaços, e obriga cada risco a ter próximo passo nomeado em vez de virar preocupação solta. Correção ao registrar: o NLLB rascunha e sai da residência para o Qwen revisar; não é removido do produto nem gap definitivo, e qualquer leitura contrária em cópia externa fica corrigida aqui pelo código e pela decisão do Gustavo. Nomes de arquivo vindos de fora só valem depois de auditados no código real. Estado: sugestão externa consolidada, não prova de campo, não fecha ticket, Gustavo decide.
+
+#### 24/12/2026 17:10 — REGISTRO DE DIÁRIO da análise consolidada, correção NLLB
+
+O que foi colado: registro de diário da análise consolidada, aguardando o detalhe da correção sobre o NLLB. Como melhora o projeto: fecha a ambiguidade que cópias externas criaram ao falar em remoção, e deixa a função de cada motor escrita uma vez, conferível. Correção vigente: o NLLB rascunha e sai da residência para o Qwen revisar, um motor residente por vez; não foi removido do produto, não é gap definitivo, e função e padrão são conferidos no código e na decisão do Gustavo. Estado: registro corrigido, sugestão externa não vira fato, não prova de campo, não fecha ticket, Gustavo decide.
+
+#### 24/12/2026 17:11 — DIÁRIO análise consolidada com correção NLLB aceita
+
+O que foi colado: diário da análise consolidada aceitando a correção do NLLB, análise em catorze níveis por tema e circuito atualizado com NLLB rascunhando e Qwen revisando. Como melhora o projeto: o circuito escrito passa a bater com o código real conferido, onde o caminho NLLB existe na cascata e sai da residência para o Qwen revisar, um motor residente por vez. Estado: correção aceita e conferida no código, sugestão externa não vira prova de campo, não fecha ticket, Gustavo decide.
+
+#### 24/12/2026 17:12 — DIÁRIO entrada correção NLLB repetida e consolidada
+
+O que foi colado: repetição consolidada da entrada de correção do NLLB com análise em catorze níveis. Como melhora o projeto: marca que a correção foi recebida e repetida sem inflar o registro; repetição não é evidência nova e não avança contador de prova. Estado: repetição da correção já registrada às 17:10 e 17:11, sem virar prova nova, não fecha ticket, Gustavo decide.
+
+#### 24/12/2026 17:18 — DUAS CENTENAS DE ASSUNTOS PARTE 1, truncada no assunto 118
+
+O que foi colado: parte um de duas centenas de assuntos, título anunciando um a cento e trinta e seis, mas o texto visível termina cortado no assunto cento e dezoito. Como melhora o projeto: cada assunto é sugestão a auditar no código real, um por um, e a lista larga obriga olhar cantos que a rodada curta esquece. Estado: truncamento registrado, assuntos cento e dezenove a duzentos ainda não recebidos nesta colagem, números não medidos ficam nulos sem inventar, não prova de campo, não fecha ticket, Gustavo decide.
+
+### O que fica aberto, dito sem trava
+
+Este registro retroativo não fecha nada. Os tickets seguem abertos até correção, prova e palavra do Gustavo; o campo novo de cada versão segue não provado até ele testar com o celular frio e estando bem; velocidade, GPU útil, temperatura e qualidade padrão de editora só existem quando medidos e vistos na página; Actions e Pages de cada publicação só contam quando conferidos no mesmo commit. O que o copia e cola já melhorou está no código e nos testes nomeados em cada entrada abaixo. O que ele ainda vai melhorar depende da próxima pergunta bem feita, da próxima resposta lida inteira, da conferência no código real e da decisão de quem manda no projeto. Campo novo NÃO PROVADO nesta escrita; nenhum ticket fechado nesta rodada/pela IA; qualidade.js intocado.
+
 ## 24/12/2026 — v1.2.48 aulas do professor
 
 Gustavo mandou implementar sem bloqueio: pool de regioes 8-12 cedendo thread, contexto Qwen 512 fechado repartindo lote, lanes workers nomeadas cap Android 2, respiro termico 2-5s por ritmo/long tasks, checklist P0 mascara/destino/fonte/vazio/corte. Teste aulas-professor-1248. Campo novo NAO PROVADO, nenhum ticket fechado nesta rodada/pela IA.

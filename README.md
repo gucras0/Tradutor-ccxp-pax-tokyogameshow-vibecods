@@ -27,7 +27,7 @@
 
 **Carro-chefe: leitor/detector de japonês para mangá — nenhum texto japonês sem detectar/traduzir, tudo dentro do balãozinho, QC de resíduo antes do Pronto. AGPL sem venda, decisão do Gustavo; apoio à comunidade sem preço.**
 
-**AGPL-3.0-only · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.2.48**
+**AGPL-3.0-only · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.2.49**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -52,11 +52,11 @@ Estado: **novidade congelada** — só defeito provado do básico (subir → tra
 
 ## Escolha sua versão
 
-A versão desta publicação é a **1.2.48** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
+A versão desta publicação é a **1.2.49** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.2.48** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.2.49** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 
 Link de série/capítulo funciona com intermédio automático do Tradutor — exemplo: Rawkuma https://rawkuma.net/manga/tengoku-daimakyou/ e MangaDex; cole, Detectar, Traduzir agora.
 | **1.1.253** | publicada 14/12/2026 | fundamento C1 + DocumentIR/validador/canário; campo frio/G0 pendentes |
@@ -245,7 +245,7 @@ Se a página cair, o projeto se republica a partir de um backup do repositório:
 
 ## Versões e alterações
 
-O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.2.48 publicada: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.2.49 publicada: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 
@@ -356,6 +356,7 @@ Referencial teórico e revisão bibliográfica (nível de leitura honesto por ob
 - v1.2.44 (2026-12-24): link com intermedio automatico (MangaDex API oficial via intermedio do Tradutor, sem caixa para marcar), so primeiro capitulo marcado, travas inventadas tiradas do programa; campo no aparelho NAO PROVADO.
 - v1.2.45 (2026-12-24): link Rawkuma funciona (serie 88 capitulos e capitulo 35 paginas medidos via intermedio fora do aparelho), referencia Rawkuma na tela/docs, capa da serie nao vira pagina marcada; campo no aparelho NAO PROVADO.
 - v1.2.46 (2026-12-24): ZIP campo 35 paginas auditado local (263 regioes, 154 pintados, residuo barrando 41, Pronto 18/35), QC final rapido intervalos por linha; paginas nao publicadas, campo novo NAO PROVADO.
+- v1.2.49 (2026-12-24): diario retroativo completo do copia e cola desde o comeco, explicando como cada rodada externa melhora o projeto; campo novo NAO PROVADO.
 - v1.2.48 (2026-12-24): aulas do professor implementadas: pool de regioes 8-12 com ceder thread, contexto Qwen 512 fechado reparte lote, lanes workers nomeadas cap Android 2, respiro termico 2-5s por ritmo/long tasks, checklist P0 mascara/destino/fonte/vazio/corte no relatorio; campo novo NAO PROVADO.
 - v1.2.47 (2026-12-24): preparo travado campo v1.2.46 corrigido, teto total lote local 75s, log nomeia motor local, P0 painel/spread/glossario/fonte minima; campo novo NAO PROVADO.
 - v1.2.41 (2026-12-24): externa linhas reais fonte real measureText, term locking, matriz SFX, motivo nomeado nao-pintado legenda, medicao null honesto. Ticket aberto.
