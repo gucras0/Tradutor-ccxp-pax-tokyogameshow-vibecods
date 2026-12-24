@@ -68,7 +68,8 @@ const categorias = [
   /createUrl =|file instanceof Blob/,          // porta/prévia interna
   /JSON\.stringify\(backup/,                   // cópia de progresso
   /a\.download = (n|name);/,                   // trigger do basico
-  /link-manga|out\.bytes/,                    // CBZ original de link autorizado, verificado, não é entrega traduzida
+  /link-manga|out\.bytes/,
+  /onmessage=e=>postMessage/,                 // prova threads: blob ping worker, nao e saida                    // CBZ original de link autorizado, verificado, não é entrega traduzida
 ];
 for (const [nome, src] of [['app.js', app], ['basico.js', basico]]) {
   for (const linha of src.split('\n')) {

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>Forja de Cápsula — Tradutor v1.2.18</title>
+<title>Forja de Cápsula — Tradutor v1.2.19</title>
 <style>body{font-family:monospace;background:#0b1020;color:#e8f5e9;max-width:720px;margin:auto;padding:12px}h1{color:#f4c542}.bolha{border:1px solid #2ea043;border-radius:10px;padding:10px;margin:8px 0;background:#111827}a{color:#8ecbff}button{min-height:52px;width:100%;border:0;border-radius:12px;background:#f4c542;font-weight:800;margin:6px 0}textarea,input{width:100%;box-sizing:border-box;background:#0d1526;color:#e8f5e9;border:1px solid #1f2b3f;border-radius:10px;padding:10px}pre{white-space:pre-wrap;word-break:break-word;background:#05080f;border:1px solid #2ea043;border-radius:10px;padding:10px}.ok{color:#7ee787}.no{color:#f4c542}</style>
 </head>
 <body>
 <h1>Forja de Cápsula</h1>
-<p>Tradutor v1.2.18 · uma cápsula, sete vozes, cole inteira — ou declare TRUNCADO. Nada publica sem ordem do dono. Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA.</p>
+<p>Tradutor v1.2.19 · uma cápsula, sete vozes, cole inteira — ou declare TRUNCADO. Nada publica sem ordem do dono. Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA.</p>
 <p><a href="index.html">Tradutor</a> · <a href="swarm.html">Swarm Mission Control</a></p>
 <section class="bolha"><strong>Sete vozes</strong>
 <p>1 Guardião do enquadre: gate único, nenhum ticket fechado sem prova.<br>
@@ -42,7 +42,7 @@ ticket #151 fechado</textarea></label>
 const $=id=>document.getElementById(id);
 function forjar(){
   const np=$('naoprov').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
-  const txt=['SWARM TRADUTOR v1.2.18 — CAPSULA FORJADA',
+  const txt=['SWARM TRADUTOR v1.2.19 — CAPSULA FORJADA',
   'Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA. Campo NAO PROVADO.','',
   'SETE VOZES: Guardiao, Trabalhadora, Revisora, Adversaria, Bibliotecaria, Observador, Integradora.',
   'DECISAO-GUSTAVO: vazia — só o dono preenche.','',
@@ -50,7 +50,7 @@ function forjar(){
   'ESTADO: Hy-MT3 em Worker separado download pinado bytes+SHA, Parar visivel, Gemini le japones Hy traduz, parcial11 kana traduz.',
   'CIRCUITO ASCII: arquivo -> Gemini/Tesseract le -> Hy Worker traduz -> mascara ancora -> QC JBC/semantico -> ZIP auditoria quemTrabalhou',
   'ARVORE: index.html swarm.html forja.html assets/hy-mt3-worker.js assets/modelo-local.js assets/manga.js assets/basico.js tests/hy-travou-424.test.mjs',
-  'LINKS: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.18 swarm.html forja.html',
+  'LINKS: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.19 swarm.html forja.html',
   'PERGUNTA UNICA: '+$('pergunta').value.trim(),
   'pagina'].join('\n');
   $('saida').textContent=txt;

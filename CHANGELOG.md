@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.19 — 2026-12-24 — prova GPU/threads no log
+- Pedido Gustavo: certeza nos proximos logs se GPU e threads estao conectados. Inicio de cada rodada grava linha prova gpu/threads: gpu=adapter-obtido/adapter-nulo/navigator-gpu-ausente, shaderF16, device obtido/nulo/erro nomeado, nucleos, workers pingando X/Y com ms, crossOriginIsolated, sharedArrayBuffer. Nao baixa nada, nao bloqueia traducao, e declara motorUsaGpu=nao-provado-nesta-linha (quem trabalhou nomeia a parte). Teste gpu-threads-1219 vermelho->verde. Campo G15/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.18 — 2026-12-24 — ticket #176: espera no log do ticket
 - Visao pagina 21/30 por 64s sem linha de espera no log de sessao do ticket: heartbeat grava etapa+segundos no log de sessao, no maximo 1 linha a cada 15s, sem checkpoint; waiting unificado nomeia a etapa. Texto da tela: teto 60s e por tentativa da visao, nao da etapa. Campo G15/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado pela IA.
 

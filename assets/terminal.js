@@ -1,4 +1,4 @@
-import { stripSecrets } from './sanitizar.js?v=1.2.18';
+import { stripSecrets } from './sanitizar.js?v=1.2.19';
 // Terminal/ETA/log pt/en. Nada aqui faz rede; log nunca leva chave
 // nem texto do livro, só metadados fechados.
 export const termLang = lang =>
@@ -7,6 +7,11 @@ export const termLang = lang =>
 // etapa+segundos, no maximo 1 linha a cada 15s (sem checkpoint).
 export const deveRegistrarEsperaTicket = (waited = 0, agora = 0, ultimo = 0) =>
   waited >= 15 && agora - ultimo >= 15000;
+// Prova GPU/threads no log (pedido Gustavo 24/12): adaptador/device
+// obtidos ou nomeados ausentes + workers pingando. Nao prova que o
+// motor usou GPU; isso o log de quem trabalhou nomeia a parte.
+export const linhaProvaGpuThreads = (d = {}) =>
+  `prova gpu/threads gpu=${d.gpu || 'nao-tentado'} shaderF16=${d.shaderF16 ? 1 : 0} device=${d.device || 'nao-tentado'} nucleos=${Math.round(d.nucleos || 0)} workers=${Math.round(d.workersOk || 0)}/${Math.round(d.workersTentados || 0)} workerMs=${d.workerMs == null ? 'nao-medido' : Math.round(d.workerMs)} crossOriginIsolated=${d.isolado ? 1 : 0} sharedArrayBuffer=${d.sab ? 1 : 0} motorUsaGpu=nao-provado-nesta-linha`;
 export const esperaTicketTexto = (stage = '', waited = 0) =>
   `Esperando há ${Math.max(0, Math.round(Number(waited) || 0))}s — ${String(stage || 'etapa sem nome').slice(0, 90)}`;
 export const STR = {
@@ -145,6 +150,9 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'order-proof': return orderProofLine(d, en, t);
     case 'run-header': return `${t} ▶ ${en ? 'run' : 'rodada'} v${sanitizeLogText(String(d.what || 'nao-informada')).slice(0, 12)}${d.cores ? ` · nucleos=${Math.round(d.cores)}` : ''}${d.memGB ? ` · memGB=${d.memGB}` : ''}${d.online != null ? ` · online=${d.online ? 1 : 0}` : ''}${d.heapMB != null ? ` · heapMB=${Math.round(d.heapMB)}` : ''}${d.vis ? ' · vis=' + cleanName(d.vis) : ''}${d.nucleo != null ? ' · nucleo=' + Math.round(d.nucleo) : ''}${d.logdiag != null ? ' · logdiag=' + Math.round(d.logdiag) : ''}${d.tokenbase != null ? ' · tokenbase=' + Math.round(d.tokenbase) : ''}${d.job ? ' job=' + cleanName(d.job) : ''}`; // LIC-263 fronteira do job
     case 'token-base': return `${t} 🪙 ${sanitizeLogText(String(d.what || 'token-base')).slice(0, 220)}`;
+    case 'tokens-resumo': return `${t} \u{1FA99} tokens online=${d.tokensOnline ?? 'nao-medido'} (${Math.round(d.partesOnline || 0)} parte(s), usage do provedor) · tokens offline${d.tokensOfflineEstimado ? '~' : '='}${d.tokensOffline ?? 'nao-medido'}${d.tokensOfflineEstimado ? ' (estimativa chars/4, sem fichinha)' : ' (medido no aparelho, sem fichinha)'} (${Math.round(d.partesOffline || 0)} parte(s)) · usageUnknown=${Math.round(d.usageUnknown || 0)}`;
+    case 'quem-trabalhou': return `${t} \u{1F916} LLM quem trabalhou: ${sanitizeLogText((Array.isArray(d.quemTrabalhou) ? d.quemTrabalhou : [d.quemTrabalhou]).filter(Boolean).join(' + ') || 'ninguem-nomeado').slice(0, 200)} runtime=${cleanName(d.runtime) || 'nao-nomeado'} gpu=${cleanName(d.gpu) || 'nao-tentado'} threadsMotor=${d.threadsMotor ?? 'nao-medido'} nucleos=${Math.round(d.nucleos || 0)}`;
+    case 'gpu-threads': return `${t} \u{1F9EA} ${linhaProvaGpuThreads(d)}`;
     case 'storage-persist': return `${t} 💾 storage-persist persist=${d.persisted == null ? 'nao-medido' : (d.persisted ? 1 : 0)}${d.persisted === 0 ? (en ? ' (browser may clear saved progress)' : ' (navegador pode limpar o guardado)') : ''}`;
     case 'stop-outcome': return `${t} ■ parar: ${cleanName(d.what) || 'solicitado'}${d.seconds != null ? ' em ' + Math.round(d.seconds) + 's' : ''} — ${en ? 'finished work stays saved' : 'pronto guardado, nada rodando parado'}`;
     case 'diag': return `${t} ${sanitizeLogText(String(d.what || '')).slice(0, 400)}`;
@@ -170,12 +178,12 @@ export const UNIFIED_LOG_CAP = 300;
 const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers','index','cores','memGB','online','persisted','nucleo','logdiag','tokenbase','densityPct','confidence','branco','ilustracao','falhaOcr','totalPages','ultSinalSec','execucao','rodadaIa','rodadasIa','qaAntes','qaDepois','criticosAntes','criticosDepois','elegivelAntes','elegivelCandidato','despachada','aiCalls','fetches','candidato','mudou','aceito','partesTentadas','candidatosAvaliados','filaRestauradaAntes','worthyPosRodada0','elegiveisTentadas','elegiveisNaoTentadas','pendentesDepois','prontasRam','verifyFixOk','completenessDecision','pdfRealComplete','guardadasCheckpoint','count','pairCount','resumo','saneadosRodada','fbUnicode','fbFontkit','fbEmbutido','abrirMs','prepararMs','reconhecerMs','agruparMs','segundaMs','totalMs','baloes','fracos','segundaPassada','segundaPassadaPulada','partes','partesFalhas','largura','traduzidos','semTraducao','rejeitados','completo'];
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers','index','cores','memGB','online','persisted','nucleo','logdiag','tokenbase','densityPct','confidence','branco','ilustracao','falhaOcr','totalPages','ultSinalSec','execucao','rodadaIa','rodadasIa','qaAntes','qaDepois','criticosAntes','criticosDepois','elegivelAntes','elegivelCandidato','despachada','aiCalls','fetches','candidato','mudou','aceito','partesTentadas','candidatosAvaliados','filaRestauradaAntes','worthyPosRodada0','elegiveisTentadas','elegiveisNaoTentadas','pendentesDepois','prontasRam','verifyFixOk','completenessDecision','pdfRealComplete','guardadasCheckpoint','count','pairCount','resumo','saneadosRodada','fbUnicode','fbFontkit','fbEmbutido','abrirMs','prepararMs','reconhecerMs','agruparMs','segundaMs','totalMs','baloes','fracos','segundaPassada','segundaPassadaPulada','partes','partesFalhas','largura','traduzidos','semTraducao','rejeitados','completo','shaderF16','nucleos','threadsMotor','workersOk','workersTentados','workerMs','isolado','sab','tokensOnline','tokensOffline','tokensOfflineEstimado','partesOnline','partesOffline','usageUnknown'];
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
     d[f] = Number(data[f]);
-  for (const f of ['provider','model','code','step','vis','pdfPath','classificacao','origin'])
+  for (const f of ['provider','model','code','step','vis','pdfPath','classificacao','origin','gpu','device','runtime'])
     if (data[f]) d[f] = cleanName(data[f]);
   const MOTIVOS = ['qa_reduziu','saiu_de_copia','qa_aumentou','criticos_subiram','sem_melhoria','sem_chave_viva','sem_provedor','soberania','sem_entrada_viva','teto_reparo','orcamento','transitorio_esgotado','resposta_vazia','parado','sleep_abortado','network','auth','fatal','erro_nao_classificado','concluida','sem_correcao','abortado','ok'];
   if (['inicio','reconhecendo','lida','guardado','falha'].includes(data.fase)) d.fase = data.fase;
@@ -183,6 +191,9 @@ export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   if (MOTIVOS.includes(data.motivoRodada)) d.motivoRodada = data.motivoRodada;
   if (['ok','nao_solicitado','falha_unicode','falha_fontkit','sem_fontkit','embed_falhou','nao_declarado'].includes(data.fbMotivo)) d.fbMotivo = data.fbMotivo; // 1.1.246 G0
   if (/^[0-9x,+]{1,80}$/.test(data.pdfPDist || '')) d.pdfPDist = data.pdfPDist;
+  if (data.quemTrabalhou) d.quemTrabalhou = (Array.isArray(data.quemTrabalhou)
+    ? data.quemTrabalhou : [data.quemTrabalhou]).slice(0, 6)
+    .map(x => sanitizeLogText(String(x)).slice(0, 120));
   for (const f of ['what','label','phase'])
     if (data[f]) d[f] = sanitizeLogText(String(data[f]).replace(/\s+/g, ' ')).slice(0, 200);
   return { kind: String(kind || 'info').replace(/[^\w-]/g, '').slice(0, 24) || 'info',
