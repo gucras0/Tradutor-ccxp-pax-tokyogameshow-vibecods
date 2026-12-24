@@ -37,7 +37,7 @@ export function promptRevisaoQwen({ fonte = '', rascunho = '',
     ' to ' + destino + '. Fix meaning, names, numbers and fluency' +
     ' using the source. Preserve names, numbers and line breaks.' +
     ' Return only the revised translation in ' + destino +
-    ', no explanation, no source text, no Japanese characters.' +
+    ', no explanation, no source text, no leftover source-language characters.' +
     (glossario ? ' Glossary: ' + glossario : '') +
     '\nSource:\n' + String(fonte).slice(0, 900) +
     '\nDraft:\n' + String(rascunho).slice(0, 900) +
@@ -47,7 +47,7 @@ export function promptRevisaoQwen({ fonte = '', rascunho = '',
 // Revisão só entra se provar no determinístico: não vazia, não
 // eco da fonte, sem resíduo CJK, números da fonte preservados e
 // tamanho plausível contra o rascunho. Fora disso, rascunho fica.
-export function validarRevisao(revisao, fonte, rascunho) {
+export function validarRevisao(revisao, fonte, rascunho, destino='') {
   const s = String(revisao || '').trim();
   if (!s) return { ok: false, motivo: 'vazia' };
   if (s === String(fonte || '').trim())
@@ -55,7 +55,7 @@ export function validarRevisao(revisao, fonte, rascunho) {
   const kana = (s.match(/[぀-ヿ]/g) || []).length;
   const han = (s.match(/[㐀-鿿]/g) || []).length;
   const lat = (s.match(/[A-Za-zÀ-ÿ]/g) || []).length;
-  if (lat > 0 && (kana > 0 || han > Math.max(2, lat / 4)))
+  if (!/japon|japanese|chin|chinese|corean|korean/i.test(destino) && lat > 0 && (kana > 0 || han > Math.max(2, lat / 4)))
     return { ok: false, motivo: 'residuo-cjk' };
   for (const n of numeros(fonte))
     if (!s.includes(n) && !String(rascunho || '').includes(n))
@@ -102,7 +102,7 @@ export async function cascataNllbQwen({ fonte = '', origem = 'Japanese',
       quemTrabalhou: 'nllb-rascunho-fallback-qwen-falhou',
       motivo: String(e?.message || e).slice(0, 160) };
   }
-  const v = validarRevisao(revisao, fonte, rascunho);
+  const v = validarRevisao(revisao, fonte, rascunho, destino);
   if (!v.ok) return { texto: rascunho, rascunho,
     quemTrabalhou: 'nllb-rascunho-fallback-revisao-invalida', motivo: v.motivo };
   return { texto: revisao, rascunho,
@@ -116,7 +116,7 @@ export async function cascataNllbQwen({ fonte = '', origem = 'Japanese',
 export async function fillHybridLocally(project,{language,sourceLanguage='',onStage=()=>{},signal,glossary=[],onPartDone,progressBase=18,carregarModeloLocal,buildEvidence}={}){
  const missing=project.parts.filter(x=>!String(x.translation||'').trim());
  if(!missing.length)return 0;
- const nllb=await import('./local-ia.js?v=1.2.27');
+ const nllb=await import('./local-ia.js?v=1.2.28');
  const src=nllb.nllbCode(sourceLanguage), tgt=nllb.nllbCode(language);
  if(!src||!tgt)throw new Error('Cascata NLLB+Qwen: língua fora do NLLB ('+(sourceLanguage||'?')+' → '+language+') — nada inventado, nenhum modelo carregado, pronto guardado.');
  const confirmDownload=typeof confirm==='function'
@@ -127,6 +127,7 @@ export async function fillHybridLocally(project,{language,sourceLanguage='',onSt
  const pipe=await nllb.loadNllb({signal,checkStorage:true,confirmDownload,
   onProgress:t=>onStage('Cascata NLLB+Qwen: NLLB',base,t)});
  const rascunhos=new Map();
+ try{
  for(let i=0;i<missing.length;i++){
   if(signal?.aborted)throw new Error('Cascata NLLB+Qwen cancelada — pronto guardado.');
   const part=missing[i], out=[];
@@ -136,10 +137,13 @@ export async function fillHybridLocally(project,{language,sourceLanguage='',onSt
   rascunhos.set(part,out.join(''));
   onStage('Cascata NLLB+Qwen: NLLB rascunhando',Math.round(base+(i+1)/missing.length*30),
    'parte '+(i+1)+' de '+missing.length+' rascunhada e guardada na memória da rodada'); }
- await nllb.unloadNllb();
+ }finally{await nllb.unloadNllb();}
  onStage('Cascata NLLB+Qwen: NLLB descarregado',base+32,'um motor por vez — Qwen3 0.6B entra agora');
- const ml=await carregarModeloLocal();
- const destino=/english|ingl/i.test(language)?'English':'Brazilian Portuguese';
+ let ml=null, erroQwen='';
+ try{ml=await carregarModeloLocal();}catch(e){erroQwen=String(e?.message||e).slice(0,160);
+  onStage('Cascata NLLB+Qwen: Qwen nao carregou',base+35,
+   'fallback nomeado nllb-rascunho-fallback-qwen-falhou ('+erroQwen+') — rascunho NLLB fica, guardado intacto');}
+ const destino=language;
  const glossario=(glossary||[]).map(g=>g.original+' = '+g.translation).join('; ');
  let done=0;
  for(let i=0;i<missing.length;i++){
@@ -149,8 +153,8 @@ export async function fillHybridLocally(project,{language,sourceLanguage='',onSt
    destino,glossario,signal,
    rascunhar:async()=>rascunhos.get(part),
    descarregarRascunho:async()=>{},
-   revisar:prompt=>ml.traduzirQwenGguf(part.source,{promptPronto:prompt,
-     onEstado:t=>onStage('Cascata NLLB+Qwen: Qwen revisando',base+35,t)}),
+   revisar:prompt=>{if(!ml)throw new Error(erroQwen||'Qwen nao carregou');return ml.traduzirQwenGguf(part.source,{promptPronto:prompt,
+     onEstado:t=>onStage('Cascata NLLB+Qwen: Qwen revisando',base+35,t)});},
    onStage:t=>onStage('Cascata NLLB+Qwen: Qwen revisando',
      Math.round(base+35+(i)/missing.length*50),t+' parte '+(i+1)+' de '+missing.length)});
   part.translation=r.texto; part.origin='local-hibrido';

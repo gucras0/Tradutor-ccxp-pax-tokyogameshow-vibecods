@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.27';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.27';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.27';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.27';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.28';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.28';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.28';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.28';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1176,7 +1176,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
     { ...opts, timeoutMs: opts.timeoutMs || 120000 });
   let r = await pedir(false);
   let out = limparSaidaQwenGguf(r.texto);
-  // Campo 1.2.27: fallback saida-invalida-ou-residuo pagina 1 sem
+  // Campo 1.2.28: fallback saida-invalida-ou-residuo pagina 1 sem
   // segunda chance. Uma nova tentativa reforçada, nomeada no log.
   if (!saidaQwenValida(out, texto)) {
     opts.onEstado?.('Qwen devolveu eco/resíduo — nova tentativa reforçada, guardado intacto.');
@@ -1546,6 +1546,9 @@ export async function rodarBenchmarkLocalManual({ confirmadoHy = false,
   return relatorio;
 }
 
+export function motoresTravadosUi(){
+  try{return globalThis.document?.documentElement?.dataset?.motoresTravados==='1';}
+  catch{return false;}}
 export function montarUiModeloLocal(ui) {
   if (!ui || ui.dataset.montado) return;
   ui.dataset.montado = '1';
@@ -1623,12 +1626,15 @@ export function montarUiModeloLocal(ui) {
       ', Worker ' + plano.suporte.workerOk + ', OPFS ' + plano.suporte.opfsOk +
       ', livre ' + (livre ?? 'nao-medido') + 'MB. Nada baixou.' +
       (gpu.motivo ? ' WebGPU: ' + gpu.motivo + ' (reserva CPU/WASM continua valendo).' : '');
-    } finally { btnP.disabled = false; btnP.textContent = rotuloP; }
+    } finally { btnP.disabled = motoresTravadosUi(); btnP.textContent = rotuloP; }
   });
   // Baixar e usar de verdade: progresso, prova curta e quem
   // trabalhou, ou erro nomeado — sem chave, sem silencio.
   const baixarEscolhido = async (btnB, selUsado) => {
     const m = modeloLocalPorId(selUsado?.value);
+    if (motoresTravadosUi()) { btnB.disabled = true;
+      if (est) est.textContent = m.nome + ': baixar Qwen durante a traducao nao comeca — um motor residente por vez, guardado intacto. Espere terminar ou aperte Parar; quem trabalhou: ninguem novo.';
+      return; }
     const barra = ui.querySelector('#modelo-local-progresso');
     btnB.disabled = true; if (barra) { barra.hidden = false; barra.value = 0; }
     try {
@@ -1666,7 +1672,7 @@ export function montarUiModeloLocal(ui) {
       if (est) est.textContent = estadoDownloadModelo(m.nome,
         { estado: 'erro', erro: err?.message || err }).texto +
         ' Nao funcionou? Clique aqui no ticket — quem trabalhou nao foi o Smol.';
-    } finally { btnB.disabled = false; }
+    } finally { btnB.disabled = motoresTravadosUi(); }
   };
   ui.querySelector('#modelo-local-baixar')?.addEventListener('click',
     e => baixarEscolhido(e.currentTarget, sel));
@@ -1674,7 +1680,7 @@ export function montarUiModeloLocal(ui) {
   const btnAvancado = ui.querySelector('#modelo-local-baixar-avancado');
   selAvancado?.addEventListener('change', async () => {
     const id = selAvancado.value; if (!btnAvancado) return;
-    btnAvancado.textContent = rotuloBotaoBaixarModelo(id); btnAvancado.disabled = false;
+    btnAvancado.textContent = rotuloBotaoBaixarModelo(id); btnAvancado.disabled = motoresTravadosUi();
     if (est) est.textContent = notaModeloAvancado(id, sel?.value || MODELO_PRINCIPAL_ID, globalThis.navigator?.deviceMemory);
     const trava = await travaSemGpu(id);
     if (!trava || selAvancado.value !== id) return;
@@ -1893,7 +1899,7 @@ export function registroQuemTrabalhouAudit({ provider = '', model = '',
   localOn = false, localModelId = '', parts = [], keyStats = [],
   localManga = null } = {}) {
   const locais = parts.filter(p => p?.origin === 'local-llm');
-  // Campo v1.2.27: manga local nao vira part origin=local-llm;
+  // Campo v1.2.28: manga local nao vira part origin=local-llm;
   // aceitos do manga contam como trabalho local de verdade.
   const mangaAceitos = Math.max(0, Number(localManga?.aceitos) || 0);
   const mangaChamadas = Math.max(0, Number(localManga?.chamadas) || 0);
