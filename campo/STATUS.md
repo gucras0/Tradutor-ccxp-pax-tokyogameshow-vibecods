@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.36 nesta publicacao** — ZIP campo v1.2.35: trace honesto qwen_contexto/needs_review. Rollback v1.2.35 `29ba2ecfa75cbf1e7977c921e3a37e02dd2c3f98`. `1.2.36` sha256 basico `e71b15601b6da59b8e3ea29ef2dff1f6639cde2243695fd4f9012d755a8e9089`.
+- NAO PROVADO (v1.2.36): campo G15, Actions/Pages ate conferir; nenhum ticket fechado nesta rodada/pela IA.
+
 - **Tradutor v1.2.35 nesta publicacao** — Qwen0.6 camada contextual apos pagePlan: classificacao/continuidade/regiao fraca no prompt por ID, uncertain=needs_review nunca remove, geometria congelada, trace tokens/prefill/decode null. Rollback v1.2.34 `15cd8620d5abf8407bc37fd236b16f99f619839c`. `1.2.35` sha256 basico `d8151cae188d2b44a7d9362e111e3d938813d5d8bc713fabf326bc6656ed1ad0`.
 - NAO PROVADO (v1.2.35): campo G15, Actions/Pages ate conferir; nenhum ticket fechado nesta rodada/pela IA.
 

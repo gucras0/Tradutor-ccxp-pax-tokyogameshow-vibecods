@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.36 — 2026-12-24 — ZIP campo v1.2.35 trace honesto
+- ZIP campo auditado local (16 paginas, 204 regioes, visao 16/16 54 chamadas, alvo ingles): 120 pintados, 46 nota, 38 nao-pintado; QC japones vivo 72 regioes/417 componentes em 15 paginas, Pronto barrado; paginas nao publicadas. Trace mentia: translate_batches=0 nas 16 mas qwen_contexto=1 fixo, needs_review=0 com falhas=13. Agora qwen_contexto so com lote local real e needs_review=max(local,falhas). Teste zip-campo-1236-trace-honesto. qualidade.js intocado. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.35 — 2026-12-24 — Qwen0.6 camada contextual apos pagePlan
 - Qwen3 0.6B apos pagePlan e antes do lettering, nao substitui geometria deterministica: contextoQwenPagina classifica dialogue/narration/caption/SFX/editorial/cover/vertical_text, previous/next, continuidade de frase entre baloes e regiao fraca (confianca baixa/texto vazio/curto sem visao); prompt do lote carrega kind/prev/next/weak/continuity por ID, motor-sequencia/modelo-local repassam contextos, concorrencia 1. aplicarDecisaoContextualQwen: uncertain/confianca baixa vira needs_review, regiao nunca removida, detected fica, bbox/lineBoxes/mascara congelados mesmo se decisao tentar mover, QC/Pronto falso. Trace V6 ganha qwen_contexto/needs_review/tokens_in=null/tokens_out=null/prefill_ms=null/decode_ms=null (null=nao medido, nunca 0); medicao lote tokensIn/tokensOut null, modelo/quantizacao/contexto nomeados. Teste qwen-contexto-1235 vermelho->verde. qualidade.js intocado. Campo/Actions/Pages NAO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
 
