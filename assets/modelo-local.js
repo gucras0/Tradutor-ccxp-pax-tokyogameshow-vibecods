@@ -1,9 +1,9 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.12';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.12';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.12';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.12';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.13';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.13';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.13';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.13';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1079,7 +1079,7 @@ let qwenWorker = null, qwenSeq = 0, qwenCarregado = null, qwenTrava = Promise.re
 export function gatesQwenLocal({ modeloId='', deviceMemory=null, residenteId=null }={}) {
   const m = QWEN_GGUF_PINOS[modeloId] || null;
   const mem = Number(deviceMemory) || null;
-  const aviso35 = !!m && /^qwen3\.5/.test(modeloId) && (!mem || mem<=4);
+  const aviso35 = /^qwen3\.5/.test(modeloId) && (!mem || mem<=4);
   return { g0Escolhido: !!m, modeloId, nome: m?.nome || modeloLocalPorId(modeloId)?.nome || modeloId,
     g1Memoria: aviso35 ? 'aviso-4gb-nao-bloqueia' : 'ok', aviso35,
     g2UmResidente: !residenteId || residenteId===modeloId,
@@ -1199,6 +1199,13 @@ export async function baixarEProvarQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
   }
 }
 
+export function notaModeloAvancado(id, principalId, deviceMemory = null) {
+  if (!id || id === principalId) return '';
+  return (gatesQwenLocal({ modeloId: id, deviceMemory }).aviso35
+      ? 'Aviso 4GB: ' + modeloLocalPorId(id).nome + ' pode travar este aparelho. ' : '') +
+    'A traducao continua usando ' + modeloLocalPorId(principalId).nome +
+    '; este aqui so baixa e faz a prova curta.';
+}
 export async function travaSemGpu(modeloId, detectarGpu = detectarWebGPU) {
   const m = modeloLocalPorId(modeloId);
   if (QWEN_GGUF_PINOS[m.id] || m.id === 'smollm2-135m-instruct' || m.id === 'hy-mt3-1.8b-q4') return '';
@@ -1626,6 +1633,8 @@ export function montarUiModeloLocal(ui) {
       if (barra) barra.value = 100;
       if (sel && [...sel.options].some(o => o.value === m.id)) { sel.value = m.id;
         sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      const nota = notaModeloAvancado(m.id, sel?.value || MODELO_PRINCIPAL_ID);
+      if (nota && est) est.textContent += ' ' + nota;
       box.checked = true;
       box.dispatchEvent(new Event('change', { bubbles: true })); paint();
     } catch (err) {
@@ -1641,10 +1650,12 @@ export function montarUiModeloLocal(ui) {
   selAvancado?.addEventListener('change', async () => {
     const id = selAvancado.value; if (!btnAvancado) return;
     btnAvancado.textContent = rotuloBotaoBaixarModelo(id); btnAvancado.disabled = false;
+    if (est) est.textContent = notaModeloAvancado(id, sel?.value || MODELO_PRINCIPAL_ID, globalThis.navigator?.deviceMemory);
     const trava = await travaSemGpu(id);
     if (!trava || selAvancado.value !== id) return;
     btnAvancado.disabled = true; if (est) est.textContent = trava;
   });
+  if (selAvancado && btnAvancado) btnAvancado.textContent = rotuloBotaoBaixarModelo(selAvancado.value);
   btnAvancado?.addEventListener('click',
     e => baixarEscolhido(e.currentTarget, selAvancado));
   // Benchmark manual (v484): so no clique, confirmacao separada

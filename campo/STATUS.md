@@ -2,8 +2,8 @@
 
 ## Estado atual — 2026-12-23 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.12 nesta publicacao** — canvas nulo/prazos/pre-fase/gates Qwen + G1 sem GPU trava modelo WebGPU antes baixar, detectar GPU prazo, GGUF CPU livre. Rollback v1.2.11 `691b6e9d1776d2a0c4fb6eebdd992765cfafff9a`. `1.2.12` sha256 local de `assets/basico.js`: `ec7c21ecc875a393cf9119e1771cdad382e4a68ee12cb13b48f30f6700432531`.
-- NAO PROVADO (v1.2.12): campo G15, desenho, Qwen aparelho, calor/memoria, JBC, propagacao Pages, CI GitHub.
+- **Tradutor v1.2.13 nesta publicacao** — canvas/prazos/pre-fase/gates/G1 + aviso 4GB Qwen3.5 2B, nota avancado nao troca motor que traduz, rotulo inicial avancado. Rollback v1.2.12 `41142a948b11abddf8a8abd02532212ab0d79cba`. `1.2.13` sha256 local de `assets/basico.js`: `ab1ef38ef6cfff9996bd1b6fd38b84dfb9636d9650e5eef23488f650eb15c261`.
+- NAO PROVADO (v1.2.13): campo G15, desenho, Qwen aparelho, calor/memoria, JBC, propagacao Pages, CI GitHub.
 
 - **Tradutor v1.2.7 nesta publicacao** — instrucao externa auditada seguida por ordem do Gustavo sem encolher/remover nada: principal mais leve Qwen3 0.6B GGUF Q4_K_M ~378 MB Apache-2.0 HF resolve pro OPFS via wllama MIT CDN pinado, CPU 1 fio n_ctx 512 n_batch 64 parallelDownloads 1 enable_thinking false max_tokens 128, so toque/confirmacao, 0.8B GGUF avancado apos arch provada, 0.5B GGUF oficial 491MB avancado, MLC/2B/Gemma/Smol/Hy avancado/reserva cpu-reserva-moto-g15, foco japones-portugues/ingles outras linguas ficam. SHA GGUF nao fixado nomeado, magic+bytes/etag. Rollback v1.2.6 `d49bee0e00cd98e767d7c3b885bb969b86e6d97b`. `1.2.7` sha256 local de `assets/basico.js`: `8a5ab432de2356dfbeb8f9679879ce3d387bbd98fff4bd516a1b4eadd9cc6d94`.
 - NAO PROVADO (v1.2.7): campo G15, Qwen GGUF no aparelho, Bluetooth real, calor/memoria, qualidade JBC, propagacao Pages, CI GitHub.
