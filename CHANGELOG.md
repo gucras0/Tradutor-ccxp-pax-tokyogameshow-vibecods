@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.52 — 2026-12-24 — diario nemotron oito assuntos auditados
+## 1.2.53 — 2026-12-24 — diario nemotron oito assuntos auditados
 - Entrada propria no diario retroativo. Campo novo/Actions/Pages NAO PROVADOS. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
 
 ## 1.2.50 — 2026-12-24 — diario duas centenas parte 2 entrada propria

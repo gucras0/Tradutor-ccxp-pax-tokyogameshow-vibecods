@@ -116,7 +116,7 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
   }
   return { items, stats };
 }
-// Aulas professor v1.2.52: contexto Qwen 512 e orcamento fechado.
+// Aulas professor v1.2.53: contexto Qwen 512 e orcamento fechado.
 // Prompt estimado + saida reservada cabem no contexto; estimativa
 // conservadora (CJK ~1 token/caractere) so reparte lote, nunca
 // inventa medicao do tokenizer real (tokens seguem null no trace).
@@ -635,7 +635,7 @@ export function fonteMinimaLegivel({ tamanho = null, piso = 10 } = {}) {
     motivo: ok ? null : 'fonte-abaixo-do-piso-legivel' };
 }
 
-// v1.2.52 medidas aparelho real + prova pixel completa (diario):
+// v1.2.53 medidas aparelho real + prova pixel completa (diario):
 // objeto null honesto, nunca 0 inventado; calor sem sensor = null.
 export function medidasAparelhoReal(m = {}) {
   const num = v => Number.isFinite(v) ? v : null;
