@@ -1,5 +1,9 @@
 # Diário de desenvolvimento
 
+## 24/12/2026 — v1.2.40 A lettering, C glossário, B costura
+
+- Gustavo disse que não há trava. Lettering com fitting e piso, glossário travado com cache incluindo glossário/lettering, costura entre regiões com caso negativo, QC por tipo com onomatopeia preservada como aviso e prova de pixel fora da máscara. Campo já aconteceu (ZIP substitui USB); Actions/Pages da v1.2.40 NÃO PROVADOS nesta escrita; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 24/12/2026 — Diagramação, sobra alta e registro por região (v1.2.24–v1.2.35)
 
 Registro público para qualquer pessoa acompanhar. Fato é o que foi provado em teste local/CI; campo no Moto G15 é outra prova e segue **NÃO PROVADO** quando dito. Nenhum ticket foi fechado por IA nestas rodadas; quem decide é o Gustavo, com correção, prova e campo.

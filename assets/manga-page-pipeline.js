@@ -228,7 +228,7 @@ export function letteringClamp(texto = '', bbox, medir = t => String(t).length *
   return { linhas, cabe: linhas.length <= maxLinhas };
 }
 
-// Externa 14 niveis v1.2.39 (sugestao auditada no codigo real):
+// Externa 14 niveis v1.2.40 (sugestao auditada no codigo real):
 // ID estavel por geometria, freeze de texto, SFX com decisao,
 // trace em cadeia com null honesto, autoridade humana.
 export function idRegiaoEstavel(pagina = 1, bbox) {
@@ -266,11 +266,11 @@ export function autoridadeDecisao(ator, acao) {
   return { permitido: true };
 }
 
-// v1.2.39 QC por tipo + allowlist positiva + lote ctx + trace regressao.
+// v1.2.40 QC por tipo + allowlist positiva + lote ctx + trace regressao.
 // ZIP mesmo reprocessado: fala 78 legenda 82 titulo 31 onomatopeia 13;
 // destino balao 120 nota 46 nao-pintado 38 (legenda 29 nao-pintado).
 export function qcPorTipo(regioes = []) {
-  const porTipo = {}, motivos = new Set();
+  const porTipo = {}, motivos = new Set(), avisos = new Set();
   for (const r of regioes || []) {
     const tipo = r.tipo || r.type || 'fala';
     const destino = r.destino?.tipo || r.destino || 'nao-pintado';
@@ -279,10 +279,16 @@ export function qcPorTipo(regioes = []) {
     if (destino === 'balao') t.balao++; else if (destino === 'nota') t.nota++;
     else { t.naoPintado++; motivos.add(tipo + ':nao-pintado'); }
     const residuo = r.residuo === true || r.qc?.residuo_origem?.ok === false;
-    if (residuo) { t.residuo++; motivos.add(tipo + ':residuo'); }
+    // Onomatopeia/capa preservada por decisao (SFX manter/anotar ou
+    // legenda de rodape) e aviso, nunca falha: Pronto nao pode ser
+    // impossivel em pagina com SFX. Sem decisao, barra igual.
+    const preservado = (tipo === 'onomatopeia' || tipo === 'capa' || tipo === 'titulo') &&
+      (['manter','anotar'].includes(r.sfxPolicy) || r.legendaRodape === true || r.preservadoPorDecisao === true);
+    if (residuo && preservado) { t.residuo++; avisos.add(tipo + ':preservado-aviso'); }
+    else if (residuo) { t.residuo++; motivos.add(tipo + ':residuo'); }
     if (r.needsReview || r.status === 'needs_review') { t.needsReview++; motivos.add(tipo + ':needs_review'); }
   }
-  return { porTipo, motivos: [...motivos], pronto: motivos.size === 0,
+  return { porTipo, motivos: [...motivos], avisos: [...avisos], pronto: motivos.size === 0,
     total: (regioes || []).length };
 }
 export function filtrarAllowlistQwen(item = {}) {
@@ -303,4 +309,107 @@ export function compararTraceV6(trace = {}) {
   if ((trace.needs_review ?? 0) < (trace.falhas ?? 0)) motivos.push('needs-review-menor-que-falhas');
   if (trace.etapas && ETAPAS_TRACE_V6.some(e => !trace.etapas.includes(e))) motivos.push('etapas-faltando');
   return { ok: motivos.length === 0, motivos };
+}
+
+// v1.2.40 A lettering / C glossario / B costura (ordem A->C->B,
+// adversaria auditada). Qwen so texto; fitting/costura/QC sao
+// deterministicos. Piso e parametro pre-registrado, nao exemplo.
+export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).length * fs * 0.5,
+  piso = 10, teto = 24, padding = 4, tipo = 'fala' } = {}) {
+  const alinhamento = tipo === 'fala' ? 'centro' : (tipo === 'titulo' || tipo === 'capa') ? 'centro' : 'esquerda';
+  if (!bbox) return { linhas: [], cabe: false, needsReview: true, alinhamento, fontSize: null };
+  const largura = Math.max(0, (bbox.x1 - bbox.x0) - padding * 2);
+  const altura = Math.max(0, (bbox.y1 - bbox.y0) - padding * 2);
+  const palavras = String(texto).split(/\s+/).filter(Boolean);
+  const quebrar = fs => {
+    const linhas = []; let atual = '';
+    for (const w of palavras) {
+      if (medir(w, fs) > largura) return null; // sem hifenizar em balao
+      const tent = atual ? atual + ' ' + w : w;
+      if (medir(tent, fs) <= largura) atual = tent;
+      else { linhas.push(atual); atual = w; }
+    }
+    if (atual) linhas.push(atual);
+    // orfa: ultima linha de uma palavra curta, rebalanceia se der
+    if (linhas.length > 1 && linhas[linhas.length-1].split(/\s+/).length === 1) {
+      const prev = linhas[linhas.length-2].split(/\s+/);
+      if (prev.length > 2) {
+        const cand = prev[prev.length-1] + ' ' + linhas[linhas.length-1];
+        if (medir(cand, fs) <= largura) { linhas[linhas.length-2] = prev.slice(0,-1).join(' '); linhas[linhas.length-1] = cand; }
+      }
+    }
+    return linhas;
+  };
+  for (let fs = teto; fs >= piso; fs--) {
+    const linhas = quebrar(fs);
+    if (linhas && linhas.length * fs * 1.15 <= altura &&
+        linhas.every(l => !/^[.,!?;:]/.test(l)))
+      return { linhas, cabe: true, needsReview: false, alinhamento, fontSize: fs };
+  }
+  return { linhas: [], cabe: false, needsReview: true, alinhamento, fontSize: null,
+    motivo: 'nao-cabe-no-piso' };
+}
+export function validarGlossarioTravado(texto = '', glossario = []) {
+  const violacoes = [];
+  for (const g of glossario || []) {
+    if (!g?.destino) continue;
+    // termo travado ausente no destino = Qwen substituiu: rejeita
+    const presenteOrigem = g.origem && String(texto).includes(g.origem);
+    if (g.politica === 'preservar' && !String(texto).includes(g.destino) && !presenteOrigem)
+      violacoes.push('termo-preservado-ausente:' + g.destino);
+    if (g.proibido && String(texto).includes(g.proibido))
+      violacoes.push('termo-proibido:' + g.proibido);
+  }
+  return { ok: violacoes.length === 0, needsReview: violacoes.length > 0, violacoes };
+}
+export function chaveCachePagina({ pagina = '', prompt = '', modelo = '', glossario = '', lettering = '' } = {}) {
+  // glossario+lettering na chave: cache velho nao serve termo velho
+  return hashTextoFreeze([pagina, prompt, modelo, glossario, lettering].join('|'));
+}
+export function detectarCosturas(regioes = []) {
+  const ord = [...(regioes || [])].sort((a,b)=>(a.ordem??a.order??0)-(b.ordem??b.order??0));
+  const costuras = [];
+  for (let i = 0; i + 1 < ord.length; i++) {
+    const a = ord[i], b = ord[i+1];
+    const ta = String(a.translation || a.text || '').trim();
+    const tb = String(b.translation || b.text || '').trim();
+    const semTerminal = ta && !/[.!?…。！？]["')\]]?$/.test(ta);
+    const continua = /^[a-zà-ÿ]/.test(tb) || /^(e|mas|que|de|para|com)\b/i.test(tb);
+    const mesmoFalante = !a.falante || !b.falante || a.falante === b.falante;
+    // negativo: frase fechada + maiuscula nao e continuacao, mesmo falante
+    if (semTerminal && continua && mesmoFalante)
+      costuras.push({ ids: [a.id_regiao, b.id_regiao], motivo: 'frase-sem-terminal-continua' });
+    else if (a.ordemIncerta || b.ordemIncerta)
+      costuras.push({ ids: [a.id_regiao, b.id_regiao], motivo: 'ordem-incerta', needsReview: true });
+  }
+  return costuras;
+}
+export function redistribuirCostura(texto = '', partes = []) {
+  const palavras = String(texto).split(/\s+/).filter(Boolean);
+  const totalCap = (partes || []).reduce((s,p)=>s+(p.capacidade||0),0);
+  if (!partes.length || !totalCap) return { ok: false, needsReview: true, partes: [] };
+  const out = []; let idx = 0;
+  partes.forEach((p, i) => {
+    const qtd = i === partes.length - 1 ? palavras.length - idx
+      : Math.max(1, Math.round(palavras.length * (p.capacidade||0) / totalCap));
+    out.push({ id_regiao: p.id_regiao, texto: palavras.slice(idx, idx+qtd).join(' ') });
+    idx += qtd;
+  });
+  const ok = out.every(p => p.texto.length > 0) && idx >= palavras.length;
+  return { ok, needsReview: !ok, partes: out };
+}
+export function provaPixelPagina({ antes, depois, largura = 0, mascara = [] } = {}) {
+  // ZIP prova: fora da mascara pixel igual; dentro pode mudar.
+  if (!antes || !depois || antes.length !== depois.length || !largura)
+    return { foraMascaraAlterados: null, ok: false, motivo: 'sem-pixel-comparavel' };
+  const canais = antes.length % (largura) === 0 && antes.length / largura % 4 === 0 ? 4 : 1;
+  const altura = Math.floor(antes.length / (largura * canais));
+  let fora = 0;
+  for (let y = 0; y < altura; y++) for (let x = 0; x < largura; x++) {
+    const dentro = (mascara || []).some(m => x >= m.x0 && x < m.x1 && y >= m.y0 && y < m.y1);
+    if (dentro) continue;
+    const base = (y * largura + x) * canais;
+    for (let c = 0; c < canais; c++) if (antes[base+c] !== depois[base+c]) { fora++; break; }
+  }
+  return { foraMascaraAlterados: fora, ok: fora === 0 };
 }

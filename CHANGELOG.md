@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.40 — 2026-12-24 — A lettering C glossario B costura QC tipo prova pixel
+- Gustavo: nao tem trava nenhuma. A letteringFit fitting com piso pre-registrado, sem hifenizar balao, sem orfa/pontuacao inicial, alinhamento por tipo, nao cabe no piso vira needs_review. C validarGlossarioTravado termo travado ausente rejeita, chaveCachePagina inclui glossario+lettering. B detectarCosturas continuacao sem terminal, negativo frase fechada mesmo falante nao costura, ordem incerta needs_review, redistribuirCostura proporcional capacidade sem regiao vazia. QC por tipo: onomatopeia/capa preservada por decisao (manter/anotar/legenda rodape) vira aviso nao barra Pronto, sem decisao barra, fala residuo barra. provaPixelPagina fora mascara pixel igual. Teste lettering-glossario-costura-1240 vermelho->verde. qualidade.js intocado. Campo ja aconteceu ZIP substitui USB; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.39 — 2026-12-24 — QC por tipo, allowlist positiva, lote ctx, trace regressao
 - Pages/Actions v1.2.37 verdes informados externamente (nao reverificado aqui). Mesmo ZIP campo reprocessado local: 204 regioes fala 78 legenda 82 titulo 31 onomatopeia 13; balao 120 nota 46 nao-pintado 38 (legenda 29); residuo fala 28 legenda 14 titulo 7; qcPorTipo pronto=false motivos por tipo. filtrarAllowlistQwen constroi so campos permitidos, montarLoteContexto lote com ctx prev/next/kind, compararTraceV6 pega qwen_contexto sem lote e needs_review<falhas. Teste qc-tipo-allowlist-lote-trace-1239 vermelho->verde. qualidade.js intocado. Campo ja aconteceu; nenhum ticket fechado nesta rodada/pela IA.
 

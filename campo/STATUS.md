@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.40 nesta publicacao** — A lettering/C glossario/B costura/QC tipo onomatopeia preservada aviso/prova pixel ZIP. Rollback v1.2.39 `c9b7b72df715a83d70387039fef10a78f857cbf2`. `1.2.40` sha256 basico `b9acf242135506525ed64ac81bfdc167513e4b4f64ed821405832ee56be32dcd`.
+- NAO PROVADO (v1.2.40): Actions/Pages desta; campo ja aconteceu ZIP; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.39 nesta publicacao** — QC por tipo/allowlist positiva/lote ctx/trace regressao, mesmo ZIP reprocessado. Rollback v1.2.38 `fede8bf2fd10ce4aa1eede22f065f0e6aef3060b`. `1.2.39` sha256 basico `76b4a796b6e85fcac0405fc53f211502ed36f46a490ca3255166c67779d148df`.
 - NAO PROVADO (v1.2.39): Actions/Pages desta; campo ja aconteceu ZIP; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.38 publicacao anterior** — externa 14 niveis: firewall valores, QC cobertura, ID estavel, freeze, SFX, trace, autoridade. Rollback v1.2.37 `8323597ede44f953ec204bd4d8f9f73b0b048b72`. `1.2.38` sha256 basico `7b0438dc4a846cb0270119dc401132b984c5543efaa7701fdfc3ff2bebb051d0`.
