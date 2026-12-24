@@ -13,5 +13,5 @@ test('delta: nota fallback revisaoPendente barra qc e complete', () => {
   assert.equal(qcOk({ residuo: { ok: true }, jbc: qcJbc(b), recompilada: qcRecompilada(b) }).ok, false);
   assert.match(read('assets/manga.js'), /complete = qcOk && !\(jbcQc\.revisaoPendente/);
   assert.match(read('assets/manga.js'), /bubble\.noteBox = mangaNoteBox/);
-  assert.equal(read('versao.txt').trim(), '1.2.24');
+  assert.equal(read('versao.txt').trim(), '1.2.25');
 });

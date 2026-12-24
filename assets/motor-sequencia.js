@@ -14,13 +14,13 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.24';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.25';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
     .test(String(erro?.message || erro || ''));
 
-// Campo v1.2.24: Qwen devolveu "/ no_think" (eco da instrucao de
+// Campo v1.2.25: Qwen devolveu "/ no_think" (eco da instrucao de
 // controle) e virou traducao do balao, apagando a da visao.
 // Controle de prompt nunca e traducao: limpa think/no_think e,
 // se nao sobrar texto, a saida e invalida (fallback nomeado).
@@ -170,15 +170,21 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
             if (!usados.includes(motor.id)) usados.push(motor.id);
             ultimoSucesso = motor.id;
             return { texto: limpo, motorId: motor.id,
-              runtime: motor.runtime || 'nao-nomeado', tentativas };
+              runtime: motor.runtime || 'nao-nomeado', tentativas,
+              saidaLocal: { bruto: String(r.texto || ''), pos: limpo,
+                caminho: 'aceito-local' } };
           }
           const motivo = r.ok ? 'saida-invalida-ou-residuo' : r.erro;
+          tentativas.saidaLocal = { bruto: String(r.texto || ''),
+            pos: limpo, caminho: 'fallback-visao' };
           tentativas.push({ motorId: motor.id, estado: 'falhou', motivo });
           fallbacks.push({ de: motor.id, motivo });
           onEvento({ tipo: 'fallback', motorId: motor.id, motivo });
         }
         return { texto: '', motorId: null, runtime: 'nenhum',
-          tentativas, erro: 'nenhum-motor-local-traduziu' };
+          tentativas, erro: 'nenhum-motor-local-traduziu',
+          saidaLocal: tentativas.saidaLocal ||
+            { bruto: '', pos: '', caminho: 'nao-executado' } };
       });
     },
     // Benchmark/prova: usar um motor nomeado, sem fallback.

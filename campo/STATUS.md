@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.25 nesta publicacao** — sobra alta todas as linguas: escrita sem espaco segmenta no balao/forma/legenda, remedida mede area apagada (arte na caixa expandida nao manda p/ nota), merge IoU preserva letreiro original, nota caixa alta fora primeiro, log origem/mascara/caixaAlvo. Rollback v1.2.24 `d89d6057c49f1285aa3a22e69232af1450aa0405`. `1.2.25` sha256 local de `assets/basico.js`: `3e0f08174aaacd85fd27add6a04cbebf529221d282a4e1a73facdf6560570057`.
+- NAO PROVADO (v1.2.25): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
+
 - **Tradutor v1.2.24 nesta publicacao** — ZIP campo v1.2.23 auditado: /no_think barrado, fragmentos sobrepostos fundem (diagramacao), nota nao foge longe, relatorio/auditoria nomeiam motor local real e aceitos. Rollback v1.2.23 `9e4b308cd66ceb4417c26a1b17ae55c9ae6df6b6`. `1.2.24` sha256 local de `assets/basico.js`: `711eca367212b9dbb7f23f64a4d206531c92c57ee79fdfd4004708db6964659c`.
 - NAO PROVADO (v1.2.24): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
 

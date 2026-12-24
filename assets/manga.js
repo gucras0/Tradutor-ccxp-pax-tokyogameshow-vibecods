@@ -3,47 +3,48 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.2.24';
-import { createZip } from './zip.js?v=1.2.24';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.2.24';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.2.24';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.2.25';
+import { createZip } from './zip.js?v=1.2.25';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.2.25';
+import { layoutBubble, layoutTextUnits, layoutUnitPieces, wrapLines, ocrTextFromLines } from './layout.js?v=1.2.25';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.2.24';
-import { normalizeText } from './memoria.js?v=1.2.24';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.2.24';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.24';
-import { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.24';
-export { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.24';
-import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.2.24';
-import { limparSaidaLocal } from './motor-sequencia.js?v=1.2.24';
+import { relevantGlossary } from './pares.js?v=1.2.25';
+import { normalizeText } from './memoria.js?v=1.2.25';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.2.25';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.25';
+import { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.25';
+export { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.25';
+import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.2.25';
+import { limparSaidaLocal } from './motor-sequencia.js?v=1.2.25';
+import { Sha256Incremental } from './sha256-incremental.js?v=1.2.25';
 import { mangaPageCacheIdentity, mangaDrawnPageIdentity,
   mangaDrawnCheckpointValido, mangaGravarCheckpointDesenho }
-  from './checkpoint-desenho.js?v=1.2.24';
+  from './checkpoint-desenho.js?v=1.2.25';
 export { mangaPageCacheIdentity, mangaDrawnPageIdentity,
   mangaDrawnCheckpointValido, mangaGravarCheckpointDesenho }
-  from './checkpoint-desenho.js?v=1.2.24';
+  from './checkpoint-desenho.js?v=1.2.25';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.2.24';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.2.24';
-import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.2.24';
-import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.2.24';
-import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.2.24';
-import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.24';
-export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.24';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.2.24';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.2.25';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.2.25';
+import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.2.25';
+import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.2.25';
+import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.2.25';
+import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.25';
+export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.25';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.2.25';
 import { contextoAdjacenteLocal, normalizarStatusRevisao,
   caixaAjustadaValida, resumoRevisaoLocal, checkpointBaloesLocal,
-  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.24';
+  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.25';
 export { contextoAdjacenteLocal, normalizarStatusRevisao,
   caixaAjustadaValida, resumoRevisaoLocal, checkpointBaloesLocal,
-  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.24';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.24';
-import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.24';
-export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.24';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.24';
-import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.24';
-export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.24';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.2.24';
+  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.25';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.25';
+import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.25';
+export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.25';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.25';
+import { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.25';
+export { detectMangaBubbleCandidates, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.25';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.2.25';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1151,6 +1152,121 @@ export function mangaSobraDecisao(antes=null, depois=null) {
     : { acao: 'pintar', motivo: 'sobra-apagada-por-traco',
         fracAntes: frac(antes), fracDepois: d };
 }
+// v1.2.25 sobra alta: a remedida media a caixa do texto EXPANDIDA
+// (contorno/arte fora das linhas) mas o apagar so alcancava os
+// coverRects das linhas: arte >8% na expansao mandava fala/legenda
+// p/ nota e restaurava o original vivo, mesmo com a area apagada
+// limpa. Decisao mede a area que foi apagada; tinta fora dela segue
+// nomeada no QC final, nao vira nota sobre a arte.
+export function mangaRemedidaSobra(region, coverRects = [],
+    textRects = [], options = {}) {
+  const rects = (coverRects || []).map(r => ({
+    x: r.x - region.x, y: r.y - region.y,
+    width: r.width, height: r.height }));
+  return { ...mangaResiduoAposLimpeza(region.data, region.width,
+    region.height, rects, textRects, options),
+    medidoEm: 'apos-apagar-sobra-area-apagada' };
+}
+// Log por regiao (todas as linguas): local completo p/ depurar na
+// mao da pessoa; ticket sanitizado so len+sha256_prefix (12), bbox
+// relativa, booleanos/IoU/tipo/distancia/fallback/QC. Texto de
+// origem/fragmento/bruto/pos NUNCA sai no ticket.
+const shaPrefix = texto => new Sha256Incremental()
+  .update(new TextEncoder().encode(String(texto || ''))).hex().slice(0, 12);
+const bboxRel = (b, W, H) => b ? {
+  x0: Math.round(b.x0 / W * 1000) / 1000,
+  y0: Math.round(b.y0 / H * 1000) / 1000,
+  x1: Math.round(b.x1 / W * 1000) / 1000,
+  y1: Math.round(b.y1 / H * 1000) / 1000 } : null;
+const rectRel = (r, W, H) => r ? bboxRel(
+  { x0: r.x, y0: r.y, x1: r.x + r.width, y1: r.y + r.height }, W, H) : null;
+export function mangaTipoNoThink(bruto = '') {
+  const t = String(bruto || '');
+  if (/\/\s+no[_-]?think\b/i.test(t)) return 'barra-espaco';
+  if (/\/no[_-]?think\b/i.test(t)) return 'barra-sem-espaco';
+  if (/no[_-]?think\b/i.test(t)) return 'sem-barra';
+  if (/<\/?think>/i.test(t)) return 'tag-think';
+  return 'ausente';
+}
+export function mangaLogRegiao(bubble = {}, { indice = 1,
+    pageWidth = 1, pageHeight = 1, idiomaOrigem = 'nao-informado',
+    idiomaDestino = 'nao-informado' } = {}) {
+  const W = Math.max(1, pageWidth), H = Math.max(1, pageHeight);
+  const origem = bubble.bboxOriginal || bubble.bbox;
+  const destinoRect = bubble.renderLog?.textoRect || bubble.noteBox || null;
+  const centro = b => b ? [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2] : null;
+  const co = centro(origem);
+  const cd = destinoRect ? [destinoRect.x + destinoRect.width / 2,
+    destinoRect.y + destinoRect.height / 2] : null;
+  const cobre = origem && (bubble.coverRects || []).some(r =>
+    r.x <= origem.x0 + 2 && r.y <= origem.y0 + 2 &&
+    r.x + r.width >= origem.x1 - 2 && r.y + r.height >= origem.y1 - 2);
+  const saida = bubble.saidaLocalLog || {};
+  return {
+    id_regiao: `p${bubble.page || 1}-r${indice}`,
+    origem: { bbox: origem || null, bbox_relativa: bboxRel(origem, W, H),
+      tipo: bubble.type || 'nao-informado', idioma: idiomaOrigem,
+      confianca: bubble.confidence ?? null,
+      texto_origem: String(bubble.text || '') },
+    fragmentos: (bubble.fragmentosLog || []).map(f => ({
+      bbox: f.bbox, bbox_relativa: bboxRel(f.bbox, W, H),
+      bbox_original_relativa: bboxRel(f.bboxOriginal, W, H),
+      iou: f.iou ?? null, texto: String(f.texto || '') })),
+    merge: { n: bubble.fragmentosFundidos || 1, bbox: bubble.bbox || null,
+      bbox_relativa: bboxRel(bubble.bbox, W, H),
+      bbox_original_relativa: bboxRel(origem, W, H) },
+    destino: { tipo: bubble.redraw === 'note' || bubble.noteBox
+        ? 'nota' : bubble.renderLog?.estado === 'pintado' ? 'balao'
+        : 'nao-pintado',
+      idioma: idiomaDestino,
+      bbox_relativa: rectRel(destinoRect, W, H),
+      caixa_alvo_relativa: rectRel(bubble.renderLog?.caixaAlvo, W, H),
+      distancia_centro_origem: co && cd
+        ? Math.round(Math.hypot(cd[0] - co[0], cd[1] - co[1])) : null,
+      fallback: bubble.paintRejectReason || bubble.redrawReason || null },
+    mascara: { rects_relativas: (bubble.coverRects || [])
+        .map(r => rectRel(r, W, H)),
+      cobre_origem: !!cobre, limpos_pixels: bubble.letteringCleaned || 0 },
+    desenho: { estado: bubble.renderLog?.estado || 'nao-informado',
+      sobre_arte: !!(bubble.transparentPaint ||
+        bubble.renderLog?.transparente),
+      caixa_branca: !!(bubble.japaneseCovered &&
+        !bubble.transparentPaint && bubble.coverRects?.length),
+      colisao: !!bubble.renderLog?.overflow,
+      fonte_tamanho: bubble.renderLog?.fonteTamanho ?? null,
+      linhas: bubble.renderLog?.linhas?.length ?? null },
+    saida_local: { bruto: String(saida.bruto || ''),
+      pos: String(saida.pos || ''),
+      no_think_tipo: mangaTipoNoThink(saida.bruto),
+      caminho: saida.caminho || 'nao-executado' },
+    qc: { residuo_origem: bubble.residuoAposLimpeza || null,
+      residuo_origem_criterio: 'tinta<=max(60,2% area apagada)',
+      sobra_decisao: bubble.sobraDecisao || null } };
+}
+export function mangaLogRegiaoTicket(log = {}) {
+  const texto = (obj, campo) => ({
+    [campo + '_len']: [...String(obj?.[campo] || '')].length,
+    [campo + '_sha256_prefix']: shaPrefix(obj?.[campo]) });
+  return {
+    id_regiao: log.id_regiao,
+    origem: { bbox_relativa: log.origem?.bbox_relativa,
+      tipo: log.origem?.tipo, idioma: log.origem?.idioma,
+      confianca: log.origem?.confianca,
+      ...texto(log.origem, 'texto_origem') },
+    fragmentos: (log.fragmentos || []).map(f => ({
+      bbox_relativa: f.bbox_relativa,
+      bbox_original_relativa: f.bbox_original_relativa, iou: f.iou,
+      ...texto(f, 'texto') })),
+    merge: log.merge && { n: log.merge.n,
+      bbox_relativa: log.merge.bbox_relativa,
+      bbox_original_relativa: log.merge.bbox_original_relativa },
+    destino: log.destino, mascara: log.mascara, desenho: log.desenho,
+    saida_local: { ...texto(log.saida_local, 'bruto'),
+      ...texto(log.saida_local, 'pos'),
+      no_think_tipo: log.saida_local?.no_think_tipo,
+      caminho: log.saida_local?.caminho },
+    qc: log.qc };
+}
 // v475 traduzir todos: tinta compacta dentro de fala/legenda/
 // titulo fora do portugues pintado = japones vivo nomeado na
 // imagem final; onomatopeia/SFX/invariante preservados isentos.
@@ -2059,7 +2175,7 @@ export function scriptsJaponeses(text = '') {
 // fundir vizinhos curtos da mesma pagina antes de traduzir/
 // segunda leitura, caixa uniao no lugar exato, sem inventar texto.
 export function mangaMergeShortFragments(bubbles = []) {
-  // Diagramação campo v1.2.24: visao partiu UM balao em dois itens
+  // Diagramação campo v1.2.25: visao partiu UM balao em dois itens
   // quase na mesma caixa (IoU 0,81); um pintou, outro virou nota e
   // o japones ficou vivo na outra metade. Sobreposicao forte na
   // mesma pagina = mesmo balao: funde texto/traducao/caixa antes
@@ -2067,6 +2183,7 @@ export function mangaMergeShortFragments(bubbles = []) {
   // sobrepoe assim e nao some.
   const fundidos = [];
   for (const b of bubbles || []) {
+    let iouMerge = 0;
     const gemeo = b?.bbox && fundidos.find(a => a?.bbox &&
       (a.page || 1) === (b.page || 1) && a.type === b.type &&
       (() => { const x = Math.min(a.bbox.x1, b.bbox.x1) - Math.max(a.bbox.x0, b.bbox.x0);
@@ -2075,21 +2192,35 @@ export function mangaMergeShortFragments(bubbles = []) {
         const inter = x * y;
         const areaA = (a.bbox.x1 - a.bbox.x0) * (a.bbox.y1 - a.bbox.y0);
         const areaB = (b.bbox.x1 - b.bbox.x0) * (b.bbox.y1 - b.bbox.y0);
-        return inter / Math.max(1, areaA + areaB - inter) >= 0.5; })());
+        iouMerge = inter / Math.max(1, areaA + areaB - inter);
+        return iouMerge >= 0.5; })());
     if (!gemeo) { fundidos.push(b); continue; }
     gemeo.text = [gemeo.text, b.text].map(t => String(t || '').trim())
       .filter(Boolean).join(' ');
     if (b.translation && b.translation !== gemeo.translation)
       gemeo.translation = [gemeo.translation, b.translation]
         .map(t => String(t || '').trim()).filter(Boolean).join(' ');
-    gemeo.lineBoxes = [...(gemeo.lineBoxes || [gemeo.bbox]),
-      ...(b.lineBoxes || [b.bbox])];
+    // Origem != destino: mascara/limpeza moram no letreiro
+    // original; trocar bboxOriginal pela caixa do balao apagava
+    // arte e virava caixa branca separada. Uniao so do letreiro.
+    const origemA = gemeo.bboxOriginal || gemeo.bbox;
+    const origemB = b.bboxOriginal || b.bbox;
+    gemeo.lineBoxes = [...(gemeo.lineBoxes || [origemA]),
+      ...(b.lineBoxes || [origemB])];
     gemeo.bbox = { x0: Math.min(gemeo.bbox.x0, b.bbox.x0),
       y0: Math.min(gemeo.bbox.y0, b.bbox.y0),
       x1: Math.max(gemeo.bbox.x1, b.bbox.x1),
       y1: Math.max(gemeo.bbox.y1, b.bbox.y1) };
-    gemeo.bboxOriginal = { ...gemeo.bbox };
+    gemeo.bboxOriginal = { x0: Math.min(origemA.x0, origemB.x0),
+      y0: Math.min(origemA.y0, origemB.y0),
+      x1: Math.max(origemA.x1, origemB.x1),
+      y1: Math.max(origemA.y1, origemB.y1) };
     gemeo.fragmentosFundidos = (gemeo.fragmentosFundidos || 1) + 1;
+    gemeo.fragmentosLog = [...(gemeo.fragmentosLog ||
+      [{ bbox: gemeo.bbox, bboxOriginal: origemA, iou: 1,
+         texto: gemeo.text }]),
+      { bbox: b.bbox, bboxOriginal: origemB,
+        iou: Math.round(iouMerge * 1000) / 1000, texto: b.text }];
   }
   bubbles = fundidos;
   const out = [];
@@ -2646,7 +2777,7 @@ export function summarizeMangaAudit({ stats = {}, pageBubbles = [], ocrFailures 
           ? 'chamada-nesta-execucao' : 'sem-chamada-nem-guardada-nomeada' },
     chamadasIaTexto: stats.aiCalls || 0,
     chamadasVisao: stats.visionCalls || 0,
-    // Campo v1.2.24: local chamou 8 baloes e a auditoria dizia
+    // Campo v1.2.25: local chamou 8 baloes e a auditoria dizia
     // nao usado. Chamadas/aceitos/fallback nomeados aqui.
     motorLocal: { chamadas: stats.localCalls || 0,
       aceitos: stats.localAceitos || 0,
@@ -3641,30 +3772,39 @@ export function layoutMangaShapeText(text, box, measure, options = {}) {
   const pad = options.pad ?? Math.max(8, box.width * 0.07);
   const innerW = Math.max(20, box.width - pad * 2);
   const innerH = Math.max(16, box.height - pad * 2);
-  const rawWords = String(text || '').replace(/\s+/g, ' ').trim()
-    .split(' ').filter(Boolean);
+  const units = layoutTextUnits(text);
+  const rawWords = units.map(u => u.text);
   // Expansao interior declarada: palavra inteira no piso 12
   // sem hifen; caixa efetiva alarga ate 1,6x, regua de borda
-  // do desenho decide se pinta ou nota nomeada.
+  // do desenho decide se pinta ou nota nomeada. Unidade = palavra
+  // com espaco ou segmento sem espaco: sentenca CJK/tailandesa
+  // inteira nao alarga a caixa p/ fora do balao.
   const palavraMaior = Math.max(0, ...rawWords.map(w => measure(w, 12)));
   const innerWEfetivo = Math.min(box.width * 2.2,
     Math.max(innerW, palavraMaior / 0.82));
   // Parcial22 analise: hifen em balao proibido, palavra inteira
   // sempre. Nao coube na maior fatia = fonte menor ou fits
   // false/nota nomeada, nunca palavra partida com hifen.
-  const wordsFor = () => rawWords;
   const wrapShape = size => {
-    const words = wordsFor(size);
+    const words = [];
+    for (const unit of units) {
+      const pieces = layoutUnitPieces(unit, size,
+        innerWEfetivo, measure);
+      if (!pieces) return null;
+      words.push(...pieces);
+    }
     // Número de linhas muda a largura de cada uma: tenta n=1,2,3…
     // até a quebra produzir exatamente n linhas dentro da forma.
     for (let n = 1; n <= 40; n++) {
       const widths = mangaOvalLineWidths(innerWEfetivo, innerH, n,
         size * 1.25, options.ovalFactor);
       const out = []; let line = '', ok = true;
-      for (const word of words) {
+      for (const unit of words) {
+        const word = unit.text;
         if (measure(word, size) > Math.max(...widths)) return null;
         const wMax = widths[Math.min(out.length, n - 1)];
-        const trial = line ? `${line} ${word}` : word;
+        const trial = line
+          ? line + (unit.spaceBefore ? ' ' : '') + word : word;
         if (measure(trial, size) <= wMax) line = trial;
         else {
           if (line) out.push(line);
@@ -4273,6 +4413,7 @@ export function placeMangaNote(bbox, w, h, pageWidth, pageHeight, placed = [],
   // gigante tenta fora primeiro (abaixo/acima/lados); balao
   // pequeno mantem a ancora exata do parcial1 v416.
   const gigante = (bbox.x1 - bbox.x0) > pageWidth * 0.4 ||
+    (bbox.y1 - bbox.y0) > pageHeight * 0.34 ||
     (bbox.x1 - bbox.x0) * (bbox.y1 - bbox.y0) >
       pageWidth * pageHeight * 0.12;
   const candidates = gigante
@@ -4308,7 +4449,7 @@ export function placeMangaNote(bbox, w, h, pageWidth, pageHeight, placed = [],
       if (!best || cost < best.cost) best = { rect, area, cost };
     }
   }
-  // Diagramação campo v1.2.24: nota da faixa de baixo fugiu para
+  // Diagramação campo v1.2.25: nota da faixa de baixo fugiu para
   // o meio da pagina sobre a arte. Sem lugar livre PERTO, a nota
   // fica no lugar do original (centro), nao longe dele.
   const perto = Math.max(300, pageHeight * 0.28); // >1/4 da pagina = nota solta
@@ -4492,21 +4633,25 @@ export function layoutMangaLegendText(text, box, measure, options = {}) {
   const pad = options.pad ?? Math.max(6, box.width * 0.04);
   const innerW = Math.max(20, box.width - pad * 2);
   const innerH = Math.max(16, box.height - pad * 2);
-  const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  const units = layoutTextUnits(text);
+  const words = units.map(u => u.text);
   const wrap = size => {
     const lines = []; let line = '';
-    const pushWord = word => {
-      let rest = word;
-      // Parcial21: correspond-er/concentra-cao/desonhec-ido no
-      // renderizado. Palavra inteira sempre; nao coube = fonte
-      // menor ou fits false/revisao, nunca hifen no meio.
-      if (measure(rest, size) > innerW) return false;
-      const trial = line ? `${line} ${rest}` : rest;
-      if (measure(trial, size) <= innerW) line = trial;
-      else { if (line) lines.push(line); line = rest; }
+    const pushUnit = unit => {
+      // Parcial21: palavra com espaco inteira sempre, nunca hifen;
+      // escrita sem espaco quebra entre segmentos/grafemas.
+      const pieces = layoutUnitPieces(unit, size, innerW, measure);
+      if (!pieces) return false;
+      for (const piece of pieces) {
+        const trial = line
+          ? line + (piece.spaceBefore ? ' ' : '') + piece.text
+          : piece.text;
+        if (measure(trial, size) <= innerW) line = trial;
+        else { if (line) lines.push(line); line = piece.text; }
+      }
       return true;
     };
-    for (const w of words) if (!pushWord(w)) return null;
+    for (const u of units) if (!pushUnit(u)) return null;
     if (line) lines.push(line);
     return lines;
   };
@@ -5111,26 +5256,17 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
           // Campo v477: apaga so a sobra e REMEDE antes de decidir.
           // A medida inicial inclui contorno/arte da caixa e nao
           // prova desenho; nota so com sobra remedida alta.
-          const rectsVerif = mangaCleanRectsSemPintura(
-            planMangaCleanRects(bubble, plan, pageWidth, pageHeight),
-            placed).map(r => {
-              const c = caixaDoTexto(bubble.bboxOriginal);
-              const x0 = Math.max(r.x, c?.x0 ?? r.x), y0 = Math.max(r.y, c?.y0 ?? r.y);
-              const x1 = Math.min(r.x + r.width, c?.x1 ?? r.x + r.width);
-              const y1 = Math.min(r.y + r.height, c?.y1 ?? r.y + r.height);
-              return { x: x0 - region.x, y: y0 - region.y,
-                width: Math.max(0, x1 - x0), height: Math.max(0, y1 - y0) };
-            });
           const n = apagarSobraManga(region, bubble.coverRects,
             caixaDoTexto(bubble.bboxOriginal), !!bg?.dark);
-          const remedida = mangaResiduoAposLimpeza(region.data,
-            region.width, region.height, rectsVerif,
+          const remedida = mangaRemedidaSobra(region,
+            bubble.coverRects,
             (layout.lines || []).map((line, i) => {
               const w = measure(line, layout.size);
               return { x: layout.centerX - w / 2 - region.x,
                 y: layout.startY + i * layout.lineH - layout.lineH / 2 - region.y,
                 width: w, height: layout.lineH };
             }), { fundoEscuro: !!bg?.dark });
+          bubble.residuoCaixaExpandida = verif;
           bubble.sobraDecisao = mangaSobraDecisao(verif, remedida);
           if (bubble.sobraDecisao.acao === 'nota') {
             // Sobra remedida alta e desenho: desfaz SO a regiao
@@ -5241,7 +5377,12 @@ function drawBubble(ctx, bubble, font, plan, placed = [], sampler = null, neighb
     fonteFamilia: font || COMIC_FONTS.quadrinhos,
     fonteTamanho: layout.size, linhas: layout.lines,
     quebras: Math.max(0, layout.lines.length - 1),
-    caixa: chosen.box, textoRect: chosen.textRect,
+    caixa: chosen.box, caixaAlvo: chosen.box,
+    origem: bubble.bboxOriginal || bubble.bbox || null,
+    fragmentosFundidos: bubble.fragmentosFundidos || 1,
+    mascara: bubble.coverRects || [],
+    limposPixels: cleanedPixels,
+    textoRect: chosen.textRect,
     clipRect: chosen.box,
     overflow: mangaOverflowMedido(chosen.textRect, chosen.box),
     fonteProof: mangaFonteStatus(),
@@ -6299,7 +6440,7 @@ export async function makeManga(files, options = {}) {
   if (!vision.enabled) visionNotes.push('Visão do mangá desligada nesta rodada; OCR local de reserva leu a página (qualidade menor em japonês vertical/manuscrito).');
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.2.24');
+      const vlm = await import('./vlm-layout.js?v=1.2.25');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6880,7 +7021,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.2.24');
+              const mod = await import('./ocr-ia-leve.js?v=1.2.25');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -7114,7 +7255,7 @@ export async function makeManga(files, options = {}) {
   }
   const validTranslation = (bubble, translated) => {
     if (!meaningfulText(translated)) return false;
-    // "/ no_think" nao e traducao (campo v1.2.24): controle de
+    // "/ no_think" nao e traducao (campo v1.2.25): controle de
     // prompt sozinho reprova e a traducao da visao fica.
     if (!limparSaidaLocal(translated)) return false;
     if ((isMangaInvariantText(bubble.text) || isMangaTitleInvariant(bubble) ||
@@ -7189,6 +7330,9 @@ export async function makeManga(files, options = {}) {
           if (!localMorto) try {
             const rLocal = await localTranslate(bubble.text);
             t = rLocal?.texto || '';
+            if (rLocal?.saidaLocal) bubble.saidaLocalLog = {
+              ...rLocal.saidaLocal,
+              caminho: t ? 'aceito-local' : 'fallback-visao' };
             if (rLocal?.motorId) { stats.localMotorUsado = rLocal.motorId; bubble.motorIdLocal = rLocal.motorId; }
             if (!t) {
               stats.localFalhas = (stats.localFalhas || 0) + 1;

@@ -2601,22 +2601,65 @@ export function diagramacaoOriginalCheck(page = {}, layout = {}, imagesPlaced = 
 }
 
 // ---------- balão (mangá/quadrinhos) e legenda ----------
+// Todas as línguas: escrita que quebra sem espaço (Han, kana,
+// hangul sem espaço, tailandês, laosiano, khmer, birmanês, tibetano)
+// segmenta por palavra/grafema — sentença inteira era UMA "palavra"
+// maior que o balão e virava nota sempre, em qualquer tamanho de
+// fonte. Escrita com espaço: palavra inteira, nunca parte/hifena.
+const BREAKABLE_SCRIPT =
+  /[\u0e00-\u0e7f\u0e80-\u0eff\u1780-\u17ff\u1000-\u109f\u0f00-\u0fff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/;
+export function layoutTextUnits(text = '') {
+  const words = String(text || '').replace(/\s+/g, ' ').trim()
+    .split(' ').filter(Boolean);
+  const units = [];
+  words.forEach((word, wi) => {
+    if (!BREAKABLE_SCRIPT.test(word)) {
+      units.push({ text: word, spaceBefore: wi > 0 });
+      return;
+    }
+    let segs;
+    try {
+      segs = [...new Intl.Segmenter(undefined, { granularity: 'word' })
+        .segment(word)].map(x => x.segment).filter(Boolean);
+    } catch { segs = graphemeClusters(word); }
+    if (segs.length < 2) segs = graphemeClusters(word);
+    segs.forEach((seg, si) =>
+      units.push({ text: seg, spaceBefore: wi > 0 && si === 0 }));
+  });
+  return units;
+}
+// Unidade ainda larga demais (segmento longo): grafemas dela, só
+// nela; palavra com espaço devolve null e quem chama nomeia nota.
+export function layoutUnitPieces(unit, size, maxWidth, measure) {
+  if (measure(unit.text, size) <= maxWidth) return [unit];
+  if (!BREAKABLE_SCRIPT.test(unit.text)) return null;
+  const pieces = graphemeClusters(unit.text).map((g, i) =>
+    ({ text: g, spaceBefore: i === 0 && unit.spaceBefore }));
+  return pieces.every(p => measure(p.text, size) <= maxWidth)
+    ? pieces : null;
+}
 export function layoutBubble(text, box, measure, options = {}) {
   // Campo 22:28: palavra quebrada em sílabas empilhadas e texto
-  // vazando do balão. Palavra latina nunca quebra: encolhe a fonte
-  // até caber inteira (largura E altura); se nem na mínima legível
-  // couber, fits=false e quem desenha vira notinha, sem pintar lixo.
+  // vazando do balão. Palavra com espaço nunca quebra: encolhe a
+  // fonte até caber inteira (largura E altura); se nem na mínima
+  // legível couber, fits=false e quem desenha vira notinha.
   const pad = options.pad ?? Math.max(6, box.width * 0.08);
   const innerW = Math.max(20, box.width - pad * 2);
   const innerH = Math.max(16, box.height - pad * 2);
-  const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  const units = layoutTextUnits(text);
+  const words = units.map(u => u.text);
   const wrapWhole = size => {
     const lines = []; let line = '';
-    for (const word of words) {
-      if (measure(word, size) > innerW) return null;
-      const trial = line ? `${line} ${word}` : word;
-      if (measure(trial, size) <= innerW) line = trial;
-      else { lines.push(line); line = word; }
+    for (const unit of units) {
+      const pieces = layoutUnitPieces(unit, size, innerW, measure);
+      if (!pieces) return null;
+      for (const piece of pieces) {
+        const trial = line
+          ? line + (piece.spaceBefore ? ' ' : '') + piece.text
+          : piece.text;
+        if (measure(trial, size) <= innerW) line = trial;
+        else { lines.push(line); line = piece.text; }
+      }
     }
     if (line) lines.push(line);
     return lines;

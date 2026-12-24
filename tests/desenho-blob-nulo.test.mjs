@@ -23,7 +23,7 @@ const { carregarFontesManga } = await import('../assets/manga-fontes.js');
 const fontes = await prazo(carregarFontesManga({ prazoMs: 20, fetchFn: () => new Promise(() => {}), FontFaceCtor: class {}, fonts: {} }));
 assert.ok(fontes.fontes.every(f => f.erro === 'fonte-prazo-esgotado'));
 const { sensoresHumano } = await import('../assets/sensores-ticket.js');
-globalThis.localStorage = { getItem: k => k === 'tradutor-manga-pre-fase' ? JSON.stringify({ fase: 'encode', pagina: 4, total: 15, versao: '1.2.24', em: 'x' }) : null };
+globalThis.localStorage = { getItem: k => k === 'tradutor-manga-pre-fase' ? JSON.stringify({ fase: 'encode', pagina: 4, total: 15, versao: '1.2.25', em: 'x' }) : null };
 assert.match(sensoresHumano({ gravarLog: true }), /fase de desenho salva: encode · página 4\/15/);
 const { mangaGravarCheckpointDesenho } = await import('../assets/checkpoint-desenho.js');
 await assert.rejects(prazo(mangaGravarCheckpointDesenho({ set: () => new Promise(() => {}) }, 1, {}, { prazoMs: 20 })), /prazo-esgotado/);
