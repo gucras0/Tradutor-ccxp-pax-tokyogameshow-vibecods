@@ -10,7 +10,7 @@ const posLocal = index.indexOf('id="modelo-local-ui"');
 const posTraduzir = index.indexOf('id="traduzir"');
 const posMais = index.indexOf('id="mais-opcoes"');
 ok(posLocal > 0 && posMais > 0 && posLocal > posMais,
-  'modelo local em Mais opcoes (interface simples v1.2.22, decisao Gustavo)');
+  'modelo local em Mais opcoes (interface simples v1.2.23, decisao Gustavo)');
 // baixar + prova curta nomeia quem trabalhou
 let carregou = null, gerou = null;
 const cliente = { modeloCarregado: null,

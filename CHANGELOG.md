@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.23 — 2026-12-24 — GPU util nao declarada, device lost com fallback
+- Auditoria: GPU obtida nao e GPU util. Adapter isFallbackAdapter nao tenta GPU (adapter_fallback); motivos canonicos adapter_null/device_null/device_lost no log; erro/device lost na inferencia WebGPU parcial faz exit, recarrega wllama CPU e repete 1x nomeado (device interno do wllama nao acessivel p/ handler device.lost, nao fingido). gpu_util=nao-medido com motorMs/runtime/n_gpu_layers p/ comparar campo 4 vs 0 camadas; gpu_lenta nao declarado sem medicao. Checkpoint herda runtimeLocal/nGpuLayers. WebGL2 nao e fallback de inferencia (WASM/CPU e). Teste gpu-util-device-lost-1223 vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.22 — 2026-12-24 — GPU WebGPU parcial com fallback CPU
 - Auditoria externa: wllama suporta WebGPU e n_gpu_layers (4 = parcial, 0 = CPU); -1/20 nao documentados e Moto G15 nao e Adreno/Snapdragon, nao aplicados. Qwen GGUF detecta adapter+device com prazo no Worker, tenta 4 camadas na GPU e resto CPU, falha vira fallback=wllama-cpu nomeado com motor novo; log/config/quemTrabalhou nomeiam runtime real. WebLLM Smol ja tinha fallback CPU/WASM. Teste gpu-webgpu-fallback-1222 vermelho->verde. qualidade.js intocado. Campo/Pages/CI GitHub NAO PROVADOS; nenhum ticket fechado nesta rodada/pela IA.
 

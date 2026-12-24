@@ -352,11 +352,12 @@ export function eraseSavedRunDecision({running=false,closing=false,erasing=false
   return {allowed:true,reason:'parado',message:''};
 }
 const cleanLangMeta=v=>String(v||'').slice(0,80);
+const cleanRuntimeMeta=(rt,n)=>({runtimeLocal:cleanLangMeta(rt),nGpuLayers:n==null?null:Math.max(0,Number(n)||0)});
 export function checkpointMetaFields(meta={}){
   const coveragePages=meta.coveragePages==null?null:Math.max(0,Number(meta.coveragePages)||0);
   return {sourceLanguage:cleanLangMeta(meta.sourceLanguage),
     targetLanguage:cleanLangMeta(meta.targetLanguage),
-    translationEngine:cleanLangMeta(meta.translationEngine),totalParts:Math.max(0,Number(meta.totalParts)||0),
+    translationEngine:cleanLangMeta(meta.translationEngine),...cleanRuntimeMeta(meta.runtimeLocal,meta.nGpuLayers),totalParts:Math.max(0,Number(meta.totalParts)||0),
     totalPages:Math.max(0,Number(meta.totalPages)||0),
     readyParts:Math.max(0,Number(meta.readyParts)||0),
     readyPages:Math.max(0,Number(meta.readyPages)||0),
@@ -372,6 +373,7 @@ export function mergeCheckpointMetaFields({parts=[],info={parts:0,pages:0},old={
   return {sourceLanguage:cleanLangMeta(incoming.sourceLanguage||old.sourceLanguage),
     targetLanguage:cleanLangMeta(incoming.targetLanguage||old.targetLanguage),
     translationEngine:cleanLangMeta(incoming.translationEngine||old.translationEngine),
+    ...cleanRuntimeMeta(incoming.runtimeLocal||old.runtimeLocal,incoming.nGpuLayers??old.nGpuLayers),
     totalParts,totalPages,
     readyParts:Math.min(totalParts||Infinity,Math.max(Number(old.readyParts)||0,Number(incoming.readyParts)||0,Number(info.parts)||0)),
     readyPages:Math.min(totalPages||Infinity,Math.max(Number(old.readyPages)||0,Number(incoming.readyPages)||0,Number(info.pages)||0,coveragePages||0)),
@@ -411,7 +413,7 @@ export function collectCheckpointMeta(entries=[],infoOf=()=>({parts:0,pages:0}))
     const coveragePages=rec.coveragePages==null?null:Math.max(0,Number(rec.coveragePages)||0);
     out.set(job,{sourceLanguage:cleanLangMeta(rec.sourceLanguage),
       targetLanguage:cleanLangMeta(rec.targetLanguage),
-      translationEngine:cleanLangMeta(rec.translationEngine),
+      translationEngine:cleanLangMeta(rec.translationEngine),...cleanRuntimeMeta(rec.runtimeLocal,rec.nGpuLayers),
       pendingRepair:normalizePartList(rec.pendingRepair,totalParts),
       suspectParts:normalizePartList(rec.suspectParts,totalParts),
       legitEmpty:normalizePartList(rec.legitEmpty,totalParts),negativeMemory:cleanNegativeRing(rec.negativeMemory),quality:rec.quality||{},usageUnknown:Number(rec.usageUnknown)||0,usageReconciledTokens:Number(rec.usageReconciledTokens)||0,timeHistory:Array.isArray(rec.timeHistory)?rec.timeHistory:[],
@@ -445,6 +447,7 @@ export function checkpointMetaFor({parts=[],info={parts:0,pages:0},project=null,
   return {sourceLanguage:cleanLangMeta(project?.sourceLanguage||old.sourceLanguage),
     targetLanguage:cleanLangMeta(project?.targetLanguage||old.targetLanguage),
     translationEngine:cleanLangMeta(project?.translationEngine||old.translationEngine),
+    ...cleanRuntimeMeta(project?.runtimeLocal||old.runtimeLocal,project?.nGpuLayers??old.nGpuLayers),
     pendingRepair:normalizePartList(pendingRepair,totalParts),
     suspectParts:normalizePartList(suspectParts,totalParts),
     legitEmpty:normalizePartList(legitEmpty??old.legitEmpty,totalParts)
@@ -480,7 +483,7 @@ export function mergeCheckpointRecords(existing=null,incoming=null){
   const totalParts=Math.max(Number(existing.totalParts)||0,Number(incoming.totalParts)||0,parts.length);
   const totalPages=Math.max(Number(existing.totalPages)||0,Number(incoming.totalPages)||0);
   const winner=incomingWins?incoming:existing;
-  return {...existing,...incoming,jobKey:incoming.jobKey||existing.jobKey,parts,sourceLanguage:cleanLangMeta(incoming.sourceLanguage||existing.sourceLanguage),targetLanguage:cleanLangMeta(incoming.targetLanguage||existing.targetLanguage),translationEngine:cleanLangMeta(incoming.translationEngine||existing.translationEngine),
+  return {...existing,...incoming,jobKey:incoming.jobKey||existing.jobKey,parts,sourceLanguage:cleanLangMeta(incoming.sourceLanguage||existing.sourceLanguage),targetLanguage:cleanLangMeta(incoming.targetLanguage||existing.targetLanguage),translationEngine:cleanLangMeta(incoming.translationEngine||existing.translationEngine),...cleanRuntimeMeta(incoming.runtimeLocal||existing.runtimeLocal,incoming.nGpuLayers??existing.nGpuLayers),
     uncertain:normalizePartList([...(existing.uncertain||[]),...(incoming.uncertain||[])],totalParts)
       .filter(n=>!cleanPartLen(parts[n-1])),
     // LIC-186: com prontas iguais, quem manda nas listas é o

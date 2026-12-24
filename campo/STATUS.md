@@ -2,6 +2,9 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.23 nesta publicacao** — GPU util/device lost auditados: isFallbackAdapter barra GPU, motivos adapter_null/device_null/adapter_fallback/device_lost, inferencia GPU que cai recarrega CPU e repete 1x, gpu_util=nao-medido com motorMs p/ comparar 4 vs 0, checkpoint herda runtimeLocal/nGpuLayers. Rollback v1.2.22 `36625f217acb037d66cd6f605226f48a8a68115e`. `1.2.23` sha256 local de `assets/basico.js`: `72208d14af24d1f8abe31a5186a8e7878de5cda5e0d8f522af11aeaa5dbf5438`.
+- NAO PROVADO (v1.2.23): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
+
 - **Tradutor v1.2.22 nesta publicacao** — GPU WebGPU auditada: Qwen GGUF tenta parcial n_gpu_layers=4 se adapter+device obtidos (exemplo oficial wllama), fallback=wllama-cpu nomeado, runtime/quemTrabalhou reais; -1/20 e Adreno no G15 nao provados/nao aplicados. Rollback v1.2.21 `c926ce40401cf2b27e0678b9feb69df100358d1f`. `1.2.22` sha256 local de `assets/basico.js`: `d18084008aaba941e03ab674c2a1c8662e1dd05d8632996b9c4bbdfb965794b1`.
 - NAO PROVADO (v1.2.22): campo G15, propagacao Pages, CI GitHub; nenhum ticket fechado nesta rodada/pela IA.
 

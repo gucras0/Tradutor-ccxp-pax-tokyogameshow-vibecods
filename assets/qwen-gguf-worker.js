@@ -5,8 +5,15 @@
 // GPU parcial 4 camadas se adapter/device, fallback CPU 1 fio nomeado, contexto curto. SHA do GGUF ainda NAO fixado (nomeado):
 // confere magic GGUF + bytes/etag do download e guarda marcador;
 // nao inventa hash. Guardado/chaves/cache nunca sao limpos aqui.
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.22';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.23';
 let motor = null, pinosAtual = null, abortAtual = null, runtimeAtual = 'wllama-cpu';
+let arquivoAtual = null, modAtual = null, baseAtual = '', camadasAtual = 0, fallbackMotivoAtual = '';
+async function carregar(camadas) {
+  motor = new modAtual.Wllama({ default: baseAtual + 'wasm/wllama.wasm' }, { parallelDownloads: 1 });
+  try { motor.setCompat?.('default'); } catch {}
+  await motor.loadModel([arquivoAtual], { n_gpu_layers: camadas, n_ctx: 512, n_batch: 64, n_ubatch: 64, n_threads: 1, cache_type_k: 'q8_0', cache_type_v: 'q8_0', warmup: false, n_parallel: 1, cont_batching: false });
+  camadasAtual = camadas; runtimeAtual = camadas ? 'wllama-webgpu-parcial' : 'wllama-cpu';
+}
 const post = m => self.postMessage(m);
 async function magicOk(arquivo) {
   try {
@@ -88,7 +95,7 @@ self.onmessage = async e => {
     if (tipo === 'descarregar') {
       abortAtual?.abort();
       try { await motor?.exit?.(); } catch {}
-      motor = null; pinosAtual = null; runtimeAtual = 'wllama-cpu';
+      motor = null; pinosAtual = null; arquivoAtual = null; modAtual = null; runtimeAtual = 'wllama-cpu'; camadasAtual = 0;
       post({ id, tipo: 'pronto', estado: 'descarregado', quemTrabalhou: [] });
       return;
     }
@@ -97,37 +104,26 @@ self.onmessage = async e => {
       const { arquivo, bytes, etag } = await arquivoConferido(id, pinos);
       const base = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@' +
         pinos.wllamaVersao + '/esm/';
-      const mod = await import(base + 'index.js');
-      const carregar = async camadas => {
-        motor = new mod.Wllama({ default: base + 'wasm/wllama.wasm' },
-          { parallelDownloads: 1 });
-        try { motor.setCompat?.('default'); } catch {}
-        await motor.loadModel([arquivo], camadas === 4 ? {
-          n_gpu_layers: 4, n_ctx: 512, n_batch: 64, n_ubatch: 64,
-          n_threads: 1, cache_type_k: 'q8_0', cache_type_v: 'q8_0',
-          warmup: false, n_parallel: 1, cont_batching: false } : {
-          n_gpu_layers: 0, n_ctx: 512, n_batch: 64, n_ubatch: 64,
-          n_threads: 1, cache_type_k: 'q8_0', cache_type_v: 'q8_0',
-          warmup: false, n_parallel: 1, cont_batching: false });
-      };
+      arquivoAtual = arquivo; baseAtual = base; modAtual = await import(base + 'index.js');
       // WebGPU real: adapter+device com prazo, sem baixar nada.
       // Parcial 4 camadas (exemplo oficial wllama), nunca tudo na
       // GPU em 4GB; falha vira fallback=wllama-cpu nomeado.
-      let gpu = 'navigator-gpu-ausente', device = 'nao-tentado', adapterInfo = 'nao-informado';
+      let gpu = 'navigator-gpu-ausente', device = 'nao-tentado', adapterInfo = 'nao-informado', motivo = 'adapter_null';
       try {
         if (navigator.gpu?.requestAdapter) {
           const adapter = await Promise.race([navigator.gpu.requestAdapter(),
             new Promise(r => setTimeout(() => r(null), 5000))]);
-          if (!adapter) gpu = 'adapter-nulo';
+          if (!adapter) { gpu = 'adapter-nulo'; motivo = 'adapter_null'; }
+          else if (adapter.info?.isFallbackAdapter) { gpu = 'adapter-fallback'; motivo = 'adapter_fallback'; }
           else { gpu = 'adapter-obtido';
             adapterInfo = [adapter.info?.vendor, adapter.info?.architecture]
               .filter(Boolean).join('-').replace(/[^a-z0-9_-]/gi, '') || 'nao-informado';
             try { const dev = await Promise.race([adapter.requestDevice(),
               new Promise(r => setTimeout(() => r(null), 5000))]);
-              device = dev ? 'obtido' : 'nulo-ou-prazo'; dev?.destroy?.();
-            } catch { device = 'erro-nomeado'; } }
+              device = dev ? 'obtido' : 'nulo-ou-prazo'; if (!dev) motivo = 'device_null'; dev?.destroy?.();
+            } catch { device = 'erro-nomeado'; motivo = 'device_null'; } }
         }
-      } catch { gpu = 'adapter-erro-nomeado'; }
+      } catch { gpu = 'adapter-erro-nomeado'; motivo = 'adapter_null'; }
       let camadas = 0, runtime = 'wllama-cpu', fallback = ''; runtimeAtual = runtime;
       if (gpu === 'adapter-obtido' && device === 'obtido') {
         post({ id, tipo: 'fase', fase: 'gpu-tentando-parcial',
@@ -136,14 +132,14 @@ self.onmessage = async e => {
         try { await carregar(4); camadas = 4; runtime = 'wllama-webgpu-parcial'; runtimeAtual = runtime; }
         catch (erroGpu) {
           try { await motor?.exit?.(); } catch {} motor = null;
-          fallback = 'fallback=wllama-cpu motivo=gpu-falhou-' +
-            String(erroGpu?.message || erroGpu).slice(0, 80);
+          motivo = /lost|device.*lost/i.test(String(erroGpu?.message || erroGpu)) ? 'device_lost' : 'erro_gpu_carga'; fallbackMotivoAtual = motivo;
+          fallback = 'fallback=wllama-cpu motivo=' + motivo;
           post({ id, tipo: 'fase', fase: 'gpu-fallback-cpu',
             texto: pinos.nome + ' ' + fallback + ' guardado intacto.' });
           await carregar(0);
         }
       } else {
-        fallback = 'fallback=wllama-cpu motivo=gpu-' + gpu + '-device-' + device;
+        fallbackMotivoAtual = motivo; fallback = 'fallback=wllama-cpu motivo=' + motivo + ' gpu=' + gpu + ' device=' + device;
         post({ id, tipo: 'fase', fase: 'carregando-wllama',
           texto: pinos.nome + ' ' + fallback + ' carregando CPU 1 fio (n_ctx 512).' });
         await carregar(0);
@@ -151,8 +147,8 @@ self.onmessage = async e => {
       post({ id, tipo: 'fase', fase: 'motor-carregado',
         texto: pinos.nome + ' runtime=' + runtime + ' gpu=' + gpu +
           ' device=' + device + ' adapter=' + adapterInfo +
-          ' n_gpu_layers=' + camadas + (fallback ? ' ' + fallback : '') });
-      post({ id, tipo: 'pronto', bytes, etag, runtime, gpu, device,
+          ' n_gpu_layers=' + camadas + ' gpu_util=nao-medido' + (fallback ? ' ' + fallback : '') });
+      post({ id, tipo: 'pronto', bytes, etag, runtime, gpu, device, fallbackMotivo: fallbackMotivoAtual || 'nenhum', gpuUtil: 'nao-medido',
         quemTrabalhou: [pinos.quemTrabalhou + '-' + runtime],
         config: { n_gpu_layers: camadas, n_ctx: 512, n_batch: 64,
           n_threads: 1, parallelDownloads: 1,
@@ -164,16 +160,29 @@ self.onmessage = async e => {
       if (!motor) throw new Error((pinosAtual?.nome || 'Qwen GGUF') + ' ainda nao carregado neste aparelho');
       const t0 = Date.now();
       abortAtual = new AbortController();
-      const r = await motor.createChatCompletion({
+      const pedir = () => motor.createChatCompletion({
         abortSignal: abortAtual.signal,
         messages: mensagens.map(m => m.role === 'user' && pinosAtual.id.startsWith('qwen3-') ? { ...m, content: m.content + ' /no_think' } : m), max_tokens: 128, temperature: 0.2,
         top_p: 0.8, enable_thinking: false,
         chat_template_kwargs: { enable_thinking: false, preserve_thinking: false } });
+      let r;
+      try { r = await pedir(); }
+      catch (erroInf) {
+        if (runtimeAtual !== 'wllama-webgpu-parcial' || abortAtual.signal.aborted) throw erroInf;
+        // Device interno do wllama nao e acessivel p/ device.lost:
+        // erro na inferencia GPU vira exit + recarga CPU + repetir 1x.
+        const motivoInf = /lost|device.*lost|VK_ERROR_DEVICE_LOST/i.test(String(erroInf?.message || erroInf)) ? 'device_lost' : 'erro_gpu_inferencia';
+        fallbackMotivoAtual = motivoInf;
+        post({ id, tipo: 'fase', fase: 'gpu-fallback-cpu-inferencia',
+          texto: pinosAtual.nome + ' fallback=wllama-cpu motivo=' + motivoInf + ' recarregando CPU e repetindo 1x, guardado intacto.' });
+        try { await motor?.exit?.(); } catch {} motor = null;
+        await carregar(0); abortAtual = new AbortController(); r = await pedir();
+      }
       let out = r?.choices?.[0]?.message?.content ||
         r?.choices?.[0]?.text || '';
       out = String(out).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
       if (!out) throw new Error(pinosAtual.nome + ' devolveu traducao vazia');
-      post({ id, tipo: 'traducao', texto: out, motorMs: Date.now() - t0,
+      post({ id, tipo: 'traducao', texto: out, motorMs: Date.now() - t0, runtime: runtimeAtual, nGpuLayers: camadasAtual, fallbackMotivo: fallbackMotivoAtual || 'nenhum', gpuUtil: 'nao-medido',
         quemTrabalhou: [pinosAtual.quemTrabalhou + '-' + runtimeAtual] });
       return;
     }
