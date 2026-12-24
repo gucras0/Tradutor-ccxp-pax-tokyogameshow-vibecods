@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.44 nesta publicacao** — link intermedio automatico MangaDex API oficial via intermedio, sem caixa/trava inventada, primeiro capitulo marcado, status limpo. Rollback v1.2.43 `b0f883b25cc158bb7f2345f3a0f783cdc054f189`. `1.2.44` sha256 basico `90535b04f557e81b2386aee7ee73eebcee82a1442b8a912852edd72bad75a706`.
+- NAO PROVADO (v1.2.44): campo G15/Actions/Pages desta; kumaraw 403 do proprio site medido no intermedio; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.43 nesta publicacao** — link capitulo manga: Link aberto, parser lazy/JSON/imagem direta, previa escolha, sem checkbox trava, MangaDex API oficial publica, uma pagina por vez Parar/Retomar. Rollback v1.2.42 `0523e2d094a2c16ceb1b7cbf319b087e9235b4aa`. `1.2.43` sha256 basico `4e96c984c16c76171c77a5c9de61e80dfeeb7bb479acdcba7b6d489b08c7475c`.
 - NAO PROVADO (v1.2.43): site real/CORS/campo G15/Actions/Pages desta; nenhuma pagina real baixada/publicada; nenhum ticket fechado nesta rodada/pela IA.
 

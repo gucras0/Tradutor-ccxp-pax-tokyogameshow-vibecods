@@ -1,3 +1,7 @@
+## 24/12/2026 — v1.2.44 link intermedio automatico sem travas
+
+Gustavo cobrou link funcionando com IA generativa fazendo intermedio e tirar travas do programa inteiro. Campo v1.2.43: MangaDex nao detectava, status 403 velho. Medido: api.mangadex.org sem Access-Control-Allow-Origin (CORS no navegador), intermedio publico do Tradutor le a API oficial 200; kumaraw responde 403 do proprio site ao intermedio. Codigo: intermedio automatico sem checkbox, MangaDex API/paginas via intermedio com reserva direta, so primeiro capitulo marcado, apiChapterId preservado, status limpo, textos sem trava inventada. Teste link-intermedio-1244 verde fixture sintetica. Campo aparelho NAO PROVADO, nenhum ticket fechado nesta rodada/pela IA.
+
 ## 24/12/2026 — v1.2.43 ZIP campo v1.2.41
 
 - Resumo campo por pagina motivos medidos ligado relatorio. Campo ja aconteceu; nenhum ticket fechado nesta rodada/pela IA.

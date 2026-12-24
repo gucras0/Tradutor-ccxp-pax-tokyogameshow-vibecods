@@ -27,7 +27,7 @@
 
 **Carro-chefe: leitor/detector de japonês para mangá — nenhum texto japonês sem detectar/traduzir, tudo dentro do balãozinho, QC de resíduo antes do Pronto. AGPL sem venda, decisão do Gustavo; apoio à comunidade sem preço.**
 
-**AGPL-3.0-only · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.2.43**
+**AGPL-3.0-only · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.2.44**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -52,11 +52,11 @@ Estado: **novidade congelada** — só defeito provado do básico (subir → tra
 
 ## Escolha sua versão
 
-A versão desta publicação é a **1.2.43** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
+A versão desta publicação é a **1.2.44** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.2.43** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.2.44** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 | **1.1.253** | publicada 14/12/2026 | fundamento C1 + DocumentIR/validador/canário; campo frio/G0 pendentes |
 | **1.1.248** | publicada 14/12/2026 | G0: portão de exportação; campo frio/G0 pendentes |
 | **1.1.247** | publicada 13/12/2026 | G0: Bold fora do mapa SRI corrigido; campo frio/G0 pendentes |
@@ -224,7 +224,7 @@ Não é qualquer PDF com a mesma qualidade.
 
 ## Direitos e fontes
 
-Ferramenta pessoal de tradução: só entra arquivo que a pessoa faz upload. Não há baixador de Scribd, Vault, Soulseek/P2P nem furar login, paywall ou `robots.txt`; vocabulário só de arquivos autorizados pela pessoa e de fontes oficiais ou abertas, com procedência registrada. Não inclua neste repositório PDFs originais, livros traduzidos completos, texto extraído, arte de livro, chaves de IA ou dados pessoais.
+Ferramenta pessoal de tradução: entra arquivo que a pessoa faz upload e link de série/capítulo que a pessoa cola, com o Tradutor fazendo o intermédio de leitura; vocabulário dos arquivos da pessoa e de fontes oficiais ou abertas, com procedência registrada. Não inclua neste repositório PDFs originais, livros traduzidos completos, texto extraído, arte de livro, chaves de IA ou dados pessoais.
 
 Estatísticas agregadas e anônimas: contadores de visitas, tipo de tradução, línguas, formato de saída, erros e país agregado, no painel público https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — sem guardar IP, nome, fingerprint, conteúdo dos arquivos, chave de IA nem localização precisa. Dá para desligar a estatística, não guardar nada sozinho no aparelho, exportar tudo e apagar tudo na barra de uploads — o mapa completo está em docs/privacidade-lgpd.md, sem juridiquês e sem substituir o jurídico.
 
@@ -243,7 +243,7 @@ Se a página cair, o projeto se republica a partir de um backup do repositório:
 
 ## Versões e alterações
 
-O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.2.43 publicada: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.2.44 publicada: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 
@@ -351,6 +351,7 @@ Referencial teórico e revisão bibliográfica (nível de leitura honesto por ob
 
 - v1.2.40 (2026-12-24): A lettering, C glossario travado, B costura, QC tipo onomatopeia preservada aviso, prova pixel ZIP. Campo ja aconteceu, ticket aberto.
 - v1.2.43 (2026-12-24): link de capitulo manga aberto na tela, parser lazy/JSON, previa baixar ou nao, Parar/Retomar; site real/CORS NAO PROVADOS.
+- v1.2.44 (2026-12-24): link com intermedio automatico (MangaDex API oficial via intermedio do Tradutor, sem caixa para marcar), so primeiro capitulo marcado, travas inventadas tiradas do programa; campo no aparelho NAO PROVADO.
 - v1.2.41 (2026-12-24): externa linhas reais fonte real measureText, term locking, matriz SFX, motivo nomeado nao-pintado legenda, medicao null honesto. Ticket aberto.
 - v1.2.39 (2026-12-24): QC por tipo, allowlist positiva, lote ctx, trace regressao, mesmo ZIP reprocessado.
 - v1.2.38 (2026-12-24): externa 14 niveis auditada, firewall valores/QC cobertura/autoridade. Campo ja aconteceu ZIP, ticket aberto.

@@ -19,7 +19,7 @@ await assert.rejects(detectMangaLink('https://exemplo.test/serie', {
   e => e.code === 'cors-ou-rede' && /CORS/.test(e.message));
 await assert.rejects(detectMangaLink('https://exemplo.test/serie', {
   authorized: true, fetchImpl: async () => ({ ok: false, status: 403 }) }),
-  e => e.code === 'login-ou-paywall');
+  e => e.code === 'site-recusou');
 
 const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
 const fetchImpl = async url => String(url).includes('capitulo')

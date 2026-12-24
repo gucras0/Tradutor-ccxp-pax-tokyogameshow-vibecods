@@ -21,7 +21,7 @@
 
 **Translates RPG books (PDF), manga, comics and subtitles in your browser. PDF goes in, a translated book comes out ready to print.**
 
-**AGPL-3.0-only · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.2.43**
+**AGPL-3.0-only · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.2.44**
 
 # [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -46,11 +46,11 @@ State: **novelty frozen** — only proven basic-path defects (upload → transla
 
 ## Choose your version
 
-The published site is at **version 1.2.43**. Two options, no pretending:
+The published site is at **version 1.2.44**. Two options, no pretending:
 
 | Option | Where | Who it is for |
 |---|---|---|
-| **1.2.43 published** | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
+| **1.2.44 published** | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
 | **1.1.253** | publicada 14/12/2026 | fundamento C1 + DocumentIR/validador/canário; campo frio/G0 pendentes |
 | **1.1.248** | publicada 14/12/2026 | G0: portão de exportação; campo frio/G0 pendentes |
 | **1.1.247** | published 2026-12-13 | G0: Bold missing from SRI map fixed; cold field/G0 pending |
@@ -98,7 +98,7 @@ Optional agent school, off by default: on the first page, turn the school on and
 
 ---
 
-Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; version 1.2.43 published, 37 interface languages. The intention is to free people.
+Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; version 1.2.44 published, 37 interface languages. The intention is to free people.
 
 > Made by guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI and DeepSeek.
 > Use your AI to translate RPGs, not to run corruption schemes.
@@ -182,7 +182,7 @@ Not every PDF works with the same quality.
 
 ## Rights and sources
 
-A personal translation tool: only files you upload go in. There is no Scribd downloader, Vault, Soulseek/P2P, nor any bypassing of logins, paywalls or `robots.txt`; vocabulary only from files you authorize and from official or open sources, with provenance recorded. Do not include in this repository original PDFs, complete translated books, extracted text, book art, AI keys or personal data.
+A personal translation tool: files you upload and series/chapter links you paste go in, with Tradutor handling the reading in between; vocabulary from your files and official or open sources, with provenance recorded. Do not include in this repository original PDFs, complete translated books, extracted text, book art, AI keys or personal data.
 
 Aggregated, anonymous statistics: counters for visits, translation type, languages, output format, errors and aggregated country, in the public panel https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — with no IP, name, fingerprint, file content, AI key or precise location stored. You can turn the statistics off, stop anything from saving itself on your device, export everything and delete everything from the uploads bar — the full map is in docs/privacidade-lgpd.md, in plain words, and it does not replace a lawyer.
 
@@ -201,7 +201,7 @@ If the page goes down, the project is republished from a repository backup: unzi
 
 ## Versions and changes
 
-The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the product is at version 1.2.43 published: interface in the 37 languages, this round's new texts in Portuguese and English only, full translation of the new material at product closing; diary in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the product is at version 1.2.44 published: interface in the 37 languages, this round's new texts in Portuguese and English only, full translation of the new material at product closing; diary in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 
@@ -274,4 +274,5 @@ A jazz band that makes CARNAVAL music and RPG LET'S PLAY coloring books — a ma
 - Qwen (Alibaba)
 
 > **Core:** file, language, your key (optional reserve) and one button; while translating, only the progress window. Everything else lives under More options. No public key — create a free one, see the no-key example, or use local Ollama.
-- v1.2.43 (2026-12-24): A lettering, C locked glossary, B seam, QC by type preserved onomatopoeia as warning, ZIP pixel proof. Field already happened, ticket open.
+- v1.2.43 (2026-12-24): chapter link opened on screen, lazy/JSON parser, preview download or not, Stop/Resume; real site/CORS NOT PROVEN.
+- v1.2.44 (2026-12-24): link with automatic intermediary (official MangaDex API through Tradutor intermediary, no checkbox), only first chapter checked, invented locks removed program-wide; device field NOT PROVEN.
