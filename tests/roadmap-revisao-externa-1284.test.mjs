@@ -47,5 +47,5 @@ test('roadmap formulas mapa 40 para 16 tickets e CI SHA',()=>{
  assert.match(s,/residual.*exclui.*onomatopeia.*manter/is);
  assert.match(s,/56.*legenda 31.*fala 12.*título 11.*onomatopeia 2/is);
  assert.match(s,/legenda numerada/);assert.match(s,/Item 1–16/);
- assert.match(s,/127.*não é estado atual/is);
+ assert.match(s,/127 abertos.*nenhum fechado pela IA/is);
  assert.match(s,/SHA completo.*run verde do mesmo SHA/is);});

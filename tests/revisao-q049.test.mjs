@@ -19,7 +19,7 @@ function mockPdfJs({ failBlob = false } = {}) {
           render() { state.renders++; state.concurrent++;
             state.maxConcurrent = Math.max(state.maxConcurrent, state.concurrent);
             let reject; const promise = new Promise((res, rej) => { reject = rej;
-              setTimeout(() => { state.concurrent--; res(); }, 25); });
+              setTimeout(() => { state.concurrent--; res(); }, 100); });
             return { promise, cancel() { state.cancelled++; state.concurrent--;
               const e = new Error('cancelado'); e.name = 'RenderingCancelledException';
               reject(e); } }; } }; } };
@@ -53,7 +53,7 @@ const file = new Blob(['%PDF-fake'], { type: 'application/pdf' });
   const r = createPdfPreviewRenderer(file, { loadPdfJsFn });
   const c = canvas();
   const first = r.show(1, c);
-  await tick(); await tick(); await tick(); // render da p.1 rodando
+  for (let i=0;i<200 && state.renders<1;i++) await tick(); // render da p.1 rodando, sem depender de relogio sob carga
   const second = r.show(9, c);
   assert.equal(await first, false, 'render cancelado devolve false, sem throw');
   assert.equal(await second, true);
