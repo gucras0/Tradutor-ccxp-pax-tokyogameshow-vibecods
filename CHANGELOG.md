@@ -1,3 +1,5 @@
+## 1.2.65 — 2026-12-25 — motorUsaGpu verdade, camadas reais e fallback nomeado
+
 # Changelog
 
 ## 1.2.64 — 2026-12-25 — evidencias checklist, Qwen real virtual, golden sintetica
