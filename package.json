@@ -11,6 +11,6 @@
   "scripts": {
     "test": "node ci-local.mjs"
   },
-  "version": "1.2.61",
+  "version": "1.2.62",
   "type": "module"
 }

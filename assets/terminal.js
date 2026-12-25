@@ -1,19 +1,14 @@
-import { stripSecrets } from './sanitizar.js?v=1.2.61';
-// Terminal/ETA/log pt/en. Nada aqui faz rede; log nunca leva chave
-// nem texto do livro, só metadados fechados.
+import { stripSecrets } from './sanitizar.js?v=1.2.62';
 export const termLang = lang =>
   String(lang || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
-// Ticket #176: espera entra no log de sessao do ticket nomeando
-// etapa+segundos, no maximo 1 linha a cada 15s (sem checkpoint).
+// #176 espera no ticket: 1 linha/15s.
 export const deveRegistrarEsperaTicket = (waited = 0, agora = 0, ultimo = 0) =>
   waited >= 15 && agora - ultimo >= 15000;
-// Prova GPU/threads no log (pedido Gustavo 24/12): adaptador/device
-// obtidos ou nomeados ausentes + workers pingando. Nao prova que o
-// motor usou GPU; isso o log de quem trabalhou nomeia a parte.
 export const linhaProvaGpuThreads = (d = {}) =>
   `prova gpu/threads gpu=${d.gpu || 'nao-tentado'} shaderF16=${d.shaderF16 ? 1 : 0} device=${d.device || 'nao-tentado'} nucleos=${Math.round(d.nucleos || 0)} workers=${Math.round(d.workersOk || 0)}/${Math.round(d.workersTentados || 0)} workerMs=${d.workerMs == null ? 'nao-medido' : Math.round(d.workerMs)} crossOriginIsolated=${d.isolado ? 1 : 0} sharedArrayBuffer=${d.sab ? 1 : 0} motorUsaGpu=nao-provado-nesta-linha`;
 export const esperaTicketTexto = (stage = '', waited = 0) =>
   `Esperando há ${Math.max(0, Math.round(Number(waited) || 0))}s — ${String(stage || 'etapa sem nome').slice(0, 90)}`;
+export const faseLog=s=>([['visao',/vis|vlm/i],['reconhecendo',/ocr/i],['extraindo',/extra/i],['traduzindo',/traduz|qwen|nllb/i],['desenhando',/diagra|desenh|monta/i]].find(x=>x[1].test(s))||['preparo'])[0];
 export const STR = {
   pt: { translating: 'Traduzindo…', waitingAi: (s, who='') => `esperando ${who || 'a sua IA'} há ${s}s`, preparing: s => `preparando neste aparelho há ${s}s — nenhuma chamada de IA despachada ainda`,
     notStuck: 'Não travou: parte pronta está guardada; parar/fechar retoma daqui.',
@@ -23,9 +18,9 @@ export const STR = {
     parts: (d, t) => `partes ${d}/${t}`, keysFlying: n => `${n} parte(s) em voo`,
     logTitle: 'log — o que a IA está fazendo', autoscroll: 'rolar sozinho',
     copyLog: 'copiar log', copied: 'log copiado (sem chave, sem texto do livro)',
-    progress: (pct, d, t) => `${pct}% · partes ${d}/${t}`,
+    progress: (pct, d, t) => `${pct}% · feitas ${d}/${t}`,
     progressNoParts: pct => `${pct}% · ainda sem partes (lendo o arquivo)`,
-    elapsed: s => `já foram ${s}`, spent: (a, b) => `gasto estimado ≈ ${a} · falta estimada ≈ ${b}` },
+    elapsed: s => `já foram ${s}`, spent: (a, b) => `texto estimado ≈ ${a} · falta ≈ ${b} (visao fora)` },
   en: { translating: 'Translating…', waitingAi: (s, who='') => `waiting for ${who || 'your AI'} for ${s}s`, preparing: s => `preparing on this device for ${s}s — no AI call dispatched yet`,
     notStuck: 'Not stuck: finished parts are saved; stop/close resumes from here.',
     missionWait: 'Mission Mode: nothing on disk — download partials when you can.',
@@ -36,17 +31,15 @@ export const STR = {
     copyLog: 'copy log', copied: 'log copied (no key, no book text)',
     progress: (pct, d, t) => `${pct}% · parts ${d}/${t}`,
     progressNoParts: pct => `${pct}% · no parts yet (reading the file)`,
-    elapsed: s => `${s} elapsed`, spent: (a, b) => `estimated spent ≈ ${a} · estimated left ≈ ${b}` },
+    elapsed: s => `${s} elapsed`, spent: (a, b) => `text estimated ≈ ${a} · left ≈ ${b} (vision out)` },
 };
 
-// Log diagnóstico atrás de flag (?logdiag=1); só muda o log.
 export function logDiagEnabled(search = '', stored = null) {
   const q = new URLSearchParams(String(search || '').replace(/^\?/, ''));
   if (q.get('logdiag') === '1') return true;
   if (q.get('logdiag') === '0') return false;
   return stored === '1' || stored === 1 || stored === true;
 }
-// chars=0: densidade+confiança separam branco de ilustração.
 export function classifyOcrPage({ chars = 0, density = null, code = '' } = {}) {
   if (code) return 'falha_ocr';
   if (chars >= 30) return 'ok';
@@ -55,7 +48,6 @@ export function classifyOcrPage({ chars = 0, density = null, code = '' } = {}) {
   return Number(density) < 0.001 ? 'branco_provavel'
     : 'ilustracao_ou_baixa_confianca';
 }
-// ETA honesto: fora do ritmo, espera até o teto.
 export function honestOcrEta({ done = 0, total = 0, etaMs = 0,
   currentMs = 0, worstMs = 0, timeoutMs = 60000 } = {}) {
   if (done >= total && total > 0) return { kind: 'pronto', text: '' };
@@ -67,7 +59,6 @@ export function honestOcrEta({ done = 0, total = 0, etaMs = 0,
       text: `faltam ~${Math.max(1, Math.round(etaMs / 60000))} min pelo ritmo medido` };
   return { kind: 'primeira', text: 'lendo 1ª página no aparelho…' };
 }
-// Bloco [DIAG] copiável: só campos fechados, sem nome/chave/texto/IP.
 export function diagBlock(d = {}) {
   const n = (v, fb = 'nao-medido') => v !== '' && v != null && Number.isFinite(Number(v)) ? Math.round(Number(v)) : fb;
   const cls = ['branco_provavel','ilustracao_ou_baixa_confianca','falha_ocr','sem-texto','pouco-texto','ok']
@@ -97,7 +88,6 @@ function orderProofLine(d = {}, en = false, t = '') {
   const frontMatter = d.frontMatter ?? (hasDoc ? (hasLic ? 'nao-medido' : 'sem-licenca') : 'sem-amostra');
   return `${t} 🧭 ${en ? 'order proof' : 'prova da ordem'}: ${sanitizeLogText(String(d.what || 'sem-descricao')).slice(0, 120)} · ${en ? 'pages' : 'páginas'}=${d.pages ?? 'sem-amostra'} ${en ? 'parts' : 'partes'}=${d.ready ?? 'sem-amostra'}/${d.parts ?? 'sem-amostra'} firstLicense=${licVal(d.firstLicense)} originalFirstLicense=${licVal(d.originalFirstLicense)} frontMatter=${frontMatter} matchPage=${d.matchPage ?? 'sem-amostra'} matchScore=${d.matchScore ?? 'sem-amostra'} ownScore=${d.ownScore ?? 'sem-amostra'} selfMatch=${d.selfOk ?? 'sem-amostra'}/${d.selfOf ?? 'sem-amostra'} lastLicense=${licVal(d.lastLicense)} firstPage=${d.firstPage ?? 'sem-amostra'} originalFirstChars=${d.originalFirstChars ?? 'sem-amostra'} pdfPath=${pdfPathVal} pdfPages=${pdfVal(d.pdfPages)} pdfFirstPage=${pdfVal(d.pdfFirstPage)} pdfFirstLicense=${pdfLicVal(d.pdfFirstLicense)} pdfLastLicense=${pdfLicVal(d.pdfLastLicense)} pdfPlaced=${pdfOverlayVal(d.pdfPlaced)} pdfRendered=${pdfOverlayVal(d.pdfRendered)} pdfRenderedPages=${pdfOverlayVal(d.pdfRenderedPages)} pdfRenderedFirst=${pdfOverlayVal(d.pdfRenderedFirst)} pdfOffBox=${pdfOverlayVal(d.pdfOffBox)} pdfCached=${pdfOverlayVal(d.pdfCached)} pdfHydrated=${pdfOverlayVal(d.pdfHydrated)} pdfMissing=${pdfOverlayVal(d.pdfMissing)} pDist=${pDist} pdfBytes=${pdfVal(d.pdfBytes)} fb=${fbMotivo} fbUnicode=${fbFlag(d.fbUnicode)} fbFontkit=${fbFlag(d.fbFontkit)} fbEmbutido=${fbFlag(d.fbEmbutido)}`;
 }
-// Uma linha de log por evento, montada só de metadados fechados.
 export function logEvent(lang, kind, d = {}, ts = Date.now()) {
   const en = termLang(lang) === 'en', t = `[${clockOf(ts)}]`;
   const part = d.part != null ? (en ? `part ${d.part}/${d.total}` : `parte ${d.part}/${d.total}`) : '';
@@ -156,14 +146,13 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'storage-persist': return `${t} 💾 storage-persist persist=${d.persisted == null ? 'nao-medido' : (d.persisted ? 1 : 0)}${d.persisted === 0 ? (en ? ' (browser may clear saved progress)' : ' (navegador pode limpar o guardado)') : ''}`;
     case 'stop-outcome': return `${t} ■ parar: ${cleanName(d.what) || 'solicitado'}${d.seconds != null ? ' em ' + Math.round(d.seconds) + 's' : ''} — ${en ? 'finished work stays saved' : 'pronto guardado, nada rodando parado'}`;
     case 'diag': return `${t} ${sanitizeLogText(String(d.what || '')).slice(0, 400)}`;
-    case 'longtask': return `${t} ▸ ${en ? 'long tasks >50ms' : 'tarefas longas >50ms'}: ${d.pages ?? 0} · totalMs=${Math.round(d.ms || 0)} · maxMs=${Math.round(d.maxMs || 0)}${d.phase ? ' · etapa=' + cleanName(d.phase) : ''}`;
+    case 'longtask': return `${t} ▸ ${en ? 'long tasks >50ms' : 'tarefas longas >50ms'}: ${d.pages ?? 0} · totalMs=${Math.round(d.ms || 0)} · maxMs=${Math.round(d.maxMs || 0)} · mediaMs=${d.pages ? Math.round((d.ms || 0) / d.pages) : 0}${d.phase ? ' · etapa=' + cleanName(d.phase) : ''}`;
     case 'pdf-build-error': return `${t} pdf-build-error fb=${cleanName(d.fbMotivo)||'nao_declarado'} fbUnicode=${d.fbUnicode ?? 'nao-medido'} fbFontkit=${d.fbFontkit ?? 'nao-medido'}`; // 1.1.248
     case 'info': return `${t} ▸ ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'folgado': return `${t} ${en ? 'AI setup' : 'montar com IA'}: ${String(d.what || '').slice(0, 80)}`;
     default: return `${t} ${kind}`;
   }
 }
-// Cópia do log: cerca contra chave/token colado por acidente.
 export function sanitizeLogText(text = '') {
   return stripSecrets(text, '[chave]')
     .replace(/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, '[e-mail]')
@@ -171,12 +160,7 @@ export function sanitizeLogText(text = '') {
     .replace(/["“”']?[\wÀ-ÿ][\wÀ-ÿ .()-]*\.(?:pdf|epub|mobi|cbz|zip|txt|md|docx|srt|vtt|ass|png|jpe?g|webp|csv|tsv|tmx|tbx|xlf|xliff)["“”']?/gi, '[arquivo]')
     .slice(0, 30000);
 }
-// etapa + erros. Entrada é lista fechada de campos (allowlist):
-// texto do livro, prompt, chave e nome de arquivo NÃO têm campo pra
-// entrar; o que é texto livre (etapa/erro) passa pelo sanitizador e
 export const UNIFIED_LOG_CAP = 300;
-// Checklist ABC do schema: A campos nomeados, B sanitizador
-// preserva (allowlist, segredo fora), C linha renderiza sem '?'.
 export const LOG_SCHEMA_ABC = Object.freeze({
   A: Object.freeze(['quemTrabalhou','runtime','gpu','device','adapter','fallback','fallbackMotivo','motorMs','gpuUtil','nGpuLayers','threadsMotor','nucleos','tokensOnline','tokensOffline','usageUnknown']),
   B: Object.freeze(['allowlist','fallback','adapter','nGpuLayers','segredo-fora']),
@@ -235,7 +219,6 @@ export function createUnifiedLog({ cap = UNIFIED_LOG_CAP, seed = [],
   return { push, list: () => entries.map(e => ({ ...e, data: { ...e.data } })),
     clear: () => { entries.length = 0; }, get size() { return entries.length; } };
 }
-// caracteres (vale o fim — o defeito costuma estar nas últimas).
 export function unifiedLogLines(entries = [], lang = 'pt',
   { maxLines = 120, maxChars = 2600 } = {}) {
   const list = Array.isArray(entries) ? entries : entries?.list?.() || [];
@@ -503,12 +486,11 @@ export function createTracker({ now = () => Date.now() } = {}) {
       if (total) j.total = total;
       const before = j.done.size;
       for (let p = 1; p <= n; p++) j.done.add(p);
-      if (j.done.size > before && j.lastDoneAt) {
-        const rate = (t - j.lastDoneAt) / (j.done.size - before);
-        j.emaPerWeight = j.samples ? j.emaPerWeight * 0.65 + rate * 0.35 : rate;
-        j.samples++;
+      if (j.done.size > before) {
+        const rate = j.lastDoneAt ? (t - j.lastDoneAt) / (j.done.size - before) : 0;
+        if (rate > 0) { j.emaPerWeight = j.samples ? j.emaPerWeight * 0.65 + rate * 0.35 : rate; j.samples++; }
+        j.lastDoneAt = t;
       }
-      j.lastDoneAt = t;
     },
     snapshot(id) {
       const j = jobs.get(id);
