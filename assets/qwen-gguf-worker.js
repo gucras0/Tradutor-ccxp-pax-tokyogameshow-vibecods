@@ -5,8 +5,8 @@
 // GPU parcial 4 camadas se adapter/device, fallback CPU 1 fio nomeado, contexto curto. SHA do GGUF ainda NAO fixado (nomeado):
 // confere magic GGUF + bytes/etag do download e guarda marcador;
 // nao inventa hash. Guardado/chaves/cache nunca sao limpos aqui.
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.56';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.56';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.57';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.57';
 let motor = null, pinosAtual = null, abortAtual = null, runtimeAtual = 'wllama-cpu';
 let arquivoAtual = null, modAtual = null, baseAtual = '', camadasAtual = 0, fallbackMotivoAtual = '';
 let planoAtual = planoThreadsMotorLocal({ crossOriginIsolated: self.crossOriginIsolated,
@@ -195,6 +195,9 @@ self.onmessage = async e => {
         try { await motor?.exit?.(); } catch {} motor = null;
         await carregar(0); abortAtual = new AbortController(); r = await pedir();
       }
+      // Resposta que bateu no teto de tokens está pela metade.
+      if (r?.choices?.[0]?.finish_reason === 'length')
+        throw new Error('saida-cortada: ' + pinosAtual.nome + ' bateu no limite de tokens, traducao incompleta recusada');
       let out = r?.choices?.[0]?.message?.content ||
         r?.choices?.[0]?.text || '';
       out = String(out).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
