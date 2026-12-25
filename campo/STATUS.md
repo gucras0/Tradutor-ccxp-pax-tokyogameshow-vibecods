@@ -2,7 +2,8 @@
 
 ## Estado atual — 2026-12-25 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.63 nesta publicacao** — correcoes campo 19:08 (lote Qwen 75s, motor morto nomeado, contabilidade divergencia) e instrumento GPU medicaoGpuCpuQwen; testes 1299-1300; Gustavo aprovou tudo trabalhar terminar. Rollback v1.2.62 commit `96faf5693cdc2237a64c9eb932b46c99a48c2200`. `1.2.63` sha256 basico `63fdb74278e9996d53c973d0a9227b767498fd4769c926de46677e85393bf1f0`.
+- **Tradutor v1.2.64 nesta publicacao** — evidencias checklist, golden sintetica local 1304, Qwen real GGUF medido ambiente virtual; rollback v1.2.63 commit `fbe84212a90a5877eac10e56ed83d64fe6e66fa0`. Actions/fixture real/pagina limpa/campo NAO PROVADOS. `1.2.64` sha256 basico `2e6ff089ebca2c05bad51bd8305cce3074f4c45668061385e28edb3362ccd253`.
+- **Tradutor v1.2.63 publicada** — correcoes campo 19:08 (lote Qwen 75s, motor morto nomeado, contabilidade divergencia) e instrumento GPU medicaoGpuCpuQwen; testes 1299-1300; Gustavo aprovou tudo trabalhar terminar. Rollback v1.2.62 commit `96faf5693cdc2237a64c9eb932b46c99a48c2200`. `1.2.63` sha256 basico `63fdb74278e9996d53c973d0a9227b767498fd4769c926de46677e85393bf1f0`.
 - NAO PROVADO (v1.2.61): campo novo/pagina limpa/Actions/Pages ate conferir mesmo commit; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.60 publicada** — commit `20ef0a4951fc248e7ab04801902871eed0294095`, versao remota e site conferidos em 1.2.60; Actions/Pages NAO PROVADOS por limite de leitura, sem falha vista.
 - **Tradutor v1.2.58 nesta publicacao** — ZIP campo v1.2.57 auditado local: Qwen morto nomeado sem retry fantasma, grupo de 3 com tempo proprio/checkpoint, checklist barra sem-traducao/residuo, SFX lingua destino. Rollback v1.2.57 `e6df752595cf32fa4b9169f6eb4495fc87d1e79b`. `1.2.58` sha256 basico `c3242115086113836f834b0b032f464c3d27d3509c6042dbf106b4defe1183f7`.
