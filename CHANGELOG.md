@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.64 — 2026-12-25 — evidencias checklist, Qwen real virtual, golden sintetica
+- Pagina docs/evidencias-checklist.md com placar ticado so com evidencia; golden sintetica completa local 5 fala+5 onomatopeia posicao conhecida (teste golden-sintetica-1304), sem amostra real. Qwen real GGUF medido no ambiente virtual (396705472 bytes, sha256 ac2d9771...524a, llama.cpp CPU ctx512 loadMs=2223 inferMs=1984, revisao validada); wllama navegador nao subiu no Node por storage, limite nomeado. Actions/fixture real/pagina limpa/campo Moto G15 nao provados. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.63 — 2026-12-25 — campo 19:08 e instrumento GPU
 - ZIP/prints campo v1.2.62 auditados local, amostra nunca publicada: 36 paginas, QC grade seis exercitado, produto final normal, japones vivo e Pronto barrado, pagina limpa nao provada. Correcao: lote Qwen volta a 75s (45s matava motor), grupo apos morte nomeia motor-morto-nao-chamado e chamado=sim/nao, contabilidade nomeia contador_baloes e divergencia. Instrumento GPU medicaoGpuCpuQwen: GPU util so aprova com hash modelo/prompt, ms CPU/GPU, camadas reais, validadores iguais, Moto G15 nomeado e ganho >=10%; PSS/gpuUtil sem instrumento null nomeados. Testes gpu-medicao-1299 e campo-1908-qwen-contabilidade-1300. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
 
