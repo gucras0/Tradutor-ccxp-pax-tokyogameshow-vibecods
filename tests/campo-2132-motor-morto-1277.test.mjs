@@ -1,12 +1,12 @@
-// Campo 24/12 21:32 v1.2.58: Qwen morto, 356 tentativas contadas,
+// Campo 24/12 21:32 v1.2.59: Qwen morto, 356 tentativas contadas,
 // 0 aceitos, erro que matou nao nomeado no ZIP, retry individual
 // em motor morto e CHECKLIST_P0 pronto=true nas 36 paginas com QC
 // barrando. Motor morto nomeia erro, nao ganha retry fantasma e
 // checklist barra regiao sem traducao/residuo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { criarSequenciaMotores } from '../assets/motor-sequencia.js?v=1.2.58';
-import { traduzirPaginaEmLote, checklistP0Pagina } from '../assets/manga-page-pipeline.js?v=1.2.58';
+import { criarSequenciaMotores } from '../assets/motor-sequencia.js?v=1.2.59';
+import { traduzirPaginaEmLote, checklistP0Pagina } from '../assets/manga-page-pipeline.js?v=1.2.59';
 
 test('lote com motor que morre devolve erro nomeado e morto', async () => {
   const seq = criarSequenciaMotores({ descansoMs: 0, motores: [{
