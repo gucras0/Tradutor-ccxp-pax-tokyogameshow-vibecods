@@ -2,6 +2,8 @@
 
 ## Estado atual — 2026-12-24 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.59 nesta publicacao** — ticket #185 campo v1.2.58 reprovado palavra Gustavo: visao guardada/segunda chance nomeadas no log e na prova, sem ERR_SUDDEN_DEATH falso em curso. Rollback v1.2.58 `5c959c1ce9a7bdfc6f7cf97dcd2d30d54026ea7e`. `1.2.59` sha256 basico `80a6217bcd63d92a91f4d0bc396c5018385cdc5871f687e7c8053e6efb022064`.
+- NAO PROVADO (v1.2.59): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.58 nesta publicacao** — ZIP campo v1.2.57 auditado local: Qwen morto nomeado sem retry fantasma, grupo de 3 com tempo proprio/checkpoint, checklist barra sem-traducao/residuo, SFX lingua destino. Rollback v1.2.57 `e6df752595cf32fa4b9169f6eb4495fc87d1e79b`. `1.2.58` sha256 basico `c3242115086113836f834b0b032f464c3d27d3509c6042dbf106b4defe1183f7`.
 - NAO PROVADO (v1.2.58): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.56 nesta publicacao** — correcoes ZIP auditoria Qwen/cascata auditadas/aplicadas + frentes locais pos-1.2.55. Rollback v1.2.55 `057d56e1c676d8e9dbdebc3840199c64f5c61770`. `1.2.56` sha256 basico `e363b558d967c2d903ebbc0f5532e419b4cce5830d9fa6b17c1ca543f806a28c`.

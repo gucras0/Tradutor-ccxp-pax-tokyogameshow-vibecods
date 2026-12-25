@@ -1,5 +1,5 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.2.58';
-import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.58';
+import { fieldRunRecord } from './campo-frio.js?v=1.2.59';
+import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.59';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
@@ -567,17 +567,29 @@ export function provaMangaDoLog(log=''){
     q.paginasVistas=q.paginas;
     return q.paginas?{manga:q}:{};
   }
-  const porPagina=new Map(); let total=0;
+  const porPagina=new Map(); let total=0, guardadas=0, segundaChance=0;
   for(const l of linhas){
-    const m=l.match(/ocr-manga-pagina p\.(\d+)\/(\d+) fase=(lida|guardado|falha)(?:.*\bbaloes=(\d+))?/);
+    const m=l.match(/ocr-manga-pagina p\.(\d+)\/(\d+) fase=(lida|guardado|falha|segunda-chance)(?:.*\bbaloes=(\d+))?/);
     if(!m) continue;
     total=Math.max(total,Number(m[2])||0);
+    // #185: segunda chance e volta nomeada a pagina que falhou,
+    // nao loop nem pagina vista; guardada e replay sem regastar.
+    if(m[3]==='segunda-chance'){ segundaChance++; continue; }
+    if(m[3]==='guardado') guardadas++;
     if(m[3]!=='falha') porPagina.set(Number(m[1]),Number(m[4])||0);
   }
   if(!total) return {};
   return {manga:{paginas:total,paginasVistas:porPagina.size,
     baloes:[...porPagina.values()].reduce((a,b)=>a+b,0),
+    guardadas,segundaChance,
     traduzidos:0,semTraducao:0,rejeitados:0,completo:0}};
+}
+// #185: log de etapa do ticket so guardava o titulo (#etapa); o
+// detalhe (#detalhe) nomeia guardada/segunda chance/falha. Sem ele
+// replay rapido parecia leitura nova e volta parecia loop.
+export function rotEtapa(etapa='',detalhe=''){
+  const e=String(etapa||'').trim(), d=String(detalhe||'').trim();
+  return (d&&d!==e?e+' — '+d:e).slice(0,240);
 }
 export function codigoManga(proof={},{error='',stage='',inFlight=0,waiting=false}={}){
   const m=proof?.manga||{}, n=k=>Number(m[k])||0;
