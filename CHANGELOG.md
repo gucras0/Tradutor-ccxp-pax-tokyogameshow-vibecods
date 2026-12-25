@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.63 — 2026-12-25 — campo 19:08 e instrumento GPU
+- ZIP/prints campo v1.2.62 auditados local, amostra nunca publicada: 36 paginas, QC grade seis exercitado, produto final normal, japones vivo e Pronto barrado, pagina limpa nao provada. Correcao: lote Qwen volta a 75s (45s matava motor), grupo apos morte nomeia motor-morto-nao-chamado e chamado=sim/nao, contabilidade nomeia contador_baloes e divergencia. Instrumento GPU medicaoGpuCpuQwen: GPU util so aprova com hash modelo/prompt, ms CPU/GPU, camadas reais, validadores iguais, Moto G15 nomeado e ganho >=10%; PSS/gpuUtil sem instrumento null nomeados. Testes gpu-medicao-1299 e campo-1908-qwen-contabilidade-1300. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.62 — 2026-12-25 — seis paginas simultaneas, diagramação e destravamento local
 - Print/ZIP campo 18:12-18:18 auditados local: ETA nao colapsa por heartbeat, fase visao nomeada, detector/base64/desenho fatiados com yield, Qwen tokens medidos no trace, SFX repetida com marcador e legenda compartilhada, mascara/cobertura sem duplicar. Visao le seis paginas ao mesmo tempo num pedido rotulado e QC grade 3x2 analisa seis desenhadas sem perder pagina individual, preparo sequencial G15 e checkpoint por pagina. Patch/ZIP/relatorio externos v1.2.62 de autoria nao nomeada auditados e mesclados seletivamente sem apagar correcoes locais: caixa fala ancora exata, eco no motor local, Qwen saida ate 256/288, formato CBZ/PDF/ZIP JPEG/ZIP PNG. Texto tamanho certo no retangulo de antes: fonte proporcional, expansao cara, quebra e centro dentro sem cortar. Testes 1293-1298 e externos lote/PNG. CI completa e campo novo a provar antes de publicar; qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
 
