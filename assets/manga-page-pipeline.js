@@ -110,6 +110,18 @@ export function parseLoteNumerado(texto = '', total = 0) {
   if (total === 1 && !out[0]) out[0] = String(texto || '').trim();
   return out;
 }
+// Nota SFX tem que falar a lingua destino: campo 21:32 trouxe
+// Caw/Clack em ingles com destino portugues, defeito nomeado.
+const SFX_INGLES = new Set(['caw', 'clack', 'crash', 'craash', 'creck',
+  'clon', 'tchop', 'bang', 'boom', 'thud', 'wham', 'smash', 'splash',
+  'rustle', 'creak', 'slam', 'knock', 'tap', 'thump', 'whoosh']);
+export function sfxNotaForaDaLinguaDestino(texto = '', destino = '') {
+  if (!/portugu|pt[-_ ]?br/i.test(String(destino))) return false;
+  const palavras = String(texto).toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .split(/[^a-z]+/).filter(Boolean);
+  return palavras.length > 0 && palavras.every(p => SFX_INGLES.has(p));
+}
 // Uma chamada de lote; invalido ganha retry individual cirurgico.
 export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzirUm, validar = () => true } = {}) {
   const stats = { chamadasLote: 0, retriesIndividuais: 0, regioes: regioes.length };
@@ -118,14 +130,22 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
     stats.chamadasLote++;
     const contextos = contextoQwenPagina(regioes);
     regioes.forEach((b,i)=>{ b.contextoQwen = contextos.find(c=>c.id_regiao===b.id_regiao) || contextos[i]; });
-    const r = await traduzirLote(regioes.map(b => b.text), { contextos });
+    // Tempo proprio por grupo de 3, sem renovar teto infinito.
+    const r = await traduzirLote(regioes.map(b => b.text),
+      { contextos, timeoutMs: 45000 });
     textos = Array.isArray(r) ? r : (r?.textos || parseLoteNumerado(r?.texto || '', regioes.length));
     stats.motorId = r?.motorId || null; stats.medicao = r?.medicao || null;
+    // Campo 21:32: motor morto nao ganha retry individual fantasma
+    // balao a balao; erro nomeado sobe para relatorio/ZIP.
+    if (r?.morto) { stats.motorMorto = true;
+      stats.erroMotor = String(r.erro || 'motor-morto'); }
+    if (r?.recuperacao) { stats.recuperacao = r.recuperacao;
+      stats.erroMotor = String(r.erro || 'timeout-lote'); }
   }
   const items = [];
   for (let i = 0; i < regioes.length; i++) {
     let t = String(textos[i] || '').trim();
-    if ((!t || !validar(regioes[i], t)) && traduzirUm) {
+    if ((!t || !validar(regioes[i], t)) && traduzirUm && !stats.motorMorto) {
       stats.retriesIndividuais++;
       const r = await traduzirUm(regioes[i].text);
       const t2 = String(r?.texto ?? r ?? '').trim();
@@ -143,7 +163,7 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
   }
   return { items, stats };
 }
-// Aulas professor v1.2.57: contexto Qwen 512 e orcamento fechado.
+// Aulas professor v1.2.58: contexto Qwen 512 e orcamento fechado.
 // Prompt estimado + saida reservada cabem no contexto; estimativa
 // conservadora (CJK ~1 token/caractere) so reparte lote, nunca
 // inventa medicao do tokenizer real (tokens seguem null no trace).
@@ -183,7 +203,9 @@ export function planoContextoQwen(textos = [], opts = {}) {
   return Object.freeze({ ...orcamento, acao,
     motivo: orcamento.cabe ? null : 'contexto-estourado-sem-corte' });
 }
-export function agruparLotesPagina(bubbles = [], { maxItens = 8, maxChars = 1200,
+// Campo 21:32 + proposta Claude Code 21:38: Qwen de 3 em 3
+// falas, tempo proprio por grupo; grupo que saiu fica guardado.
+export function agruparLotesPagina(bubbles = [], { maxItens = 3, maxChars = 1200,
   contextoTokens = 512 } = {}) {
   const lotes = []; let atual = [], chars = 0, pagina = null;
   for (const b of bubbles || []) {
@@ -297,6 +319,9 @@ export function checklistP0Pagina(regioes = [], { glossarioCheckpoint = false,
     const destino = r.destino?.tipo || r.destino || null;
     const traducao = String(r.translation || r.traducao || '').trim();
     if (destino === 'balao' && !traducao) motivos.push(id + ':balao-vazio');
+    // Campo 21:32: preservado sem traducao virava destino nota com
+    // eco da fonte e checklist dizia pronto nas 36 paginas.
+    if (r.untranslated || r.semTraducao) motivos.push(id + ':sem-traducao');
     if (!destino && String(r.text || r.texto || '').trim()) motivos.push(id + ':texto-sem-destino');
     if (r.caixaBranca) motivos.push(id + ':caixa-branca-reconstrucao');
     if (r.fontSize != null && !fonteMinimaLegivel({ tamanho: r.fontSize, piso: pisoFonte }).cabe)
@@ -322,7 +347,7 @@ export function checklistP0Pagina(regioes = [], { glossarioCheckpoint = false,
     glossarioCheckpoint: !!glossarioCheckpoint,
     painelSpreadRtl: !!painelSpreadRtl,
     mascaraDestino: !motivos.some(m => /fora-(destino|mascara)|pixel-fora/.test(m)),
-    qcResiduoVazioCorte: !motivos.some(m => /balao-vazio|lettering-cortado|:residuo/.test(m)) };
+    qcResiduoVazioCorte: !motivos.some(m => /balao-vazio|lettering-cortado|:residuo|sem-traducao/.test(m)) };
   return { pronto: motivos.length === 0 && glossarioCheckpoint && painelSpreadRtl,
     motivos, itens, total: (regioes || []).length };
 }
@@ -718,7 +743,7 @@ export function fonteMinimaLegivel({ tamanho = null, piso = 10 } = {}) {
     motivo: ok ? null : 'fonte-abaixo-do-piso-legivel' };
 }
 
-// v1.2.57 medidas aparelho real + prova pixel completa (diario):
+// v1.2.58 medidas aparelho real + prova pixel completa (diario):
 // objeto null honesto, nunca 0 inventado; calor sem sensor = null.
 export function medidasAparelhoReal(m = {}) {
   const num = v => Number.isFinite(v) ? v : null;
@@ -763,7 +788,7 @@ export function provaPixelCompleta({ antes, depois, largura = 0, mascara = [], r
     foraMascaraAlterados: base.foraMascaraAlterados };
 }
 
-// v1.2.57 bibliotecaria 12-14 auditada (externa Nemotron):
+// v1.2.58 bibliotecaria 12-14 auditada (externa Nemotron):
 // src/leitor/* citado NAO existe no repo; nada de arquitetura
 // falsa. Util adaptado aqui, no pipeline real: geometria
 // congelada sem tamanho inventado (externo chutava 360x640),
@@ -1233,7 +1258,7 @@ export function auditoriaCodigoExternoSuperego({ codigo = '',
     .test(texto), 'binario-pasta-inventado');
   marca(/accountMeasured ?= ?[^\n]*ops ?> ?0|load: ?this\.ops ?\/ ?this\.max/
     .test(texto), 'medicao-ops-fingida');
-  // Relatorio swarmy externo 24/12 20:06 (CI v1.2.57): campo
+  // Relatorio swarmy externo 24/12 20:06 (CI v1.2.58): campo
   // novo e teste de campo no Moto G15, nao campo de dados/API;
   // [skip ci] so na parte intermediaria de arvore incompleta
   // substituida, parte final roda CI inteiro verde; IA nunca

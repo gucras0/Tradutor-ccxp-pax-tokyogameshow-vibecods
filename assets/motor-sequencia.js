@@ -14,7 +14,7 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.57';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.58';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
@@ -37,7 +37,9 @@ export function limparSaidaLocal(saida = '') {
 }
 
 const limparErro = (e) => String(e?.message || e || 'erro sem detalhe')
-  .replace(/[A-Za-z0-9_\-]{24,}/g, '[removido]').slice(0, 200);
+  .replace(/[A-Za-z0-9_\-]{24,}/g,
+    // Nome de erro (palavras-com-hifen) fica; chave e token saem.
+    t => /^[a-z]+(-[a-z]+)+$/.test(t) ? t : '[removido]').slice(0, 200);
 
 export function criarSequenciaMotores({ motores = [], descansoMs = 250,
     sleep = (ms) => new Promise(r => setTimeout(r, ms)),
@@ -46,8 +48,10 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
   let residente = null;
   let fila = Promise.resolve();
   const mortos = new Set();
+  const timeoutsLote = new Map(); // 1o timeout pede grupo menor
   const usados = [];
   const fallbacks = [];
+  const lotes = []; // tempo real por grupo, vai no relatorio/ZIP
   // Transferencia menor provada: agrupar por motor. Se o motor
   // residente traduziu o balao anterior, ele tenta primeiro no
   // proximo: sem isso Smol falhando + Hy traduzindo trocava de
@@ -198,37 +202,65 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
             { bruto: '', pos: '', caminho: 'nao-executado' } };
       });
     },
-    // Lote de pagina #183: uma chamada residente p/ N regioes;
-    // motor sem lote devolve vazio e pipeline faz retry individual.
-    traduzirLote(textos, { signal = null, timeoutMs = 120000, onProgress = null, contextos = [] } = {}) {
+    // Lote de pagina #183 em grupos de 3 (Claude Code 21:44,
+    // auditado): cada grupo tempo proprio, parcial guardado,
+    // erro/tempo real no estado; motor sem lote devolve vazio.
+    traduzirLote(textos, { signal = null, timeoutMs = 120000, onProgress = null, contextos = [], falasPorGrupo = 3 } = {}) {
       return enfileirar(async () => {
         if (signal?.aborted) throw Object.assign(new Error('parado pela pessoa'), { name: 'AbortError', code: 'aborted' });
+        const saida = textos.map(() => '');
+        let motorId = null, medicao = null;
+        let ultimoErro = null, algumMorto = false, recuperacao = null;
         for (const motor of motores) {
-          if (mortos.has(motor.id) || !motor.confirmado || motor.disponivel === false || !motor.traduzirLote) continue;
-          try {
-            await garantirMotor(motor, { signal, onProgress, timeoutMs: Math.max(timeoutMs, 90000) });
-            // Campo v1.2.57: lote sem teto prendeu pagina 1/36 por
-            // 180s. Teto total do lote: cancela, marca morto uma
-            // vez e devolve vazio; visao/needs_review fica, capitulo
-            // segue. Fase/progresso nao renova este teto.
-            let timerLote;
-            const r = await Promise.race([
-              motor.traduzirLote(textos, { signal, onProgress, contextos }),
-              new Promise((_, rej) => { timerLote = setTimeout(() => {
-                try { motor.cancelar?.('timeout-lote'); } catch {}
-                rej(Object.assign(new Error('timeout-lote-motor-local'), { code: 'timeout-lote' }));
-              }, timeoutMs); }),
-            ]).finally(() => clearTimeout(timerLote));
-            const lista = (Array.isArray(r) ? r : r?.textos || []).map(t => limparSaidaLocal(t));
-            if (lista.some(Boolean)) { ultimoSucesso = motor.id; if (!usados.includes(motor.id)) usados.push(motor.id);
-              return { textos: lista, motorId: motor.id, medicao: r?.medicao || null }; }
-          } catch (e) { if (e?.code === 'aborted' || signal?.aborted) throw e;
-            if (e?.code === 'timeout-lote' || erroMotorMorto(e)) {
-              mortos.add(motor.id);
-              onEvento({ tipo: 'motor-morto', motorId: motor.id, erro: limparErro(e) });
-              await descarregarAtual(e?.code === 'timeout-lote' ? 'timeout-lote' : 'motor-morto'); } }
+          if (mortos.has(motor.id)) { algumMorto = true;
+            ultimoErro = ultimoErro || ('motor-morto:' + motor.id); continue; }
+          if (!motor.confirmado || motor.disponivel === false || !motor.traduzirLote) continue;
+          for (let de = 0; de < textos.length && !mortos.has(motor.id); de += falasPorGrupo) {
+            const grupo = textos.slice(de, de + falasPorGrupo);
+            if (grupo.every((_, i) => saida[de + i])) continue;
+            let inicio = null;
+            try {
+              await garantirMotor(motor, { signal, onProgress, timeoutMs: Math.max(timeoutMs, 90000) });
+              inicio = Date.now();
+              let timerLote;
+              const r = await Promise.race([
+                motor.traduzirLote(grupo, { signal, onProgress, contextos: contextos.slice(de, de + falasPorGrupo) }),
+                new Promise((_, rej) => { timerLote = setTimeout(() => {
+                  try { motor.cancelar?.('timeout-lote'); } catch {}
+                  rej(Object.assign(new Error('timeout-lote-motor-local'), { code: 'timeout-lote' }));
+                }, timeoutMs); }),
+              ]).finally(() => clearTimeout(timerLote));
+              const lista = (Array.isArray(r) ? r : r?.textos || []).map(x => limparSaidaLocal(x));
+              grupo.forEach((_, i) => { saida[de + i] ||= lista[i] || ''; });
+              lotes.push({ motorId: motor.id, falas: grupo.length, ms: Date.now() - inicio, ok: lista.some(Boolean) });
+              if (lista.some(Boolean)) { motorId = motor.id; medicao = r?.medicao || null;
+                ultimoSucesso = motor.id; if (!usados.includes(motor.id)) usados.push(motor.id); }
+              else { ultimoErro = 'lote-vazio-sem-traducao';
+                fallbacks.push({ de: motor.id, motivo: ultimoErro }); }
+            } catch (e) {
+              if (e?.code === 'aborted' || signal?.aborted) throw e;
+              const erro = limparErro(e); ultimoErro = erro;
+              fallbacks.push({ de: motor.id, motivo: erro });
+              if (inicio !== null) lotes.push({ motorId: motor.id, falas: grupo.length, ms: Date.now() - inicio, ok: false });
+              onEvento({ tipo: 'fallback', motorId: motor.id, motivo: erro });
+              if (e?.code === 'timeout-lote' && textos.length <= falasPorGrupo &&
+                  grupo.length > 1 && !(timeoutsLote.get(motor.id) > 0)) {
+                timeoutsLote.set(motor.id, 1);
+                recuperacao = 'tentar-grupo-menor';
+                ultimoErro = 'timeout-lote:tentar-grupo-menor';
+                await descarregarAtual('timeout-lote-recuperacao');
+              } else if (e?.code === 'timeout-lote' || erroMotorMorto(e)) {
+                mortos.add(motor.id); algumMorto = true;
+                ultimoErro = 'motor-morto:' + erro;
+                onEvento({ tipo: 'motor-morto', motorId: motor.id, erro });
+                await descarregarAtual(e?.code === 'timeout-lote' ? 'timeout-lote' : 'motor-morto'); }
+              if (inicio === null) break;
+            }
+          }
         }
-        return { textos: textos.map(() => ''), motorId: null, medicao: null };
+        return { textos: saida, motorId, medicao, morto: algumMorto,
+          recuperacao, erro: motorId ? null :
+            (ultimoErro || 'nenhum-motor-local-traduziu') };
       });
     },
     // Benchmark/prova: usar um motor nomeado, sem fallback.
@@ -263,7 +295,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
     },
     estado() {
       return { residente, ultimoSucesso, mortos: [...mortos], usados: [...usados],
-        fallbacks: [...fallbacks],
+        fallbacks: [...fallbacks], lotes: lotes.slice(-20),
         motores: motores.map(m => ({ id: m.id, runtime: m.runtime || 'nao-nomeado',
           confirmado: !!m.confirmado, disponivel: m.disponivel !== false,
           morto: mortos.has(m.id) })) };
