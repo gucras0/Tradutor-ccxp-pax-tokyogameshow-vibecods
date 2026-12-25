@@ -7,10 +7,10 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.2.60';
-import { AI_PROVIDERS } from './providers.js?v=1.2.60';
-import { isMangaInvariant } from './manga-invariante.js?v=1.2.60';
-import { recordLlmFeedback } from './llm-feedback.js?v=1.2.60'; // feedback LLM local, fire-and-forget
+import { assertEgressUrl } from './qualidade.js?v=1.2.61';
+import { AI_PROVIDERS } from './providers.js?v=1.2.61';
+import { isMangaInvariant } from './manga-invariante.js?v=1.2.61';
+import { recordLlmFeedback } from './llm-feedback.js?v=1.2.61'; // feedback LLM local, fire-and-forget
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'
@@ -730,4 +730,223 @@ export function metricasPaginaProvada({ categorias = {}, paresCentro = [],
 
 export function reconciliarContagens(c={}){return{diferencaDetectadosRegioes:(c.detectados||0)-(c.regioes||0),instrumentosSeparados:true,rotulos:{detectados:'deteccao',regioes:'regioes-finais',residuoBarrando:'residuo-barrando',qcRegioes:'qc-pixel'}};}
 export function classificarErroVisao({status=0}={}){return status===429?{classe:'cota-ou-ritmo',retry:'backoff-jitter-sem-martelar'}:status===503?{classe:'servico-indisponivel',retry:'backoff-jitter-sem-martelar'}:{classe:'outro',retry:'nomear'};}
-export function verificarFraseProva(frase=''){const f=String(frase).toLowerCase();const exige=/pronto|verde|provado|limpa/.test(f);return{exigeProva:exige,estado:f.includes('publicado')?'PUBLICADO':exige?'PROVADO-EXIGE-SHA-CONTAGEM-IMAGEM':'ESCRITO'};}
+// Tutorial negligencias 25/12 11:48: frase forte sem prova na mesma
+// linha nao passa. Publicado continua estado proprio, nunca pronto.
+export function verificarFraseProva(frase=''){
+  const f=String(frase).toLowerCase();
+  const exige=/pronto|verde|provado|limpa/.test(f);
+  const faltantes=[];
+  if(exige){
+    if(!/\b[0-9a-f]{7,40}\b/.test(f))faltantes.push('sha');
+    if(!/\b\d+\s*\/\s*\d+\b|\b\d+\s+(itens|paginas|páginas|baloes|balões)\b/.test(f))
+      faltantes.push('contagem');
+    if(!/\.(png|jpe?g|webp|zip|cbz)\b|\bcampo\b|\bzip\b/.test(f))
+      faltantes.push('imagem-ou-campo');
+  }
+  return{exigeProva:exige,ok:!exige||faltantes.length===0,faltantes,
+    estado:f.includes('publicado')&&!exige?'PUBLICADO'
+      :exige?(faltantes.length?'PROVADO-EXIGE-SHA-CONTAGEM-IMAGEM':'PROVADO-COM-REFERENCIA')
+      :'ESCRITO'};}
+
+// Instrucao central: cada classe tem destino proprio; balao conectado
+// e regiao propria, nunca agrupado; onomatopeia desenhada com legenda
+// numerada no rodape. Auditoria deterministica do plano congelado.
+export const DESTINO_POR_CLASSE=Object.freeze({
+  fala:'interior-balao','balao-aberto':'interior-balao',
+  legenda:'caixa-legenda',titulo:'caixa-legenda',placa:'sobre-placa',
+  lateral:'margem-lateral',onomatopeia:'legenda-rodape',sfx:'legenda-rodape'});
+export function auditarClassesPagina(regioes=[]){
+  const falhas=[],contagem={},ids=new Set(),legendas=new Set();
+  for(const r of regioes||[]){
+    const tipo=r?.tipo||'desconhecido';
+    contagem[tipo]=(contagem[tipo]||0)+1;
+    if(!r?.id_regiao||ids.has(r.id_regiao))falhas.push(`id-duplicado-ou-ausente:${r?.id_regiao||'?'}`);
+    ids.add(r?.id_regiao);
+    if(!(tipo in DESTINO_POR_CLASSE))falhas.push(`classe-desconhecida:${tipo}`);
+    else if(r.destino!==DESTINO_POR_CLASSE[tipo])
+      falhas.push(`destino-errado:${tipo}:${r.id_regiao||'?'}`);
+    if(r.agrupado)falhas.push(`conectado-agrupado:${r.id_regiao||'?'}`);
+    if(['onomatopeia','sfx'].includes(tipo)){
+      if(r.politica!=='desenhada-legenda-rodape')
+        falhas.push(`sfx-sem-politica:${r.id_regiao||'?'}`);
+      if(!Number.isInteger(r.numeroLegenda)||r.numeroLegenda<1||
+         legendas.has(r.numeroLegenda))
+        falhas.push(`sfx-legenda-sem-numero-unico:${r.id_regiao||'?'}`);
+      legendas.add(r.numeroLegenda);
+    }
+  }
+  if(!(regioes||[]).length)falhas.push('pagina-sem-regioes');
+  return{ok:falhas.length===0,falhas,contagem,
+    total:(regioes||[]).length,estado:falhas.length?'reprovada':'classes-ok'};}
+
+// Medicao batch 16/32/64 celular frio: veredito sem chutar ganho.
+// Vencedor so com mediana >=10% melhor que baseline, 3 runs por batch,
+// dispersao max-min <=10% da mediana, sem erro e retry no maximo 1.
+// Empate dentro do ruido: 32 vence 64 (menor pico de memoria).
+export function vereditoMedicaoBatch({runs=[],baselineMsBalao=null,batchAtual=null}={}){
+  const porBatch={};
+  for(const batch of [16,32,64]){
+    const rs=(runs||[]).filter(r=>r.batch===batch);
+    const valores=rs.map(r=>Number(r.msBalao)).filter(Number.isFinite)
+      .sort((a,b)=>a-b);
+    const mediana=valores.length===3?valores[1]:null;
+    const dispersao=mediana&&valores.length===3
+      ?(valores[2]-valores[0])/mediana:null;
+    const invalida=rs.length!==3||rs.some(r=>r.erro||(r.retry||0)>1);
+    porBatch[batch]={runs:rs.length,valores,mediana,dispersao,
+      ganho:mediana&&baselineMsBalao?1-mediana/baselineMsBalao:null,
+      consistente:!invalida&&dispersao!=null&&dispersao<=0.1};
+  }
+  const candidatos=[16,32,64].filter(b=>porBatch[b].consistente&&
+    porBatch[b].ganho>=0.1);
+  let escolhido=batchAtual,estado='ganho-nao-provado';
+  if(candidatos.length){
+    const melhor=Math.min(...candidatos.map(b=>porBatch[b].mediana));
+    const dentroRuido=candidatos.filter(b=>
+      porBatch[b].mediana<=melhor*1.1);
+    escolhido=dentroRuido.includes(32)?32:
+      dentroRuido.sort((a,b)=>porBatch[a].mediana-porBatch[b].mediana)[0];
+    estado='ganho-provado';
+  }
+  return{estado,batchEscolhido:escolhido,batchAtual,baselineMsBalao,
+    porBatch,criterio:'mediana>=10%-melhor;dispersao<=10%;3-runs;sem-erro;retry<=1',
+    trocaExigeAprovacao:escolhido!==batchAtual};}
+
+// Externas 25/12 11:55 autoria nao nomeada, gargalos consolidados:
+// matriz categoria x destino final; nota/preservado sem motivo
+// nomeado e gargalo escondido e barra a auditoria.
+export function matrizGargalos(regioes=[]){
+  const matriz={},semMotivo=[],motivos={};
+  for(const r of regioes||[]){
+    const tipo=r?.tipo||'desconhecido',dest=r?.destinoFinal||'sem-destino';
+    matriz[tipo]=matriz[tipo]||{pintado:0,nota:0,preservado:0,total:0};
+    if(dest in matriz[tipo])matriz[tipo][dest]++;
+    matriz[tipo].total++;
+    if(['nota','preservado'].includes(dest)){
+      if(!r.motivo)semMotivo.push(`${tipo}:${dest}`);
+      else motivos[r.motivo]=(motivos[r.motivo]||0)+1;
+    }
+  }
+  return{ok:semMotivo.length===0,total:(regioes||[]).length,matriz,
+    motivos,semMotivo,estado:semMotivo.length?'motivo-faltando':'motivos-nomeados'};}
+
+// Protocolo de honestidade de sessao externa: parte cortada/truncada
+// nao avanca contador, declarado lido sem total lido nao conta, e
+// impossivel nomeado nao vira fato. A5 cortada audita A1-A4.
+export function auditarSessaoExterna({partes=[]}={}){
+  const falhas=[],truncadas=[];let contador=0,avancouAte=null;
+  for(const p of partes||[]){
+    const totalOk=p.totalDeclarado>0&&p.totalLido>=p.totalDeclarado;
+    if(p.cortado||p.truncado){truncadas.push(p.id);break;}
+    if(p.declaradoLido&&!totalOk){
+      falhas.push(`lido-sem-total:${p.id}`);break;}
+    if(!totalOk){falhas.push(`parte-incompleta:${p.id}`);break;}
+    contador++;avancouAte=p.id;
+  }
+  return{contador,avancouAte,truncadas,falhas,
+    estado:truncadas.length?'sessao-cortada':falhas.length?'honestidade-falhou':'completa',
+    truncadoNaoAvanca:true};}
+
+// Estudo G15/Qwen: medicao sem bytes+hash+contexto+quantizacao e
+// arquivo nao identificado e nao conta como prova do modelo.
+export function registroMedicaoModelo(m={}){
+  const identificado=/^[0-9a-f]{64}$/i.test(m.sha256||'')&&
+    Number(m.bytes)>0&&Number(m.contexto)>0&&!!m.quantizacao;
+  return{estado:identificado?'identificado':'arquivo-nao-identificado',
+    prova:identificado,msBalao:m.msBalao??null,bytes:m.bytes??null,
+    sha256:identificado?m.sha256:null,contexto:m.contexto??null,
+    quantizacao:m.quantizacao||null,
+    qwen:(m.aceitos!=null&&m.total)?`${m.aceitos}/${m.total}`:null};}
+
+// Auditoria de tickets A1-A10, formulario deterministico: cada eixo
+// presente ou faltante nomeado. Ticket e registro, nunca fecha pela
+// IA; correcao sem prova de campo continua nao provada.
+export function auditarTicketA1A10(t={}){
+  const eixos=[
+    ['A1-campo-frio',t.campoFrio===true||t.campoFrio===false],
+    ['A2-paginas-total-atual',Number(t.paginas)>0&&Number(t.totalAtual)>0],
+    ['A3-hash',/^[0-9a-f]{64}$/i.test(t.hashModelo||'')||t.hashModelo==='nao-fixado-nomeado'],
+    ['A4-tempos',!!t.temposMs&&Object.values(t.temposMs).some(v=>Number(v)>=0)],
+    ['A5-labels',Array.isArray(t.labels)&&t.labels.length>0],
+    ['A6-relato',!!String(t.relato||'').trim()],
+    ['A7-checkpoint',!!String(t.checkpoint||'').trim()],
+    ['A8-throttle',!!String(t.throttle||'').trim()],
+    ['A9-formato',!!String(t.formatoCaixa||'').trim()],
+    ['A10-correcao-prova',!!String(t.correcao||'').trim()&&!!String(t.prova||'').trim()]];
+  const faltantes=eixos.filter(([,ok])=>!ok).map(([nome])=>nome);
+  return{ok:faltantes.length===0,faltantes,
+    eixos:eixos.map(([nome,ok])=>({nome,ok})),
+    numero:t.numero??null,fechaTicket:false,
+    estado:faltantes.length?'registro-incompleto':'auditado-registro'};}
+
+// DIAG aparelho explicito: Moto G15 nomeado com origem do dado,
+// tempos por etapa medidos ou null nomeado, calor/pressao/throttle
+// sem instrumento viram nao-medido. Temperatura nunca inventada:
+// pagina JavaScript nao le temperatura do aparelho.
+export function diagAparelhoG15(d={}){
+  const t=d.temposMs||{};
+  const temposMs={motor:t.motor??null,ocr:t.ocr??null,
+    desenho:t.desenho??null,pagina:t.pagina??null,balao:t.balao??null};
+  const faltantes=[];
+  if(!d.origem)faltantes.push('origem');
+  for(const [etapa,valor] of Object.entries(temposMs))
+    if(valor==null||!(Number(valor)>=0))faltantes.push(`tempo-${etapa}`);
+  const calor=d.temperaturaC!=null?'medido':'nao-medido';
+  const pressao=d.pressao||'nao-medido';
+  const throttle=d.throttle||'nao-medido';
+  if(calor==='nao-medido')faltantes.push('calor');
+  if(pressao==='nao-medido')faltantes.push('pressao');
+  if(throttle==='nao-medido')faltantes.push('throttle');
+  return{ok:faltantes.length===0,aparelho:'Moto G15',
+    soc:'Helio G81 Extreme',gpu:'Mali-G52 MC2',ramGB:4,
+    origem:d.origem||null,campoFrio:d.campoFrio??null,temposMs,
+    bateriaPct:d.bateriaPct??null,longTasks:d.longTasks??null,
+    heapMB:d.heapMB??null,temperaturaC:d.temperaturaC??null,
+    calor,pressao,throttle,inventouTemperatura:false,faltantes,
+    estado:faltantes.length?'medir-faltantes':'diag-completo'};}
+
+// Pacote externo de 14 correcoes auditavel: formulario, paginas,
+// hash, tempos, etiquetas, relato, versao, checkpoint, throttle,
+// aparelho, formato, motivo, categoria e legenda. Faltante nomeado,
+// pacote nao fecha ticket nem vira prova de campo.
+export const CAMPOS_PACOTE_14=Object.freeze(['formulario','paginas',
+  'hash','temposMs','etiquetas','relato','versao','checkpoint',
+  'throttle','aparelho','formato','motivo','categoria','legenda']);
+export function pacoteCorrecoes14(p={}){
+  const presente=campo=>{
+    const v=p[campo];
+    if(campo==='hash')return/^[0-9a-f]{64}$/i.test(v||'')||v==='nao-fixado-nomeado';
+    if(campo==='paginas')return Number(v)>0;
+    if(campo==='temposMs')return!!v&&Object.values(v).some(x=>Number(x)>=0);
+    if(campo==='etiquetas')return Array.isArray(v)&&v.length>0;
+    return!!String(v||'').trim();};
+  const faltantes=CAMPOS_PACOTE_14.filter(c=>!presente(c));
+  return{ok:faltantes.length===0,total:14,
+    presentes:14-faltantes.length,faltantes,fechaTicket:false,
+    estado:faltantes.length?'pacote-incompleto':'pacote-auditavel'};}
+
+// Externa 14 gargalos com veredito por eixo e criterio previo:
+// contorno, cobertura, centro, residuo, categoria, legenda,
+// fixture, custo, tokens, hash, formulario, tickets, custodia e
+// veredito final. Faltante ou fora do criterio e nomeado.
+export function vereditoGargalos14(g={}){
+  const eixos=[
+    ['contorno',g.contornoDiff===0],
+    ['cobertura',Number(g.coberturaLetra)>=0.95],
+    ['centro',Number(g.erroCentroMedio)<=12&&Number(g.erroCentroMax)<=20],
+    ['residuo',g.residuoJapones===0],
+    ['categoria',Number(g.categoriaMinimo)>=5],
+    ['legenda',g.legendaNumerada===true],
+    ['fixture',!!String(g.fixture||'').trim()],
+    ['custo',Number(g.custoFichinhas)>=0],
+    ['tokens',Number(g.tokens?.entrada)>=0&&Number(g.tokens?.saida)>=0],
+    ['hash',/^[0-9a-f]{64}$/i.test(g.hash||'')||g.hash==='nao-fixado-nomeado'],
+    ['formulario',!!String(g.formulario||'').trim()],
+    ['tickets',Number(g.ticketsAbertos)>=0],
+    ['custodia',!!String(g.custodia||'').trim()]];
+  const falhas=eixos.filter(([,ok])=>!ok).map(([nome])=>nome);
+  const veredito=falhas.length===0;
+  return{ok:veredito,total:14,falhas,fechaTicket:false,
+    eixos:[...eixos.map(([nome,ok])=>({nome,ok})),
+      {nome:'veredito',ok:veredito}],
+    estado:veredito?'gargalos-ok':'gargalo-nomeado'};}

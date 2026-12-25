@@ -2,8 +2,9 @@
 
 ## Estado atual — 2026-12-25 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.60 local pronta, NAO publicada** — ZIP campo 25/12 10:29 v1.2.59 auditado: Pronto sem contradicao QC/detector, SFX sem metadado. Publicada segue v1.2.59 commit `e2bbcaa0e98c89cb4c9b2bbf1651321420cb5634` rollback. `1.2.60` sha256 basico `a7bed9f58f2347799bca8a699d34d466fc3cf7be08897e7371dbed7fe3fd36de`.
-- NAO PROVADO (v1.2.60): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
+- **Tradutor v1.2.61 nesta publicacao** — tutorial das 95 negligencias e auditorias ate o final, testes 1287-1292. Gustavo aprovou publicar tudo e confirmou continuar apos aviso de seguranca. Rollback v1.2.60 commit `20ef0a4951fc248e7ab04801902871eed0294095`. `1.2.61` sha256 basico `6a9f8a86cc991f111374c179847459bfcfa38558e95121451451619609a12bb3`.
+- NAO PROVADO (v1.2.61): campo novo/pagina limpa/Actions/Pages ate conferir mesmo commit; nenhum ticket fechado nesta rodada/pela IA.
+- **Tradutor v1.2.60 publicada** — commit `20ef0a4951fc248e7ab04801902871eed0294095`, versao remota e site conferidos em 1.2.60; Actions/Pages NAO PROVADOS por limite de leitura, sem falha vista.
 - **Tradutor v1.2.58 nesta publicacao** — ZIP campo v1.2.57 auditado local: Qwen morto nomeado sem retry fantasma, grupo de 3 com tempo proprio/checkpoint, checklist barra sem-traducao/residuo, SFX lingua destino. Rollback v1.2.57 `e6df752595cf32fa4b9169f6eb4495fc87d1e79b`. `1.2.58` sha256 basico `c3242115086113836f834b0b032f464c3d27d3509c6042dbf106b4defe1183f7`.
 - NAO PROVADO (v1.2.58): campo novo/Actions/Pages; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.56 nesta publicacao** — correcoes ZIP auditoria Qwen/cascata auditadas/aplicadas + frentes locais pos-1.2.55. Rollback v1.2.55 `057d56e1c676d8e9dbdebc3840199c64f5c61770`. `1.2.56` sha256 basico `e363b558d967c2d903ebbc0f5532e419b4cce5830d9fa6b17c1ca543f806a28c`.
