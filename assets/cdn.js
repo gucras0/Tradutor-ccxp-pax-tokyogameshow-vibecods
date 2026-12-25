@@ -109,13 +109,13 @@ const blobUrl = (bytes, type = 'text/javascript') =>
   URL.createObjectURL(new Blob([bytes], { type }));
 // UMD (JSZip/pako) vira ESM embrulhado DEPOIS da conferência de hash.
 const umdToEsm = bytes => new TextEncoder().encode(
-  'const module={exports:{}};const exports=module.exports;\n' +
+  'const self=globalThis;const module={exports:{}};const exports=module.exports;\n' +
   new TextDecoder().decode(bytes) + '\nexport default module.exports;');
 function load(key, pick = mod => mod, transform = null) {
   if (!cache.has(key)) { const job = (async () => {
     let bytes = await fetchVerified(key);
     if (transform) bytes = await transform(bytes);
-    return pick(await import(blobUrl(bytes)));
+    try { return pick(await import(blobUrl(bytes))); } catch (e) { if (e?.code !== 'ERR_UNSUPPORTED_ESM_URL_SCHEME') throw e; return pick(await import('data:text/javascript;base64,' + b64(bytes))); }
   })(); job.catch(() => cache.delete(key)); cache.set(key, job); }
   return cache.get(key);
 }

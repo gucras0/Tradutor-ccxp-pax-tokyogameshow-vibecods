@@ -180,3 +180,13 @@ export function aplicarSoDentro(original, candidato, W, H, mask) {
         return { ok: false, motivo: 'alterou-fora-da-mascara' };
   return { ok: true, data: new Uint8ClampedArray(candidato) };
 }
+
+// Externa 25/12 10:52 nivel3: dilatacao proporcional a fonte,
+// piso2 teto5, interior encolhido 2% lado menor minimo1.
+export function planoDilatacaoMascara({ fontePx = 20, interior = null } = {}) {
+  const dilatacaoPx = Math.max(2, Math.min(5, Math.round(fontePx * 0.12)));
+  let interiorSeguro = interior;
+  if (interior) { const m = Math.max(1, Math.min(interior.x1-interior.x0, interior.y1-interior.y0) * 0.02);
+    interiorSeguro = { x0: interior.x0+m, y0: interior.y0+m, x1: interior.x1-m, y1: interior.y1-m }; }
+  return { dilatacaoPx, fontePx, interiorSeguro, umaVez: true };
+}

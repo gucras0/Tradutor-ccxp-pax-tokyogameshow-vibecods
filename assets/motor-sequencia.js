@@ -14,7 +14,7 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.59';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.60';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
@@ -33,6 +33,8 @@ export function limparSaidaLocal(saida = '') {
     // nothink/no_think; "no think" e ingles de verdade e fica.
     .replace(/[\/／]\s*no[\s_-]*think\b[.!。]?/gi, ' ')
     .replace(/(^|\s)no[_-]?think\b[.!。]?/gi, ' ')
+    .replace(/\b(?:weak|continuity)=1\b/gi, ' ')
+    .replace(/^\s*(?:dialogue|caption|sfx|sign|editorial|title)\b\s*[:\-]?\s*/i, '')
     .replace(/\s+/g, ' ').trim();
 }
 

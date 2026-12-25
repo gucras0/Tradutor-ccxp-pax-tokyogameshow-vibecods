@@ -329,7 +329,12 @@ export function limparProlongamento(texto = '') {
 // caixa de desenho (Zu|||ーーm) e o QC renderizado barrava.
 // SFX em lingua latina: tira CJK/caixa, colapsa repeticao.
 export function limparTraducaoOnomatopeia(texto = '') {
+  // Campo 25/12: metadado interno do prompt (kind/weak/continuity)
+  // e prefixo SFX vazaram para a nota; so o som fica, vazio reprova.
   return String(texto ?? '')
+    .replace(/^\s*(?:sfx|onomatopeia)\s*[:\-]?\s*/i, '')
+    .replace(/\b(?:dialogue|caption|sfx|sign|editorial|title)\b\s*(?:weak=1\s*)?(?:continuity=1\s*)?/gi, '')
+    .replace(/\b(?:weak|continuity)=1\b\s*/gi, '')
     .replace(/[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9d\u3400-\u9fff\uf900-\ufaff\u{20000}-\u{2fa1f}\u2500-\u257f\uff70]+/gu, '')
     .replace(/(\p{L})\1{2,}/gu, '$1$1')
     .replace(/\s{2,}/g, ' ').trim();
@@ -404,6 +409,9 @@ export function logsPorBalao(bubbles = [],
       id: `pagina-${String(pagina).padStart(3, '0')}-balao-${String(balao).padStart(3, '0')}`,
       pagina, balao, tipo: b?.type || 'fala',
       bbox: b?.bbox || null,
+      formatoCaixa: b?.formatoCaixa || null,
+      caixaBruta: b?.caixaBruta || null,
+      centroDetectado: b?.centroDetectado || null,
       bboxOriginal: b?.bboxOriginal || null,
       detectorBox: b?.detectorBox || null,
       detectorNullMotivo: b?.detectorBox ? null

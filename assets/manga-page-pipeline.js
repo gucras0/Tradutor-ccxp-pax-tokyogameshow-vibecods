@@ -96,10 +96,10 @@ export function promptLotePagina(textos = [], { origem = 'Japanese', destino = '
   // tiver); bbox e IDs prev/next sairam: geometria e deterministica
   // fora do Qwen e numero de caixa nao traduz palavra nenhuma.
   const itens = textos.map((t, i) => { const c = contextos[i];
-    const ctx = c ? ` ${c.kind || 'dialogue'}${c.fraca ? ' weak=1' : ''}${c.continuidade ? ' continuity=1' : ''}` : '';
+    const ctx = c ? ` ${c.kind || 'dialogue'}` : ''; // weak/continuity fora da origem: modelo copiava etiqueta interna
     return `[${i + 1}]${ctx} ${String(t || '').replace(/\s+/g, ' ').trim()}`; }).join('\n');
   const glossarioUtil = filtrarGlossarioRelevante(textos, glossario);
-  return `/no_think\nTranslate each numbered manga region from ${origem} to ${destino} as one page: use kind/continuity context, do not break a sentence across regions, weak regions stay uncertain rather than invented. Keep order and region identity. Reply ONLY numbered lines "1: translation".${glossarioUtil ? ' Glossary: ' + glossarioUtil : ''}\n${itens}`;
+  return `/no_think\nTranslate each numbered manga region from ${origem} to ${destino} as one page: use kind context, do not break a sentence across regions, uncertain regions stay uncertain rather than invented. Keep order and region identity. Reply ONLY numbered lines "1: translation".${glossarioUtil ? ' Glossary: ' + glossarioUtil : ''}\n${itens}`;
 }
 export function parseLoteNumerado(texto = '', total = 0) {
   const out = Array.from({ length: total }, () => '');
@@ -163,7 +163,7 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
   }
   return { items, stats };
 }
-// Aulas professor v1.2.59: contexto Qwen 512 e orcamento fechado.
+// Aulas professor v1.2.60: contexto Qwen 512 e orcamento fechado.
 // Prompt estimado + saida reservada cabem no contexto; estimativa
 // conservadora (CJK ~1 token/caractere) so reparte lote, nunca
 // inventa medicao do tokenizer real (tokens seguem null no trace).
@@ -309,7 +309,9 @@ export async function processarPoolRegioes(itens = [], fn,
 // glossario checkpoint + painel/spread. Motivo nomeado por regiao;
 // Pronto continua decisao do Gustavo, isto so barra defeito medido.
 export function checklistP0Pagina(regioes = [], { glossarioCheckpoint = false,
-  painelSpreadRtl = false, pisoFonte = 10, foraMascaraAlterados = null } = {}) {
+  painelSpreadRtl = false, pisoFonte = 10, foraMascaraAlterados = null,
+  qcFinalResiduo = 0, detectorPosRemocao = 0, detectados = null, manual = null,
+  residuoJapones = null, traducaoCobriuLetra = null } = {}) {
   const motivos = [];
   const dentro = (box, dest) => box && dest &&
     box.x >= dest.x0 && box.y >= dest.y0 &&
@@ -343,13 +345,23 @@ export function checklistP0Pagina(regioes = [], { glossarioCheckpoint = false,
   }
   if (foraMascaraAlterados !== null && foraMascaraAlterados !== 0)
     motivos.push('pagina:pixel-fora-mascara');
+  // Campo 25/12: QC pixel final e detector pos-remocao barravam
+  // no texto mas checklist/resumo diziam pronto=true na mesma pagina.
+  if (qcFinalResiduo > 0) motivos.push('pagina:qc-final-japones-vivo');
+  if (detectorPosRemocao > 0) motivos.push('pagina:detector-pos-remocao');
+  // Feedback externo 25/12 10:41: tres numeros fortes alem do centro.
+  if (detectados != null && manual != null && detectados < manual)
+    motivos.push('pagina:cobertura-detectados-menor-manual');
+  if (residuoJapones > 0) motivos.push('pagina:japones-residual-apagamento');
+  if (traducaoCobriuLetra === false) motivos.push('pagina:traducao-nao-cobriu-letra');
   const itens = { fonteMinima: !motivos.some(m => m.includes('fonte-abaixo')),
     glossarioCheckpoint: !!glossarioCheckpoint,
     painelSpreadRtl: !!painelSpreadRtl,
     mascaraDestino: !motivos.some(m => /fora-(destino|mascara)|pixel-fora/.test(m)),
-    qcResiduoVazioCorte: !motivos.some(m => /balao-vazio|lettering-cortado|:residuo|sem-traducao/.test(m)) };
+    qcResiduoVazioCorte: !motivos.some(m => /balao-vazio|lettering-cortado|:residuo|sem-traducao|qc-final|detector-pos/.test(m)) };
   return { pronto: motivos.length === 0 && glossarioCheckpoint && painelSpreadRtl,
-    motivos, itens, total: (regioes || []).length };
+    motivos, itens, total: (regioes || []).length,
+    tresNumeros: { detectados, manual, residuoJapones, traducaoCobriuLetra } };
 }
 // V6 deteccao ampla: uniao OCR atual + PP-OCR + visao, dedup
 // geometrica IoU>=0.5 mantendo texto mais rico e fontes nomeadas.
@@ -693,7 +705,8 @@ export function normalizarMedicao(m) {
 // ZIP campo v1.2.41 (16p/195 regioes): resumo antes/depois por pagina
 // ligado ao relatorio; preservado por decisao nao vira residuo falho,
 // nota/preserve com CJK barra Pronto nomeado por motivo medido.
-export function resumoCampoPagina(bubbles = []) {
+export function resumoCampoPagina(bubbles = [], { qcFinalResiduo = 0, detectorPosRemocao = 0, detectados = null, manual = null,
+  residuoJapones = null, traducaoCobriuLetra = null } = {}) {
   const cjk = /[\u3040-\u30ff\u4e00-\u9fff]/;
   const out = { total: bubbles.length, pintados: 0, nota: 0, preservados: 0,
     residuoBarrando: 0, motivos: {} };
@@ -708,7 +721,8 @@ export function resumoCampoPagina(bubbles = []) {
       const m = motivoNaoPintado(b); out.motivos[m] = (out.motivos[m] || 0) + 1;
     }
   }
-  out.pronto = out.residuoBarrando === 0;
+  out.qcFinalResiduo = qcFinalResiduo; out.detectorPosRemocao = detectorPosRemocao;
+  out.pronto = out.residuoBarrando === 0 && qcFinalResiduo === 0 && detectorPosRemocao === 0;
   return out;
 }
 
@@ -743,7 +757,7 @@ export function fonteMinimaLegivel({ tamanho = null, piso = 10 } = {}) {
     motivo: ok ? null : 'fonte-abaixo-do-piso-legivel' };
 }
 
-// v1.2.59 medidas aparelho real + prova pixel completa (diario):
+// v1.2.60 medidas aparelho real + prova pixel completa (diario):
 // objeto null honesto, nunca 0 inventado; calor sem sensor = null.
 export function medidasAparelhoReal(m = {}) {
   const num = v => Number.isFinite(v) ? v : null;
@@ -788,7 +802,7 @@ export function provaPixelCompleta({ antes, depois, largura = 0, mascara = [], r
     foraMascaraAlterados: base.foraMascaraAlterados };
 }
 
-// v1.2.59 bibliotecaria 12-14 auditada (externa Nemotron):
+// v1.2.60 bibliotecaria 12-14 auditada (externa Nemotron):
 // src/leitor/* citado NAO existe no repo; nada de arquitetura
 // falsa. Util adaptado aqui, no pipeline real: geometria
 // congelada sem tamanho inventado (externo chutava 360x640),
@@ -1258,7 +1272,7 @@ export function auditoriaCodigoExternoSuperego({ codigo = '',
     .test(texto), 'binario-pasta-inventado');
   marca(/accountMeasured ?= ?[^\n]*ops ?> ?0|load: ?this\.ops ?\/ ?this\.max/
     .test(texto), 'medicao-ops-fingida');
-  // Relatorio swarmy externo 24/12 20:06 (CI v1.2.59): campo
+  // Relatorio swarmy externo 24/12 20:06 (CI v1.2.60): campo
   // novo e teste de campo no Moto G15, nao campo de dados/API;
   // [skip ci] so na parte intermediaria de arvore incompleta
   // substituida, parte final roda CI inteiro verde; IA nunca
@@ -1297,4 +1311,24 @@ export function auditoriaCodigoExternoSuperego({ codigo = '',
     decisaoPendente: true, fechamentoBloqueado: true,
     ticketAberto: true, medido: null,
   });
+}
+
+// Instrucao central Gustavo 25/12 10:55 baloes/onomatopeias:
+// sugestao externa nao passa decisao dele. Padrao JBC dele:
+// onomatopeia desenhada intacta + legenda rodape so para ela.
+export function politicaOnomatopeia(regiao = {}) {
+  if (regiao.tipo === 'onomatopeia' || regiao.tipo === 'sfx')
+    return { politica: 'desenhada-legenda-rodape', arteIntacta: true,
+      contornoDiffEsperado: 0, origem: 'decisao-gustavo' };
+  return { politica: 'interior-balao', arteIntacta: false,
+    contornoDiffEsperado: 0, origem: 'decisao-gustavo' };
+}
+
+// Revisao externa 25/12 10:58: legenda de rodape numerada e ligada
+// a regiao da onomatopeia, para leitor e teste conferirem a ligacao.
+export function numerarLegendasSfx(regioes = []) {
+  let n = 0;
+  return (regioes || []).map(r => ['onomatopeia', 'sfx'].includes(r.tipo)
+    ? { ...r, numeroLegenda: ++n, legendaLigacao: r.id_regiao || null }
+    : { ...r });
 }

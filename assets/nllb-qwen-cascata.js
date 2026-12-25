@@ -108,7 +108,47 @@ export async function fecharFluxoCascata({ janela = null,
     fluxoConcluido: true, memoriaLiberadaMB: null });
 }
 
-const numeros = t => String(t || '').normalize('NFKC').match(/\d+(?:[.,]\d+)*/g) || [];
+const normalizarDigitos = t => String(t || '').normalize('NFKC')
+  .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x660))
+  .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x6f0));
+const numeros = t => normalizarDigitos(t).match(/\d+(?:[.,]\d+)*/g) || [];
+
+// Fenda dupla classica (25/12/2026): duas hipoteses comparadas
+// por deterministico; divergencia critica nao escolhe sozinha,
+// vai para revisao humana. Nao e computacao quantica.
+const datas = t => normalizarDigitos(t)
+  .match(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/g) || [];
+const nomes = t => [...String(t || '')
+  .matchAll(/\b[A-ZÀ-Þ][\p{L}'-]+(?:\s+[A-ZÀ-Þ][\p{L}'-]+)*/gu)]
+  .filter(m => m.index > 0 || m[0].includes(' ')).map(m => m[0]);
+const multiconjuntoIgual = (a, b) => a.length === b.length &&
+  [...a].sort().every((v, i) => v === [...b].sort()[i]);
+export function compararHipoteses({ fonte = '', nllb = '', qwen = '',
+    glossario = '' } = {}) {
+  const divergencias = [];
+  const pares = [
+    ['numero', numeros(fonte), numeros(nllb), numeros(qwen)],
+    ['data', datas(fonte), datas(nllb), datas(qwen)],
+  ];
+  for (const [tipo, f, a, b] of pares)
+    if (!multiconjuntoIgual(a, b) || (f.length && !multiconjuntoIgual(f, a)) ||
+        (f.length && !multiconjuntoIgual(f, b)))
+      divergencias.push(Object.freeze({ tipo, fonte: f, nllb: a, qwen: b }));
+  for (const nome of nomes(fonte))
+    if (!String(nllb).includes(nome) || !String(qwen).includes(nome))
+      divergencias.push(Object.freeze({ tipo: 'nome', nome,
+        nllb: String(nllb).includes(nome), qwen: String(qwen).includes(nome) }));
+  for (const e of entradasGlossario(glossario))
+    if (String(fonte).toLowerCase().includes(e.original.toLowerCase()) &&
+        (!String(nllb).toLowerCase().includes(e.traducao.toLowerCase()) ||
+         !String(qwen).toLowerCase().includes(e.traducao.toLowerCase())))
+      divergencias.push(Object.freeze({ tipo: 'glossario', termo: e.traducao }));
+  const concorda = divergencias.length === 0;
+  return Object.freeze({ concorda, divergencias: Object.freeze(divergencias),
+    acao: concorda ? 'seguir' : 'revisao-humana',
+    numeros: Object.freeze({ fonte: numeros(fonte), nllb: numeros(nllb), qwen: numeros(qwen) }),
+    datas: Object.freeze({ fonte: datas(fonte), nllb: datas(nllb), qwen: datas(qwen) }) });
+}
 
 const entradasGlossario = glossario => String(glossario || '')
   .split(';').map(e => e.trim()).filter(Boolean).map(e => {
@@ -169,16 +209,46 @@ export function planoRetryRevisaoQwen(validacao = {}, tentativa = 1) {
 // Revisão só entra se provar no determinístico: não vazia, não
 // eco da fonte, sem resíduo CJK, números da fonte preservados e
 // tamanho plausível contra o rascunho. Fora disso, rascunho fica.
-export function validarRevisao(revisao, fonte, rascunho, destino='', glossario='') {
+export function validarRevisao(revisao, fonte, rascunho, destino='', glossario='',
+    { politicaSfx = '', caben = null, maxCharsPorLinha = null } = {}) {
   const s = String(revisao || '').trim();
   if (!s) return { ok: false, motivo: 'vazia' };
+  // 7 niveis Qwen (25/12/2026): pensamento e metadado interno
+  // nunca sao traducao; linhas do rascunho se preservam. Falhou,
+  // cascata mantem rascunho NLLB com motivo nomeado.
+  if (/<\/?think>|(?:^|\s)\/?no_think\b/i.test(s))
+    return { ok: false, motivo: 'think-vazado' };
+  if (/\b(?:continuity|weak|kind|formatoRecebido|caixaBruta)\s*=/i.test(s))
+    return { ok: false, motivo: 'metadado-vazado' };
+  const linhasDe = t => String(t || '').trim().split(/\n+/).filter(Boolean);
+  const linhasRev = linhasDe(s), linhasRasc = linhasDe(rascunho);
+  if (linhasRev.length !== linhasRasc.length)
+    return { ok: false, motivo: 'linhas-mudaram' };
+  // Rascunho numerado (grupo de regioes): numeracao e contrato,
+  // revisao sem numero ou com numero trocado nao entra.
+  const numeroLinha = l => (String(l).match(/^\s*(\d+)\s*[.)\-:]/) || [])[1] || null;
+  if (linhasRasc.some(l => numeroLinha(l)) &&
+      linhasRev.some((l, i) => numeroLinha(l) !== numeroLinha(linhasRasc[i])))
+    return { ok: false, motivo: 'numeracao-mudou' };
   if (s === String(fonte || '').trim())
     return { ok: false, motivo: 'eco-da-fonte' };
   const kana = (s.match(/[぀-ヿ]/g) || []).length;
   const han = (s.match(/[㐀-鿿]/g) || []).length;
   const lat = (s.match(/[A-Za-zÀ-ÿ]/g) || []).length;
-  if (!/japon|japanese|chin|chinese|corean|korean/i.test(destino) && lat > 0 && (kana > 0 || han > Math.max(2, lat / 4)))
+  // Onomatopeia manter/desenhada com legenda no rodape (padrao de
+  // Gustavo) fica fora do teste de japones: desenho intacto.
+  const sfxMantida = /^(manter|desenhada)/i.test(String(politicaSfx || ''));
+  if (!sfxMantida && !/japon|japanese/i.test(destino) && kana > 0)
+    return { ok: false, motivo: 'residuo-japones' };
+  if (!sfxMantida && !/japon|japanese|chin|chinese|corean|korean/i.test(destino) && lat > 0 && han > Math.max(2, lat / 4))
     return { ok: false, motivo: 'residuo-cjk' };
+  // Cabe no destino medido: plano manda via callback ou teto por
+  // linha; sem medida declarada, nao inventa limite.
+  if (typeof caben === 'function' && !caben(linhasRev))
+    return { ok: false, motivo: 'nao-cabe' };
+  if (Number(maxCharsPorLinha) > 0 &&
+      linhasRev.some(l => l.length > Number(maxCharsPorLinha)))
+    return { ok: false, motivo: 'nao-cabe' };
   // Número inteiro, nunca pedaço. A fonte manda: número que só o
   // rascunho inventou pode ser corrigido pela revisão.
   const naRevisao = new Set(numeros(s)), naFonte = numeros(fonte);
@@ -274,7 +344,7 @@ export async function cascataNllbQwen({ fonte = '', origem = 'Japanese',
 export async function fillHybridLocally(project,{language,sourceLanguage='',onStage=()=>{},signal,glossary=[],onPartDone,progressBase=18,carregarModeloLocal,buildEvidence}={}){
  const missing=project.parts.filter(x=>!String(x.translation||'').trim());
  if(!missing.length)return 0;
- const nllb=await import('./local-ia.js?v=1.2.59');
+ const nllb=await import('./local-ia.js?v=1.2.60');
  const src=nllb.nllbCode(sourceLanguage), tgt=nllb.nllbCode(language);
  if(!src||!tgt)throw new Error('Cascata NLLB+Qwen: língua fora do NLLB ('+(sourceLanguage||'?')+' → '+language+') — nada inventado, nenhum modelo carregado, pronto guardado.');
  const confirmDownload=typeof confirm==='function'
