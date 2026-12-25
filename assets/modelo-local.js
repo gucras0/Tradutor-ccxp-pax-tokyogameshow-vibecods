@@ -1,10 +1,10 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.56';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.56';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.56';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.56';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.56';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.57';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.57';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.57';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.57';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.57';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1212,7 +1212,7 @@ function qwenPedido(msg, { onEstado = () => {}, onProgress = null,
         pend.timer = setTimeout(() => pararQwenGguf(
           'Qwen GGUF timeout nomeado sem progresso'), timeoutMs); } };
     // Teto total: fase repetida nao renova para sempre (campo
-    // v1.2.56, 180s pagina 1). Carga/download mantem teto maior.
+    // v1.2.57, 180s pagina 1). Carga/download mantem teto maior.
     if (msg.tipo === 'traduzir') pend.teto = setTimeout(() => {
       if (qwenPendentes.has(id)) pararQwenGguf(
         'Qwen GGUF teto total da traducao estourado — fallback nomeado, guardado intacto');
@@ -1239,7 +1239,8 @@ export async function carregarMotorQwenGguf(modeloId, opts = {}) {
     }
     opts.onEstado?.('Modelo escolhido em uso: ' + gates.nome + ' (' + modeloId + '), quem vai trabalhar: ' + gates.g4QuemNomeado + '.');
     const r = await qwenPedido({ tipo: 'carregar', pinos }, opts); qwenCargas++;
-    qwenCarregado = { id: modeloId, ...r, estado: 'rodando', gates };
+    // O id da resposta é o número do pedido: o do modelo vem por último.
+    qwenCarregado = { ...r, id: modeloId, estado: 'rodando', gates };
     return qwenCarregado;
   });
   qwenTrava = tarefa.catch(() => {});
@@ -1251,7 +1252,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.56');
+      await import('./manga-page-pipeline.js?v=1.2.57');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1311,7 +1312,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.56');
+    await import('./manga-page-pipeline.js?v=1.2.57');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,
@@ -1369,7 +1370,19 @@ export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRI
     return { textos: lista, medicao };
   });
   qwenFila = tarefa.catch(() => {});
-  return tarefa;
+  // Lote cortado: reparte em metades. Uma fala só não tem como
+  // repartir e o erro sobe, para o fallback manter a fonte.
+  return tarefa.catch(async erro => {
+    if (textos.length < 2 || !/saida-cortada/.test(erro?.message)) throw erro;
+    const meio = Math.ceil(textos.length / 2);
+    const contextos = opts.contextos || [];
+    const parte = (de, ate) => traduzirQwenGgufBatch(textos.slice(de, ate),
+      { modeloId, origem, destino, glossario, ...opts, contextos: contextos.slice(de, ate) });
+    const a = await parte(0, meio), b = await parte(meio, textos.length);
+    return { textos: [...a.textos, ...b.textos],
+      medicao: { ...b.medicao, regioes: textos.length, sublotes: 2,
+        saidaCortadaRepartida: true } };
+  });
 }
 export async function baixarEProvarQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
     confirmFn = null, onProgress = null, onEstado = () => {} } = {}) {

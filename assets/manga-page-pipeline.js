@@ -143,7 +143,7 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
   }
   return { items, stats };
 }
-// Aulas professor v1.2.56: contexto Qwen 512 e orcamento fechado.
+// Aulas professor v1.2.57: contexto Qwen 512 e orcamento fechado.
 // Prompt estimado + saida reservada cabem no contexto; estimativa
 // conservadora (CJK ~1 token/caractere) so reparte lote, nunca
 // inventa medicao do tokenizer real (tokens seguem null no trace).
@@ -718,7 +718,7 @@ export function fonteMinimaLegivel({ tamanho = null, piso = 10 } = {}) {
     motivo: ok ? null : 'fonte-abaixo-do-piso-legivel' };
 }
 
-// v1.2.56 medidas aparelho real + prova pixel completa (diario):
+// v1.2.57 medidas aparelho real + prova pixel completa (diario):
 // objeto null honesto, nunca 0 inventado; calor sem sensor = null.
 export function medidasAparelhoReal(m = {}) {
   const num = v => Number.isFinite(v) ? v : null;
@@ -763,7 +763,7 @@ export function provaPixelCompleta({ antes, depois, largura = 0, mascara = [], r
     foraMascaraAlterados: base.foraMascaraAlterados };
 }
 
-// v1.2.56 bibliotecaria 12-14 auditada (externa Nemotron):
+// v1.2.57 bibliotecaria 12-14 auditada (externa Nemotron):
 // src/leitor/* citado NAO existe no repo; nada de arquitetura
 // falsa. Util adaptado aqui, no pipeline real: geometria
 // congelada sem tamanho inventado (externo chutava 360x640),
@@ -1233,7 +1233,7 @@ export function auditoriaCodigoExternoSuperego({ codigo = '',
     .test(texto), 'binario-pasta-inventado');
   marca(/accountMeasured ?= ?[^\n]*ops ?> ?0|load: ?this\.ops ?\/ ?this\.max/
     .test(texto), 'medicao-ops-fingida');
-  // Relatorio swarmy externo 24/12 20:06 (CI v1.2.56): campo
+  // Relatorio swarmy externo 24/12 20:06 (CI v1.2.57): campo
   // novo e teste de campo no Moto G15, nao campo de dados/API;
   // [skip ci] so na parte intermediaria de arvore incompleta
   // substituida, parte final roda CI inteiro verde; IA nunca
