@@ -17,6 +17,19 @@ export const OCR_IA_LEVE = {
   },
   recusado: { id: 'ocria-nano', motivo: 'pesos Open RAIL-M modificada: concorrente proibido, nao livre' },
 };
+// Cache antes da confirmacao: hit nao pede download de novo;
+// miss confirma tamanho uma vez. Sem Cache API, miss nomeado.
+export async function ocrIaLeveCacheEstado({ cachesApi = globalThis.caches } = {}) {
+  try {
+    const cache = await cachesApi?.open('ppocrv5-cache-v1');
+    if (!cache) return { cache: 'miss', precisaConfirmar: true, motivo: 'cache-api-indisponivel' };
+    const urls = Object.values(OCR_IA_LEVE.arquivos).map(n => OCR_IA_LEVE.base + n);
+    const hits = await Promise.all(urls.map(u => cache.match(u)));
+    const hit = hits.every(Boolean);
+    return { cache: hit ? 'hit' : 'miss', precisaConfirmar: !hit,
+      motivo: hit ? 'pesos-no-cache' : 'pesos-fora-do-cache' };
+  } catch { return { cache: 'miss', precisaConfirmar: true, motivo: 'cache-ilegivel' }; }
+}
 export const OCR_IA_LEVE_CONFIRMACAO =
   'OCR IA leve livre: baixar ~21,5 MB (PP-OCRv5 mobile, Apache-2.0) uma vez e ler neste aparelho, sem chave e sem enviar a pagina?';
 
@@ -153,15 +166,28 @@ const DET_MEDIA = [0.485, 0.456, 0.406], DET_DESVIO = [0.229, 0.224, 0.225];
 // Sessao real: baixa runtime+pesos so quando chamada (confirmado
 // antes), cache do navegador guarda; falha nomeada, sem nuvem.
 export async function createOcrIaLeveSession({ onProgress = () => {}, fetchFn = fetch } = {}) {
-  onProgress('baixando OCR IA leve livre (~21,5 MB, uma vez)');
+  const tPrep = Date.now(); let cacheHit = 0, cacheMiss = 0;
+  onProgress('preparando OCR IA leve livre (~21,5 MB uma vez; cache guardado nao baixa de novo)');
   const ort = await import(/* @vite-ignore */
     'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.mjs');
   ort.env.wasm.numThreads = 1; // aparelho fraco: nao esquentar
   ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
   const baixar = async nome => {
-    const r = await fetchFn(OCR_IA_LEVE.base + nome, { credentials: 'omit' });
-    if (!r.ok) throw new Error(`OCR IA leve nao baixou ${nome} (HTTP ${r.status})`);
-    return r;
+    const url = OCR_IA_LEVE.base + nome;
+    try {
+      const cache = await globalThis.caches?.open('ppocrv5-cache-v1');
+      const hit = await cache?.match(url);
+      if (hit) { cacheHit++; onProgress('OCR IA leve livre do cache guardado, sem baixar de novo'); return hit; } cacheMiss++;
+      const r = await fetchFn(url, { credentials: 'omit' });
+      if (!r.ok) throw new Error(`OCR IA leve nao baixou ${nome} (HTTP ${r.status})`);
+      try { await cache?.put(url, r.clone()); } catch {}
+      return r;
+    } catch (e) {
+      if (/nao baixou/.test(String(e?.message || e))) throw e;
+      const r = await fetchFn(url, { credentials: 'omit' });
+      if (!r.ok) throw new Error(`OCR IA leve nao baixou ${nome} (HTTP ${r.status})`);
+      return r;
+    }
   };
   // Sequencial: um fio tambem no download, nao esquentar o fraco.
   const detBuf = await baixar(OCR_IA_LEVE.arquivos.det)
@@ -179,6 +205,7 @@ export async function createOcrIaLeveSession({ onProgress = () => {}, fetchFn = 
   };
   return {
     quemTrabalhou: OCR_IA_LEVE.quemTrabalhou,
+    ocrLeveCache: cacheMiss ? 'miss' : 'hit', ocrLevePrepMs: Date.now() - tPrep,
     async recognize(canvas, opcoes = {}) {
       const o = { ...PERFIL_G15, signal: null, ...opcoes };
       const t0 = Date.now();

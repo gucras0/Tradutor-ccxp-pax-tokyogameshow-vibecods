@@ -1,10 +1,10 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.64';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.64';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.64';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.64';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.64';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.65';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.65';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.65';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.65';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.65';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1283,7 +1283,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.64');
+      await import('./manga-page-pipeline.js?v=1.2.65');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1333,7 +1333,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
       retry: tentativas - 1, motorMs: Math.round(motorMs),
       reload: qwenCargas - cargasAntes, cargas: qwenCargas,
       totalMs: Math.round(performance.now() - t0),
-      prefillMs: null, decodeMs: null };
+      prefillMs: null, decodeMs: null, motorUsaGpu: r.motorUsaGpu || 'nao-provado-motor-nao-carregado', camadasGpuPedidas: r.camadasGpuPedidas ?? null, camadasGpuEfetivas: r.camadasGpuEfetivas ?? null, fallbackMotivo: r.fallbackMotivo || 'nenhum' };
     opts.onMedicao?.(medicao);
     return out;
   });
@@ -1343,7 +1343,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.64');
+    await import('./manga-page-pipeline.js?v=1.2.65');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,
@@ -1396,7 +1396,7 @@ export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRI
       totalMs: Math.round(performance.now() - t0), prefillMs: null, decodeMs: null,
       modelo: modeloId, quantizacao: 'Q4_K_M', contexto: 512, concorrencia: 1, sha256: 'nao-fixado-nomeado',
       promptTokensEstimados: orcamento.promptTokensEstimados,
-      contextoCabe: orcamento.cabe };
+      contextoCabe: orcamento.cabe, motorUsaGpu: r.motorUsaGpu || 'nao-provado-motor-nao-carregado', camadasGpuPedidas: r.camadasGpuPedidas ?? null, camadasGpuEfetivas: r.camadasGpuEfetivas ?? null, fallbackMotivo: r.fallbackMotivo || 'nenhum' };
     opts.onMedicao?.(medicao);
     return { textos: lista, medicao };
   });
@@ -1432,12 +1432,12 @@ export async function baixarEProvarQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
     const provaTexto = await traduzirQwenGguf('こんにちは、元気ですか？',
       { modeloId: m.id, origem: 'Japanese', destino: 'Brazilian Portuguese', onEstado });
     const quemTrabalhou = [pinos.quemTrabalhou + '-' + (motor.runtime || 'wllama-cpu') + ' trabalhou na prova curta neste aparelho'];
-    onEstado(m.nome + ' trabalhou aqui (' + (motor.runtime || 'wllama-cpu') + ' gpu=' + (motor.gpu || 'nao-tentado') + ' n_gpu_layers=' + (motor.config?.n_gpu_layers ?? 0) + '): “' +
+    onEstado(m.nome + ' trabalhou aqui (' + (motor.runtime || 'wllama-cpu') + ' gpu=' + (motor.gpu || 'nao-tentado') + ' n_gpu_layers=' + (motor.config?.n_gpu_layers ?? 0) + ' motorUsaGpu=' + (motor.motorUsaGpu || 'nao-provado-motor-nao-carregado') + ' fallbackMotivo=' + (motor.fallbackMotivo || 'nenhum') + '): “' +
       provaTexto.slice(0, 120) + '” — quem trabalhou: ' + quemTrabalhou[0] + '.');
     return { estado: 'pronto', modeloId: m.id, backend: motor.runtime || 'wllama-cpu',
       provaTexto, quemTrabalhou,
       medicoes: { motorMs: Date.now() - t0, baixadosBytes: motor.bytes,
-        etag: motor.etag || 'nao-informado', config: motor.config || pinos.config, gpu: motor.gpu || 'nao-tentado',
+        etag: motor.etag || 'nao-informado', config: motor.config || pinos.config, gpu: motor.gpu || 'nao-tentado', motorUsaGpu: motor.motorUsaGpu || 'nao-provado-motor-nao-carregado', camadasGpuPedidas: motor.camadasGpuPedidas ?? null, camadasGpuEfetivas: motor.camadasGpuEfetivas ?? null, fallbackMotivo: motor.fallbackMotivo || 'nenhum',
         sha256: 'nao-fixado-nomeado' } };
   } catch (err) {
     pararQwenGguf('Qwen GGUF nao rodou');
