@@ -1,10 +1,10 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.62';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.62';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.62';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.62';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.62';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.63';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.63';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.63';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.63';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.63';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -229,6 +229,36 @@ export function chaveCacheQwenGguf({ modeloId = '', origem = '',
   return [modeloId, origem, destino, glossario, texto].join('|');
 }
 export function maxTokensQwenGguf(texto=''){return Math.max(32,Math.min(256,24+Math.ceil(String(texto||'').length*1.2)));}
+// Externa GPU 25/12: adaptador obtido nao aprova GPU util. So
+// aprova com caminho de medicao: mesmo prompt/modelo/hash,
+// camadas reais CPU x GPU (n_gpu_layers pedido e efetivo do
+// worker), ms medidos dos dois lados, validadores iguais.
+// PSS e gpuUtil sem instrumento ficam null nomeados, nunca
+// inventados; sem medicao completa, estado nao-aprovado.
+export function medicaoGpuCpuQwen(m = {}) {
+  const faltas = [];
+  const num = v => Number.isFinite(Number(v)) && v != null && v !== '' ? Number(v) : null;
+  const cpuMs = num(m.cpuMs), gpuMs = num(m.gpuMs);
+  const camadasCpu = num(m.camadasCpu), camadasGpu = num(m.camadasGpu);
+  const camadasTotal = num(m.camadasTotal);
+  if (!m.modeloId || !m.sha256 || m.sha256 === 'nao-fixado-nomeado') faltas.push('modelo-hash-nao-identificado');
+  if (!m.promptHash) faltas.push('prompt-sem-hash-mesmo-teste');
+  if (cpuMs == null || gpuMs == null) faltas.push('ms-cpu-gpu-nao-medidos');
+  if (camadasCpu == null || camadasGpu == null || camadasTotal == null ||
+      camadasCpu + camadasGpu !== camadasTotal || camadasGpu <= 0)
+    faltas.push('camadas-reais-cpu-gpu-nao-provadas');
+  if (m.validadorCpu !== true || m.validadorGpu !== true) faltas.push('validadores-nao-iguais');
+  if (m.aparelho !== 'Moto G15') faltas.push('aparelho-nao-nomeado-g15');
+  const ganhoPct = cpuMs && gpuMs ? Math.round((1 - gpuMs / cpuMs) * 1000) / 10 : null;
+  const aprovado = !faltas.length && ganhoPct >= 10;
+  return Object.freeze({ estado: aprovado ? 'gpu-util-aprovada-medida'
+      : faltas.length ? 'gpu-nao-aprovada-sem-medicao' : 'gpu-medida-sem-ganho',
+    aprovado, faltas, ganhoPct, cpuMs, gpuMs,
+    camadasCpu, camadasGpu, camadasTotal,
+    pssMB: num(m.pssMB), gpuUtil: num(m.gpuUtil),
+    naoMedidos: [num(m.pssMB) == null && 'pss', num(m.gpuUtil) == null && 'gpuUtil'].filter(Boolean),
+    instrumento: m.instrumento || 'worker-ms-camadas-validador' });
+}
 export function promptQwenGguf(texto, { origem = 'Japanese',
     destino = 'Brazilian Portuguese', glossario = '', reforco = false } = {}) {
   return '/no_think\nTranslate ' + origem + ' to ' + destino +
@@ -1253,7 +1283,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.62');
+      await import('./manga-page-pipeline.js?v=1.2.63');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1313,7 +1343,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.62');
+    await import('./manga-page-pipeline.js?v=1.2.63');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,
