@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.57 — 2026-12-24 — Claude Code: Qwen residente de verdade e resposta cortada recusada
+## 1.2.58 — 2026-12-24 — Claude Code: Qwen residente de verdade e resposta cortada recusada
 - ZIP da Claude Code auditado arquivo a arquivo contra o clone real v1.2.56: patch confere exatamente com o diff. Bug maior provado em teste vermelho: o id da resposta do worker (numero do pedido) sobrescrevia o id do modelo em qwenCarregado, entao o Qwen recarregava o modelo inteiro a cada fala (carregar, traduzir, descarregar, carregar, traduzir). Correcao: id do modelo por ultimo, residente de verdade. Corte de tokens: worker recusa finish_reason length com erro nomeado saida-cortada, lote cortado reparte em metades ate caber sem perder fala, fala unica cortada sobe erro para fallback manter a fonte. Testes auditoria-qwen-recarga e auditoria-qwen-corte vermelho->verde, vizinhos verdes. Licenca: codigo do proprio projeto AGPL-3.0-only, sem peca de terceiro nova. Campo novo/Actions/Pages NAO PROVADOS ate conferir mesmo commit. qualidade.js intocado. Nenhum ticket fechado nesta rodada/pela IA.
 
 ## 1.2.56 — 2026-12-24 — correcoes ZIP auditoria Qwen cascata + frentes locais pos-1.2.55
