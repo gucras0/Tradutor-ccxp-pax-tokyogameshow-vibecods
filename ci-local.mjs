@@ -66,6 +66,7 @@ await stepAsync('suíte inteira', async () => {
     'auditoria-qwen-1170.test.mjs', 'fazer-tarefas-229.test.mjs',
     'multilingue.test.mjs', 'olho-canvas-encaixe-11138.test.mjs',
     'passo4-catalogo-7322-11136.test.mjs',
+    'pool-chaves-workstealing.test.mjs',
     'perfis-benchmark-11147.test.mjs',
     'sete-mil-linguas-vizine.test.mjs',
     'ticket13-referencia-leve.test.mjs',

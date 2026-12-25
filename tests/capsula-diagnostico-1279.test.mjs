@@ -1,4 +1,4 @@
-// Capsula externa v1.2.59 (22:56): Qwen 0/356 nao pode desaparecer
+// Capsula externa v1.2.60 (22:56): Qwen 0/356 nao pode desaparecer
 // do diagnostico. Linha GRUPO_LOCAL do relatorio/ZIP nomeia motor,
 // estado, processados/total, erro, retry e checkpoint explicitamente.
 import test from 'node:test';

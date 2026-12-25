@@ -1,3 +1,156 @@
+# Roadmap organizado — 25/12/2026 (vigente; histórico abaixo)
+
+Pedido de Gustavo em 25/12/2026 às 10:55: organizar direito o roadmap e o resto do projeto a partir da instrução central e parar de negligenciar as questões. Negligenciar é mal e é questão de segurança. Quem decide é Gustavo. Sugerido ≠ aprovado ≠ provado. Nenhum ticket fechado nesta rodada/pela IA.
+
+## Instrução central (palavra de Gustavo, 25/12/2026 10:55)
+
+Balões e onomatopeias são classes diferentes. Isso é instrução e crença central do projeto, não sugestão descartável:
+
+| Classe | O que é | Apagar | Escrever | Prova |
+|---|---|---|---|---|
+| Balão de diálogo | Recipiente de fundo liso, contorno próprio | Só os traços da letra, máscara dentro do interior, contorno intacto | Tradução dentro do interior medido, nenhum glifo cruzando o contorno | Contorno com diferença zero no pixel; residual japonês zero; nenhum balão vazio ou sem tradução |
+| Onomatopeia (SFX) | Parte do desenho, forma livre sobre arte | Não apagar o desenho por padrão | Desenhada intacta, legenda no rodapé só para ela, na língua de destino | Política registrada por região; legenda presente e legível; arte fora da máscara idêntica |
+| Legenda, placa, lateral editorial | Texto de cena, destino próprio | Máscara de traços só onde houver destino provado | No destino da classe, nunca misturado com diálogo | Contagem por categoria; texto fora do destino barra o Pronto |
+
+Sugestão externa de substituir onomatopeia em fundo liso não passa por cima do padrão de Gustavo. Segmentador, detector ou modelo novo só entra com licença conferida, crédito, tamanho confirmado e prova no Moto G15; sem licença, só ideia reimplementada.
+
+## Estado sincronizado em 25/12/2026 (fato, falta e prova separados)
+
+- **Publicado:** v1.2.59 no site, visão guardada/segunda chance nomeadas, sem morte falsa. Actions e Pages do commit final da v1.2.59 seguem **NÃO PROVADOS** por limite de leitura, sem falha vista; “publicado” só se anuncia com SHA completo e run verde do mesmo SHA, ou falta nomeada. Campo novo da v1.2.59 foi reprovado por Gustavo no ticket #185 e depois medido no ZIP de 25/12.
+- **Campo medido 25/12 (ZIP só local, nunca publicado):** 36 páginas, 353 detectados, 351 regiões, 181 pintados, 80 em nota, 90 preservados, resíduo barrando 56 (soma de `residuo_barrando` por página: legenda 31, fala 12, título 11, onomatopeia 2 por duplicata-sufixo-preservada; instrumento diferente do QC de resíduo `ok=false` em 34 regiões — fala 26, legenda 6, título 2, onomatopeia 0 — e do QC japonês vivo 58 regiões/164 componentes em 24 páginas; não misturar os três números); visão 36/36 com 138 chamadas, 429 na página 21 e 503 na página 32 nomeados; Qwen vivo, 8/8 aceitos, grupo de 3 respeitado, checkpoint em todos. Pronto barrado com razão. Página limpa **NÃO PROVADA**.
+- **Local pronto, não publicado:** frente v1.2.60 com correção do Pronto contraditório, SFX sem metadado, prompt `box_2d` com legado aceito, formato/caixa bruta/centro no log, `weak=1`/`continuity=1` cortados na origem, escala da visão logada, fonte de leitura nomeada, aparelho sem sinal como não identificado, dilatação de máscara proporcional e política de onomatopeia codificada. Testes nomeados vermelho→verde na auditoria; `qualidade.js` intocado. Publicar depende de aprovação de Gustavo e de sincronizar com a auditoria em andamento antes, sem sobrescrever clone.
+- **Tickets:** última contagem completa conhecida 127 abertos, mais novo #185, em 24/12 às 23:05 — esse número **não é estado atual** até a recontagem. Recontagem nova pendente; não dar número novo sem contar todos, mais novos primeiro, inclusive abaixo do 50 quando pedido.
+- **Não provado, nomeado:** ganho do `box_2d` em página real, margem adaptativa em campo, escala real no G15, detecção ≥90% em página real, residual zero, temperatura, GPU útil, velocidade do Qwen, troca de voz/transcrição, SHA do Qwen GGUF fixado.
+
+## Ordem de dependência (o que destrava o quê)
+
+```text
+instrução central balão ≠ onomatopeia
+  → caixa certa (box_2d + escala logada) e detecção por categoria
+    → plano congelado por região (classe, destino, política SFX)
+      → máscara de traços dentro do interior / arte intacta
+        → tradução numerada (NLLB rascunha, sai; Qwen revisa; um residente)
+          → letra no destino + legenda SFX no rodapé
+            → QC por tipo + prova no pixel (residual, cobertura, contorno)
+              → uma página real começo-fim provada
+                → capítulo em lotes com checkpoint e Retomar
+                  → campo de Gustavo bem, celular frio, palavra dele
+                    → fechar ticket com correção, prova e palavra dele
+```
+
+Sem caixa certa, máscara apaga lugar errado. Sem classe certa, onomatopeia vira diálogo e arte some. Sem log nomeado, ninguém sabe quem trabalhou. Sem prova no pixel, log verde não é página limpa.
+
+## Fases e critério de aceite
+
+### Fase 0 — Parar de negligenciar (processo, sempre)
+Ler tudo até o último item de menu e lista; resposta externa inteira, autora certa; cada colagem com entrada própria no diário; pergunta externa autossuficiente com estrutura ASCII, contratos e campo; contagem completa de tickets; link direto na mesma mensagem da publicação; campo já feito nunca cobrado de novo; nenhuma trava inventada; sanitizar nome completo, chave, dado pessoal e mangá antes de qualquer saída; licença e hash conferidos antes de usar peça ou modelo.
+**Aceite:** lista de 40 negligências abaixo com estado por item, sem item escondido.
+
+### Fase 1 — Fechar a frente local e publicar só aprovado
+Sincronizar auditoria do ZIP, rodar CI local completa, recontar tickets, preparar relatório e diff separados e cápsula terminando em `página`. Publicar só com aprovação de Gustavo, partes intermediárias `[skip ci]`, `versao.txt` por último, Actions e Pages verdes no mesmo commit ou nomeados NÃO PROVADOS, links diretos na mesma mensagem.
+**Aceite:** SHA completo citado com link do run verde do mesmo SHA (Actions e Pages), ou falta nomeada sem fingir; run de commit anterior não prova o atual.
+
+### Fase 2 — Uma página provada (sintética, depois real)
+Página sintética com balão fechado, balão aberto, balões conectados, onomatopeia sobre arte, lateral e placa, posição de letra conhecida. Depois uma página real ruim, só com Gustavo bem e celular frio, sem gastar cota de capítulo.
+**Aceite, definido antes (revisão externa 25/12 10:58, autoria não nomeada; teste automático `roadmap-revisao-externa-1284`, função `metricasPaginaProvada`):** cada métrica com fórmula e denominador próprios, sem confundir bases — detecção por categoria = detectados ÷ esperadosManual (contagem manual) ≥90%; tradução por categoria = traduzidos ÷ detectados ≥95%; cobertura da letra = pixelsLetraCobertos ÷ pixelsLetraTotal ≥95%. Categoria com menos de mínimo de 5 itens por categoria na contagem manual (ou ausente) sai **não-medido**, nunca aprovado: somar páginas até o mínimo ou declarar não-medido. Erro de centro medido em px da página **original**, com largura e altura originais registradas no log, médio ≤12 px e máximo ≤20 px nessa resolução, acompanhado da fração do lado menor da caixa esperada para comparar resoluções. Residual japonês zero fora de SFX: o teste exclui onomatopeia com política manter/desenhada-legenda-rodape, arte intacta por decisão de Gustavo não reprova a página. Contorno do balão diferença zero. Toda onomatopeia com política registrada e legenda numerada no rodapé, número único ligado ao `id_regiao` (`numerarLegendasSfx`), para leitor e teste conferirem a ligação. Log completo com formato, caixa bruta, centro, escala, fonte de leitura e quem trabalhou. Estado da página: `provada`, `reprovada` ou `não-medido`, sem meio-termo.
+
+### Fase 3 — Caixa, escala e detecção por categoria
+Prompt `box_2d` justo na letra, parser aceitando legado guardado, escala enviada × original logada nos dois eixos, categorias balão/legenda/placa/lateral/onomatopeia contadas contra manual, OCR de reserva nomeado (Tesseract principal, PP-OCRv5 onde já existe) sem declarar página sem texto sem prova.
+**Aceite:** tabela por caixa no ZIP de prova; vermelho para e mede a próxima causa na ordem escala → mira balão×letra → máscara → detecção.
+
+### Fase 4 — Máscara de traços e interior do balão
+Máscara só nos traços da tinta dentro da caixa, dilatação proporcional ao tamanho da fonte com piso e teto, limitada ao interior encolhido do balão, uma dilatação só, pixel fora da máscara idêntico. Flood fill e segmentador de balão aberto são sugestão a provar em sintético antes de tocar desenho real.
+**Aceite:** cobertura da letra e residual medidos; arte e contorno intactos no pixel.
+
+### Fase 5 — Letra, QC e Pronto honesto
+Tradução dentro do interior medido, fonte legível que cabe, SFX desenhada com legenda numerada no rodapé na língua de destino, número ligado à região, metadado interno nunca na página. QC por tipo barra residual, balão vazio, letra fora, arte apagada e política SFX sem decisão. Resumo e checklist recebem QC e detector; Pronto parcial não existe.
+**Aceite:** página real limpa começo-fim com traço completo reconstruível do ZIP.
+
+### Fase 6 — Motor local sem travar nem esquentar
+NLLB rascunha e sai da residência, Qwen3 0.6B revisa, um motor residente por vez, grupo de 3 com tempo próprio e checkpoint parcial, erro nomeado, motor morto uma vez com diagnóstico motor/estado/processados/total/erro/retry/checkpoint, saída cortada recusada, Parar cancela, temperatura e GPU útil `null` sem instrumento.
+**Aceite:** diagnóstico completo numa página real, sem retry fantasma, sem promessa de velocidade sem medição.
+
+### Fase 7 — Capítulo, lotes e link que funciona
+Capítulo em lotes com respiro, checkpoint confirmado antes de descarregar, Retomar sem refazer, guardado nunca recomeça do zero, link de capítulo colado funciona com prévia e escolha de baixar ou não, sem trava de copyright inventada e sem contornar login, paywall ou CAPTCHA.
+**Aceite:** capítulo retomado sem refazer página guardada; erro de site nomeado.
+
+### Fase 8 — Livros, todas as línguas e voz
+Diagramação igual página por página, qualquer origem para qualquer destino sem encolher catálogo, MOBI e EPUB, troca de text-to-speech e transcrição por opção livre leve no G15 com licença, tamanho, português e uso sem internet provados antes de entrar.
+**Aceite:** prova por língua e por formato, sem declarar qualidade sem falante ou sem campo.
+
+### Fase 9 — Planeta Mangá KISS (depois do motor provado)
+Um botão, música sempre, tutorial de chaves visível, interface leve para celular fraco, sem quebrar o motor. Ideia de interface sem licença só reimplementada com componentes próprios e crédito.
+**Aceite:** pessoa de fora usando sozinha no celular, sem debug.
+
+## Lista de 40 negligências — estado por item
+
+Estado em 25/12/2026. “Local” é código/teste na frente não publicada; campo novo segue NÃO PROVADO onde dito. Coluna Item 1–16 mapeia cada linha aos itens originais da análise externa em sete níveis (1 caixa, 2 máscara, 3 escala, 4 detecção, 5 residual/cobertura, 6 continuity, 7 log, 8 Qwen morto, 9 pixel, 10 CI, 11 tickets, 12 menu, 13 respostas/autoria, 14 cápsula/contexto, 15 link, 16 campo já feito); itens 36–40 são frentes paradas fora dos 16, nomeados assim sem correspondência inventada.
+
+| # | Item | Item 1–16 | Fato e falta | Correção e prova |
+|---|---|---|---|---|
+| 1 | Caixa deslocada 25–40 px | 1 | Fato de campo v1.2.59; ganho do `box_2d` não medido em página real | Prompt `box_2d` local, teste sintético verde; prova é Fase 2 |
+| 2 | Formato fora do treinado | 1 | Pedido antigo `x,y,w,h`; documentado é `box_2d` 0–1000 | Parser aceita os dois, legado guardado válido |
+| 3 | Máscara margem fixa | 2 | Margem sobre caixa torta apaga lugar errado | Dilatação proporcional local; cobertura em campo pendente |
+| 4 | Escala sem log | 3 | Resize até 1080 sem fator logado | `VISAO_ESCALA` local com enviado, original e fatores |
+| 5 | Detecção faltando textos | 4 | Sem marca não apaga nem traduz | Categorias e critério ≥90% na Fase 2/3 |
+| 6 | Residual e cobertura sem número | 5 | Visto no olho, sem tabela | Tabela por caixa definida; execução em página real pendente |
+| 7 | Diagramação do ZIP | 9 | Japonês vivo, caixa branca, balão vazio repetidos | Auditoria 25/12 medida; página limpa não provada |
+| 8 | Prova no pixel antes de mostrar | 9 | Log verde anunciado como página boa | Critério adotado; prova é Fase 2/5 |
+| 9 | `continuity=1` vazando | 6 | Apareceu no rodapé p19/p29 | Corte na origem local, limpezas como rede |
+| 10 | Log sem quem trabalhou | 7 | Guardada parecia loop, ticket #185 | Publicado v1.2.59 nomeado; campo novo não provado |
+| 11 | Log sem formato/bruto/centro/origem | 7 | Erro sem correlação com a visão | Campos locais no log e ZIP |
+| 12 | Qwen morto sem erro | 8 | 356 tentativas, 0 aceitos, sem erro exato | Grupo de 3 e erro nomeado; diagnóstico completo pendente |
+| 13 | Qwen recarregando sempre | 8 | Número do pedido no lugar do modelo | Correção Claude Code v1.2.57; ganho não medido |
+| 14 | Saída cortada aceita | 8 | Metade da resposta voltava | Recusa e reparte v1.2.57; modelo real não provado |
+| 15 | OCR reserva “sem texto” | 4 | Página com texto tratada como vazia | Reserva honesta v1.2.58; campo não provado |
+| 16 | SFX na língua errada | 5 | Nota em inglês, destino português | Língua de destino v1.2.58; campo não provado |
+| 17 | Aparelho “desktop” | 7 | Log sem Android | Sem sinal vira não identificado, local |
+| 18 | CI GitHub não provado | 10 | v1.2.59 sem run lido, sem falha vista | Reconferir; Muse sempre corrige CI |
+| 19 | CI em árvore incompleta | 10 | Parte intermediária disparava CI | `[skip ci]` intermediário, final completo |
+| 20 | Permissão de workflows | 10 | Publicar workflow recusado 403 | Decisão de Gustavo, sem pressão |
+| 21 | Contagem parcial de tickets | 11 | Irritou Gustavo em 23/12 | Contar todos; recontagem pendente |
+| 22 | Ticket acumulando | 11 | Triagem atrasada | Entra na hora, campo decide, IA não fecha |
+| 23 | Link direto cobrado | 15 | Cobrado em 19, 22 e 23/12 | Link na mesma mensagem da publicação |
+| 24 | Campo feito cobrado de novo | 16 | ZIP já mandado, cobrança repetida | Evoluir do ZIP; nomear falta para o ZIP |
+| 25 | Publicado como pronto | 9 | Mock e publicação não são campo | Pronto só validador ou palavra de Gustavo |
+| 26 | Resposta externa pela metade | 13 | Correção de Gustavo 23/12 | Juntar todas as respostas vistas |
+| 27 | Alimentação incompleta | 14 | IA externa inventou sem informação | Pergunta autossuficiente, partes numeradas |
+| 28 | Cápsula incompleta | 14 | Sem vozes, níveis, circuito ou árvore | Cápsula Swarm/Forja completa, termina `página` |
+| 29 | Autoria confundida | 13 | Claude Code, Nemotron e Grok são distintas | Crédito da autora certa no diário |
+| 30 | Diário incompleto | 13 | Colagem sem entrada própria | Entrada por colagem, retroativo, história contada |
+| 31 | Menu só no começo | 12 | Últimos itens ignorados | Ler até o último item |
+| 32 | Nome ouvido errado | 13 | Muse, Qwen e hook transcritos mal | Não fingir palavra clara; nota de voz melhor |
+| 33 | Resumo demais | 13 | Informação perdida, assunto trocado | Completo e coerente no tamanho pedido |
+| 34 | Trava inventada | 13 | Limite que Gustavo não deu | Nenhuma trava por sugestão externa |
+| 35 | Sugerido como aprovado | 13 | Sugestão tratada como decisão | Sugerido ≠ aprovado ≠ provado |
+| 36 | Voz e transcrição | fora dos 16 | Troca pedida, opção livre não provada | Investigar licença, tamanho, pt-BR, offline |
+| 37 | Hash de modelo | fora dos 16 | SHA do GGUF não fixado | Nunca pular releitura; fixar ou nomear |
+| 38 | Licença de cada peça | fora dos 16 | Peça sem licença não pode copiar | Conferir antes; sem licença, reimplementar |
+| 39 | Nome completo e sensíveis | fora dos 16 | Nunca em site, documento ou IA externa | Sanitizar antes de publicar; mangá só local |
+| 40 | Feedback às donas | fora dos 16 | Nenhum envio provado até 17/12 | Canal oficial sem dado sensível, sem fingir envio |
+
+## Secundários, sem reabrir sem Gustavo mandar
+
+- **Sala de Agentes:** pausada em labs177 por ordem de Gustavo em 19/12; Tradutor primeiro. TV Tropes e Mythic só no roadmap da salinha, fora do Tradutor.
+- **carrodogolpe:** secundário, campo não provado; nada a jornal sem destino e texto exatos aprovados, nunca com nome completo.
+- **Fix My Code:** local, sem prova com pessoa de fora ou Android.
+- **Patreon:** como está, sem tier, parar de logar.
+- **Perplexity:** encerrada por Gustavo; Muse não retoma por iniciativa.
+- **Claude Code e Grok:** autoras externas distintas, crédito separado; Grok travou em 25/12 e só amanhã, Muse continua sem esperar.
+
+## Próximas etapas, nesta ordem
+
+1. Sincronizar a auditoria do ZIP e fechar a frente local sem sobrescrever clone; CI local completa e `qualidade.js` intocado.
+2. Recontar todos os tickets e preparar relatório, diff e cápsula separados.
+3. Publicar só com aprovação de Gustavo; provar Actions e Pages no mesmo commit ou nomear NÃO PROVADOS; links diretos na mesma mensagem.
+4. Página sintética das classes, depois uma página real começo-fim só com Gustavo bem e celular frio.
+5. Se vermelho, medir a próxima causa na ordem escala → mira → máscara → detecção, sem gastar capítulo inteiro.
+6. Só depois capítulo em lotes, livros e Planeta Mangá KISS.
+
+---
+Histórico anterior abaixo, sem apagar. Entrada anterior do topo era de 18/12/2026.
+
+
 - 18/12/2026 v1.1.394: patch único integrado P0/P1 autorizado pelo Gustavo (tofu bloqueante UNICODE_FONT_MISSING, contratos patch-394 neuro/cápsula/Retomar/RTL/capa/página 44); campo NÃO PROVADO, nenhum ticket fechado.
 ## 16/12/2026 — v1.1.324 diagramação igual automática + tickets #125/#126
 - [x] Visão automática em página difícil com confirmação de gasto, validador determinístico OCR × visão (exata=score 0), pendente fantasma e QA crítico×aviso corrigidos em código/mock.
