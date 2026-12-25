@@ -6,7 +6,7 @@ const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'ut
 const linha = term.linhaProvaGpuThreads({ gpu: 'adapter-obtido', shaderF16: 1, device: 'obtido', nucleos: 8, workersOk: 8, workersTentados: 8, workerMs: 12, isolado: 0, sab: 0 });
 assert.match(linha, /gpu=adapter-obtido/); assert.match(linha, /shaderF16=1/);
 assert.match(linha, /workers=8\/8/); assert.match(linha, /nucleos=8/);
-assert.match(linha, /motorUsaGpu=nao-provado-nesta-linha/);
+assert.match(linha, /motorUsaGpu=nao-provado-motor-nao-carregado/);
 const sem = term.linhaProvaGpuThreads({ gpu: 'adapter-nulo', shaderF16: 0, device: 'nao-tentado', nucleos: 8, workersOk: 0, workersTentados: 8, workerMs: null, isolado: 0, sab: 0 });
 assert.match(sem, /gpu=adapter-nulo/); assert.match(sem, /workers=0\/8/);
 assert.doesNotMatch(sem, /\?/);
