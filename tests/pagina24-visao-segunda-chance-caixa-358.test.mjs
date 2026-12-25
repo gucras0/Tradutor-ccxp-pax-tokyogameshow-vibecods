@@ -53,7 +53,7 @@ const out = await makeManga([], { pages, pdf: false,
   provider: 'gemini', apiKey: 'chave-um', model: 'gemini-3.5-flash-lite',
   sourceLanguage: 'japonês', targetLanguage: 'português brasileiro',
   vision: { enabled: true, confirmFn: () => true, fetchImpl, paceMs: 0,
-    concurrency: 1, sleepImpl: async () => {} } });
+    concurrency: 1, paginasPorPedido: 1, sleepImpl: async () => {} } });
 assert.equal(out.stats.visionPages, 2,
   'página que falhou lê na segunda chance, sem cair no OCR local');
 assert.equal(out.stats.visionFailures, 0, 'falha recuperada não conta como falha final');

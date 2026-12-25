@@ -24,7 +24,8 @@ test('ZIP92 nota fala/legenda: caixa estreita alarga transparente e cabe no luga
   const fit=fitMangaPaintBox(box,'O verdadeiro poder de Imu esta sendo revelado...!?',1179,1724,[],measure,
     {shape:true,anchor:{...box},transparent:true});
   assert.ok(fit,'fala vertical longa nao coube');
-  assert.ok(fit.box.width>box.width);
+  assert.ok(fit.box.width<=box.width*1.3,'retangulo de antes sem expandir demais');
+  assert.ok(fit.layout.size>=12,'fonte legivel');
   assert.ok(Math.abs((fit.box.x+fit.box.width/2)-(box.x+box.width/2))<2,'ancora deslocou');
   const leg=fitMangaPaintBox({x:800,y:1600,width:286,height:28},
     'O Inter-High terminou e a grande virada rumo a formatura!?',1179,1724,[],measure,
