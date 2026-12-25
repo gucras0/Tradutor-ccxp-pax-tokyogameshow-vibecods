@@ -16,19 +16,24 @@ const lum = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
 // Regiões claras cercadas (não tocam a margem) com tinta dentro.
 // Grade reduzida com teto de células: celular fraco não paga a
 // página inteira em resolução cheia por uma medição de sombra.
-export function detectMangaBubbleCandidates(data, W, H, {
+function* detectMangaBubbleCandidatesCore(data, W, H, {
   maxCells = 360000, minWidthRatio = 0.055, minHeightRatio = 0.035,
+  opsPerChunk = 30000,
 } = {}) {
+  // Print 18:12: 200 tarefas longas, max 3710ms. Detector de
+  // pagina inteira sincrono emenda na thread principal; nucleo
+  // gerador cede a cada opsPerChunk operacoes, mesmo resultado.
+  let ops = 0; const chunk = Math.max(1000, opsPerChunk | 0);
   if (!data || !(W > 0) || !(H > 0) || data.length < W * H * 4) return [];
   const step = Math.max(1, Math.ceil(Math.sqrt((W * H) / maxCells)));
   const gw = Math.ceil(W / step), gh = Math.ceil(H / step);
   const light = new Uint8Array(gw * gh), ink = new Uint8Array(gw * gh);
-  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+  for (let gy = 0; gy < gh; gy++) { if ((ops += gw) >= chunk) { ops = 0; yield; } for (let gx = 0; gx < gw; gx++) {
     const x = Math.min(W - 1, gx * step), y = Math.min(H - 1, gy * step);
     const l = lum(data, (y * W + x) * 4), k = gy * gw + gx;
     if (l >= 185) light[k] = 1;
     else if (l <= 115) ink[k] = 1;
-  }
+  } }
   // compId por componente + limites por linha/coluna (auditoria
   // Google SWARM-29): a tinta contada é só a envolvida pelo branco
   // do componente; canto do retângulo fora do oval (borda/arte)
@@ -44,6 +49,7 @@ export function detectMangaBubbleCandidates(data, W, H, {
     let area = 0, x0 = gw, y0 = gh, x1 = -1, y1 = -1, touches = false;
     stack.length = 0; stack.push(start); compId[start] = cid;
     while (stack.length) {
+      if (++ops >= chunk) { ops = 0; yield; }
       const k = stack.pop(), x = k % gw, y = (k / gw) | 0;
       area++; if (x < x0) x0 = x; if (x > x1) x1 = x;
       if (y < y0) y0 = y; if (y > y1) y1 = y;
@@ -61,13 +67,13 @@ export function detectMangaBubbleCandidates(data, W, H, {
     if (fill < 0.42) continue;
     for (let y = y0; y <= y1; y++) { rowMinX[y] = gw; rowMaxX[y] = -1; }
     for (let x = x0; x <= x1; x++) { colMinY[x] = gh; colMaxY[x] = -1; }
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    for (let y = y0; y <= y1; y++) { if ((ops += x1 - x0 + 1) >= chunk) { ops = 0; yield; } for (let x = x0; x <= x1; x++) {
       if (compId[y * gw + x] !== cid) continue;
       if (x < rowMinX[y]) rowMinX[y] = x;
       if (x > rowMaxX[y]) rowMaxX[y] = x;
       if (y < colMinY[x]) colMinY[x] = y;
       if (y > colMaxY[x]) colMaxY[x] = y;
-    }
+    } }
     // Tinta só dentro do contorno real do componente (letreiro) e
     // projeções p/ direção; a força usa a tinta do MIOLO (recuo de
     // 10% em cada lado), não a tinta total da caixa.
@@ -75,7 +81,7 @@ export function detectMangaBubbleCandidates(data, W, H, {
     const colInk = new Map(), rowInk = new Map();
     const insetX = Math.max(1, Math.round((x1 - x0 + 1) * 0.1));
     const insetY = Math.max(1, Math.round((y1 - y0 + 1) * 0.1));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    for (let y = y0; y <= y1; y++) { if ((ops += x1 - x0 + 1) >= chunk) { ops = 0; yield; } for (let x = x0; x <= x1; x++) {
       if (x <= rowMinX[y] || x >= rowMaxX[y] ||
           y <= colMinY[x] || y >= colMaxY[x]) continue;
       if (ink[y * gw + x]) { inkCells++;
@@ -83,7 +89,7 @@ export function detectMangaBubbleCandidates(data, W, H, {
             y >= y0 + insetY && y <= y1 - insetY) coreInkCells++;
         colInk.set(x, (colInk.get(x) || 0) + 1);
         rowInk.set(y, (rowInk.get(y) || 0) + 1); }
-    }
+    } }
     const interiorArea = Math.max(1, area);
     const inkRatio = inkCells / interiorArea;
     const coreInkRatio = coreInkCells / interiorArea;
@@ -111,6 +117,21 @@ export function detectMangaBubbleCandidates(data, W, H, {
     (o.bbox.x1 - o.bbox.x0) * (o.bbox.y1 - o.bbox.y0) >
     (c.bbox.x1 - c.bbox.x0) * (c.bbox.y1 - c.bbox.y0)))
     .sort((a, b) => a.bbox.y0 - b.bbox.y0 || b.bbox.x0 - a.bbox.x0);
+}
+
+export function detectMangaBubbleCandidates(data, W, H, opts = {}) {
+  const gen = detectMangaBubbleCandidatesCore(data, W, H, opts);
+  let r = gen.next(); while (!r.done) r = gen.next(); return r.value;
+}
+export async function detectMangaBubbleCandidatesChunked(data, W, H,
+  { yieldFn = () => new Promise(r => setTimeout(r, 0)), signal = null, ...opts } = {}) {
+  const gen = detectMangaBubbleCandidatesCore(data, W, H, opts);
+  let r = gen.next();
+  while (!r.done) {
+    if (signal?.aborted) throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
+    await yieldFn(); r = gen.next();
+  }
+  return r.value;
 }
 
 const iou = (a, b) => {

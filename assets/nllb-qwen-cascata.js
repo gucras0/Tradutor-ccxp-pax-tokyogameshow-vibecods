@@ -50,7 +50,7 @@ export function planoContextoRevisaoQwen({ fonte = '', rascunho = '',
     glossario = '', contextoTokens = 512 } = {}) {
   const promptTokensEstimados = 64 + estimarTokens(fonte) +
     estimarTokens(rascunho) + estimarTokens(glossario);
-  const saidaTokensReservados = Math.max(32, Math.min(128,
+  const saidaTokensReservados = Math.max(32, Math.min(256,
     16 + estimarTokens(rascunho || fonte)));
   const cabe = promptTokensEstimados + saidaTokensReservados <= contextoTokens;
   return Object.freeze({ contextoTokens, promptTokensEstimados,
@@ -344,7 +344,7 @@ export async function cascataNllbQwen({ fonte = '', origem = 'Japanese',
 export async function fillHybridLocally(project,{language,sourceLanguage='',onStage=()=>{},signal,glossary=[],onPartDone,progressBase=18,carregarModeloLocal,buildEvidence}={}){
  const missing=project.parts.filter(x=>!String(x.translation||'').trim());
  if(!missing.length)return 0;
- const nllb=await import('./local-ia.js?v=1.2.61');
+ const nllb=await import('./local-ia.js?v=1.2.62');
  const src=nllb.nllbCode(sourceLanguage), tgt=nllb.nllbCode(language);
  if(!src||!tgt)throw new Error('Cascata NLLB+Qwen: língua fora do NLLB ('+(sourceLanguage||'?')+' → '+language+') — nada inventado, nenhum modelo carregado, pronto guardado.');
  const confirmDownload=typeof confirm==='function'
