@@ -20,10 +20,11 @@ assert.ok(Date.now() - t0 < 2000, 'lote pendurado nao prende');
 assert.deepEqual(r.textos, ['', '']);
 assert.equal(r.motorId, null);
 assert.ok(cancelou >= 1, 'timeout cancela de verdade');
-assert.ok(seq.estado().mortos.includes('qwen3-0.6b-gguf'));
-// Segunda chamada nao repete motor morto.
+assert.equal(r.recuperacao, 'tentar-grupo-menor');
+// Grupo menor tambem pendura: ai sim morto nomeado, nao repete.
 const r2 = await seq.traduzirLote(['c'], { timeoutMs: 120 });
 assert.deepEqual(r2.textos, ['']);
+assert.ok(seq.estado().mortos.includes('qwen3-0.6b-gguf'));
 
 // P0 painel/spread RTL: spread largo, direita antes da esquerda,
 // dentro do painel cima->baixo.

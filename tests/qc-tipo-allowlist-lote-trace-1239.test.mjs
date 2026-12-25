@@ -14,7 +14,7 @@ assert.deepEqual(m.filtrarAllowlistQwen({id_regiao:'r1',texto:'ola',bbox:{},pron
 // lote ctx: contexto prev/next/kind por item, teto itens
 const regs=Array.from({length:10},(_,i)=>({id_regiao:'r'+i,text:'t'+i,type:'fala',order:i+1,bbox:{x0:i,y0:0,x1:i+1,y1:1}}));
 const lotes=m.montarLoteContexto(regs);
-assert.equal(lotes.length,2);assert.equal(lotes[0].length,8);
+assert.equal(lotes.length,4);assert.equal(lotes[0].length,3);
 assert.equal(lotes[0][1].ctx.previousRegion,'r0');assert.equal(lotes[0][1].ctx.kind,'dialogue');
 // trace regressao: qwen_contexto mentiroso e needs_review<falhas
 const reg=m.compararTraceV6({translate_batches:0,qwen_contexto:1,needs_review:0,falhas:13,etapas:['detect','plan']});

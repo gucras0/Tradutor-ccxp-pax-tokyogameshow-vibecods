@@ -26,7 +26,7 @@ for (const lote of lotes) {
   assert.ok(orc.maxTokensSaida >= 32);
 }
 assert.equal(p.agruparLotesPagina(Array.from({ length: 10 }, (_, i) =>
-  ({ page: 1, text: 't' + i }))).length, 2, 'curtas seguem max 8');
+  ({ page: 1, text: 't' + i }))).length, 4, 'curtas seguem grupo de 3');
 
 // Pool processa em chunks nomeados, cede thread, preserva ordem.
 let cedidas = 0; const vistos = [];
