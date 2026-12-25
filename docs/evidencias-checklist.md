@@ -1,4 +1,4 @@
-# Evidencias do checklist — v1.2.63/v1.2.64
+# Evidencias do checklist — v1.2.63/v1.2.65
 
 Pagina de evidencias do fechamento. Tique so com evidencia; virtual nao e campo; amostra real nunca publicada nem enviada a IA externa; nenhum ticket fechado pela IA.
 
@@ -18,8 +18,14 @@ Pagina de evidencias do fechamento. Tique so com evidencia; virtual nao e campo;
 - [ ] GPU util/PSS/ganho de ms: nao medidos.
 
 ## Links
-- Tradutor: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.64
+- Tradutor: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.65
 - Jogo: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/tux-math.html
 - Swarm: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/swarm.html
 - Forja: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/forja.html
 - Diario: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/diario-de-desenvolvimento.md
+
+## Tutorial externo OCR/GPU/diagramação/página (25/12/2026, autoria externa nao nomeada)
+- [x] OCR leve no comeco: cache conferido antes de confirmar download (`ocrIaLeveCacheEstado`), preload antes da pagina 1, PP-OCR primario em toda pagina nao guardada, Tesseract reserva nomeada, trace `ocrLevePreparado/ocrLeveCache/ocrLevePrepMs/rotaOcr`. Teste `tutorial-externo-ocr-gpu-pagina-1309` vermelho depois verde, junto de 1306/1307/1308.
+- [x] GPU real nomeada: `backendReal`, `camadasConfiguradas`, `camadasEfetivas`, `camadasExecutadasNaGpu=nao-exposto`, `ganhoGpu=null` com estado nao-medido; adapter/device nao provam uso. Licencas auditadas: PP-OCRv5/pesos Apache-2.0, ONNX Runtime MIT, wllama MIT; bubble-pop/Koharu citados pela externa nao foram copiados nem baixados.
+- [x] Diagramação local: classes fala/onomatopeia/legenda/titulo/editorial separadas, contorno diff esperado 0, SFX intacto com legenda numerada, overflow medido barra Pronto, golden sintetica 1304.
+- [ ] Pagina limpa real, fixture real, campo Moto G15, Actions final, GPU util/ganho, temperatura: NAO PROVADOS/NAO MEDIDOS. Nenhum ticket fechado nesta rodada/pela IA.
