@@ -8,7 +8,7 @@ assert.equal(ctx[0].kind,'dialogue'); assert.equal(ctx[1].kind,'SFX'); assert.eq
 assert.equal(ctx[1].previousRegion,'p49-r1'); assert.equal(ctx[1].nextRegion,'p49-r3');
 assert.equal(ctx[1].continuidade,true); assert.equal(ctx[2].fraca,true);
 const prompt=promptLotePagina(regs.map(r=>r.text),{contextos:ctx});
-assert.match(prompt,/\[2\] SFX/); assert.doesNotMatch(prompt,/bbox=|prev=|next=/); assert.match(prompt,/weak=1/);
+assert.match(prompt,/\[2\] SFX/); assert.doesNotMatch(prompt,/bbox=|prev=|next=/); assert.doesNotMatch(prompt,/weak=1|continuity=1/);
 assert.match(prompt,/do not break a sentence/);
 // uncertain nunca remove, geometria congelada mesmo se decisao tentar mover
 const r=aplicarDecisaoContextualQwen(regs,[{id_regiao:'p49-r3',status:'uncertain',confidence:0.2,bbox:{x0:999},detected:false,reason:'fraca'}]);

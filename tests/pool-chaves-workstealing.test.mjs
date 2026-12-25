@@ -7,7 +7,7 @@ import { createProject, automateTranslation } from '../assets/api.js';
 const book = Array.from({length:8},(_,i)=>`Pagina ${i+1} texto simples para traduzir conferir bem. `.repeat(300));
 let calls=0;
 const fetchImpl=async(url,init)=>{calls++;const slow=String(url).includes('generativelanguage');
-  await new Promise(r=>setTimeout(r,slow?60:1));
+  await new Promise(r=>setTimeout(r,slow?250:1));
   const text=JSON.parse(init.body).contents?.[0]?.parts?.[0]?.text||JSON.parse(init.body).messages?.[0]?.content||'';
   const n=text.match(/Pagina (\d+)/)[1];
   const out=`<!-- página ${n} -->\nTraduzido `+'texto '.repeat(80);

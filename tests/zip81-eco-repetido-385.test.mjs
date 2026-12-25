@@ -29,7 +29,8 @@ globalThis.createImageBitmap = async () => ({ width: 1350, height: 1920, close()
 const header = 'Behind the supermarket, smoking with you. — URAYANI ILLUSTRATIONS —';
 // Visão ecoa o cabeçalho nas duas páginas; o lote de texto traduz
 // o item único uma vez e a repetição tem que receber o pronto.
-globalThis.fetch = async () => ({ ok: true, status: 200,
+const fetchReal = globalThis.fetch;
+globalThis.fetch = async (url, opts) => String(url).includes('jsdelivr') ? fetchReal(url, opts) : ({ ok: true, status: 200,
   headers: { get: () => null },
   json: async () => ({ candidates: [{ content: { parts: [{
     text: JSON.stringify([{ text:
