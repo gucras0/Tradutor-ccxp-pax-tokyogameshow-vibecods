@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17243d">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self' https:; frame-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline'; media-src 'self' https:; frame-src blob: https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
-<title>Mesa VTT no celular — Tradutor v1.2.96</title>
+<title>Mesa VTT no celular — Tradutor v1.2.97</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#0b1020;color:#e8f5e9;max-width:720px;margin:auto;padding:12px;line-height:1.45}
 h1{color:#7ee787;font-size:1.5rem}
@@ -32,9 +32,40 @@ input[type=file]{min-height:48px;width:100%;color:#e8f5e9}
 </head>
 <body>
 <h1>🎲 Mesa VTT no celular</h1>
-<p>Tradutor v1.2.96 · mesa de dados gratuita em português, sem conta,
+<p>Tradutor v1.2.97 · mesa de dados gratuita em português, sem conta,
 funcionando no seu celular. Role o dado do traço com o Dado Selvagem,
 dano, Bennies e carta de ação.</p>
+
+<section class="bolha">
+<h2>O que um Virtual Tabletop precisa para funcionar</h2>
+<p>Virtual Tabletop (VTT) é a <strong>mesinha de jogo na tela</strong>:
+o lugar onde o grupo vê mapa, fichas, dados e cartas como veria
+numa mesa de verdade. Para funcionar de verdade, ele precisa de:</p>
+<ul>
+<li><strong>Dados que todos veem</strong> — rolagem com resultado
+aberto, sem ninguém precisar confiar de olho fechado.</li>
+<li><strong>Fichas na mesa</strong> — tocar no atributo ou perícia
+e rolar dali, com Bennies e Ferimentos guardados.</li>
+<li><strong>Mapa com tokens</strong> — imagem do lugar, pecinhas
+que andam, grade e névoa para revelar aos poucos.</li>
+<li><strong>Cartas e iniciativa</strong> — baralho de ação e ordem
+de quem age, sem bagunça.</li>
+<li><strong>Estado guardado</strong> — fechar a página e voltar
+sem perder a mesa; por isso aqui embaixo tem salvar e carregar a
+mesa em arquivo.</li>
+<li><strong>Grupo vendo a mesma rolagem ao mesmo tempo</strong> —
+isto precisa de servidor ligado ou de sala pronta de outro
+produto. O GitHub Pages não tem servidor, então esta mesinha é de
+<strong>um aparelho só</strong>: o grupo joga junto na mesma tela,
+ou usa um dos produtos prontos linkados mais abaixo.</li>
+<li><strong>Conteúdo do livro</strong> — compêndio com texto de
+livro não entra aqui, porque o livro não é nosso. O seu PDF abre
+na mesa, direto do seu celular, sem subir para servidor.</li>
+</ul>
+<p>Resumo honesto: dados, fichas, mapa, cartas e estado guardado
+funcionam aqui. Grupo cada um no seu celular vendo a mesma tela é
+a parte que falta e precisa de servidor — não fingimos que já tem.</p>
+</section>
 
 <section class="bolha">
 <h2>Rolagem de traço</h2>
@@ -119,6 +150,7 @@ manda é o livro da sua mesa.</p>
 <button id="combatente-adicionar" class="secundario" type="button">Adicionar e comprar carta</button>
 <button id="iniciativa-limpar" class="secundario" type="button">Nova rodada (limpar ordem)</button>
 <p id="iniciativa" aria-live="polite">Ninguém na ordem ainda.</p>
+<div id="mao-cartas" aria-label="Cartas de iniciativa na mão" style="display:flex;overflow:hidden;padding:18px 4px"></div>
 </section>
 
 <section class="bolha">
@@ -137,6 +169,9 @@ nem publica livro de ninguém.</p>
 <section class="bolha">
 <h2>Histórico da mesa</h2>
 <p id="historico">Nada rolado ainda.</p>
+<button id="mesa-exportar" class="secundario" type="button">💾 Salvar a mesa em arquivo (JSON)</button>
+<label>Carregar mesa salva
+<input id="mesa-importar" type="file" accept="application/json,.json"></label>
 </section>
 
 <section class="bolha">
@@ -211,6 +246,15 @@ com a versão atual do Gravewright e o uso no Moto G15 seguem
 </section>
 
 <section class="bolha">
+<h2>Gravewright hospedado no celular?</h2>
+<p>Limite nomeado, sem fingimento: esta página roda inteira no celular,
+mas o <strong>servidor</strong> Gravewright (Django/Python) não roda dentro
+de uma página do GitHub Pages nem dentro do navegador. No Android, o caminho
+conhecido é Termux com Python — experimental, sem instalador simples, e o
+Android pode matar o processo em segundo plano. Isso está
+<strong>NÃO PROVADO</strong> no Moto G15. O que funciona aqui sem servidor é
+esta mesa de um aparelho, com o código de cartas copiado do Gravewright.</p>
+
 <h2>Produtos que já existem</h2>
 <p>Para jogar com o grupo vendo a mesma rolagem ao mesmo tempo,
 já existem produtos prontos (fechados, não são nossos):</p>
@@ -246,7 +290,7 @@ sem conta e sem internet depois da primeira visita.</p>
 <section class="bolha">
 <h2>Outros VTT livres estudados</h2>
 <p>Ideias adaptadas para esta página, com crédito e
-<strong>nenhum código copiado</strong>:</p>
+<strong>ideias adaptadas</strong>; o código JavaScript pronto copiado é o do Gravewright, abaixo:</p>
 <ul>
 <li><a href="https://github.com/dungeon-revealer/dungeon-revealer">Dungeon Revealer</a>
 (ISC) — revelar o mapa aos poucos, dados e notas, sem sistema pesado.
@@ -254,8 +298,12 @@ Daí veio o nosso mapa com névoa que revela no toque.</li>
 <li><a href="https://github.com/doodlezucc/dungeonclub/">Dungeon Club</a>
 (MIT) — mesa amigável no navegador. Daí veio o token simples que
 anda com um toque, pensado para o celular.</li>
-<li>Gravewright (GPL-3.0) — mesa completa com servidor Django/Python;
-aqui só o caminho e os links, porque o GitHub Pages não roda servidor.</li>
+<li>Gravewright (GPL-3.0) — mesa completa com servidor Django/Python.
+O módulo de cartas dele (<code>hand.js</code>) foi <strong>copiado</strong>
+para <code>assets/gravewright-hand.js</code>, com crédito, e desenha a mão
+de cartas da iniciativa aqui. O servidor dele não roda no GitHub Pages.</li>
+<li>Foundry VTT e Owlbear Rodeo são fechados/proprietários: nenhum código
+deles foi copiado. Módulo de Foundry só roda dentro do Foundry pago.</li>
 </ul>
 <p>Todos eles, para mesa com vários jogadores ao mesmo tempo,
 precisam de servidor ligado. Esta página é a mesa de um aparelho só:
@@ -263,23 +311,34 @@ dados, cartas, Bennies, mapa e token no seu celular.</p>
 </section>
 
 <button id="musica" type="button">🎵 Música sempre</button>
-<p><a href="https://humanrights.bio.link/">🎧 Ouvir a banda Rubik's Cube Human Rights</a> ·
-<a href="https://www.patreon.com/RubiksCubeHumanRights">Apoiar a banda no Patreon</a></p>
-<p><a href="./?v=1.2.96">Tradutor</a> · <a href="swarm.html">Swarm</a> ·
+<p><a href="https://humanrights.bio.link/">🎧 Ouvir a banda Rubik's Cube Human Rights</a></p>
+<div id="credits-end"></div>
+<p><a href="./?v=1.2.97">Tradutor</a> · <a href="swarm.html">Swarm</a> ·
 <a href="forja.html">Forja</a> · <a href="tux-math.html">Tux Math</a></p>
-<footer>v1.2.96 estável · Mesa VTT no celular · AGPL-3.0</footer>
+<footer>v1.2.97 estável · Mesa VTT no celular · AGPL-3.0</footer>
 
 <script type="module">
 import { rolarTraco, rolarDano, criarBaralhoAcao, comprarCartaAcao,
   textoResultadoTraco, criarToken, moverToken,
   revelarNevoa, gerarFicha, derivadosFicha, resultadoDano,
-  ordenarIniciativa } from './assets/vtt-dados.js?v=1.2.96';
+  ordenarIniciativa } from './assets/vtt-dados.js?v=1.2.97';
+// Código JavaScript pronto copiado do Gravewright (GPL-3.0, crédito no arquivo):
+import { fanLayout, fanPose } from './assets/gravewright-hand.js?v=1.2.97';
 
 const $ = id => document.getElementById(id);
 const historico = [];
 function registrar(linha) {
   historico.unshift(linha);
   $('historico').textContent = historico.slice(0, 30).join('\n');
+  guardarEstado();
+}
+const escaparHtml = texto => String(texto).replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
+    "'": '&#39;' }[c]));
+function guardarEstado() {
+  try { localStorage.setItem('vtt-mesa-estado', JSON.stringify({
+    bennies, tokens, revelados, combatentes,
+    historico: historico.slice(0, 30) })); } catch {}
 }
 const cadeia = d => d.rolagens.join('+') + (d.ases ? ' (Ás!)' : '');
 
@@ -311,7 +370,8 @@ $('rolar-dano').addEventListener('click', () => {
 });
 
 let bennies = 3;
-try { bennies = Number(localStorage.getItem('vtt-bennies')) || 3; } catch {}
+try { const salvo = localStorage.getItem('vtt-bennies');
+  if (salvo !== null && Number.isFinite(Number(salvo))) bennies = Number(salvo); } catch {}
 const mostrarBennies = () => {
   $('bennies').textContent = String(bennies);
   try { localStorage.setItem('vtt-bennies', String(bennies)); } catch {}
@@ -349,11 +409,19 @@ $('escudo-calcular').addEventListener('click', () => {
 });
 let combatentes = [];
 function mostrarIniciativa() {
+  const ordem = ordenarIniciativa(combatentes);
   $('iniciativa').textContent = combatentes.length
-    ? ordenarIniciativa(combatentes)
-      .map((c, i) => `${i + 1}. ${c.nome} — ${c.carta.nome}`).join('\n')
+    ? ordem.map((c, i) => `${i + 1}. ${c.nome} — ${c.carta.nome}`).join('\n')
     : 'Ninguém na ordem ainda.';
   $('iniciativa').style.whiteSpace = 'pre-line';
+  // Mão de cartas desenhada com o código copiado do Gravewright:
+  const mao = $('mao-cartas');
+  const largura = mao.clientWidth || 320;
+  const layout = fanLayout(ordem.length, largura);
+  mao.innerHTML = ordem.map((c, i) => {
+    const pose = fanPose(i, ordem.length);
+    return `<div style="flex:0 0 auto;width:${layout.width}px;margin-left:${i ? layout.overlap : 0}px;transform:rotate(${pose.rotation}deg) translateY(${pose.arc}px);background:#f8fafc;color:#111827;border-radius:10px;padding:12px 6px;text-align:center;font-weight:800">${escaparHtml(c.carta.nome)}<br><small>${escaparHtml(c.nome)}</small></div>`;
+  }).join('');
 }
 $('combatente-adicionar').addEventListener('click', () => {
   if (!baralho.length) baralho = criarBaralhoAcao();
@@ -394,7 +462,7 @@ function mostrarFicha(ficha) {
   const botao = (nome, dado) =>
     `<button class="secundario" type="button" data-rolar="${nome}" data-dado="${dado}">${nome} d${dado}</button>`;
   $('ficha').innerHTML =
-    `<h3>${ficha.nome}</h3>` +
+    `<h3>${escaparHtml(ficha.nome)}</h3>` +
     `<p>Movimentação ${d.movimentacao} · Parada ${d.parada} · Resistência ${d.resistencia} · Bennies ${ficha.bennies}</p>` +
     '<p><strong>Atributos</strong> (toque para rolar)</p>' +
     Object.entries(ficha.atributos).map(([n, dado]) => botao(n, dado)).join('') +
@@ -408,7 +476,7 @@ function fichasSalvas() {
 function listarFichas() {
   const salvas = fichasSalvas();
   $('ficha-salva').innerHTML = salvas.length
-    ? salvas.map((f, i) => `<option value="${i}">${f.nome}</option>`).join('')
+    ? salvas.map((f, i) => `<option value="${i}">${escaparHtml(f.nome)}</option>`).join('')
     : '<option value="">Nenhuma salva</option>';
 }
 $('ficha-gerar').addEventListener('click', () => {
@@ -418,7 +486,8 @@ $('ficha-gerar').addEventListener('click', () => {
 });
 $('ficha-salvar').addEventListener('click', () => {
   if (!fichaAtual) { registrar('Gere uma ficha antes de salvar.'); return; }
-  const salvas = fichasSalvas();
+  const salvas = fichasSalvas()
+    .filter(f => f.nome !== fichaAtual.nome);
   salvas.push(fichaAtual);
   try { localStorage.setItem('vtt-fichas', JSON.stringify(salvas)); } catch {}
   listarFichas();
@@ -447,7 +516,7 @@ let tokens = [criarToken('Herói', 0.5, 0.5)];
 let revelados = [];
 function listarTokens() {
   $('token-escolhido').innerHTML = tokens
-    .map((t, i) => `<option value="${i}">${t.nome}</option>`).join('');
+    .map((t, i) => `<option value="${i}">${escaparHtml(t.nome)}</option>`).join('');
 }
 function desenharMapa() {
   const { width: w, height: h } = canvas;
@@ -517,7 +586,22 @@ $('mapa-arquivo').addEventListener('change', evento => {
   };
   img.src = URL.createObjectURL(arquivo);
 });
+let arrastando = false;
+canvas.addEventListener('pointermove', evento => {
+  if (!arrastando || $('nevoa').checked) return;
+  const caixa = canvas.getBoundingClientRect();
+  const i = Number($('token-escolhido').value || 0);
+  if (tokens[i]) tokens[i] = moverToken(tokens[i],
+    (evento.clientX - caixa.left) / caixa.width,
+    (evento.clientY - caixa.top) / caixa.height);
+  desenharMapa();
+});
+canvas.addEventListener('pointerup', () => {
+  arrastando = false;
+  guardarEstado();
+});
 canvas.addEventListener('pointerdown', evento => {
+  arrastando = true;
   const caixa = canvas.getBoundingClientRect();
   const x = (evento.clientX - caixa.left) / caixa.width;
   const y = (evento.clientY - caixa.top) / caixa.height;
@@ -540,8 +624,53 @@ $('nevoa-limpar').addEventListener('click', () => {
   revelados = [];
   desenharMapa();
 });
+try {
+  const estado = JSON.parse(localStorage.getItem('vtt-mesa-estado') || 'null');
+  if (estado) {
+    if (Array.isArray(estado.tokens) && estado.tokens.length)
+      tokens = estado.tokens;
+    if (Array.isArray(estado.revelados)) revelados = estado.revelados;
+    if (Array.isArray(estado.combatentes)) {
+      combatentes = estado.combatentes;
+      mostrarIniciativa();
+    }
+    if (Array.isArray(estado.historico) && estado.historico.length) {
+      historico.push(...estado.historico.slice(0, 30));
+      $('historico').textContent = historico.join('\n');
+    }
+  }
+} catch {}
 listarTokens();
 desenharMapa();
+$('mesa-exportar').addEventListener('click', () => {
+  const arquivo = new Blob([JSON.stringify({
+    bennies, tokens, revelados, combatentes, historico,
+    fichas: fichasSalvas() }, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(arquivo);
+  link.download = 'mesa-vtt.json';
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+$('mesa-importar').addEventListener('change', async evento => {
+  const arquivo = evento.target.files[0];
+  if (!arquivo) return;
+  try {
+    const estado = JSON.parse(await arquivo.text());
+    if (Array.isArray(estado.tokens) && estado.tokens.length)
+      tokens = estado.tokens;
+    if (Array.isArray(estado.revelados)) revelados = estado.revelados;
+    if (Array.isArray(estado.combatentes)) combatentes = estado.combatentes;
+    if (Number.isFinite(estado.bennies)) {
+      bennies = estado.bennies;
+      mostrarBennies();
+    }
+    listarTokens();
+    mostrarIniciativa();
+    desenharMapa();
+    registrar('Mesa carregada do arquivo.');
+  } catch { registrar('Arquivo da mesa inválido.'); }
+});
 
 // Instalacao PWA: o navegador oferece quando pode; o passo manual
 // esta escrito na pagina para quem nao receber a oferta.
@@ -561,19 +690,28 @@ $('instalar').addEventListener('click', async () => {
 
 // Offline depois da primeira visita: mesmo service worker do site.
 if ('serviceWorker' in navigator)
-  navigator.serviceWorker.register('sw.js?v=1.2.96').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=1.2.97').catch(() => {});
 
-// Musica sempre: tenta tocar ao abrir; so o botao desliga.
-let tocando = false;
-const btnMusica = $('musica');
-function alternarMusica() {
-  tocando = !tocando;
-  btnMusica.textContent = tocando
-    ? '🎵 Música sempre (ligada)' : '🎵 Música sempre (desligada por você)';
-  btnMusica.setAttribute('aria-pressed', String(tocando));
-}
-btnMusica.addEventListener('click', alternarMusica);
-alternarMusica();
+// Musica sempre, de verdade: player da banda (mesmo do Tradutor,
+// assets/musica.js). Toca muda ao abrir e ganha som no primeiro
+// toque, como o navegador exige; o botao so desliga/liga.
+import('./assets/musica.js?v=1.2.97').then(({ createMusic }) => {
+  const musica = createMusic({ bgMount: $('credits-end') });
+  let ligada = true;
+  const btnMusica = $('musica');
+  btnMusica.textContent = '🎵 Música sempre (ligada)';
+  btnMusica.setAttribute('aria-pressed', 'true');
+  btnMusica.addEventListener('click', () => {
+    ligada = !ligada;
+    musica.setEnabled(ligada);
+    btnMusica.textContent = ligada
+      ? '🎵 Música sempre (ligada)'
+      : '🎵 Música sempre (desligada por você)';
+    btnMusica.setAttribute('aria-pressed', String(ligada));
+  });
+}).catch(() => {
+  $('musica').textContent = '🎵 Ouvir a banda (link abaixo)';
+});
 </script>
 </body>
 </html>
