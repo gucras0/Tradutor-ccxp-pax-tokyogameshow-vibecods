@@ -1,11 +1,11 @@
 // Abertura leve: motores e CDN só sob demanda, nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.2.65';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.2.65';
-import {library,makeItem,searchLibrary,searchSemantic,archiveSearch,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.2.65';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.2.65';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.2.65';
-import {classificarEsperaIa} from './sensores-ticket.js?v=1.2.65';
-import * as saidasMod from './saidas.js?v=1.2.65';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.2.66';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.2.66';
+import {library,makeItem,searchLibrary,searchSemantic,archiveSearch,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.2.66';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.2.66';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.2.66';
+import {classificarEsperaIa} from './sensores-ticket.js?v=1.2.66';
+import * as saidasMod from './saidas.js?v=1.2.66';
 // Campo 19/12: saidas velho não derruba o app. // fallback-406:renderStatusCardText:start
 const normalizeStatusText=saidasMod.normalizeStatusText??(t=>String(t||'').normalize('NFC').replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g,''));
 const renderStatusCardText=saidasMod.renderStatusCardText??(({status='',ready=false,progress=null}={})=>{const t=normalizeStatusText(status);return ready?t:(/\bPronto\b/.test(t)||progress===99?'Parcial — entrega barrada; o guardado ficou para Retomar só o que falta.':t)});
@@ -13,10 +13,10 @@ const renderStatusCardText=saidasMod.renderStatusCardText??(({status='',ready=fa
 const utilityDownloadName=saidasMod.utilityDownloadName??((name='',classe='utilidade')=>{const pre={entrega:'',utilidade:'utilidade-',diagnostico:'diagnostico-','dado-usuario':'','original-manual':'legenda-ajustada-manual-'}[classe]??'diagnostico-',base=String(name||'arquivo').split(/[\\/]/).pop()||'arquivo';return pre&&!base.startsWith(pre)?pre+base:base});
 const stripSecretsDeep=saidasMod.stripSecretsDeep??((v,seen=new WeakMap())=>{const S=/^(api[-_]?key|key|token|access[-_]?token|refresh[-_]?token|secret|client[-_]?secret|password|senha|authorization|auth|bearer|credentials?)$/i,w=x=>{if(!x||typeof x!=='object')return x;if(seen.has(x))return seen.get(x);if(Array.isArray(x)){const o=[];seen.set(x,o);for(const i of x)o.push(w(i));return o}const o={};seen.set(x,o);for(const[k,y]of Object.entries(x))if(!S.test(k)&&y!==undefined)o[k]=w(y);return o};return w(v)});
 const statsExportouSe=saidasMod.statsExportouSe??((ready,stats,payload)=>ready?(stats('exportou',payload),true):false);
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.2.65';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.2.66';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=1.2.65`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=1.2.66`);
 // Capas/música fora do caminho crítico: interação ou 8s parado.
 const afterInteractionOrIdle=fn=>{let done=false;const go=()=>{if(done)return;done=true;fn()};
  ['pointerdown','keydown'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
@@ -103,7 +103,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- Promise.all([import('./capas.js?v=1.2.65'),import('./aleatorio-random-org.js?v=1.2.65')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
+ Promise.all([import('./capas.js?v=1.2.66'),import('./aleatorio-random-org.js?v=1.2.66')]).then(([{CAPAS},{randomFloatSync,primeRandomOrg}])=>{primeRandomOrg().catch(()=>{});
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(randomFloatSync()*cf.children.length);
   const showCapa=i=>{for(let k=0;k<cf.children.length;k++){if(k!==i&&k!==(i+1)%cf.children.length&&cf.children[k].src)cf.children[k].removeAttribute('src')}const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -389,7 +389,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.2.65')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.2.66')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -427,7 +427,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=1.2.65').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=1.2.66').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -438,7 +438,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=1.2.65');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=1.2.66');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -482,6 +482,8 @@ function renderReviewCard(){
  card.append(font);
  const upLabel=el('label');const up=el('input');up.type='checkbox';up.checked=state.upscale!==false;up.onchange=()=>state.upscale=up.checked;
  upLabel.append(up,document.createTextNode(' Upscale Lanczos leve em página pequena'));card.append(upLabel);
+ const profLabel=el('label');const prof=el('input');prof.type='checkbox';prof.checked=true;prof.disabled=true;state.professionalLayout=true;
+ profLabel.append(prof,document.createTextNode(' Diagramação profissional gráfica — upscale IA 4K obrigatório em baixa definição (retratamento clássico medido; modelo IA candidato auditado, sem baixar sem confirmar)'));card.append(profLabel);
  const ocrInput=el('input');ocrInput.type='file';ocrInput.accept='image/*';
  ocrInput.onchange=async()=>{const file=ocrInput.files?.[0];if(!file)return;try{const l=await load('leitor');state.status='manga-ocr opcional (~117 MB na primeira vez)…';render();const text=await l.mangaOcrLocal(file,{onProgress:m=>{state.status=m;render()}});state.status='manga-ocr: '+text.slice(0,400)}catch(e){state.status='Parou aqui: '+e.message}render()};
  card.append(el('small','OCR mangá especializado opcional (~117 MB, nunca padrão):'),ocrInput);
@@ -2220,7 +2222,7 @@ async function startWork(){
    if(pair?.segments.length)state.status=state.pairNote;
    const phases={detectando:'Detectando mangá ou quadrinhos',ocr:'OCR dos balões (contraste + 2ª passada nos fracos)',traduzindo:'Traduzindo balões',revisando:'Confira o OCR/tradução',desenhando:'Desenhando de volta',empacotando:'Empacotando CBZ e PDF','respiro-termico':'Respiro para o aparelho descansar'};
    const {makeManga,makeMangaBulk,planChapters}=await load('manga');
-   const mangaOptions={signal:state.abort?.signal,provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,projectId:state.watsonProjectId,...alternateOptions(),sourceLanguage:state.source,targetLanguage:state.target,glossary,cache:pair?.cache,font:state.comicFont||'quadrinhos',upscale:state.upscale!==false,pdfPerChapter:true,direction:TYPES[state.type]?.direction||'auto',onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null};
+   const mangaOptions={signal:state.abort?.signal,provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,projectId:state.watsonProjectId,...alternateOptions(),sourceLanguage:state.source,targetLanguage:state.target,glossary,cache:pair?.cache,font:state.comicFont||'quadrinhos',upscale:state.upscale!==false,professionalLayout:true,pdfPerChapter:true,direction:TYPES[state.type]?.direction||'auto',onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null};
    const slug=name=>name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'capitulo';
    if(planChapters(translate).length>1||/\.(cbz|zip|cbr|rar|cb7|7z|cbt|tar|tgz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst)$/i.test(translate[0]?.name||'')){
     // v491: lote pronto baixa e marca guardado na hora (revista
