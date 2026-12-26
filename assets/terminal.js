@@ -1,4 +1,4 @@
-import { stripSecrets } from './sanitizar.js?v=1.2.67';
+import { stripSecrets } from './sanitizar.js?v=1.2.68';
 export const termLang = lang =>
   String(lang || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
 // #176 espera no ticket: 1 linha/15s.

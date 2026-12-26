@@ -1,4 +1,4 @@
-# Evidencias do checklist — v1.2.63/v1.2.67
+# Evidencias do checklist — v1.2.63/v1.2.68
 
 Pagina de evidencias do fechamento. Tique so com evidencia; virtual nao e campo; amostra real nunca publicada nem enviada a IA externa; nenhum ticket fechado pela IA.
 
@@ -18,7 +18,7 @@ Pagina de evidencias do fechamento. Tique so com evidencia; virtual nao e campo;
 - [ ] GPU util/PSS/ganho de ms: nao medidos.
 
 ## Links
-- Tradutor: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.67
+- Tradutor: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.68
 - Jogo: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/tux-math.html
 - Swarm: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/swarm.html
 - Forja: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/forja.html
