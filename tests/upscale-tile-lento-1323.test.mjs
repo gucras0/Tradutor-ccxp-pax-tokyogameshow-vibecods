@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { saidaDegenerada, planoTilesUpscale } from '../assets/upscale-ia.js';
 const up = readFileSync(new URL('../assets/upscale-ia.js', import.meta.url), 'utf8');
-// Log campo 23:39 v1.2.75: tile 9-13s. ort.min.mjs nao tem WebGPU.
+// Log campo 23:39 v1.2.76: tile 9-13s. ort.min.mjs nao tem WebGPU.
 assert.match(up, /ort\.webgpu\.min\.mjs/, 'bundle webgpu real');
 assert.match(up, /executionProviders: \['webgpu'\]/, 'webgpu forcado, sem fingir');
 assert.doesNotMatch(up, /webgpu-ou-wasm/, 'backend nomeado de verdade');
