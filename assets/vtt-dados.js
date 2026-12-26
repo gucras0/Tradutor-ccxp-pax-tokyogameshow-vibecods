@@ -173,3 +173,63 @@ export function ordenarIniciativa(combatentes) {
     (b.carta.ordem - a.carta.ordem) ||
     ((ORDEM_NAIPE[b.carta.naipe] || 0) - (ORDEM_NAIPE[a.carta.naipe] || 0)));
 }
+
+// Oraculo solo em palavras proprias (sem copiar tabela de livro):
+// pergunta sim/nao com chance e fator de caos 1-9, evento em numero
+// duplo, significado acao+tema, cena normal/alterada/interrompida.
+export const ACOES_ORACULO = ['proteger','investigar','fugir','negociar','revelar','esconder','atrasar','buscar','resgatar','mudar','ameaçar','abandonar','vigiar','infiltrar','aliar','enganar','convocar','destruir','trair','atacar'];
+export const TEMAS_ORACULO = ['aliança','segredo','recurso','inimigo','local','medo','poder','dívida','sinal','armadilha','passado','facção','perigo','relíquia','fronteira','liderança','rota','fama','tecnologia','magia'];
+export function oraculoDestino({ caos = 5, chance = 0 } = {}, rolar = null) {
+  const c = Math.max(1, Math.min(9, Number(caos) || 5));
+  const alvo = Math.max(5, Math.min(95, 50 + (c - 5) * 10 + (Number(chance) || 0) * 10));
+  const rolagem = rolar ? rolar() : 1 + Math.floor(Math.random() * 100);
+  const sim = rolagem <= alvo;
+  const excepcional = sim ? rolagem <= Math.floor(alvo / 5) : rolagem > 100 - Math.floor((100 - alvo) / 5);
+  const evento = rolagem % 11 === 0 && rolagem / 11 <= c;
+  return { rolagem, alvo, resposta: `${sim ? 'SIM' : 'NÃO'}${excepcional ? ' EXCEPCIONAL' : ''}`, evento };
+}
+export function significadoOraculo(aleatorio = Math.random) {
+  const pega = lista => lista[Math.min(lista.length - 1, Math.floor(aleatorio() * lista.length))];
+  return `${pega(ACOES_ORACULO)} + ${pega(TEMAS_ORACULO)}`;
+}
+export function testarCena(caos = 5, rolar = null) {
+  const c = Math.max(1, Math.min(9, Number(caos) || 5));
+  const rolagem = rolar ? rolar() : 1 + Math.floor(Math.random() * 10);
+  return { rolagem, caos: c, cena: rolagem > c ? 'normal' : (rolagem % 2 ? 'alterada' : 'interrompida') };
+}
+export function fecharCena(caos, noControle) {
+  const c = Math.max(1, Math.min(9, Number(caos) || 5));
+  return Math.max(1, Math.min(9, c + (noControle ? -1 : 1)));
+}
+// Sub-sistemas em um clique, resumos proprios:
+export function tarefaDramatica({ marcadores = 0, meta = 4, rodadas = 3, carta = null } = {}) {
+  const complicacao = carta?.naipe === 'Paus';
+  return { marcadores, meta, rodadas, complicacao,
+    estado: marcadores >= meta ? 'vitoria' : rodadas <= 0 ? 'falha' : 'andando',
+    texto: complicacao ? 'Complicação: -2 neste teste.' : 'Sem complicação.' };
+}
+export const penalidadePerseguicao = (a, b) => -2 * Math.abs((Number(a) || 0) - (Number(b) || 0));
+export function interludio(carta) {
+  const temas = { Espadas: 'vitória ou derrota', Copas: 'amor ou empatia',
+    Ouros: 'desejo ou ganância', Paus: 'tragédia ou infortúnio' };
+  return temas[carta?.naipe] || 'conte algo marcante do personagem';
+}
+export function tabelaRapida(tipo, rolar = null) {
+  const d = lados => rolar ? rolar(lados) : 1 + Math.floor(Math.random() * lados);
+  if (tipo === 'reacao') { const r = d(6) + d(6);
+    return { rolagem: r, texto: r <= 4 ? 'hostil ou não amigável' : r <= 8 ? 'neutro' : r <= 11 ? 'amigável' : 'prestativo' }; }
+  if (tipo === 'medo') { const r = d(20);
+    return { rolagem: r, texto: r <= 8 ? 'abalado' : r <= 12 ? 'pânico' : r <= 16 ? 'fobia menor' : r <= 19 ? 'fobia maior' : 'colapso' }; }
+  const r = d(6) + d(6);
+  return { rolagem: r, texto: r <= 4 ? 'braço' : r <= 9 ? 'tronco' : r === 10 ? 'perna' : 'cabeça' };
+}
+// Importador de ficha em texto puro colado pela pessoa (statblock):
+export function importarFichaTexto(texto) {
+  const s = String(texto || '');
+  const dado = nome => { const m = s.match(new RegExp(nome + '\\s*d(4|6|8|10|12)', 'i')); return m ? Number(m[1]) : 4; };
+  const nome = (s.split('\n')[0] || 'Personagem').trim().slice(0, 60) || 'Personagem';
+  const atributos = {}; for (const a of ATRIBUTOS_FICHA) atributos[a] = dado(a);
+  const pericias = PERICIAS_FICHA.filter(p => new RegExp(p + '\\s*d(4|6|8|10|12)', 'i').test(s))
+    .map(p => ({ nome: p, dado: dado(p) }));
+  return { nome, atributos, pericias, bennies: 3, ferimentos: 0 };
+}
