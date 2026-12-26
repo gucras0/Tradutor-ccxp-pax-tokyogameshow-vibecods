@@ -2,6 +2,7 @@
 
 ## Estado atual — 2026-12-25 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
+- **Tradutor v1.2.77 nesta publicacao** — patch externo LaTeX auditado, delta aplicado teste 1328; rollback v1.2.76 commit `15428458fe30a7ae69fd30af42e67a3db0f599db`. Campo/pagina limpa/Actions/Pages NAO PROVADOS. `1.2.77` sha256 basico `eba379195bd52b76c90bda2f4b10581e91dec85d51c04446c843ff1f20c4b700`.
 - **Tradutor v1.2.76 nesta publicacao** — aparelho aguenta: aquecimento shader fora do tile, entrada reduzida calculo 1/4 saida 2x nomeada, LaTeX falhas cobertas teste 1327; rollback v1.2.75 commit `10007b6ed8ec28188a623ecbcd9e1c606c02bb1c`. Campo/velocidade/pagina limpa/Actions/Pages NAO PROVADOS. `1.2.76` sha256 basico `b6d1ddbd03808913b08889ee847616e2c3cc08230da38cfdee7d77777500fea7`.
 - **Tradutor v1.2.63 publicada** — correcoes campo 19:08 (lote Qwen 75s, motor morto nomeado, contabilidade divergencia) e instrumento GPU medicaoGpuCpuQwen; testes 1299-1300; Gustavo aprovou tudo trabalhar terminar. Rollback v1.2.62 commit `96faf5693cdc2237a64c9eb932b46c99a48c2200`. `1.2.63` sha256 basico `4b24521a93b24be69fe7f33449114ce4ab20a30778d112599d1d57efe9f43e72`.
 - NAO PROVADO (v1.2.61): campo novo/pagina limpa/Actions/Pages ate conferir mesmo commit; nenhum ticket fechado nesta rodada/pela IA.

@@ -69,7 +69,7 @@ export function saidaDegenerada(saida, entrada) {
 }
 export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = fetch } = {}) {
   const t0 = Date.now();
-  // Log campo 25/12 23:39 (v1.2.76): tile 9-13s, ETA ~3min/pagina.
+  // Log campo 25/12 23:39 (v1.2.77): tile 9-13s, ETA ~3min/pagina.
   // Causa: ort.min.mjs NAO traz o provedor WebGPU; pedir
   // ['webgpu','wasm'] nele caia em WASM lento sem nomear. Bundle
   // certo do WebGPU e ort.webgpu.min.mjs (doc oficial ORT Web).
