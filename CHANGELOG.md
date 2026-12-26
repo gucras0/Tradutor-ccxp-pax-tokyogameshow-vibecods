@@ -1,3 +1,6 @@
+## 1.2.92 — 2026-12-26 — auditoria externa ZIP 15:29: caixa pagina inteira, SFX Qwen, logo
+- Auditoria externa conferida no ZIP local: caixa box_2d pagina inteira fundindo baloes marcada fraca p/ segunda leitura; SFX com traducao da visao fora do lote local Qwen; sfxNotaLixoPt rejeita palavra comum como som; nota de titulo nao apaga logo. Teste zip1529-externa-1346. Campo/pagina limpa NAO PROVADOS. Nenhum ticket fechado.
+
 ## 1.2.91 — 2026-12-26 — ZIP 15:29: upscale no Retomar e limpeza pelo interior
 - ZIP campo v1.2.89 auditado local: 33 paginas, 342 baloes, 197 pintados/62 nota/83 preservados, residuo barrando 38, visao guardada 33/33, upscale nao aplicado 33/33. Causa: guardado retornava antes do upscale-chegada. Correcao: upscale na chegada em blocos de seis guardado ou nao, caixas guardadas reescaladas, limpeza de balao refinado pelo interior provado, caixaDoTexto alarga eixo longo de caixa fina (prints japones vivo em balao pintado). Teste zip1529-upscale-guardado-1345. Campo/pagina limpa NAO PROVADOS. Nenhum ticket fechado.
 
