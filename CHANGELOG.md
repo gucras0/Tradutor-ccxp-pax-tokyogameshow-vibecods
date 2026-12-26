@@ -1,3 +1,6 @@
+## 1.2.80 — 2026-12-26 — print 404 link Rawkuma: intermedio e variantes antes de desistir
+- Print campo 07:19: serie Rawkuma tengoku-daimakyou colada, Detectar respondeu 404 nada baixado, serie existe. Causa: erro HTTP direto nao tentava o intermedio (so CORS tentava). Correcao: direto 403/404/410/5xx tenta intermedio (401/429 nao contornados), 404 tenta variantes barra final/www, erro nomeia tentativas direto/intermedio/variantes. Worker intermedio republicado accept-language/referer origem/UA honesto sem cookie. Teste link-404-intermedio-1331. Campo/Actions/Pages NAO PROVADOS. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.79 — 2026-12-26 — print ordem upscale antes da visao, backend lento nao repete
 - Print campo 00:00 v1.2.73: rotulo Visao lendo os baloes pagina 1 aparecia antes do bloco upscale-seis-paginas. Correcao: lerLote (bloco upscale seis) roda antes de qualquer rotulo visao no log, cache conferido em silencio para nao gastar pedido em pagina guardada. Ticket #190: backend lento falhou nomeado 1x, paginas seguintes registram upscale-lento-nao-repetido sem rodar tile de novo cozinhando o aparelho; leitura segue no original, Pronto barrado. Teste print-ordem-upscale-1325. Campo/velocidade/pagina limpa NAO PROVADOS. Nenhum ticket fechado nesta rodada/pela IA.
 

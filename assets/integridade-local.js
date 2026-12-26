@@ -5,7 +5,7 @@
 // arquivo ausente ou sem manifesto vale NAO_PROVADA; LIDO so com
 // declaracao LIDO e hash igual ao manifesto local. Saida enum,
 // sem porcentagem nem numero inventado.
-import { sha256Hex } from './hash.js?v=1.2.79';
+import { sha256Hex } from './hash.js?v=1.2.80';
 export const NIVEL = Object.freeze({
   LIDO: 'LIDO',
   NAO_LIDO: 'NAO_LIDO',
