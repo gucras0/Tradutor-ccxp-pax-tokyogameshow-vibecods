@@ -1,3 +1,8 @@
+## 1.2.96 — 2026-12-26 — Mesa VTT no celular (PWA)
+- Gustavo pediu o VTT de Savage Worlds no site/GitHub e aplicativo no celular. Fato: GitHub Pages e estatico e nao roda o servidor Django/Python do Gravewright (0.4.6 Alpha, GPL-3.0 com excecao de modulo, conferido no GitHub). Pagina nova vtt.html: mesa leve em portugues que roda no aparelho — rolagem de traco com Dado Selvagem/As/Ampliacao/falha critica, dano, Bennies, carta de acao (54), fichas com gerador/derivados/salvar no aparelho/rolar da ficha, mapa local com token e nevoa que revela (ideia adaptada de Dungeon Revealer ISC e Dungeon Club MIT, nenhum codigo copiado), instalacao PWA na tela inicial e offline pelo service worker.
+- Produtos existentes linkados: Gravewright demo/codigo/pacote Savage Worlds 0.1.4 (sem texto do livro, compatibilidade com host atual NAO PROVADA), DICE LINKED e d20s (sala de dados compartilhada), Rollune (ficha no celular). Material de fa gratuito, sem afiliacao, sem texto do livro.
+- Teste vtt-pwa-celular-1349 vermelho antes, verde depois. Campo Moto G15 frio/instalacao PWA/Actions/Pages NAO PROVADOS. Nenhum ticket fechado.
+
 ## 1.2.95 — 2026-12-26 — ZIP 16:11 OCR paginas zeradas
 - ZIP v1.2.91 (33 paginas): visao leu 12, cota 429/503, OCR de reserva zerou paginas 13-33 com "reconhecerMs is not defined" (const dentro do bloco Tesseract, pageEvent fora; PPOCR primario pulando o bloco derrubava a pagina lida). reconhecerMs/tiles declarados fora do bloco. Teste zip1611-ocr-reconhecer-1347 vermelho antes, verde depois.
 - Prints 16:13-16:16 conferem japones vivo/caixa branca/texto sobre arte/duplicacao p.2-6. Upscale nao aplicado 33/33 (tile webgpu 12033ms, projecao 180495ms). Campo frio/pagina limpa/japones zero NAO PROVADOS. Nenhum ticket fechado.

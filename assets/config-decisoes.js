@@ -8,7 +8,7 @@
 // campo segue prova separada (G33/G35), nada aqui declara Pronto.
 
 export const decisoes = Object.freeze({
-  // Mapa vigente no codigo v1.2.95: G34=publicacao verificada
+  // Mapa vigente no codigo v1.2.96: G34=publicacao verificada
   // (Actions/Pages mesmo SHA), G35=campo+palavra do Gustavo.
   // Alternativa externa G34=campo/G35=release NAO adotada sem
   // decisao dele; null mantem G34 do ledger bloqueado.
