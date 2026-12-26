@@ -31,7 +31,7 @@ export function avaliarDefinicaoPagina({w,h,nitidez},criterio={minLarguraPx:1600
  if(Number.isFinite(nitidez)&&nitidez<criterio.minNitidezLap)causas.push(`nitidez<${criterio.minNitidezLap}`);
  return{precisaUpscale:causas.length>0,causas,w,h,nitidez,criterio:{...criterio}};}
 export function compararDerivadoComOriginal(a,b,w,h,{maxMae=18,maxDeltaTinta=.08}={}){
- let soma=0,ta=0,tb=0;const n=w*h;
+ let soma=0,ta=0,tb=0;const n=w*h;if(!(n>0)||!(a?.length>=n*4)||!(b?.length>=n*4))return{ok:false,erros:['derivado-rejeitado:sem-pixels'],mae:null,deltaTinta:null};
  for(let i=0;i<n*4;i+=4){const ga=(a[i]+a[i+1]+a[i+2])/3,gb=(b[i]+b[i+1]+b[i+2])/3;
   soma+=Math.abs(ga-gb);if(ga<140)ta++;if(gb<140)tb++;}
  const mae=soma/n,deltaTinta=Math.abs(ta-tb)/n,erros=[];
@@ -42,6 +42,7 @@ export function validarPlanoLatexPagina(plano){const erros=[],ids=new Set();
  if(!plano||!Number.isInteger(plano.pagina)||plano.pagina<1)erros.push('plano:pagina-invalida');
  if(!(plano?.origW>0&&plano?.origH>0))erros.push('plano:dimensoes-invalidas');
  for(const r of plano?.regioes||[]){if(!r.id)erros.push('regiao:sem-id');
+  else if(!/^[A-Za-z0-9_-]+$/.test(r.id))erros.push(`${r.id}:id-invalido-tex`);
   else if(ids.has(r.id))erros.push(`${r.id}:id-duplicado`);else ids.add(r.id);
   if(!TIPOS_REGIAO_CONTRATO.includes(r.tipo))erros.push(`${r.id}:tipo-invalido:${r.tipo}`);
   if(!normalizarBboxXYXY(r.bbox))erros.push(`${r.id}:bbox-invalido`);
@@ -49,6 +50,7 @@ export function validarPlanoLatexPagina(plano){const erros=[],ids=new Set();
   if(typeof r.traducao!=='string')erros.push(`${r.id}:traducao-ausente`);
   if(r.tipo==='sfx'&&!POLITICAS_SFX_CONTRATO.includes(r.politicaSfx))erros.push(`${r.id}:sfx-sem-politica`);
   if(!r.fonte)erros.push(`${r.id}:fonte-ausente`);
+  else if(!/^[A-Za-z0-9 -]+$/.test(r.fonte))erros.push(`${r.id}:fonte-fora-da-allowlist`);
   if(!(r.tamanhoBp>0))erros.push(`${r.id}:tamanhoBp-invalido`);}
  const detectados=plano?.detectados,desc=plano?.descartados||[];
  if(Number.isFinite(detectados)&&detectados!==(plano.regioes||[]).length+desc.length)
@@ -66,9 +68,13 @@ export const escapeLatexDeterministico=t=>String(t??'').normalize('NFC')
  .replace(/~/g,'\\textasciitilde{}').replace(/\^/g,'\\textasciicircum{}')
  .replace(/\n/g,'\\\\ ');
 const fmt=v=>(Math.abs(v)<1e-9?0:v).toFixed(4);
+export function caminhoTexSeguro(nome){const s=String(nome??'');
+ if(!s||s.startsWith('/')||s.includes('..')||s.includes('\\')||!/^[A-Za-z0-9._/-]+$/.test(s))throw new Error(`tex:caminho-fora-da-allowlist:${nome}`);
+ return s;}
 export function deduplicarLegendasSfx(regioes){const mapa=new Map(),rodape=[],atribuicoes=[],erros=[];
  for(const r of regioes){if(r.tipo!=='sfx'||r.politicaSfx==='manter')continue;
   if(r.politicaSfx==='substituir'&&r.inpaintingAprovado!==true){erros.push(`${r.id}:sfx-substituir-sem-inpainting-aprovado`);continue;}
+  if(r.politicaSfx==='substituir')continue; // desenhado no lugar, sem rodape duplicado
   const chave=`${String(r.textoOriginal||'').trim()}|${String(r.traducao||'').trim().toLowerCase()}`;
   if(!mapa.has(chave)){mapa.set(chave,mapa.size+1);rodape.push({num:mapa.get(chave),original:r.textoOriginal,traducao:r.traducao});}
   atribuicoes.push({id:r.id,num:mapa.get(chave)});}
@@ -89,16 +95,18 @@ export function gerarTexDeterministico(paginas,{dpiSaida=300}={}){
   L.push(`% BEGIN-PAGE ${p.pagina}`,
    `\\newgeometry{paperwidth=${fmt(m.pageWbp)}bp,paperheight=${fmt(m.pageHbp)}bp,margin=0bp}`,
    '\\null\\begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)}]',
-   `\\node[anchor=north west,inner sep=0bp,outer sep=0bp] (arte-p${p.pagina}) at (0bp,0bp) {\\includegraphics[width=${fmt(m.pageWbp)}bp,height=${fmt(m.pageHbp)}bp]{${escapeLatexDeterministico(p.artePath||`p${String(p.pagina).padStart(3,'0')}-arte.png`)}}};`);
-  if(p.mascaraPath)L.push(`\\node[anchor=north west,inner sep=0bp,outer sep=0bp] (mask-p${p.pagina}) at (0bp,0bp) {\\includegraphics[width=${fmt(m.pageWbp)}bp,height=${fmt(m.pageHbp)}bp]{${escapeLatexDeterministico(p.mascaraPath)}}};`);
-  if(p.reconstrucaoPath)L.push(`\\node[anchor=north west,inner sep=0bp,outer sep=0bp] (rec-p${p.pagina}) at (0bp,0bp) {\\includegraphics[width=${fmt(m.pageWbp)}bp,height=${fmt(m.pageHbp)}bp]{${escapeLatexDeterministico(p.reconstrucaoPath)}}};`);
+   `\\node[anchor=north west,inner sep=0bp,outer sep=0bp] (arte-p${p.pagina}) at (0bp,0bp) {\\includegraphics[width=${fmt(m.pageWbp)}bp,height=${fmt(m.pageHbp)}bp]{${caminhoTexSeguro(p.artePath||`p${String(p.pagina).padStart(3,'0')}-arte.png`)}}};`);
+  if(p.mascaraPath)L.push(`\\node[anchor=north west,inner sep=0bp,outer sep=0bp] (mask-p${p.pagina}) at (0bp,0bp) {\\includegraphics[width=${fmt(m.pageWbp)}bp,height=${fmt(m.pageHbp)}bp]{${caminhoTexSeguro(p.mascaraPath)}}};`);
+  if(p.reconstrucaoPath)L.push(`\\node[anchor=north west,inner sep=0bp,outer sep=0bp] (rec-p${p.pagina}) at (0bp,0bp) {\\includegraphics[width=${fmt(m.pageWbp)}bp,height=${fmt(m.pageHbp)}bp]{${caminhoTexSeguro(p.reconstrucaoPath)}}};`);
   for(const r of regs){if(r.tipo==='sfx'&&r.politicaSfx==='manter')continue;
    const bb=m.bboxOrigToLatexNW(normalizarBboxXYXY(r.bbox)),est=ESTILOS_CLASSE_LATEX[r.tipo];
    const cx=bb.x0Bp+bb.wBp/2,cy=bb.y0Bp-bb.hBp/2;
-   if(r.tipo==='sfx'){const num=sfx.atribuicoes.find(a=>a.id===r.id)?.num;
+   if(r.tipo==='sfx'&&r.politicaSfx==='substituir'){
+    L.push(`% SFX-SUBSTITUIR ${r.id}`,`\\sfxHalo{0.6bp}{${fmt(cx)}bp}{${fmt(cy)}bp}{\\fontspec{${est.fonte}}\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont ${escapeLatexDeterministico(r.traducao)}}`);}
+   else if(r.tipo==='sfx'){const num=sfx.atribuicoes.find(a=>a.id===r.id)?.num;
     L.push(`% SFX-LEGENDA ${r.id}`,`\\sfxHalo{0.6bp}{${fmt(cx)}bp}{${fmt(cy)}bp}{${num}}`);}
    else L.push(`% REGIAO ${r.id} (${r.tipo})`,
-    `\\node[anchor=center,align=${est.align},rotate=${est.rotate},text width=${fmt(Math.max(1,bb.wBp))}bp,inner sep=0bp,font=\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont] (reg-${r.id}) at (${fmt(cx)}bp,${fmt(cy)}bp) {${escapeLatexDeterministico(r.traducao)}};`);}
+    `\\node[anchor=center,align=${est.align},rotate=${est.rotate},text width=${fmt(Math.max(1,bb.wBp))}bp,inner sep=0bp,font=\\fontspec{${est.fonte}}\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont] (reg-${r.id}) at (${fmt(cx)}bp,${fmt(cy)}bp) {${escapeLatexDeterministico(r.traducao)}};`);}
   if(sfx.rodape.length)L.push(`\\node[anchor=south west,align=left] at (0bp,${fmt(-m.pageHbp)}bp) {${sfx.rodape.map(x=>`${x.num}: ${escapeLatexDeterministico(x.traducao)}`).join(' \\\\ ')}};`);
   L.push('\\end{tikzpicture}\\clearpage',`% END-PAGE ${p.pagina}`);}
  L.push('\\end{document}','');return L.join('\n');}

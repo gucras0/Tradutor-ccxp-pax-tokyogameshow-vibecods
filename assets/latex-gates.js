@@ -2,6 +2,7 @@
 // Itens 13-22: LaTeX base principal, sem fingir compilador/campo.
 export function decidirCargaMotorLatex({motor=null,usuarioConfirmouBytes=false,storageEstimate={},motoresAtivos=[],margemSegurancaBytes=50*1024*1024}={}){
  if(!motor)return{baixar:false,motivo:'motor-nao-configurado',alternativa:'pacote-tex-zip'};
+ if(!(motor.bytesTotal>0))return{baixar:false,motivo:'motor-sem-bytes-nomeados',alternativa:'pacote-tex-zip'};
  if(!/^(AGPL-3\.0|MIT|GPL|LPPL)/i.test(motor.licenca||''))return{baixar:false,motivo:`licenca-incompativel:${motor.licenca}`,alternativa:'pacote-tex-zip'};
  if(motoresAtivos.length)return{baixar:false,motivo:`outro-motor-residente:${motoresAtivos.join(',')}`,acao:'descarregar-antes'};
  const livre=storageEstimate.quota?storageEstimate.quota-(storageEstimate.usage||0):null;
@@ -26,12 +27,15 @@ export function planoRetomadaCheckpoint(cp,atual){const mesmo=cp?.hashOriginal&&
 export function avaliarGateQcPdfLatex({paginasEntrada=0,paginasPdf=0,metricasPorPagina=[]}={}){const b=[];
  if(paginasEntrada<5)b.push(`denominador-insuficiente:${paginasEntrada}<5:nao-medido`);
  if(paginasPdf!==paginasEntrada)b.push(`contagem-divergente:entrada=${paginasEntrada}:pdf=${paginasPdf}`);
+ if(metricasPorPagina.length!==paginasEntrada)b.push(`metricas-faltando:${metricasPorPagina.length}/${paginasEntrada}`);
  let trad=0,den=0;for(const m of metricasPorPagina){if(!m.sha256)b.push(`p${m.pagina}:sem-hash-raster`);
   for(const[k,label]of[['residuoJaponesBalao','residuo-japones-balao'],['caixaBranca','caixa-branca'],['vazio','balao-vazio'],['corte','texto-cortado'],['fora','texto-fora'],['sobreposicao','sobreposicao'],['duplicacao','duplicacao'],['legendaSobreArte','legenda-sobre-arte']])
    if(m[k]>0)b.push(`p${m.pagina}:${label}:${m[k]}`);
-  if(m.coberturaLetraPct<95)b.push(`p${m.pagina}:cobertura-baixa:${m.coberturaLetraPct}%`);
+  if(!Number.isFinite(m.coberturaLetraPct))b.push(`p${m.pagina}:cobertura-nao-medida`);
+  else if(m.coberturaLetraPct<95)b.push(`p${m.pagina}:cobertura-baixa:${m.coberturaLetraPct}%`);
   trad+=m.traduzidos||0;den+=m.totalTraduziveis||0;}
- const pct=den?trad/den*100:0;if(den&&pct<95)b.push(`traduzidos-abaixo-meta:${pct.toFixed(1)}%<95%`);
+ const pct=den?trad/den*100:0;if(!den&&metricasPorPagina.length)b.push('traduziveis-sem-denominador:nao-medido');
+ if(den&&pct<95)b.push(`traduzidos-abaixo-meta:${pct.toFixed(1)}%<95%`);
  return{pronto:!b.length,status:paginasEntrada<5?'nao-medido':b.length?'bloqueado':'aprovado',pctTraduzidos:+pct.toFixed(1),denominadorTraduziveis:den,bloqueios:b};}
 export function calcularPerfilGrafica({origW,origH,trimWMm,trimHMm,bleedMm=3,margemSegMm=5}){const dpi=Math.floor(Math.min(origW/(trimWMm/25.4),origH/(trimHMm/25.4))),k=72/25.4;
  return{trimWMm,trimHMm,bleedMm,margemSegMm,dpiEfetivo:dpi,avisos:dpi<300?[`dpi-abaixo-300:${dpi} DPI (recomendado >= 300 DPI)`]:[],

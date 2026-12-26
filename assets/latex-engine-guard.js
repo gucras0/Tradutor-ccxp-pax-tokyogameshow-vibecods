@@ -21,7 +21,7 @@ export const CANDIDATOS_MOTOR_LATEX = Object.freeze([
     estado:'candidato-nao-baixado', observacao:'licenca de cada pacote TeX Live conferida uma a uma' }),
 ]);
 
-const COMANDOS_PROIBIDOS = /\\(write18|openin|openout|input|include|catcode|csname|immediate\s*\\write)\b/;
+const COMANDOS_PROIBIDOS = /\\(write18|openin|openout|input|include|catcode|csname|directlua|latelua|luaexec|ShellEscape|immediate\s*\\write)\b/;
 export function validarTexSandbox(tex){
   const erros=[];
   if(typeof tex!=='string'||!tex.includes('\\begin{document}'))erros.push('tex:sem-documento');
@@ -46,7 +46,8 @@ export async function sha256Hex(dados){
   return null; // nunca inventar hash
 }
 export async function criarManifestoBuildLatex({pagina=1,engine='lualatex',motorId=null,tex='',arquivos=[],fontes=[],imagens=[]}={}){
-  const lista=[...arquivos,...fontes,...imagens].map(sanitizarNomeArquivoSandbox);
+  if(!['lualatex','xelatex','pdflatex'].includes(engine))throw new Error(`engine-fora-da-allowlist:${engine}`);
+  const lista=[...new Set([...arquivos,...fontes,...imagens].map(sanitizarNomeArquivoSandbox))];
   return Object.freeze({schema:'latex-build-v1',pagina,engine,motorId,
     engineSha256:null,texSha256:await sha256Hex(tex),texBytes:new TextEncoder().encode(tex).length,
     arquivos:Object.freeze(lista),fontes:Object.freeze(fontes.map(sanitizarNomeArquivoSandbox)),
