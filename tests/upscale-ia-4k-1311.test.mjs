@@ -11,6 +11,6 @@ const borda = new Uint8ClampedArray(10*10*4);
 for (let i=0;i<borda.length;i+=4){ const v=((i/4)%10<5)?0:255; borda[i]=borda[i+1]=borda[i+2]=v; borda[i+3]=255; }
 assert.ok(nitidezPixels(borda,10,10) > nitidezPixels(liso,10,10));
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url),'utf8');
-assert.match(manga, /upscale-ia-obrigatorio/);
+assert.match(manga, /upscale-chegada-primeira-leitura/); assert.doesNotMatch(manga, /upscale-ia-obrigatorio pagina/);
 assert.match(manga, /bytesAntes/); assert.match(manga, /nitidezDepois/);
 console.log('upscale-ia-4k-1311 ok');
