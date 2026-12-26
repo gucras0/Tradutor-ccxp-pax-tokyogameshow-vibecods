@@ -69,11 +69,13 @@ export function avaliarG35(e = {}) {
 }
 
 export function avaliarPortaoProducao(e = {}) {
-  const g31 = e.g31 || avaliarG31(e);
-  const g32 = e.g32 || avaliarG32({ ...e, g31 });
-  const g33 = e.g33 || avaliarG33({ ...e, g32 });
-  const g34 = e.g34 || avaliarG34({ ...e, g33 });
-  const g35 = e.g35 || avaliarG35({ ...e, g34 });
+  // Portao injetado nunca e confiado: reavalia sempre da evidencia
+  // crua (furo nomeado na auditoria externa 26/12/2026).
+  const g31 = avaliarG31(e);
+  const g32 = avaliarG32({ ...e, g31 });
+  const g33 = avaliarG33({ ...e, g32 });
+  const g34 = avaliarG34({ ...e, g33 });
+  const g35 = avaliarG35({ ...e, g34 });
   const gates = [g31, g32, g33, g34, g35];
   return { gates, pronto: gates.every(g => g.pronto),
     bloqueios: gates.flatMap(g => g.bloqueios) };
