@@ -1,4 +1,4 @@
-## 1.2.69 — 2026-12-25 — motorUsaGpu verdade, camadas reais e fallback nomeado
+## 1.2.70 — 2026-12-25 — motorUsaGpu verdade, camadas reais e fallback nomeado
 
 # Changelog
 
