@@ -1,0 +1,3 @@
+# Tutorial IA local — WebLLM e Transformers.js
+
+Auditoria: WebLLM e Transformers.js sao Apache-2.0; modelo tem licenca propria. SmolLM2/Qwen Apache-2.0; Llama/Gemma termos proprios. Tamanhos de referencia externa: SmolLM2-360M q4 cerca de 273-376 MB, Qwen2.5-0.5B q4 cerca de 278-483 MB, Qwen3-0.6B WebLLM cerca de 1,4 GB VRAM. Nao baixar sem confirmacao de tamanho, hash, licenca do modelo exato, um motor residente, descarregar Qwen/NLLB/upscale antes e medir no Moto G15 frio. Roteiro operacional: confirmar bytes -> cache/hash -> sandbox 1 pagina -> medir RAM/ms/calor -> so entao ligar ao fluxo; alternativa atual wllama/Qwen segue. Nada integrado nesta rodada; campo NAO PROVADO.

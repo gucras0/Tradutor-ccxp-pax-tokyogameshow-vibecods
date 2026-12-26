@@ -1,0 +1,3 @@
+# Roteiro externo — o que falta no LaTeX
+Checklist: ☐ sandbox compilador WASM 1 pagina Moto G15 frio (bytes/RAM/ms/hash/licenca) ☐ mascara RGBA ligada no fluxo real ☐ coordenadas bp raster <=1px ☐ PDF compilado reaberto/rasterizado/QC ☐ saidas mesmo PDF ☐ livro mesmo gerador ☐ pagina dificil, 5, 10, capitulo, livro ☐ Actions/Pages mesmo SHA ☐ campo dono.
+Responda fato/hipotese/invencao/nao lido/nao medido/nao provado, tutorial videoaula, codigo real, teste vermelho-verde, criterio numerico, evidencia, decisao dono. Raw: https://raw.githubusercontent.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/main/assets/latex-pr1-pr2.js e assets/latex-gates.js, assets/upscale-ia.js, assets/manga.js. Termina em pagina

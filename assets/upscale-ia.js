@@ -70,7 +70,8 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
   return { cacheEstado, prepMs: Date.now() - t0, quemTrabalhou: UPSCALE_IA.id,
     async upscale(canvas, { onProgress: prog = () => {}, signal = null } = {}) {
       const tIni = Date.now();
-      const escala = Math.min(4, 3840 / canvas.width);
+      if (canvas.width >= 3840) throw new Error(`upscale recusado: largura ${canvas.width} >= 3840 (evita downscale)`);
+      const escala = Math.max(1, Math.min(4, 3840 / canvas.width));
       const tiles = planoTilesUpscale(canvas.width, canvas.height, 256, 16);
       const out = document.createElement('canvas');
       out.width = Math.round(canvas.width * escala);
@@ -103,9 +104,11 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
         }
         tctx.putImageData(od, 0, 0);
         const sx = (t.coreX - t.x0) * 4, sy = (t.coreY - t.y0) * 4;
+        const dx0 = Math.round(t.coreX * escala), dy0 = Math.round(t.coreY * escala);
+        const dx1 = Math.round((t.coreX + t.coreW) * escala);
+        const dy1 = Math.round((t.coreY + t.coreH) * escala);
         octx.drawImage(tileCanvas, sx, sy, t.coreW * 4, t.coreH * 4,
-          Math.round(t.coreX * escala), Math.round(t.coreY * escala),
-          Math.round(t.coreW * escala), Math.round(t.coreH * escala));
+          dx0, dy0, dx1 - dx0, dy1 - dy0);
         tileCanvas.width = tileCanvas.height = 0;
         prog(`upscale-ia tile ${k + 1}/${tiles.length}`);
         await new Promise(r => setTimeout(r, 0)); // respiro anti-calor
