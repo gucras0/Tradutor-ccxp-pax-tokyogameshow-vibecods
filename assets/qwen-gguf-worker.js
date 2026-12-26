@@ -5,20 +5,21 @@
 // GPU parcial 4 camadas se adapter/device, fallback CPU 1 fio nomeado, contexto curto. SHA do GGUF ainda NAO fixado (nomeado):
 // confere magic GGUF + bytes/etag do download e guarda marcador;
 // nao inventa hash. Guardado/chaves/cache nunca sao limpos aqui.
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.66';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.66';
-import { estadoMotorGpuQwen } from './gpu-estado.js?v=1.2.66';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.67';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.67';
+import { estadoMotorGpuQwen } from './gpu-estado.js?v=1.2.67';
 let motor = null, pinosAtual = null, abortAtual = null, runtimeAtual = 'wllama-cpu';
-let arquivoAtual = null, modAtual = null, baseAtual = '', camadasAtual = 0, camadasPedidasAtual = 0, fallbackMotivoAtual = '';
+let arquivoAtual = null, modAtual = null, baseAtual = '', camadasAtual = 0, camadasPedidasAtual = 0, fallbackMotivoAtual = '', cargaMsAtual = null;
 let planoAtual = planoThreadsMotorLocal({ crossOriginIsolated: self.crossOriginIsolated,
   sharedArrayBuffer: typeof SharedArrayBuffer !== 'undefined',
   hardwareConcurrency: navigator.hardwareConcurrency ?? null,
   deviceMemoryGB: navigator.deviceMemory ?? null, userAgent: navigator.userAgent || '' });
 async function carregar(camadas) {
+  const tCarga = Date.now();
   motor = new modAtual.Wllama({ default: baseAtual + 'wasm/wllama.wasm' }, { parallelDownloads: 1 });
   try { motor.setCompat?.('default'); } catch {}
   await motor.loadModel([arquivoAtual], { n_gpu_layers: camadas, n_ctx: 512, n_batch: 64, n_ubatch: 64, n_threads: planoAtual.nThreads, cache_type_k: 'q8_0', cache_type_v: 'q8_0', warmup: false, n_parallel: 1, cont_batching: false });
-  camadasAtual = camadas; runtimeAtual = camadas ? 'wllama-webgpu-parcial' : 'wllama-cpu';
+  camadasAtual = camadas; runtimeAtual = camadas ? 'wllama-webgpu-parcial' : 'wllama-cpu'; cargaMsAtual = Date.now() - tCarga;
 }
 const post = m => self.postMessage(m);
 async function magicOk(arquivo) {
@@ -96,7 +97,7 @@ function gpuUtilMedido(camadas, totalCamadas = 28) {
   return 'camadas-' + c + '/' + totalCamadas + ' (' + Math.round(100 * c / totalCamadas) + '%)';
 }
 self.onmessage = async e => {
-  const { id, tipo, pinos, mensagens, maxTokens } = e.data || {};
+  const { id, tipo, pinos, mensagens, maxTokens, forcarBackend } = e.data || {};
   try {
     if (tipo === 'interromper') {
       abortAtual?.abort();
@@ -125,7 +126,10 @@ self.onmessage = async e => {
       // Parcial 4 camadas (exemplo oficial wllama), nunca tudo na
       // GPU em 4GB; falha vira fallback=wllama-cpu nomeado.
       let gpu = 'navigator-gpu-ausente', device = 'nao-tentado', adapterInfo = 'nao-informado', motivo = 'adapter_null';
-      try {
+      // Benchmark CPU x GPU: forcarBackend 'cpu' nao tenta GPU e
+      // nomeia o motivo; 'gpu' tenta parcial 4 com fallback nomeado.
+      if (forcarBackend === 'cpu') { gpu = 'benchmark-cpu-forcado'; motivo = 'benchmark-cpu-forcado'; }
+      else try {
         if (navigator.gpu?.requestAdapter) {
           const adapter = await Promise.race([navigator.gpu.requestAdapter(),
             new Promise(r => setTimeout(() => r(null), 5000))]);
@@ -170,7 +174,7 @@ self.onmessage = async e => {
           ' camadasGpuPedidas=' + estadoGpu.camadasGpuPedidas +
           ' camadasGpuEfetivas=' + estadoGpu.camadasGpuEfetivas +
           ' gpu_util=' + gpuUtilMedido(camadas) + (fallback ? ' ' + fallback : '') });
-      post({ id, tipo: 'pronto', bytes, etag, runtime, gpu, device, fallbackMotivo: fallbackMotivoAtual || 'nenhum', gpuUtil: gpuUtilMedido(camadas),
+      post({ id, tipo: 'pronto', bytes, etag, runtime, gpu, device, cargaMs: cargaMsAtual, forcarBackend: forcarBackend || 'auto', fallbackMotivo: fallbackMotivoAtual || 'nenhum', gpuUtil: gpuUtilMedido(camadas),
         motorUsaGpu: estadoGpu.motorUsaGpu, camadasGpuPedidas: estadoGpu.camadasGpuPedidas,
         camadasGpuEfetivas: estadoGpu.camadasGpuEfetivas,
         quemTrabalhou: [pinos.quemTrabalhou + '-' + runtime],
@@ -216,7 +220,7 @@ self.onmessage = async e => {
       const estadoGpuInf = estadoMotorGpuQwen({ runtime: runtimeAtual, inferiu: true,
         camadasGpuPedidas: camadasPedidasAtual, camadasGpuEfetivas: camadasAtual,
         fallbackMotivo: fallbackMotivoAtual || 'nenhum' });
-      post({ id, tipo: 'traducao', texto: out, motorMs, runtime: runtimeAtual, nGpuLayers: camadasAtual, fallbackMotivo: fallbackMotivoAtual || 'nenhum',
+      post({ id, tipo: 'traducao', texto: out, motorMs, cargaMs: cargaMsAtual, runtime: runtimeAtual, nGpuLayers: camadasAtual, fallbackMotivo: fallbackMotivoAtual || 'nenhum',
         motorUsaGpu: estadoGpuInf.motorUsaGpu, camadasGpuPedidas: estadoGpuInf.camadasGpuPedidas,
         camadasGpuEfetivas: estadoGpuInf.camadasGpuEfetivas,
         tokensIn: r?.usage?.prompt_tokens ?? null, tokensOut: tokensSaida,

@@ -1,10 +1,11 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.66';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.66';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.66';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.66';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.66';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.67';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.67';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.67';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.67';
+import { medirGanhoGpu } from './ganho-gpu.js?v=1.2.67';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.67';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1277,13 +1278,55 @@ export async function carregarMotorQwenGguf(modeloId, opts = {}) {
   qwenTrava = tarefa.catch(() => {});
   return tarefa;
 }
+// Benchmark CPU x GPU do mesmo GGUF, forcando backend no worker
+// (cpu n_gpu_layers=0 x gpu parcial 4), um motor residente por
+// vez: descarrega confirmado entre rodadas, mesmo prompt e
+// maxTokens, intercalado com descarte. Ganho so pelo criterio
+// de ganho-gpu.js; sem campo bem e celular frio segue nao medido.
+// Hash do GGUF segue nao-fixado-nomeado ate decisao de fixar.
+export async function medirGanhoGpuQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
+    prompt = 'こんにちは、元気ですか？', n = 3, descarte = 1,
+    onEstado = () => {}, ...opts } = {}) {
+  const pinos = QWEN_GGUF_PINOS[modeloId];
+  if (!pinos) throw new Error('modelo GGUF desconhecido: ' + modeloId);
+  const rodar = async ({ backend }) => {
+    const fora = await descarregarQwenGgufConfirmado();
+    if (!fora.confirmado) throw new Error(
+      'benchmark um motor por vez: descarregar nao confirmado (' +
+      (fora.erro || fora.estado) + '), guardado intacto');
+    onEstado('Benchmark GPU: carregando ' + backend +
+      ' (n_gpu_layers=' + (backend === 'gpu' ? 4 : 0) + '), mesmo GGUF.');
+    const pronto = await qwenPedido(
+      { tipo: 'carregar', pinos, forcarBackend: backend },
+      { ...opts, onEstado });
+    qwenCarregado = { ...pronto, id: modeloId, estado: 'rodando' };
+    const r = await qwenPedido({ tipo: 'traduzir', maxTokens: 32,
+      mensagens: [{ role: 'system', content: 'Translator. Only translation.' },
+        { role: 'user', content: prompt }] },
+      { ...opts, onEstado, timeoutMs: opts.timeoutMs || 75000 });
+    return { ...r, hash: pronto.sha256 || 'nao-fixado-nomeado' };
+  };
+  try {
+    const resultado = await medirGanhoGpu({ rodar, prompt,
+      modelHash: 'nao-fixado-nomeado', n, descarte,
+      log: linha => onEstado(linha) });
+    onEstado('Benchmark GPU status=' + resultado.status +
+      ' ganhoPct=' + (resultado.ganhoPct ?? 'null') +
+      ' camadasEfetivas=' + resultado.camadasEfetivas +
+      ' motivoQueda=' + (resultado.motivoQueda || 'nenhum') +
+      ' — ganho so vale com campo bem e celular frio.');
+    return resultado;
+  } finally {
+    await descarregarQwenGgufConfirmado().catch(() => {});
+  }
+}
 export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
     origem = 'Japanese', destino = 'Brazilian Portuguese',
     glossario = '', promptPronto = '', ...opts } = {}) {
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.66');
+      await import('./manga-page-pipeline.js?v=1.2.67');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1343,7 +1386,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.66');
+    await import('./manga-page-pipeline.js?v=1.2.67');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,
