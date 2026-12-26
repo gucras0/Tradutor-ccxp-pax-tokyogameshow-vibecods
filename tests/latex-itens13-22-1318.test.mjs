@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {decidirCargaMotorLatex,traduzirLogLatexPT,planoRetomadaCheckpoint,avaliarGateQcPdfLatex,calcularPerfilGrafica,criarCronometroEtapas,linksPublicacao} from '../assets/latex-gates.js';
+assert.equal(decidirCargaMotorLatex({motor:{licenca:'AGPL-3.0',bytesTotal:1},motoresAtivos:['qwen']}).baixar,false);
+assert.equal(decidirCargaMotorLatex({motor:{id:'x',licenca:'AGPL-3.0',bytesTotal:1},usuarioConfirmouBytes:true}).baixar,true);
+assert.equal(traduzirLogLatexPT("! LaTeX Error: File `p003-mask.png' not found",0).ok,false);
+assert.equal(planoRetomadaCheckpoint({hashOriginal:'a',upscaleOk:1,ocrOk:1,traducaoOk:1,planoHash:'p'},{hashOriginal:'a',planoHash:'p'}).pularUpscale,true);
+const ok=Array.from({length:5},(_,i)=>({pagina:i+1,sha256:'x',coberturaLetraPct:100,traduzidos:10,totalTraduziveis:10}));
+assert.equal(avaliarGateQcPdfLatex({paginasEntrada:5,paginasPdf:5,metricasPorPagina:ok}).pronto,true);
+ok[0].residuoJaponesBalao=1;assert.equal(avaliarGateQcPdfLatex({paginasEntrada:5,paginasPdf:5,metricasPorPagina:ok}).pronto,false);
+assert.equal(calcularPerfilGrafica({origW:1200,origH:1700,trimWMm:170,trimHMm:240}).dpiEfetivo,179);
+const c=criarCronometroEtapas();c.iniciar('latex-compile',36);c.registrarAmostra('latex-compile',1000);
+assert.equal(c.snapshot('latex-compile').etaTexto,'calculando…');
+assert.match(linksPublicacao('1.2.69').tradutor,/v=1\.2\.69/);
+console.log('ok latex itens13-22 1318');

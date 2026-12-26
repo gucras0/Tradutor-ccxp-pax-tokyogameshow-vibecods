@@ -20,5 +20,5 @@ assert.equal(fraco.nCtx, 1024);
 assert.equal(fraco.threads, 'single-thread-honesto-sem-coop-coep');
 assert.match(fraco.texto, /OPFS streaming/);
 assert.match(fraco.texto, /bitmap\/canvas liberado/);
-assert.equal(read('versao.txt').trim(), '1.2.68');
+assert.equal(read('versao.txt').trim(), '1.2.69');
 console.log('ci-licencas-126 ok');
