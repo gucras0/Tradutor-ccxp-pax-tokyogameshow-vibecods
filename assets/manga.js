@@ -3,50 +3,50 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.2.72';
-import { createZip } from './zip.js?v=1.2.72';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.2.72';
-import { layoutBubble, layoutTextUnits, layoutUnitPieces, wrapLines, ocrTextFromLines } from './layout.js?v=1.2.72';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.2.73';
+import { createZip } from './zip.js?v=1.2.73';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.2.73';
+import { layoutBubble, layoutTextUnits, layoutUnitPieces, wrapLines, ocrTextFromLines } from './layout.js?v=1.2.73';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.2.72';
-import { normalizeText } from './memoria.js?v=1.2.72';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.2.72';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.72';
-import { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.72';
-export { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.72';
-import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.2.72';
-import { limparSaidaLocal } from './motor-sequencia.js?v=1.2.72';
-import { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, tracePaginaV6, resumoCampoPagina, planoExecucaoProfessor, processarPoolRegioes, checklistP0Pagina, sfxNotaForaDaLinguaDestino } from './manga-page-pipeline.js?v=1.2.72';
-export { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, planoExecucaoProfessor, processarPoolRegioes, checklistP0Pagina, letteringFit, validarGlossarioTravado, chaveCachePagina, detectarCosturas, redistribuirCostura, provaPixelPagina, qcPorTipo } from './manga-page-pipeline.js?v=1.2.72';
-import { Sha256Incremental } from './sha256-incremental.js?v=1.2.72';
+import { relevantGlossary } from './pares.js?v=1.2.73';
+import { normalizeText } from './memoria.js?v=1.2.73';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.2.73';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.73';
+import { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.73';
+export { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.73';
+import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.2.73';
+import { limparSaidaLocal } from './motor-sequencia.js?v=1.2.73';
+import { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, tracePaginaV6, resumoCampoPagina, planoExecucaoProfessor, processarPoolRegioes, checklistP0Pagina, sfxNotaForaDaLinguaDestino } from './manga-page-pipeline.js?v=1.2.73';
+export { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, planoExecucaoProfessor, processarPoolRegioes, checklistP0Pagina, letteringFit, validarGlossarioTravado, chaveCachePagina, detectarCosturas, redistribuirCostura, provaPixelPagina, qcPorTipo } from './manga-page-pipeline.js?v=1.2.73';
+import { Sha256Incremental } from './sha256-incremental.js?v=1.2.73';
 import { mangaPageCacheIdentity, mangaDrawnPageIdentity,
   mangaDrawnCheckpointValido, mangaGravarCheckpointDesenho }
-  from './checkpoint-desenho.js?v=1.2.72';
+  from './checkpoint-desenho.js?v=1.2.73';
 export { mangaPageCacheIdentity, mangaDrawnPageIdentity,
   mangaDrawnCheckpointValido, mangaGravarCheckpointDesenho }
-  from './checkpoint-desenho.js?v=1.2.72';
+  from './checkpoint-desenho.js?v=1.2.73';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.2.72';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.2.72';
-import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.2.72';
-import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.2.72';
-import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.2.72';
-import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.72';
-export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.72';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.2.72';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.2.73';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.2.73';
+import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.2.73';
+import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra } from './manga-reconstrucao-textura.js?v=1.2.73';
+import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.2.73';
+import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.73';
+export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.73';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.2.73';
 import { contextoAdjacenteLocal, normalizarStatusRevisao,
   caixaAjustadaValida, resumoRevisaoLocal, checkpointBaloesLocal,
-  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.72';
+  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.73';
 export { contextoAdjacenteLocal, normalizarStatusRevisao,
   caixaAjustadaValida, resumoRevisaoLocal, checkpointBaloesLocal,
-  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.72';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.72';
-import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.72';
-export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.72';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.72';
-import { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.72';
-export { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.72';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.2.72';
+  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.73';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.73';
+import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.73';
+export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.73';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.73';
+import { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.73';
+export { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.73';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.2.73';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -4567,7 +4567,7 @@ async function aplicarUpscaleChegada(page, index, total, options, progress) {
     progress('upscale-chegada', index + 1, total,
       `upscale-chegada-primeira-leitura pagina ${index + 1} de ${total}: ${canvas.width}x${canvas.height} baixa definicao, ampliando com IA antes de ler`);
     if (!options._upscaleIaSession) {
-      const mod = await import('./upscale-ia.js?v=1.2.72');
+      const mod = await import('./upscale-ia.js?v=1.2.73');
       const confirmar = options.upscaleIaConfirmFn ||
         globalThis.confirm?.bind(globalThis);
       if (!options.upscaleIaConfirmado && !confirmar?.(mod.UPSCALE_IA.confirmacao))
@@ -4582,7 +4582,7 @@ async function aplicarUpscaleChegada(page, index, total, options, progress) {
         `upscale-chegada-primeira-leitura pagina ${index + 1}: ${t}`) });
     const bytes = await canvasBytes(r.canvas);
     page._upscaleBlob = new Blob([bytes], { type: 'image/jpeg' });
-    page._upscaleChegada = `antes=${canvas.width}x${canvas.height} depois=${r.canvas.width}x${r.canvas.height} bytesAntes=${page.blob?.size||0} bytesDepois=${bytes.length} nitidezDepois=medida-na-chegada tiles=${r.tiles} ms=${Date.now() - t0}`;
+    page._upscaleChegada = `antes=${canvas.width}x${canvas.height} depois=${r.canvas.width}x${r.canvas.height} bytesAntes=${page.blob?.size||0} bytesDepois=${bytes.length} nitidezDepois=medida-na-chegada tiles=${r.tiles} backend=${r.backend || 'nao-nomeado'} ms=${Date.now() - t0}`;
     progress('upscale-chegada', index + 1, total,
       `upscale-chegada-primeira-leitura pagina ${index + 1} pronta ${page._upscaleChegada}; agora visao/OCR leem a pagina ampliada`);
     if (r.canvas !== canvas) { r.canvas.width = r.canvas.height = 0; }
@@ -4594,6 +4594,28 @@ async function aplicarUpscaleChegada(page, index, total, options, progress) {
   } finally {
     if (canvas) canvas.width = canvas.height = 0;
   }
+}
+
+
+// Upscale seis paginas: bloco de ate 6 paginas ampliado na chegada,
+// antes do pedido de visao de seis paginas. Um motor residente,
+// preparo sequencial no Moto G15 (nunca 6 canvases vivos), pagina
+// individual guardada em page._upscaleBlob, saida final normal
+// pagina a pagina; cliente nao ve grade.
+async function aplicarUpscaleSeisPaginas(pages, indices, options, progress) {
+  const bloco = indices.slice(0, 6);
+  if (!bloco.length) return { bloco: [], ms: 0 };
+  const t0 = Date.now();
+  progress('upscale-chegada', bloco[0] + 1, pages.length,
+    `upscale-seis-paginas bloco paginas ${bloco.map(i => i + 1).join(',')} de ${pages.length}: ampliando com IA antes de ler, um motor residente`);
+  for (const i of bloco) {
+    await aplicarUpscaleChegada(pages[i], i, pages.length, options, progress);
+    await new Promise(r => setTimeout(r, 0)); // respiro entre paginas
+  }
+  const ms = Date.now() - t0;
+  progress('upscale-chegada', bloco[bloco.length - 1] + 1, pages.length,
+    `upscale-seis-paginas bloco pronto paginas ${bloco.map(i => i + 1).join(',')} ms=${ms} msPorPagina=${Math.round(ms / bloco.length)}`);
+  return { bloco, ms };
 }
 
 async function pageCanvas(page) {
@@ -6747,7 +6769,7 @@ export async function makeManga(files, options = {}) {
   };
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.2.72');
+      const vlm = await import('./vlm-layout.js?v=1.2.73');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -6843,6 +6865,7 @@ export async function makeManga(files, options = {}) {
           const entryIdx = visionEntries.findIndex((_, i) => (visionCooldown.get(i) || 0) <= now);
           if (entryIdx < 0) return;
           try {
+            await aplicarUpscaleSeisPaginas(pages, indices, options, progress);
             const imagens = [];
             for (const i of indices) {
               imagens.push(await reduzirPagina(i));
@@ -7329,7 +7352,7 @@ export async function makeManga(files, options = {}) {
         !options._ocrIaLeveTentado) {
       options._ocrIaLeveTentado = true;
       try {
-        const mod = await import('./ocr-ia-leve.js?v=1.2.72');
+        const mod = await import('./ocr-ia-leve.js?v=1.2.73');
         const confirmar = options.ocrIaLeveConfirmFn ||
           globalThis.confirm?.bind(globalThis);
         const cacheEstado = await mod.ocrIaLeveCacheEstado();
@@ -7513,7 +7536,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.2.72');
+              const mod = await import('./ocr-ia-leve.js?v=1.2.73');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))

@@ -6,9 +6,9 @@
 // ticket, nunca declara pronto, nunca gasta chamada, nunca decide
 // exportação/checkpoint/segurança. Sem treino revisado, null e o
 // caminho determinístico atual continua mandando.
-import { suggestWithFeedback } from './triagem-ml.js?v=1.2.72';
+import { suggestWithFeedback } from './triagem-ml.js?v=1.2.73';
 import { detectPageAnomalies, suggestOcrRoute,
-  suggestGlossaryCandidates } from './ml-local.js?v=1.2.72';
+  suggestGlossaryCandidates } from './ml-local.js?v=1.2.73';
 
 export const ML_AUTHORITY = 'sugere-apenas';
 export function orchestrateMl({ pages = [], triageFeatures = null,
