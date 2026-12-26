@@ -99,6 +99,42 @@ export function gerarLatexManga(paginas = [], { politicaSfx = 'legenda-rodape' }
   out.push('\\end{document}', '');
   return out.join('\n');
 }
-export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA } from './latex-pr1-pr2.js?v=1.2.86';
+// Gustavo 25-26/12: upscale -> LaTeX/vetorizacao -> caracteres ->
+// markdown -> mesmas marcas/baloes/onomatopeias. Markdown com as
+// mesmas marcas do .tex: id/tipo/bbox por regiao, onomatopeia com
+// legenda numerada *n igual ao gerarLatexManga, nada some.
+export function gerarMarkdownMarcas(paginas = []) {
+  const esc = t => String(t ?? '').replace(/\|/g, '\\|')
+    .replace(/\r?\n/g, ' ').trim();
+  const out = ['# Marcas (mesmas do LaTeX)', ''];
+  paginas.forEach((pagina, pi) => {
+    const regioes = (pagina.regioes || pagina.bubbles || [])
+      .map(normalizarRegiaoLatex);
+    const sfx = regioes.filter(r => r.tipo === 'onomatopeia');
+    const unicas = [...new Map(sfx.map(r =>
+      [r.traducao.toLowerCase(), r])).values()];
+    out.push(`## Página ${pagina.numero ?? pagina.number ?? pi + 1}`, '');
+    for (const r of regioes) {
+      const b = r.bbox;
+      const marca = b ? [b.x0, b.y0, b.x1, b.y1]
+        .map(n => Number(n).toFixed(4)).join(',') : 'sem-bbox';
+      const n = r.tipo === 'onomatopeia'
+        ? unicas.findIndex(u =>
+            u.traducao.toLowerCase() === r.traducao.toLowerCase()) + 1 : 0;
+      const rotulo = r.tipo === 'onomatopeia'
+        ? (unicas.length > 1 ? `*${n}` : '*') : `#${r.id}`;
+      out.push(`- [${rotulo} ${r.tipo} ${marca}] ${esc(r.original)}` +
+        ` -> ${esc(r.traducao)}` +
+        (r.romaji ? ` (${esc(r.romaji)})` : ''));
+    }
+    if (unicas.length) out.push('', 'Legenda onomatopeia: ' +
+      unicas.map((r, i) =>
+        `${unicas.length > 1 ? `*${i + 1}` : '*'} ${esc(r.traducao)}`)
+        .join(' · '));
+    out.push('');
+  });
+  return out.join('\n');
+}
+export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA } from './latex-pr1-pr2.js?v=1.2.87';
 
-export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.86'; // tela: adaptador disponivel, motor real nao baixado nem provado
+export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.87'; // tela: adaptador disponivel, motor real nao baixado nem provado
