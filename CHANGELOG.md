@@ -1,3 +1,6 @@
+## 1.2.83 — 2026-12-26 — ZIP pagina 1 apagada, japones vivo e 403 do espelho
+- ZIP campo 09:13 v1.2.81 auditado local (amostra nunca publicada): 36 paginas, 348 baloes, 189 pintados, 91 preservados, 68 nota, capitulo incompleto nomeado, pagina 1 quase toda apagada. Causa pagina 1: nota caixa-gigante balao 5 (bbox pagina inteira) regenerava mascara 626x900 em mangaNoteCleanPlan e apagava a arte, contradizendo arte-intacta. Correcao: nota gigante (motivo ou geometria) nao apaga nem cobre com faixa branca; defesa uniao>35% pagina na limpeza devolve null. Japones vivo: residuo tinta<=max(60,2%) era declarado limpo sem apagar sobra (tinta 100-244 no ZIP); limiar max(24,0,5%), sobra apagada/remedida antes do portugues. Print 09:20 link Rawkuma 403 (kumaraw.com 403): fila de variantes parava no 403; worker segue www do espelho/http em 403 e cliente tenta barra/www/espelho em 403, 401/429 nao contornados. Worker republicado. Testes zip-pagina1-japones-1335 e link-403-espelho-1336. Campo/pagina limpa/Actions/Pages NAO PROVADOS. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.81 — 2026-12-26 — print 526 link Rawkuma: SSL da origem, espelho e variantes
 - Print campo 08:41 v1.2.80: Detectar serie Rawkuma respondeu 526 nada baixado, tentativas direto sem resposta (CORS/rede) e intermedio 526. 526 = certificado SSL invalido na origem do site atras do Cloudflare, serie existe. Correcao: worker do intermedio em erro de origem 520-527 tenta www, espelho conhecido (rawkuma.net<->kumaraw.com) e http, nomeando hosts em X-Link-Tentativas; cliente tenta variantes barra/www/espelho tambem em 52x e erro 526 nomeia SSL da origem. Worker republicado na Cloudflare. Teste link-526-origem-1332. Ticket #193 lido: tile 1/15 ms=12106 entrada-original e Guardado classificado ERR_SUDDEN_DEATH; correcao STATE_GUARDADO_RETOMAR e projecao >120s/pagina aborta nomeada ja no 1o tile, teste ticket193-guardado-tile-1333. Campo/Actions/Pages NAO PROVADOS. Nenhum ticket fechado nesta rodada/pela IA.
 
@@ -14,7 +17,7 @@
 
 # Changelog
 
-## 1.2.82 — 26/12/2026
+## 1.2.83 — 26/12/2026
 - Print visao 09:05: fase segunda-chance no log (nao mais nao-informada); previa mostra trabalhando agora + etapa durante a rodada; teste 1334.
 
 ## 1.2.79 — 2026-12-26 — ticket #191 seis simultaneas sem redundancia
