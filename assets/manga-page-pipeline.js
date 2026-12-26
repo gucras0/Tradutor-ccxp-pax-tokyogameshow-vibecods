@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.91';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.92';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -117,6 +117,21 @@ export function parseLoteNumerado(texto = '', total = 0) {
 const SFX_INGLES = new Set(['caw', 'clack', 'crash', 'craash', 'creck',
   'clon', 'tchop', 'bang', 'boom', 'thud', 'wham', 'smash', 'splash',
   'rustle', 'creak', 'slam', 'knock', 'tap', 'thump', 'whoosh']);
+// ZIP 15:29: Qwen 0.6B traduziu 10 onomatopeias e varias
+// sairam palavra comum sem sentido de som (GOSTA, Gasserão,
+// GÁS GÁS, GAGA SIA). Nota SFX que e so palavra comum do
+// portugues nao e som: rejeita e a traducao da visao fica.
+const SFX_LIXO_PT = new Set(['gosta','gas','gaga','sia','dadau']);
+export function sfxNotaLixoPt(texto = '', destino = '') {
+  if (!/portugu|pt[-_ ]?br/i.test(String(destino))) return false;
+  const palavras = String(texto).toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z]+/).filter(Boolean);
+  if (!palavras.length) return false;
+  if (palavras.every(p => SFX_LIXO_PT.has(p))) return true;
+  return palavras.some(p => p.length > 6 && /(ao|oes)$/.test(p) &&
+    !/(balao|trovao|explosao|colisao)$/.test(p));
+}
 export function sfxNotaForaDaLinguaDestino(texto = '', destino = '') {
   if (!/portugu|pt[-_ ]?br/i.test(String(destino))) return false;
   const palavras = String(texto).toLowerCase()
@@ -134,7 +149,7 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
     regioes.forEach((b,i)=>{ b.contextoQwen = contextos.find(c=>c.id_regiao===b.id_regiao) || contextos[i]; });
     // Tempo proprio por grupo de 3, sem renovar teto infinito.
     const r = await traduzirLote(regioes.map(b => b.text),
-      { contextos, timeoutMs: 75000 }); // campo 19:08 v1.2.91: 45s matava 1 SFX e o motor inteiro; sequencia ja era 75s
+      { contextos, timeoutMs: 75000 }); // campo 19:08 v1.2.92: 45s matava 1 SFX e o motor inteiro; sequencia ja era 75s
     textos = Array.isArray(r) ? r : (r?.textos || parseLoteNumerado(r?.texto || '', regioes.length));
     stats.motorId = r?.motorId || null; stats.medicao = r?.medicao || null;
     // Campo 21:32: motor morto nao ganha retry individual fantasma
