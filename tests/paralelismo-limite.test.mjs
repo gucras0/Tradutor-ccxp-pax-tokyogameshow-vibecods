@@ -43,11 +43,15 @@ const workerSrc = fs.readFileSync('assets/cpu-worker.js', 'utf8');
 assert.ok(workerSrc.includes('[buffer]'), 'volta transferível, zero cópia');
 const sw = fs.readFileSync('sw.js', 'utf8');
 assert.ok(sw.includes("'cpu-worker'"), 'worker no pré-cache offline');
-assert.ok(!sw.includes('Cross-Origin-Embedder-Policy') &&
-  !sw.includes('Cross-Origin-Opener-Policy'),
-  'COOP/COEP fora: quebraria YouTube/CDN sem ganho medido');
+// Decisao Gustavo 25/12/2026: COOP/COEP pelo service worker
+// proprio, COEP credentialless (nao require-corp) para nao
+// quebrar YouTube/CDN; ganho so medido no campo.
+assert.ok(sw.includes('Cross-Origin-Embedder-Policy') &&
+  sw.includes('credentialless') &&
+  sw.includes('Cross-Origin-Opener-Policy'),
+  'COOP/COEP credentialless pelo SW, ganho a medir');
 const api = fs.readFileSync('assets/api.js', 'utf8');
 assert.ok(api.includes('aimdOnRateLimit(keyStats[i].aimd)'), '429 corta AIMD no pool');
 assert.ok(api.includes('shadowContext(parts, index)'), 'shadow ligado na tradução');
 assert.ok(api.includes('createPartScheduler(pending, parts'), 'SLIW-LPT ligado (1.1.46; priorityOrder segue exportada)');
-console.log('paralelismo-limite ok — AIMD, shadow, prioridade, ZIP worker, sem COOP/COEP');
+console.log('paralelismo-limite ok — AIMD, shadow, prioridade, ZIP worker, COOP/COEP credentialless a medir');
