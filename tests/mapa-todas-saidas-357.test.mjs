@@ -69,6 +69,7 @@ const categorias = [
   /JSON\.stringify\(backup/,                   // cópia de progresso
   /a\.download = (n|name);/,                   // trigger do basico
   /link-manga|out\.bytes/,
+  /\$\('livro'\)\?\.click\(\)/, // #192 abre seletor de arquivo, nao e saida
   /onmessage=e=>postMessage/,                 // prova threads: blob ping worker, nao e saida                    // CBZ original de link autorizado, verificado, não é entrega traduzida
 ];
 for (const [nome, src] of [['app.js', app], ['basico.js', basico]]) {
