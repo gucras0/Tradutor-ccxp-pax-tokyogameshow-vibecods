@@ -27,8 +27,8 @@ const EV33 = { ...base, preflightOk: true, rasterQcOk: true, bleedOk: true,
   trimBleedBoxOk: true, mobileField: true,
   qc: { whitelist: [], ...Object.fromEntries(Object.keys(LIM.qcMax).map(k => [k, 0])) } };
 const EV34 = { ...base, actionsOk: true, pagesOk: true, commitSha: 'abc',
-  actionsSha: 'abc', pagesSha: 'abc', versaoEsperada: '1.2.95',
-  versaoRemota: '1.2.95' };
+  actionsSha: 'abc', pagesSha: 'abc', versaoEsperada: '1.2.96',
+  versaoRemota: '1.2.96' };
 const EV35 = { ...base, aparelhoNomeado: true, campoFrio: true,
   paginaLimpa: true, palavraGustavo: true, device: 'Moto G15',
   temperature: 'NOT_MEASURED', battery: 80, pages: 1, success: 1,

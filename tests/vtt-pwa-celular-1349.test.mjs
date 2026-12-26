@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { rolarExplosivo, rolarTraco, rolarDano, criarBaralhoAcao,
+  comprarCartaAcao, textoResultadoTraco, criarToken, moverToken,
+  revelarNevoa, gerarFicha, derivadosFicha,
+  ATRIBUTOS_FICHA, resultadoDano,
+  ordenarIniciativa } from '../assets/vtt-dados.js';
+
+// Pagina VTT no site (26/12): Gustavo pediu o VTT no GitHub/site e
+// aplicativo no celular. GitHub Pages e estatico: nao roda o servidor
+// Django/Python do Gravewright. A pagina e a mesa leve de dados que
+// roda no celular (PWA) + caminho honesto para o Gravewright.
+const seq = valores => { let i = 0; return () => valores[i++]; };
+
+// Dado explosivo (As): maximo rola de novo e soma.
+assert.deepEqual(rolarExplosivo(6, seq([6, 6, 3])),
+  { lados: 6, rolagens: [6, 6, 3], total: 15, ases: 2 });
+assert.deepEqual(rolarExplosivo(8, seq([5])),
+  { lados: 8, rolagens: [5], total: 5, ases: 0 });
+assert.throws(() => rolarExplosivo(7), /dado-invalido/);
+
+// Traco Carta Selvagem: dado do traco + Dado Selvagem d6, vale o maior,
+// alvo 4, cada 4 acima e uma Ampliacao.
+const sucesso = rolarTraco({ lados: 8, modificador: 0, alvo: 4,
+  cartaSelvagem: true }, seq([8, 2, 3]));
+assert.equal(sucesso.traco.total, 10);
+assert.equal(sucesso.selvagem.total, 3);
+assert.equal(sucesso.total, 10);
+assert.equal(sucesso.sucesso, true);
+assert.equal(sucesso.ampliacoes, 1);
+assert.match(textoResultadoTraco(sucesso), /Sucesso com 1 Amplia/);
+
+const falha = rolarTraco({ lados: 6, modificador: -2, alvo: 4,
+  cartaSelvagem: true }, seq([3, 5]));
+assert.equal(falha.total, 3);
+assert.equal(falha.sucesso, false);
+assert.equal(falha.ampliacoes, 0);
+
+const extra = rolarTraco({ lados: 10, modificador: 1, alvo: 4,
+  cartaSelvagem: false }, seq([9]));
+assert.equal(extra.selvagem, null);
+assert.equal(extra.total, 10);
+assert.equal(extra.ampliacoes, 1);
+
+// Dano soma dados explosivos, sem Dado Selvagem.
+const dano = rolarDano({ dados: [8, 6], modificador: 2 }, seq([8, 4, 6, 1]));
+assert.equal(dano.total, 8 + 4 + 6 + 1 + 2);
+assert.equal(dano.dados.length, 2);
+
+// Baralho de acao: 54 cartas (52 + 2 curingas), compra sem repetir.
+const baralho = criarBaralhoAcao(seq(Array.from({ length: 60 }, () => 0.5)));
+assert.equal(baralho.length, 54);
+assert.equal(baralho.filter(c => c.curinga).length, 2);
+const compra = comprarCartaAcao(baralho);
+assert.equal(compra.restantes.length, 53);
+assert.ok(compra.carta.nome);
+
+// Pagina PWA no celular: manifesto, instalacao, offline, links e
+// honestidade sobre o servidor (Pages nao roda Django).
+const root = new URL('../', import.meta.url);
+const read = p => readFileSync(new URL(p, root), 'utf8');
+const vtt = read('vtt.html');
+assert.match(vtt, /manifest\.webmanifest/);
+assert.match(vtt, /assets\/vtt-dados\.js\?v=1\.2\.96/);
+assert.match(vtt, /tela inicial/i);
+assert.match(vtt, /GitHub Pages/);
+assert.match(vtt, /Django/);
+assert.match(vtt, /gravewright\.com/);
+assert.match(vtt, /github\.com\/Gravewright\/gravewright/);
+assert.match(vtt, /sem texto do livro/i);
+assert.match(vtt, /v1\.2\.96/);
+assert.match(read('index.html'), /href="vtt\.html"/);
+assert.match(read('sw.js'), /'vtt\.html'/);
+assert.match(read('sw.js'), /'vtt-dados'/);
+assert.match(read('licencas-js.html'), /assets\/vtt-dados\.js/);
+const manifest = JSON.parse(read('manifest.webmanifest'));
+assert.equal(manifest.shortcuts.length, 1,
+  'atalho PWA unico segue Traduzir; mesa entra pelo rodape');
+
+// Outros VTT JS adaptados por ideia (sem copiar codigo): mapa com
+// token que anda e nevoa que revela, como Dungeon Revealer (ISC) e
+// Dungeon Club (MIT) fazem no navegador.
+const token = criarToken('Heroi', 0.5, 0.5);
+assert.equal(token.nome, 'Heroi');
+assert.deepEqual(moverToken(token, 2, -1), { ...token, x: 1, y: 0 });
+assert.deepEqual(moverToken(token, 0.25, 0.75), { ...token, x: 0.25, y: 0.75 });
+const nevoa = revelarNevoa([], 0.5, 0.5, 0.1);
+assert.equal(nevoa.length, 1);
+assert.equal(revelarNevoa(nevoa, 0.2, 0.2, 0.1).length, 2);
+assert.match(vtt, /Dungeon Revealer/);
+assert.match(vtt, /Dungeon Club/);
+assert.match(vtt, /id="mapa"/);
+assert.match(vtt, /nenhum código copiado/i);
+
+// Fichas: gerador de personagem para a mesa, rolar direto da ficha.
+const ficha = gerarFicha(() => 0.5, 'Teste');
+assert.equal(ficha.nome, 'Teste');
+assert.deepEqual(Object.keys(ficha.atributos), ATRIBUTOS_FICHA);
+for (const dado of Object.values(ficha.atributos))
+  assert.ok([4, 6, 8, 10, 12].includes(dado), String(dado));
+assert.ok(ficha.pericias.length >= 4);
+for (const p of ficha.pericias)
+  assert.ok([4, 6, 8, 10, 12].includes(p.dado), p.nome);
+const derivados = derivadosFicha({ atributos: { Agilidade: 6,
+  'Astúcia': 6, 'Espírito': 8, 'Força': 8, Vigor: 10 },
+  pericias: [{ nome: 'Lutar', dado: 8 }] });
+assert.equal(derivados.parada, 6);
+assert.equal(derivados.resistencia, 7);
+assert.equal(derivados.movimentacao, 6);
+assert.match(vtt, /id="ficha-gerar"/);
+assert.match(vtt, /Fichas da mesa/);
+
+const critica = rolarTraco({ lados: 8, cartaSelvagem: true }, seq([1, 1]));
+assert.equal(critica.falhaCritica, true);
+assert.match(textoResultadoTraco(critica), /Falha crítica/);
+assert.match(vtt, /dicelinked\.com/);
+assert.match(vtt, /d20s\.com/);
+assert.match(vtt, /rollune\.com/);
+assert.match(vtt, /savaged\.us/);
+
+assert.equal(resultadoDano(6, 7).efeito, 'sem-efeito');
+assert.equal(resultadoDano(9, 7).efeito, 'abalado');
+assert.equal(resultadoDano(15, 7).ferimentos, 2);
+assert.deepEqual(ordenarIniciativa([
+  { nome: 'A', carta: { ordem: 12, naipe: 'Paus' } },
+  { nome: 'B', carta: { ordem: 13, naipe: '' } },
+]).map(c => c.nome), ['B', 'A']);
+assert.match(vtt, /Escudo do Mestre/);
+assert.match(vtt, /sem copiar livro/i);
+assert.match(vtt, /Apoiar a banda/);
+console.log('vtt-pwa-celular-1349 ok');
