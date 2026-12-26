@@ -176,7 +176,7 @@ assert.equal(logLocal.origem.texto_origem, '秘密の本文です', 'local compl
 assert.equal(logLocal.saida_local.no_think_tipo, 'barra-espaco');
 assert.equal(logLocal.mascara.cobre_origem, true);
 assert.equal(logLocal.destino.tipo, 'balao');
-assert.equal(logLocal.qc.residuo_origem_criterio, 'tinta<=max(60,2% area apagada)');
+assert.equal(logLocal.qc.residuo_origem_criterio, 'tinta<=max(24,0.5% area apagada)');
 const logTicket = mangaLogRegiaoTicket(logLocal);
 const ticketTexto = JSON.stringify(logTicket);
 assert.ok(!ticketTexto.includes('秘密') && !ticketTexto.includes('secreto'),

@@ -144,8 +144,9 @@ async function fetchNamed(url, fetchImpl, accept, signal) {
   const tentativas = response.tentativas?.length > 1
     ? ` Tentativas: ${response.tentativas.join('; ')}.` : '';
   if ([401, 403].includes(response.status))
-    throw named('site-recusou',
-      `O site recusou a leitura (${response.status}).${tentativas} Tente de novo daqui a pouco, outro link da mesma série, ou adicione o arquivo.`);
+    throw Object.assign(named('site-recusou',
+      `O site recusou a leitura (${response.status}).${tentativas} Tente de novo daqui a pouco, outro link da mesma série, ou adicione o arquivo.`),
+      { status: response.status });
   if (response.status === 429)
     throw named('limite-do-site', 'O site pediu para esperar (429). Tente depois, sem insistir.');
   if (response.status === 526)
@@ -199,14 +200,16 @@ export async function detectMangaLink(rawUrl, { fetchImpl = fetch, authorized = 
   try {
     response = await fetchNamed(url.href, fetchImpl, 'text/html,application/json');
   } catch (e) {
-    if (!/^http-(404|52\d)$/.test(e?.code || '')) throw e;
-    // 404/52x depois de direto+intermédio: tenta a forma canônica da
+    const recusou403 = e?.code === 'site-recusou' && e?.status === 403;
+    if (!recusou403 && !/^http-(404|52\d)$/.test(e?.code || '')) throw e;
+    // 403/404/52x depois de direto+intermédio: tenta a forma canônica da
     // URL (barra final, www) e o espelho conhecido do site antes de
     // dizer que nada foi baixado. 526 é SSL da origem (print 08:41).
     let ultimo = e;
     for (const variante of [...variantesUrl404(url.href), ...variantesEspelho(url.href)]) {
       try { response = await fetchNamed(variante, fetchImpl, 'text/html,application/json'); break; }
-      catch (e2) { if (!/^http-(404|52\d)$/.test(e2?.code || '')) throw e2; ultimo = e2; }
+      catch (e2) { if (!(e2?.code === 'site-recusou' && e2?.status === 403) &&
+          !/^http-(404|52\d)$/.test(e2?.code || '')) throw e2; ultimo = e2; }
     }
     if (!response) throw named(e.code,
       ultimo.message + ' Variantes da URL (barra final/www/espelho) também falharam: confira se o link da série/capítulo está certo, tente de novo daqui a pouco ou adicione o arquivo.');

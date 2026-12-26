@@ -23,7 +23,8 @@ export function variantesOrigem52x(u) {
   www.hostname = www.hostname.startsWith('www.') ? www.hostname.slice(4) : 'www.' + www.hostname;
   add(www);
   const espelhoHost = ESPELHOS[u.hostname.toLowerCase().replace(/^www\./, '')];
-  if (espelhoHost) { const e = new URL(u.href); e.hostname = espelhoHost; add(e); }
+  if (espelhoHost) { const e = new URL(u.href); e.hostname = espelhoHost; add(e);
+    const ew = new URL(u.href); ew.hostname = 'www.' + espelhoHost; add(ew); }
   if (u.protocol === 'https:') { const h = new URL(u.href); h.protocol = 'http:'; add(h); }
   return out;
 }
@@ -65,13 +66,17 @@ export default { async fetch(request) {
   let { upstream, target: alvoFinal, erro } = await tentar(target);
   if (erro) return erro;
   tentativas.push(alvoFinal.hostname + ' ' + upstream.status);
-  if (upstream.status >= 520 && upstream.status <= 527) {
+  // Print 26/12 09:20: rawkuma 526 -> espelho kumaraw 403 e a fila
+  // parava no 403. 403 de host publico tambem tenta as variantes
+  // restantes (www do espelho/http); 401 login e 429 nao.
+  const tentaVariante = st => st === 403 || (st >= 520 && st <= 527);
+  if (tentaVariante(upstream.status)) {
     for (const variante of variantesOrigem52x(target)) {
       const r = await tentar(variante);
       if (r.erro) continue;
       tentativas.push(r.target.hostname + ' ' + r.upstream.status);
       upstream = r.upstream; alvoFinal = r.target;
-      if (!(upstream.status >= 520 && upstream.status <= 527)) break;
+      if (!tentaVariante(upstream.status)) break;
     }
   }
   target = alvoFinal;

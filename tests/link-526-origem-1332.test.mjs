@@ -41,7 +41,7 @@ assert.deepEqual(variantesEspelho('https://example.com/manga/serie/'), []);
 assert.deepEqual(variantesOrigem52x(new URL('https://rawkuma.net/manga/serie/'))
   .map(u => u.href),
   ['https://www.rawkuma.net/manga/serie/', 'https://kumaraw.com/manga/serie/',
-   'http://rawkuma.net/manga/serie/']);
+   'https://www.kumaraw.com/manga/serie/', 'http://rawkuma.net/manga/serie/']);
 const fetchOriginal = globalThis.fetch;
 const hosts = [];
 globalThis.fetch = async url => { const u = new URL(String(url)); hosts.push(u.hostname);
