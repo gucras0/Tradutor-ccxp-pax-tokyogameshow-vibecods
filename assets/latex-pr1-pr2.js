@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // PR1+PR2 LaTeX: fundacao e compositor deterministico, puros e
 // testaveis. Nao finge compilador WASM nem campo Moto G15.
+import { conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.88';
 export const TIPOS_REGIAO_CONTRATO = Object.freeze(['fala','sfx','legenda','titulo','editorial','placa','margem-vertical','autor']);
 export const POLITICAS_SFX_CONTRATO = Object.freeze(['manter','legenda','substituir']);
 export const MOTIVOS_FECHADOS = Object.freeze(['arte-sobreposta-sfx','fundo-complexo-sem-inpainting','politica-manter-jbc','vertical-legenda-lateral','sem-texto-traduzivel','baixa-confianca-ocr','editorial-preservado','credito-autor-original','outro']);
@@ -102,12 +103,12 @@ export function gerarTexDeterministico(paginas,{dpiSaida=300}={}){
    const bb=m.bboxOrigToLatexNW(normalizarBboxXYXY(r.bbox)),est=ESTILOS_CLASSE_LATEX[r.tipo];
    const cx=bb.x0Bp+bb.wBp/2,cy=bb.y0Bp-bb.hBp/2;
    if(r.tipo==='sfx'&&r.politicaSfx==='substituir'){
-    L.push(`% SFX-SUBSTITUIR ${r.id}`,`\\sfxHalo{0.6bp}{${fmt(cx)}bp}{${fmt(cy)}bp}{\\fontspec{${est.fonte}}\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont ${escapeLatexDeterministico(r.traducao)}}`);}
+    L.push(`% SFX-SUBSTITUIR ${r.id}`,`\\sfxHalo{0.6bp}{${fmt(cx)}bp}{${fmt(cy)}bp}{\\fontspec{${est.fonte}}\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont ${conteudoDaRegiaoLatex(r)}}`);}
    else if(r.tipo==='sfx'){const num=sfx.atribuicoes.find(a=>a.id===r.id)?.num;
     L.push(`% SFX-LEGENDA ${r.id}`,`\\sfxHalo{0.6bp}{${fmt(cx)}bp}{${fmt(cy)}bp}{${num}}`);}
    else L.push(`% REGIAO ${r.id} (${r.tipo})`,
-    `\\node[anchor=center,align=${est.align},rotate=${est.rotate},text width=${fmt(Math.max(1,bb.wBp))}bp,inner sep=0bp,font=\\fontspec{${est.fonte}}\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont] (reg-${r.id}) at (${fmt(cx)}bp,${fmt(cy)}bp) {${escapeLatexDeterministico(r.traducao)}};`);}
-  if(sfx.rodape.length)L.push(`\\node[anchor=south west,align=left] at (0bp,${fmt(-m.pageHbp)}bp) {${sfx.rodape.map(x=>`${x.num}: ${escapeLatexDeterministico(x.traducao)}`).join(' \\\\ ')}};`);
+    `\\node[anchor=center,align=${est.align},rotate=${est.rotate},text width=${fmt(Math.max(1,bb.wBp))}bp,inner sep=0bp,font=\\fontspec{${est.fonte}}\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont] (reg-${r.id}) at (${fmt(cx)}bp,${fmt(cy)}bp) {${conteudoDaRegiaoLatex(r)}};`);}
+  if(sfx.rodape.length)L.push(`\\node[anchor=south west,align=left] at (0bp,${fmt(-m.pageHbp)}bp) {${sfx.rodape.map(x=>`${x.num}: ${conteudoDaRegiaoLatex({traducao:x.traducao})}`).join(' \\\\ ')}};`);
   L.push('\\end{tikzpicture}\\clearpage',`% END-PAGE ${p.pagina}`);}
  L.push('\\end{document}','');return L.join('\n');}
 export function validarOrdemCamadasTex(tex){const erros=[],blocos=String(tex).split(/% BEGIN-PAGE (\d+)/).slice(1);

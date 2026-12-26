@@ -1,3 +1,4 @@
+import { renderizarConteudoLatex, conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.88';
 // LaTeX no projeto (analise Google/JBC auditada): .tex real, nao
 // promessa. Balao cobre com fill branco; onomatopeia JBC mantem arte
 // intacta, marcador/glosa com halo sem caixa e legenda numerada.
@@ -7,7 +8,7 @@ export const escapeLatex = text => String(text ?? '').normalize('NFC')
   .replace(/([{}#$%&_])/g, '\\$1')
   .replace(/~/g, '\\textasciitilde{}')
   .replace(/\^/g, '\\textasciicircum{}');
-const inline = text => escapeLatex(String(text || '').replace(/\*\*([^*]+)\*\*/g, '$1')
+const inline = text => renderizarConteudoLatex(String(text || '').replace(/\*\*([^*]+)\*\*/g, '$1')
   .replace(/\*([^*]+)\*/g, '$1').replace(/`([^`]+)`/g, '$1'));
 const clamp01 = n => Math.max(0, Math.min(1, Number(n) || 0));
 export function normalizarRegiaoLatex(b = {}, i = 0) {
@@ -23,6 +24,7 @@ export function normalizarRegiaoLatex(b = {}, i = 0) {
     categoriaSfx: /gitaigo|gijogo|gijōgo/i.test(b.categoriaSfx || b.sfxCategory || '')
       ? 'gitaigo' : tipo === 'onomatopeia' ? 'giongo' : '',
     bbox, rotacao: Number(b.rotation ?? b.rotacao ?? b.angle ?? 0) || 0,
+    latexIR: b.latexIR || null,
     politica: b.politica || (tipo === 'onomatopeia' ? 'legenda-rodape' : 'substituir') };
 }
 const overlap = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
@@ -85,15 +87,15 @@ export function gerarLatexManga(paginas = [], { politicaSfx = 'legenda-rodape' }
         const marker = unicas.length > 1 ? `*${n}` : '*';
         if (politicaSfx === 'glosa-marginal') {
           const g = posicionarGlosaSfx(r, ocupadas);
-          if (g) { ocupadas.push(g); out.push(`\\node[rotate=${-r.rotacao},font=\\itshape\\small,fill=white,fill opacity=.72,text opacity=1,inner sep=1pt] at (${((g.x0+g.x1)/2).toFixed(4)},${((g.y0+g.y1)/2).toFixed(4)}) {${escapeLatex(r.traducao)}};`); continue; }
+          if (g) { ocupadas.push(g); out.push(`\\node[rotate=${-r.rotacao},font=\\itshape\\small,fill=white,fill opacity=.72,text opacity=1,inner sep=1pt] at (${((g.x0+g.x1)/2).toFixed(4)},${((g.y0+g.y1)/2).toFixed(4)}) {${conteudoDaRegiaoLatex(r)}};`); continue; }
         }
         out.push(`\\node[font=\\bfseries,fill=white,fill opacity=.72,text opacity=1,inner sep=1pt] at (${Math.min(.98,x1+.012).toFixed(4)},${y0.toFixed(4)}) {${marker}};`);
       } else {
-        out.push(`\\node[fill=white,align=center,text width=${Math.max(.04,x1-x0).toFixed(4)}\\paperwidth,inner sep=2pt,rotate=${-r.rotacao}] at (${cx.toFixed(4)},${cy.toFixed(4)}) {${escapeLatex(r.traducao)}};`);
+        out.push(`\\node[fill=white,align=center,text width=${Math.max(.04,x1-x0).toFixed(4)}\\paperwidth,inner sep=2pt,rotate=${-r.rotacao}] at (${cx.toFixed(4)},${cy.toFixed(4)}) {${conteudoDaRegiaoLatex(r)}};`);
       }
     }
     if (politicaSfx !== 'glosa-marginal' && unicas.length) out.push(
-      `\\node[anchor=south west,align=left,font=\\itshape\\small,fill=white,fill opacity=.82,text opacity=1] at (.018,.985) {${unicas.map((r,i)=>`${unicas.length>1?`*${i+1}`:'*'} ${escapeLatex(r.traducao)}`).join(' \\quad ')}};`);
+      `\\node[anchor=south west,align=left,font=\\itshape\\small,fill=white,fill opacity=.82,text opacity=1] at (.018,.985) {${unicas.map((r,i)=>`${unicas.length>1?`*${i+1}`:'*'} ${conteudoDaRegiaoLatex(r)}`).join(' \\quad ')}};`);
     out.push('\\end{tikzpicture}', '\\clearpage');
   });
   out.push('\\end{document}', '');
@@ -135,6 +137,8 @@ export function gerarMarkdownMarcas(paginas = []) {
   });
   return out.join('\n');
 }
-export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA } from './latex-pr1-pr2.js?v=1.2.87';
+export { detectarLatex, validarLatexSeguro, renderizarConteudoLatex, normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.88';
+export { avaliarG31, avaliarG32, avaliarG33, avaliarG34, avaliarG35, avaliarPortaoProducao } from './gates-g31-g33.js?v=1.2.88';
+export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA } from './latex-pr1-pr2.js?v=1.2.88';
 
-export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.87'; // tela: adaptador disponivel, motor real nao baixado nem provado
+export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.88'; // tela: adaptador disponivel, motor real nao baixado nem provado

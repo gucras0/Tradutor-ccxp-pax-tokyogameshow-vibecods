@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.88';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -58,7 +59,8 @@ export function aplicarDecisaoContextualQwen(regioes = [], decisoes = []) {
       (d.confidence !== undefined && d.confidence !== null && d.confidence < 0.5);
     const kind = TIPOS_CONTEXTO_QWEN.includes(d.kind) ? d.kind : (b.contextoQwen?.kind || null);
     if (incerto) needsReview++;
-    return { ...b, ...geo, detected: true, kind,
+    const latexIR = (d.latex || d.mathKind) ? normalizarPropostaLatexIA(d, { original: b.text || b.sourceText || '' }) : (b.latexIR || null);
+    return { ...b, ...geo, detected: true, kind, latexIR,
       status: incerto ? 'needs_review' : (b.status || b.estado || 'detectado'),
       needsReview: incerto || !!b.needsReview,
       qwenContexto: { confidence: d.confidence ?? null, reason: d.reason || null,
@@ -132,7 +134,7 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
     regioes.forEach((b,i)=>{ b.contextoQwen = contextos.find(c=>c.id_regiao===b.id_regiao) || contextos[i]; });
     // Tempo proprio por grupo de 3, sem renovar teto infinito.
     const r = await traduzirLote(regioes.map(b => b.text),
-      { contextos, timeoutMs: 75000 }); // campo 19:08 v1.2.87: 45s matava 1 SFX e o motor inteiro; sequencia ja era 75s
+      { contextos, timeoutMs: 75000 }); // campo 19:08 v1.2.88: 45s matava 1 SFX e o motor inteiro; sequencia ja era 75s
     textos = Array.isArray(r) ? r : (r?.textos || parseLoteNumerado(r?.texto || '', regioes.length));
     stats.motorId = r?.motorId || null; stats.medicao = r?.medicao || null;
     // Campo 21:32: motor morto nao ganha retry individual fantasma
@@ -405,7 +407,7 @@ export function tracePaginaV6({ pagina = 1, detectadas = 0, aposMerge = 0, lotes
 // Firewall Qwen p012/#183: allowlist semantica, geometria nunca
 // vem do modelo; id novo/duplicado/ausente e pronto=true nao
 // fecham nada. Regiao preservada, needs_review, ticket aberto.
-export const ALLOWLIST_QWEN = ['id_regiao','id','texto','traducao','kind','status','uncertain','confidence','reason','suggestedAction','notas'];
+export const ALLOWLIST_QWEN = ['id_regiao','id','texto','traducao','kind','status','uncertain','confidence','reason','suggestedAction','notas','latex','mathKind','latexConfidence','source','provenance'];
 export function validarContratoQwen(item = {}, regioes = []) {
   const ilegais = Object.keys(item || {}).filter(k => !ALLOWLIST_QWEN.includes(k));
   const ids = new Set((regioes || []).map(r => r.id_regiao));
@@ -420,7 +422,11 @@ export function validarContratoQwen(item = {}, regioes = []) {
   if (item?.kind != null && !TIPOS_CONTEXTO_QWEN.includes(item.kind)) motivos.push('kind-fora-allowlist');
   if (item?.status != null && !['ok','uncertain','needs_review'].includes(item.status)) motivos.push('status-fora-allowlist');
   if (item?.confidence != null && !(item.confidence >= 0 && item.confidence <= 1)) motivos.push('confianca-fora-faixa');
-  const valorRuim = motivos.some(m => m.endsWith('fora-allowlist') || m === 'confianca-fora-faixa');
+  if (item?.mathKind != null && !['math','text','incerto'].includes(item.mathKind)) motivos.push('mathkind-fora-allowlist');
+  if (item?.latexConfidence != null && !(item.latexConfidence >= 0 && item.latexConfidence <= 1)) motivos.push('latexconfianca-fora-faixa');
+  if (item?.latex != null && (typeof item.latex !== 'string' || item.latex.length > 4000)) motivos.push('latex-fora-contrato');
+  if ((item?.source != null && typeof item.source !== 'string') || (item?.provenance != null && typeof item.provenance !== 'string')) motivos.push('proveniencia-fora-contrato');
+  const valorRuim = motivos.some(m => m.endsWith('fora-allowlist') || m.endsWith('fora-faixa') || m.endsWith('fora-contrato'));
   return { aceito: ilegais.length === 0 && !motivos.includes('id-novo') && !valorRuim,
     needsReview: motivos.length > 0, chavesIlegais: ilegais, motivos };
 }
