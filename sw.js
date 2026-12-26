@@ -8,7 +8,7 @@ const RUNTIME = 'tradutor-runtime-estavel'; // 1.1.227: tessdata/CDN versionado 
 const v = path => `${path}?v=${VERSION}`;
 // Todos os módulos do site: offline de verdade não pode depender de a
 // pessoa já ter visitado cada oficina. São ~640 KB no total.
-const MODULES = ['boot', 'acessibilidade', 'avaliacao', 'api', 'app', 'basico', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'capas', 'casos-falante', 'cdn', 'concordancia', 'cpu-worker', 'diagrama', 'diagramas', 'diagramacao-ml', 'estatisticas', 'exportar', 'fase6', 'fila', 'filme', 'guia', 'ia-labs-documentos', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'modelo-local', 'modelo-local-worker', 'modelo-local-wasm-worker', 'hy-mt3-worker', 'qwen-gguf-worker', 'sha256-incremental', 'hash-rapido-seguro', 'estacao', 'manga', 'memoria', 'multilingue', 'linguas-indigenas-brasil', 'linguas-fronteira-brasil', 'catalogo-7000', 'musica', 'musica-plugin-teste', 'p2p', 'qrcode', 'obsidian', 'packs', 'pares', 'privacidade', 'qualidade', 'providers', 'relatorio', 'srd', 'terminal', 'gpu-estado', 'ticket-relay', 'sensores-ticket', 'medicoes-ticket', 'tipos', 'vlm-layout', 'comparador-ias', 'motor-ia', 'worker-pool', 'live-glossary', 'perfis-pdf', 'ocr-rota', 'ledger-local', 'token-base', 'hash', 'zip', 'gate', 'document-ir', 'neurotranslation', 'neuro-ui', 'nllb-qwen-cascata', 'rota-linguas', 'trace-regiao', 'fanout', 'parallel-executor', 'translation-bus', 'scheduler', 'swarm', 'evidence', 'magic-gate', 'renderer-contract', 'golden-diagnostic', 'closure-ledger', 'quantum-experimento', 'triagem-ml', 'boot-triagem-ml', 'ml-local', 'llm-feedback', 'feedback', 'ml-orquestrador', 'api-orquestrador', 'translation-quality-gate', 'campo-frio', 'arquivos', 'editorial-g123', 'editorial-ui', 'manga-hibrido', 'manga-page-pipeline', 'manga-invariante', 'manga-reconstrucao-arte', 'manga-reconstrucao-textura', 'manga-reconstrucao-geometrica', 'manga-fontes', 'escritas-unicode', 'benchmark-local', 'motor-sequencia', 'hy-prompt', 'download-retomavel', 'checkpoint-desenho', 'idb-checkpoint', 'revisao-local', 'cluster-local', 'aleatorio-random-org', 'patch-394', 'saidas', 'instantaneo', 'link-manga', 'sanitizar', 'ocr-catalogo', 'ocr-ia-leve', 'upscale-ia', 'fechamento', 'integridade-local', 'midia-tv-br', 'blocos-pequenos', 'saida-imagem', 'esteganografia', 'qwen-candidato', 'tux-math'];
+const MODULES = ['boot', 'acessibilidade', 'avaliacao', 'api', 'app', 'basico', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'capas', 'casos-falante', 'cdn', 'concordancia', 'cpu-worker', 'diagrama', 'diagramas', 'diagramacao-ml', 'estatisticas', 'exportar', 'fase6', 'fila', 'filme', 'guia', 'ia-labs-documentos', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'modelo-local', 'modelo-local-worker', 'modelo-local-wasm-worker', 'hy-mt3-worker', 'qwen-gguf-worker', 'sha256-incremental', 'hash-rapido-seguro', 'estacao', 'manga', 'memoria', 'multilingue', 'linguas-indigenas-brasil', 'linguas-fronteira-brasil', 'catalogo-7000', 'musica', 'musica-plugin-teste', 'p2p', 'qrcode', 'obsidian', 'packs', 'pares', 'privacidade', 'qualidade', 'providers', 'relatorio', 'srd', 'terminal', 'gpu-estado', 'ganho-gpu', 'ticket-relay', 'sensores-ticket', 'medicoes-ticket', 'tipos', 'vlm-layout', 'comparador-ias', 'motor-ia', 'worker-pool', 'live-glossary', 'perfis-pdf', 'ocr-rota', 'ledger-local', 'token-base', 'hash', 'zip', 'gate', 'document-ir', 'neurotranslation', 'neuro-ui', 'nllb-qwen-cascata', 'rota-linguas', 'trace-regiao', 'fanout', 'parallel-executor', 'translation-bus', 'scheduler', 'swarm', 'evidence', 'magic-gate', 'renderer-contract', 'golden-diagnostic', 'closure-ledger', 'quantum-experimento', 'triagem-ml', 'boot-triagem-ml', 'ml-local', 'llm-feedback', 'feedback', 'ml-orquestrador', 'api-orquestrador', 'translation-quality-gate', 'campo-frio', 'arquivos', 'editorial-g123', 'editorial-ui', 'manga-hibrido', 'manga-page-pipeline', 'manga-invariante', 'manga-reconstrucao-arte', 'manga-reconstrucao-textura', 'manga-reconstrucao-geometrica', 'manga-fontes', 'escritas-unicode', 'benchmark-local', 'motor-sequencia', 'hy-prompt', 'download-retomavel', 'checkpoint-desenho', 'idb-checkpoint', 'revisao-local', 'cluster-local', 'aleatorio-random-org', 'patch-394', 'saidas', 'instantaneo', 'link-manga', 'sanitizar', 'ocr-catalogo', 'ocr-ia-leve', 'upscale-ia', 'fechamento', 'integridade-local', 'midia-tv-br', 'blocos-pequenos', 'saida-imagem', 'esteganografia', 'qwen-candidato', 'tux-math'];
 const LANGUAGES = ['keys', 'en', 'es', 'gn', 'fr', 'ar', 'da', 'de', 'zh-CN', 'ja', 'ru', 'sl', 'uk', 'az', 'it', 'rm', 'fa', 'af', 'zu', 'xh', 'id', 'eo', 'sv', 'ga', 'jv', 'zh-TW', 'hi', 'ko', 'tr', 'vi', 'th', 'pl', 'nl', 'he', 'tup', 'sux', 'ms'];
 // Instalação LEVE (campo: abertura demorava): só a tela principal e
 // seus imports estáticos. O completo (todos os módulos, 37 línguas,
@@ -122,6 +122,24 @@ self.addEventListener('message', e => {
 // com app novo); cache é a reserva offline. CDN versionado: cache primeiro.
 // Offline, a busca ignora o ?v= — módulo guardado de versão anterior
 // ainda abre em vez de tela morta.
+// Isolamento COOP/COEP pelo proprio service worker: o GitHub
+// Pages nao serve esses cabecalhos e sem cross-origin isolation
+// nao ha SharedArrayBuffer nem multithreading WASM (wllama cai
+// para 1 fio honesto). Tecnica reimplementada aqui, sem copiar
+// coi-serviceworker (MIT, Guido Zuidhof) nem virar dependencia.
+// COEP credentialless (nao require-corp): CDN e imagem
+// cross-origin sem CORP seguem carregando sem credenciais.
+// Isolamento so e fato medido no campo (crossOriginIsolated=1);
+// ate la, benchmark e threads seguem nao provados no aparelho.
+function comIsolamento(res) {
+  if (!res || !res.status || res.type === 'opa' + 'que' || typeof Headers === 'undefined') return res;
+  const headers = new Headers(res.headers);
+  headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
+  headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+  return new Response(res.body, { status: res.status,
+    statusText: res.statusText, headers });
+}
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
@@ -192,5 +210,5 @@ self.addEventListener('fetch', e => {
     e.waitUntil?.(network.catch(() => {}));
     return Promise.race([network.catch(() => cached),
       new Promise(resolve => setTimeout(() => resolve(cached), 3500))]);
-  })());
+  })().then(comIsolamento).catch(() => Response.error()));
 });

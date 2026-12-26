@@ -2,7 +2,7 @@
 
 ## Estado atual — 2026-12-25 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.66 nesta publicacao** — motorUsaGpu verdade camadas reais fallback nomeado teste 1305, campo 20:12 visao seis paginas; rollback v1.2.64 commit `851e46896899285aca23bbaae087f4b2076d5dbe`. Actions/fixture real/pagina limpa/campo NAO PROVADOS. `1.2.66` sha256 basico `6ecdc470b7b08a63518c43167cdc339b2060a1fec301808b28fc5b574dd73871`.
+- **Tradutor v1.2.67 nesta publicacao** — motorUsaGpu verdade camadas reais fallback nomeado teste 1305, campo 20:12 visao seis paginas; rollback v1.2.64 commit `851e46896899285aca23bbaae087f4b2076d5dbe`. Actions/fixture real/pagina limpa/campo NAO PROVADOS. `1.2.67` sha256 basico `bea632b859881fe81c38052af9bb7299311de37166241700c32fd13c4e7ea634`.
 - **Tradutor v1.2.63 publicada** — correcoes campo 19:08 (lote Qwen 75s, motor morto nomeado, contabilidade divergencia) e instrumento GPU medicaoGpuCpuQwen; testes 1299-1300; Gustavo aprovou tudo trabalhar terminar. Rollback v1.2.62 commit `96faf5693cdc2237a64c9eb932b46c99a48c2200`. `1.2.63` sha256 basico `63fdb74278e9996d53c973d0a9227b767498fd4769c926de46677e85393bf1f0`.
 - NAO PROVADO (v1.2.61): campo novo/pagina limpa/Actions/Pages ate conferir mesmo commit; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.60 publicada** — commit `20ef0a4951fc248e7ab04801902871eed0294095`, versao remota e site conferidos em 1.2.60; Actions/Pages NAO PROVADOS por limite de leitura, sem falha vista.
