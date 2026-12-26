@@ -96,4 +96,4 @@ optional, opt-in, clearly labeled, and never required: the core
 translates with a local free model, Ollama on the user's machine, or
 the offline Space Station mode.
 
-| TeXlyre BusyTeX / SwiftLaTeX / BusyTeX | AGPL-3.0 / AGPL-3.0 / MIT+TeX Live | candidatos a compilador LaTeX WASM auditados em docs/latex-pr3-sandbox-compilador.md; nenhum codigo/binario copiado ou baixado; guardiao proprio AGPL em assets/latex-engine-guard.js |
+| TeXlyre BusyTeX / SwiftLaTeX / BusyTeX | AGPL-3.0 / AGPL-3.0 / MIT+TeX Live | candidatos a compilador LaTeX WASM auditados em docs/latex-pr3-sandbox-compilador.md; nenhum codigo/binario copiado ou baixado; guardiao proprio AGPL em assets/latex-engine-guard.js e adaptador proprio AGPL em assets/latex-texlyre.js (motor real nao baixado) |
