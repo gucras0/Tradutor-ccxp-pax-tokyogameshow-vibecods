@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-export { planoTermicoQwen } from './manga-page-pipeline.js?v=1.2.68';
+export { planoTermicoQwen } from './manga-page-pipeline.js?v=1.2.69';
 // Cluster local em paralelo no Moto G15 (Gustavo 22/12 23:53:
 // "e local, cluster em paralelo local sim no Moto G15, a gente
 // veio aqui pra desenvolver, isso nao e brincadeira").
