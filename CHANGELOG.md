@@ -1,3 +1,6 @@
+## 1.2.73 — 2026-12-25 — upscale tile lento: bundle WebGPU real, backend nomeado
+- Log campo 23:39 v1.2.72: tile 9-13s, ETA ~3min/pagina 626x900. Causa: ort.min.mjs nao traz provedor WebGPU, caia em WASM lento sem nomear. Correcao: ort.webgpu.min.mjs com webgpu forcado, fallback wasm nomeado, backend/threads no log do tile, tile 384 no webgpu (6 tiles), saida degenerada webgpu cai para wasm, projecao >120s/pagina aborta nomeado upscale-lento-backend. Teste upscale-tile-lento-1323. Campo/velocidade/pagina limpa NAO PROVADOS. Nenhum ticket fechado nesta rodada/pela IA.
+
 ## 1.2.72 — 2026-12-25 — motorUsaGpu verdade, camadas reais e fallback nomeado
 
 # Changelog
