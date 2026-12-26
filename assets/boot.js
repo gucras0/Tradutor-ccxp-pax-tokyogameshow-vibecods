@@ -1,6 +1,6 @@
 // Boot externo do Tradutor: nenhum script inline no index.html,
 // para a CSP não precisar de 'unsafe-inline' em script-src.
-const version = new URL(import.meta.url).searchParams.get('v') || '1.2.78';
+const version = new URL(import.meta.url).searchParams.get('v') || '1.2.79';
 const imp = n => import('./basico.js?v=' + version + (n ? '&retry=' + n : ''));
 // Isolamento COOP/COEP vem do service worker: com controlador
 // ativo e sem crossOriginIsolated, um reload unico (marcado em
