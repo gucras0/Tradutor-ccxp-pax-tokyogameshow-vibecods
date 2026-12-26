@@ -49,19 +49,31 @@ const g32 = avaliarG32({ g31, texOk: true, pdfBytes: 100, paginasEntrada: 1, pag
 const g33 = avaliarG33({ g32, preflightOk: true, rasterQcOk: true, bleedOk: true, trimBleedBoxOk: true, mobileField: false });
 assert.equal(g31.pronto, true); assert.equal(g32.pronto, true); assert.equal(g33.pronto, false);
 assert.ok(g33.bloqueios.includes('g33-mobile-nao-provado'));
-assert.equal(avaliarPortaoProducao({ g31, g32, g33 }).pronto, false);
+assert.equal(avaliarPortaoProducao({ g31, g32, g33 }).pronto, false, 'portao injetado nao e confiado');
 assert.equal(avaliarG32({ g31, texOk: true }).pronto, false, 'sem PDF medido nao passa');
 assert.equal(avaliarG31({ qwenAccepted: true, irValid: true }).pronto, false, 'sem evidencia nao passa');
 assert.equal(avaliarG33({ g32 }).pronto, false);
 const g33ok = avaliarG33({ g32, preflightOk: true, rasterQcOk: true, bleedOk: true, trimBleedBoxOk: true, mobileField: true });
 assert.equal(avaliarG34({ g33: g33ok }).pronto, false, 'Actions/Pages sem prova nao passa');
-const g34 = avaliarG34({ g33: g33ok, actionsOk: true, pagesOk: true, commitSha: 'abc', actionsSha: 'abc', pagesSha: 'abc', versaoEsperada: '1.2.89', versaoRemota: '1.2.89' });
+const g34 = avaliarG34({ g33: g33ok, actionsOk: true, pagesOk: true, commitSha: 'abc', actionsSha: 'abc', pagesSha: 'abc', versaoEsperada: '1.2.90', versaoRemota: '1.2.90' });
 assert.equal(g34.pronto, true);
-assert.equal(avaliarG34({ g33: g33ok, actionsOk: true, pagesOk: true, commitSha: 'abc', actionsSha: 'abc', pagesSha: 'xyz', versaoEsperada: '1.2.89', versaoRemota: '1.2.89' }).pronto, false, 'SHA divergente bloqueia');
+assert.equal(avaliarG34({ g33: g33ok, actionsOk: true, pagesOk: true, commitSha: 'abc', actionsSha: 'abc', pagesSha: 'xyz', versaoEsperada: '1.2.90', versaoRemota: '1.2.90' }).pronto, false, 'SHA divergente bloqueia');
 assert.equal(avaliarG35({ g34 }).pronto, false, 'campo/decisao pendentes bloqueiam');
 const g35 = avaliarG35({ g34, aparelhoNomeado: true, campoFrio: true, paginaLimpa: true, palavraGustavo: true });
 assert.equal(g35.pronto, true);
-assert.equal(avaliarPortaoProducao({ g31, g32, g33: g33ok, g34, g35 }).pronto, true);
+// cadeia completa so da evidencia crua, nunca de portao injetado
+assert.equal(avaliarPortaoProducao({
+  qwenAccepted: true, irValid: true, geometriaAlteradaPorIA: false,
+  latexUnsafe: false, provenanceMissing: false,
+  texOk: true, pdfBytes: 100, paginasEntrada: 1, paginasPdf: 1,
+  overflow: false, fontMissing: false,
+  preflightOk: true, rasterQcOk: true, bleedOk: true,
+  trimBleedBoxOk: true, mobileField: true,
+  actionsOk: true, pagesOk: true, commitSha: 'abc',
+  actionsSha: 'abc', pagesSha: 'abc',
+  versaoEsperada: '1.2.90', versaoRemota: '1.2.90',
+  aparelhoNomeado: true, campoFrio: true, paginaLimpa: true,
+  palavraGustavo: true }).pronto, true);
 
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 assert.ok(sw.includes("'latex-ir'") && sw.includes("'gates-g31-g33'"), 'SW precache modulos novos');

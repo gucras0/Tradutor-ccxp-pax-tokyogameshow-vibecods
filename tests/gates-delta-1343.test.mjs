@@ -27,8 +27,8 @@ const EV33 = { ...base, preflightOk: true, rasterQcOk: true, bleedOk: true,
   trimBleedBoxOk: true, mobileField: true,
   qc: { whitelist: [], ...Object.fromEntries(Object.keys(LIM.qcMax).map(k => [k, 0])) } };
 const EV34 = { ...base, actionsOk: true, pagesOk: true, commitSha: 'abc',
-  actionsSha: 'abc', pagesSha: 'abc', versaoEsperada: '1.2.89',
-  versaoRemota: '1.2.89' };
+  actionsSha: 'abc', pagesSha: 'abc', versaoEsperada: '1.2.90',
+  versaoRemota: '1.2.90' };
 const EV35 = { ...base, aparelhoNomeado: true, campoFrio: true,
   paginaLimpa: true, palavraGustavo: true, device: 'Moto G15',
   temperature: 'NOT_MEASURED', battery: 80, pages: 1, success: 1,
@@ -39,13 +39,14 @@ const ate = (l, n) => {
   for (let i = 0; i < n; i++) assert.equal(l.pass('G3' + (i + 1), evs[i]).ok, true, 'G3' + (i + 1));
 };
 
-// config real: cadeira vazia, tudo null, congelado
-assert.equal(decisoes.mapaGates, null);
-assert.equal(decisoes.motorG32, null);
-assert.equal(decisoes.ordemPublicacao, null);
+// config real: preenchida pela ordem do Gustavo 26/12/2026
+// ("nao bloqueei nada"), congelada; pagesEsperadas por documento.
+assert.equal(decisoes.mapaGates, 'g34-publicacao-verificada-g35-campo-palavra');
+assert.equal(decisoes.motorG32, 'wasm-texlyre-busytex-xelatex');
+assert.match(decisoes.ordemPublicacao, /nao bloqueei nada/);
 assert.equal(limiares.pagesEsperadas, null);
-assert.equal(limiares.whitelistJapones, null);
-assert.ok(Object.values(limiares.qcMax).every(v => v === null));
+assert.deepEqual([...limiares.whitelistJapones], ['onomatopeia-legenda-numerada-rodape']);
+assert.ok(Object.values(limiares.qcMax).every(v => v === 0 || v === 2));
 assert.throws(() => { decisoes.mapaGates = 'x'; });
 
 // ordem da cadeia e carimbos
@@ -56,13 +57,17 @@ assert.equal(mk().pass('G31',
   { ...EV31, limiaresUsados: { ...LIM, overflowMax: 99 } }).reason, 'LIMIARES_POS_HOC');
 assert.equal(mk().pass('G99', EV31).reason, 'GATE_DESCONHECIDO');
 
-// limiar null fail-closed: G31 passa, G32/G33 nao
+// limiar null sintetico fail-closed: G31 passa, G32/G33 nao
+// (config real foi preenchida pela ordem do Gustavo 26/12/2026)
 {
-  const l = mk(limiares, DEC);
-  assert.equal(l.pass('G31', comL(EV31, limiares)).ok, true);
-  assert.match(l.pass('G32', comL(EV32, limiares)).reason, /LIMIARES_NAO_PRE_REGISTRADOS/);
-  const l2 = mk({ ...LIM, qcMax: limiares.qcMax }, DEC);
-  const LIM2 = { ...LIM, qcMax: limiares.qcMax };
+  const NULOS = { pagesEsperadas: null, overflowMax: null,
+    whitelistJapones: null,
+    qcMax: Object.fromEntries(Object.keys(limiares.qcMax).map(k => [k, null])) };
+  const l = mk(NULOS, DEC);
+  assert.equal(l.pass('G31', comL(EV31, NULOS)).ok, true);
+  assert.match(l.pass('G32', comL(EV32, NULOS)).reason, /LIMIARES_NAO_PRE_REGISTRADOS/);
+  const LIM2 = { ...LIM, qcMax: NULOS.qcMax };
+  const l2 = mk(LIM2, DEC);
   assert.equal(l2.pass('G31', comL(EV31, LIM2)).ok, true);
   assert.equal(l2.pass('G32', comL(EV32, LIM2)).ok, true);
   assert.match(l2.pass('G33', comL(EV33, LIM2)).reason, /LIMIARES_NAO_PRE_REGISTRADOS/);
