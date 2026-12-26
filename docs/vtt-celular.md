@@ -24,7 +24,7 @@ em português, sem compêndio e sem texto do livro; o guia dele ainda
 documenta o host 0.2.3, então a compatibilidade com o 0.4.6 está
 **NÃO PROVADA**.
 
-## O que foi feito (v1.2.96, corrigido na v1.2.97)
+## O que foi feito (v1.2.96, corrigido na v1.2.98)
 
 Página `vtt.html` no site, mesa leve que roda inteira no celular:
 
@@ -118,7 +118,7 @@ Roadmap, cada módulo só com prova no celular frio:
    aparelho dela; a mesa não copia nem publica livro.
 
 
-## v1.2.97 — explicação e correções da mesinha
+## v1.2.98 — explicação e correções da mesinha
 
 A página ganhou a explicação simples do que um Virtual Tabletop
 precisa para funcionar e a lacuna nomeada: grupo cada um no seu
