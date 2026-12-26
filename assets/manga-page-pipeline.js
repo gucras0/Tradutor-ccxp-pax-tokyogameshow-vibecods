@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.88';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.89';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -134,7 +134,7 @@ export async function traduzirPaginaEmLote(regioes = [], { traduzirLote, traduzi
     regioes.forEach((b,i)=>{ b.contextoQwen = contextos.find(c=>c.id_regiao===b.id_regiao) || contextos[i]; });
     // Tempo proprio por grupo de 3, sem renovar teto infinito.
     const r = await traduzirLote(regioes.map(b => b.text),
-      { contextos, timeoutMs: 75000 }); // campo 19:08 v1.2.88: 45s matava 1 SFX e o motor inteiro; sequencia ja era 75s
+      { contextos, timeoutMs: 75000 }); // campo 19:08 v1.2.89: 45s matava 1 SFX e o motor inteiro; sequencia ja era 75s
     textos = Array.isArray(r) ? r : (r?.textos || parseLoteNumerado(r?.texto || '', regioes.length));
     stats.motorId = r?.motorId || null; stats.medicao = r?.medicao || null;
     // Campo 21:32: motor morto nao ganha retry individual fantasma
