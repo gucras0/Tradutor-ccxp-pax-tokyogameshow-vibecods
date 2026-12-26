@@ -14,6 +14,9 @@
 
 # Changelog
 
+## 1.2.82 — 26/12/2026
+- Print visao 09:05: fase segunda-chance no log (nao mais nao-informada); previa mostra trabalhando agora + etapa durante a rodada; teste 1334.
+
 ## 1.2.79 — 2026-12-26 — ticket #191 seis simultaneas sem redundancia
 - Bloco upscale seis paginas lancado simultaneo (Promise.all) antes da visao, single-flight por pagina/sessao, um motor residente fila de tiles, lento nao repetido na fila, sem chamada redundante em reduzirPagina. Teste 1326. Campo/velocidade/pagina limpa NAO PROVADOS. Nenhum ticket fechado nesta rodada/pela IA.
 
