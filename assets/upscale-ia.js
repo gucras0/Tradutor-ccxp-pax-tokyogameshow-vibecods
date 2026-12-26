@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Upscale IA obrigatorio baixa definicao: Real-ESRGAN animevideov3
+// ONNX leve (2,49 MB), pesos oficiais Xintao Wang, BSD-3-Clause;
+// conversao ONNX Tbs4y/Real-ESRGAN conferida por SHA-256 abaixo.
+// Nao e interpolacao: rede SRVGGNetCompact x4, tiles com respiro
+// para nao esquentar nem estourar memoria no Moto G15.
+export const UPSCALE_IA = Object.freeze({
+  id: 'realesr-animevideov3-onnx-x4',
+  url: 'https://huggingface.co/Tbs4y/Real-ESRGAN/resolve/main/realesr-animevideov3.onnx',
+  bytes: 2491196,
+  sha256: 'f43fbc900e8900300e1a6948a402c04d318b24a5a1de476d6dc84ab77aa7e25e',
+  licenca: 'BSD-3-Clause (pesos Real-ESRGAN, Copyright 2021 Xintao Wang); ONNX Runtime MIT',
+  confirmacao: 'Upscale IA 4K obrigatório em baixa definição: baixar modelo leve Real-ESRGAN anime (~2,5 MB, BSD-3-Clause) uma vez e guardar neste aparelho?',
+});
+export function planoTilesUpscale(w, h, tile = 256, overlap = 16) {
+  const tiles = [], passo = Math.max(32, tile - overlap * 2);
+  for (let y = 0; y < h; y += passo) for (let x = 0; x < w; x += passo) {
+    const x0 = Math.max(0, x - (x ? overlap : 0)), y0 = Math.max(0, y - (y ? overlap : 0));
+    tiles.push({ x0, y0, w: Math.min(tile, w - x0), h: Math.min(tile, h - y0),
+      coreX: x, coreY: y, coreW: Math.min(passo, w - x), coreH: Math.min(passo, h - y) });
+    if (x + passo >= w) break;
+  }
+  return tiles;
+}
+export function nitidezPixels(data, w, h) {
+  let soma = 0, n = 0;
+  const cinza = i => (data[i] + data[i + 1] + data[i + 2]) / 3;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = (y * w + x) * 4;
+    const lap = 4 * cinza(i) - cinza(i - 4) - cinza(i + 4) -
+      cinza(i - w * 4) - cinza(i + w * 4);
+    soma += lap * lap; n++;
+  }
+  return n ? Math.round(soma / n) : 0;
+}
+async function sha256Hex(buf) {
+  const d = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = fetch } = {}) {
+  const t0 = Date.now();
+  const ort = await import(/* @vite-ignore */
+    'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.mjs');
+  ort.env.wasm.numThreads = 1;
+  ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+  let buf = null, cacheEstado = 'miss';
+  try {
+    const cache = await globalThis.caches?.open('upscale-ia-cache-v1');
+    const hit = await cache?.match(UPSCALE_IA.url);
+    if (hit) { buf = await hit.arrayBuffer(); cacheEstado = 'hit'; }
+    else {
+      onProgress('baixando upscale IA leve (~2,5 MB, uma vez)');
+      const r = await fetchFn(UPSCALE_IA.url, { credentials: 'omit' });
+      if (!r.ok) throw new Error(`upscale IA nao baixou (HTTP ${r.status})`);
+      try { await cache?.put(UPSCALE_IA.url, r.clone()); } catch {}
+      buf = await r.arrayBuffer();
+    }
+  } catch (e) {
+    if (/nao baixou/.test(String(e?.message || e))) throw e;
+    const r = await fetchFn(UPSCALE_IA.url, { credentials: 'omit' });
+    if (!r.ok) throw new Error(`upscale IA nao baixou (HTTP ${r.status})`);
+    buf = await r.arrayBuffer();
+  }
+  if (buf.byteLength !== UPSCALE_IA.bytes)
+    throw new Error(`upscale IA bytes divergentes ${buf.byteLength} != ${UPSCALE_IA.bytes}`);
+  const hash = await sha256Hex(buf);
+  if (hash !== UPSCALE_IA.sha256)
+    throw new Error('upscale IA sha256 divergente, modelo recusado');
+  const sessao = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] });
+  return { cacheEstado, prepMs: Date.now() - t0, quemTrabalhou: UPSCALE_IA.id,
+    async upscale(canvas, { onProgress: prog = () => {}, signal = null } = {}) {
+      const tIni = Date.now();
+      const escala = Math.min(4, 3840 / canvas.width);
+      const tiles = planoTilesUpscale(canvas.width, canvas.height, 256, 16);
+      const out = document.createElement('canvas');
+      out.width = Math.round(canvas.width * escala);
+      out.height = Math.round(canvas.height * escala);
+      const octx = out.getContext('2d');
+      const sctx = canvas.getContext('2d');
+      for (let k = 0; k < tiles.length; k++) {
+        if (signal?.aborted) throw Object.assign(new Error('cancelado'), { code: 'aborted' });
+        const t = tiles[k];
+        const img = sctx.getImageData(t.x0, t.y0, t.w, t.h);
+        const entrada = new Float32Array(3 * t.w * t.h);
+        for (let i = 0; i < t.w * t.h; i++) {
+          entrada[i] = img.data[i * 4] / 255;
+          entrada[t.w * t.h + i] = img.data[i * 4 + 1] / 255;
+          entrada[2 * t.w * t.h + i] = img.data[i * 4 + 2] / 255;
+        }
+        const saida = await sessao.run({ [sessao.inputNames[0]]:
+          new ort.Tensor('float32', entrada, [1, 3, t.h, t.w]) });
+        const o = saida[sessao.outputNames[0]];
+        const ow = t.w * 4, oh = t.h * 4;
+        const tileCanvas = document.createElement('canvas');
+        tileCanvas.width = ow; tileCanvas.height = oh;
+        const tctx = tileCanvas.getContext('2d');
+        const od = tctx.createImageData(ow, oh);
+        for (let i = 0; i < ow * oh; i++) {
+          od.data[i * 4] = Math.max(0, Math.min(1, o.data[i])) * 255;
+          od.data[i * 4 + 1] = Math.max(0, Math.min(1, o.data[ow * oh + i])) * 255;
+          od.data[i * 4 + 2] = Math.max(0, Math.min(1, o.data[2 * ow * oh + i])) * 255;
+          od.data[i * 4 + 3] = 255;
+        }
+        tctx.putImageData(od, 0, 0);
+        const sx = (t.coreX - t.x0) * 4, sy = (t.coreY - t.y0) * 4;
+        octx.drawImage(tileCanvas, sx, sy, t.coreW * 4, t.coreH * 4,
+          Math.round(t.coreX * escala), Math.round(t.coreY * escala),
+          Math.round(t.coreW * escala), Math.round(t.coreH * escala));
+        tileCanvas.width = tileCanvas.height = 0;
+        prog(`upscale-ia tile ${k + 1}/${tiles.length}`);
+        await new Promise(r => setTimeout(r, 0)); // respiro anti-calor
+      }
+      return { canvas: out, ms: Date.now() - tIni, tiles: tiles.length, escala };
+    } };
+}

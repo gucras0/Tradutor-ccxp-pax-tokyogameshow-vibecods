@@ -3,7 +3,7 @@
 // registrada sem votação e consenso nunca vira "Pronto" — quem
 // decide entrega é o gate, com evidência. Revisores externos
 // podem entrar injetados depois, atrás do mesmo formato.
-import { runParallel } from './parallel-executor.js?v=1.2.65';
+import { runParallel } from './parallel-executor.js?v=1.2.66';
 
 export const SWARM_ROLES = ['translator', 'reviewer', 'adversary',
   'terminologist', 'comparator', 'librarian', 'observer'];
