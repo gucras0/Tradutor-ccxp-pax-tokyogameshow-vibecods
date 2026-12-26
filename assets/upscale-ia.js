@@ -55,7 +55,7 @@ export function saidaDegenerada(saida, entrada) {
 }
 export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = fetch } = {}) {
   const t0 = Date.now();
-  // Log campo 25/12 23:39 (v1.2.74): tile 9-13s, ETA ~3min/pagina.
+  // Log campo 25/12 23:39 (v1.2.75): tile 9-13s, ETA ~3min/pagina.
   // Causa: ort.min.mjs NAO traz o provedor WebGPU; pedir
   // ['webgpu','wasm'] nele caia em WASM lento sem nomear. Bundle
   // certo do WebGPU e ort.webgpu.min.mjs (doc oficial ORT Web).
@@ -101,8 +101,13 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
     catch { sessao = await criarWasm(); }
   } else sessao = await criarWasm();
   onProgress(`upscale-ia backend=${epUsado} threads=${ort.env.wasm.numThreads} isolado=${globalThis.crossOriginIsolated ? 1 : 0}`);
-  return { cacheEstado, prepMs: Date.now() - t0, quemTrabalhou: UPSCALE_IA.id + ':' + epUsado + ':threads' + ort.env.wasm.numThreads,
-    async upscale(canvas, { onProgress: prog = () => {}, signal = null } = {}) {
+  // Fila de tiles: seis paginas simultaneas compartilham um motor
+  // residente; tiles nao rodam duplicados nem concorrentes na
+  // mesma sessao ORT (concorrencia na sessao e' insegura).
+  let filaTiles = Promise.resolve();
+  const upscaleInterno = async (canvas, { onProgress: prog = () => {}, signal = null, antesDeRodar = null } = {}) => {
+      const lento = antesDeRodar?.();
+      if (lento) throw new Error(`upscale-lento-nao-repetido backend=${lento} (fila seis simultaneas)`);
       const tIni = Date.now();
       if (canvas.width >= 3840) throw new Error(`upscale recusado: largura ${canvas.width} >= 3840 (evita downscale)`);
       const escala = Math.max(1, Math.min(4, 3840 / canvas.width));
@@ -169,5 +174,11 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
         await new Promise(r => setTimeout(r, 0)); // respiro anti-calor
       }
       return { canvas: out, ms: Date.now() - tIni, tiles: tiles.length, escala, backend: epUsado };
+  };
+  return { cacheEstado, prepMs: Date.now() - t0, quemTrabalhou: UPSCALE_IA.id + ':' + epUsado + ':threads' + ort.env.wasm.numThreads,
+    upscale(canvas, opts = {}) {
+      const tarefa = filaTiles.then(() => upscaleInterno(canvas, opts));
+      filaTiles = tarefa.catch(() => {});
+      return tarefa;
     } };
 }
