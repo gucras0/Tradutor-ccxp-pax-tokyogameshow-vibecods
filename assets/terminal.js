@@ -1,4 +1,4 @@
-import { stripSecrets } from './sanitizar.js?v=1.2.81';
+import { stripSecrets } from './sanitizar.js?v=1.2.82';
 export const termLang = lang =>
   String(lang || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
 // #176 espera no ticket: 1 linha/15s.
@@ -176,7 +176,7 @@ export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   for (const f of ['provider','model','code','step','vis','pdfPath','classificacao','origin','gpu','device','runtime','adapter','fallback','fallbackMotivo','gpuUtil'])
     if (data[f]) d[f] = cleanName(data[f]);
   const MOTIVOS = ['qa_reduziu','saiu_de_copia','qa_aumentou','criticos_subiram','sem_melhoria','sem_chave_viva','sem_provedor','soberania','sem_entrada_viva','teto_reparo','orcamento','transitorio_esgotado','resposta_vazia','parado','sleep_abortado','network','auth','fatal','erro_nao_classificado','concluida','sem_correcao','abortado','ok'];
-  if (['inicio','reconhecendo','lida','guardado','falha'].includes(data.fase)) d.fase = data.fase;
+  if (['inicio','reconhecendo','lida','guardado','falha','segunda-chance'].includes(data.fase)) d.fase = data.fase;
   if (MOTIVOS.includes(data.motivo)) d.motivo = data.motivo;
   if (MOTIVOS.includes(data.motivoRodada)) d.motivoRodada = data.motivoRodada;
   if (['ok','nao_solicitado','falha_unicode','falha_fontkit','sem_fontkit','embed_falhou','nao_declarado'].includes(data.fbMotivo)) d.fbMotivo = data.fbMotivo; // 1.1.246 G0
