@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { gerarTexDeterministico, validarPlanoLatexPagina, compararDerivadoComOriginal, deduplicarLegendasSfx } from '../assets/latex-pr1-pr2.js';
 import { avaliarGateQcPdfLatex } from '../assets/latex-gates.js';
 import { validarTexSandbox } from '../assets/latex-engine-guard.js';
-// Patch externo latex-fix-v1.2.81 auditado: delta que faltava.
+// Patch externo latex-fix-v1.2.82 auditado: delta que faltava.
 assert.equal(validarTexSandbox('\\begin{document}\\latelua{os.execute("x")}').ok, false, 'latelua proibido');
 const qc = avaliarGateQcPdfLatex({paginasEntrada:5,paginasPdf:5,metricasPorPagina:[{pagina:1,sha256:'x',coberturaLetraPct:99,traduzidos:1,totalTraduziveis:1}]});
 assert.match(qc.bloqueios.join(','), /metricas-faltando:1\/5/, 'metrica faltando barra Pronto');
