@@ -37,6 +37,7 @@ o manual, não a história.
    `funcionalidades.html` no site (botão da união soviética) e o
    [guia da comunidade](especificacao.md#guia-da-comunidade--cada-detalhe-sem-juridiquês)
    dentro da especificação.
+6. **Upscale na chegada, seis páginas, tile lento:** [upscale-seis-paginas.md](upscale-seis-paginas.md) — como funciona, backend nomeado e o que não está provado.
 
 ## Quero entender como funciona
 

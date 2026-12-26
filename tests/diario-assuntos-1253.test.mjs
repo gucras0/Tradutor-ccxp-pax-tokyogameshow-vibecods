@@ -5,4 +5,4 @@ test('diario assuntos fatias entradas proprias', () => {
   assert.ok(diario.includes('Eco/lista não conta como cobertura'));
   assert.ok(diario.includes('ticket nunca acumula não é descartar ticket'));
 });
-test('versao 1.2.72', () => { assert.equal(readFileSync(new URL('../versao.txt', import.meta.url),'utf8').trim(),'1.2.72'); });
+test('versao 1.2.73', () => { assert.equal(readFileSync(new URL('../versao.txt', import.meta.url),'utf8').trim(),'1.2.73'); });

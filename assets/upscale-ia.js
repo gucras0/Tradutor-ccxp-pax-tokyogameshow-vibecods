@@ -37,12 +37,36 @@ async function sha256Hex(buf) {
   const d = await crypto.subtle.digest('SHA-256', buf);
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
+export function saidaDegenerada(saida, entrada) {
+  if (!saida?.length) return true;
+  let soma = 0, n = 0;
+  const passo = Math.max(1, Math.floor(saida.length / 4096));
+  for (let i = 0; i < saida.length; i += passo) {
+    if (!Number.isFinite(saida[i])) return true;
+    soma += saida[i]; n++;
+  }
+  const mediaSaida = soma / n;
+  let somaE = 0, nE = 0;
+  const passoE = Math.max(1, Math.floor(entrada.length / 4096));
+  for (let i = 0; i < entrada.length; i += passoE) { somaE += entrada[i]; nE++; }
+  const mediaEntrada = somaE / nE;
+  return mediaSaida < 0.001 && mediaEntrada > 0.05 ||
+    Math.abs(mediaSaida - mediaEntrada) > 0.35;
+}
 export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = fetch } = {}) {
   const t0 = Date.now();
-  const ort = await import(/* @vite-ignore */
-    'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.mjs');
-  ort.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-  ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+  // Log campo 25/12 23:39 (v1.2.73): tile 9-13s, ETA ~3min/pagina.
+  // Causa: ort.min.mjs NAO traz o provedor WebGPU; pedir
+  // ['webgpu','wasm'] nele caia em WASM lento sem nomear. Bundle
+  // certo do WebGPU e ort.webgpu.min.mjs (doc oficial ORT Web).
+  const ORT_BASE = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+  const temGpu = !!globalThis.navigator?.gpu;
+  let ort = await import(/* @vite-ignore */ ORT_BASE + (temGpu ? 'ort.webgpu.min.mjs' : 'ort.min.mjs'));
+  const configurarOrt = o => {
+    o.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+    o.env.wasm.wasmPaths = ORT_BASE;
+  };
+  configurarOrt(ort);
   let buf = null, cacheEstado = 'miss';
   try {
     const cache = await globalThis.caches?.open('upscale-ia-cache-v1');
@@ -67,14 +91,22 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
   if (hash !== UPSCALE_IA.sha256)
     throw new Error('upscale IA sha256 divergente, modelo recusado');
   let sessao, epUsado = 'wasm';
-  try { sessao = await ort.InferenceSession.create(buf, { executionProviders: ['webgpu', 'wasm'], graphOptimizationLevel: 'all' }); epUsado = 'webgpu-ou-wasm'; }
-  catch { sessao = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); }
+  const criarWasm = async () => {
+    if (temGpu) { ort = await import(/* @vite-ignore */ ORT_BASE + 'ort.min.mjs'); configurarOrt(ort); }
+    epUsado = 'wasm';
+    return ort.InferenceSession.create(buf, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+  };
+  if (temGpu) {
+    try { sessao = await ort.InferenceSession.create(buf, { executionProviders: ['webgpu'], graphOptimizationLevel: 'all' }); epUsado = 'webgpu'; }
+    catch { sessao = await criarWasm(); }
+  } else sessao = await criarWasm();
+  onProgress(`upscale-ia backend=${epUsado} threads=${ort.env.wasm.numThreads} isolado=${globalThis.crossOriginIsolated ? 1 : 0}`);
   return { cacheEstado, prepMs: Date.now() - t0, quemTrabalhou: UPSCALE_IA.id + ':' + epUsado + ':threads' + ort.env.wasm.numThreads,
     async upscale(canvas, { onProgress: prog = () => {}, signal = null } = {}) {
       const tIni = Date.now();
       if (canvas.width >= 3840) throw new Error(`upscale recusado: largura ${canvas.width} >= 3840 (evita downscale)`);
       const escala = Math.max(1, Math.min(4, 3840 / canvas.width));
-      const tiles = planoTilesUpscale(canvas.width, canvas.height, 256, 16);
+      const tiles = planoTilesUpscale(canvas.width, canvas.height, epUsado === 'webgpu' ? 384 : 256, 16);
       const out = document.createElement('canvas');
       out.width = Math.round(canvas.width * escala);
       out.height = Math.round(canvas.height * escala);
@@ -91,9 +123,19 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
           entrada[2 * t.w * t.h + i] = img.data[i * 4 + 2] / 255;
         }
         const tTile = Date.now();
-        const saida = await sessao.run({ [sessao.inputNames[0]]:
+        let saida = await sessao.run({ [sessao.inputNames[0]]:
           new ort.Tensor('float32', entrada, [1, 3, t.h, t.w]) });
-        const o = saida[sessao.outputNames[0]];
+        let o = saida[sessao.outputNames[0]];
+        // WebGPU em Android ARM pode devolver saida degenerada
+        // (zeros) sem erro: conferir media/finitude do 1o tile e
+        // cair nomeado para WASM em vez de entregar pagina errada.
+        if (k === 0 && epUsado === 'webgpu' && saidaDegenerada(o.data, entrada)) {
+          prog('upscale-ia backend=webgpu saida-degenerada, caindo para wasm nomeado');
+          sessao = await criarWasm();
+          saida = await sessao.run({ [sessao.inputNames[0]]:
+            new ort.Tensor('float32', entrada, [1, 3, t.h, t.w]) });
+          o = saida[sessao.outputNames[0]];
+        }
         const ow = t.w * 4, oh = t.h * 4;
         const tileCanvas = document.createElement('canvas');
         tileCanvas.width = ow; tileCanvas.height = oh;
@@ -117,10 +159,15 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
         // Anti-trava (ticket #188: tile 12-19s, pagina nunca acaba):
         // primeiro tile lento demais aborta nomeado; leitura segue
         // no original com Pronto barrado, sem travar o update.
-        if (k === 0 && msTile > 25000) throw new Error(`upscale-lento-tile ms=${msTile} teto=25000 aparelho-nao-aguenta`);
-        prog(`upscale-ia tile ${k + 1}/${tiles.length} ms=${msTile} etaTilesMs=${Math.round(msTile * (tiles.length - k - 1))}`);
+        if (k === 0 && msTile > 25000) throw new Error(`upscale-lento-tile backend=${epUsado} ms=${msTile} teto=25000 aparelho-nao-aguenta`);
+        // Anti-trava real (log 23:39: tile ~10s x 15 = ~3min/pagina
+        // cozinhando o aparelho): projecao apos o 2o tile acima de
+        // 120s/pagina aborta nomeado; leitura segue no original.
+        if (k === 1 && msTile * tiles.length > 120000)
+          throw new Error(`upscale-lento-backend backend=${epUsado} msTile=${msTile} tiles=${tiles.length} projecaoMs=${msTile * tiles.length} tetoPaginaMs=120000`);
+        prog(`upscale-ia tile ${k + 1}/${tiles.length} backend=${epUsado} threads=${ort.env.wasm.numThreads} ms=${msTile} etaTilesMs=${Math.round(msTile * (tiles.length - k - 1))}`);
         await new Promise(r => setTimeout(r, 0)); // respiro anti-calor
       }
-      return { canvas: out, ms: Date.now() - tIni, tiles: tiles.length, escala };
+      return { canvas: out, ms: Date.now() - tIni, tiles: tiles.length, escala, backend: epUsado };
     } };
 }

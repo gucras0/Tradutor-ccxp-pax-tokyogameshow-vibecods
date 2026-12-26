@@ -5949,3 +5949,9 @@ Gustavo mandou corrigir print upscale no desenho a 0 por cento e publicar versao
 - Fato: CI remota #116 vermelha com 4 testes nomeados (parcial21-433, parcial26-436, ping-local-183, qwen-contexto-1235); local os 4 passam isolados. Correção: os 4 importadores pesados de manga.js viram seriais no ci-local (sem competir no pool) e a falha passa a nomear o assert (início+fim, sem cortar nas últimas 4 linhas).
 - Fato ticket #188: upscale na chegada, tile 12–19s, update travando. Correção: ONNX tenta WebGPU→WASM, threads até 4 com isolamento, ms/ETA por tile e watchdog anti-trava (primeiro tile >25s aborta nomeado upscale-lento-tile, leitura segue no original, Pronto barrado). Campo/velocidade NÃO PROVADOS.
 - Nenhum ticket fechado pela IA.
+
+## 25/12/2026 23:39 — Log tile lento upscale (v1.2.73)
+- Fato do log dele: v1.2.72, pagina 626x900, upscale-chegada tile 1/15 ms=12088, tile 3/15 ms=9108, tile 4/15 ms=11495, ETA ~169s; crossOriginIsolated=1, sharedArrayBuffer=1, gpu adapter/device obtidos.
+- Causa no codigo: assets/upscale-ia.js importava ort.min.mjs, bundle sem provedor WebGPU; pedir ['webgpu','wasm'] caia em WASM lento e o log dizia webgpu-ou-wasm sem nomear quem trabalhou.
+- Correcao: ort.webgpu.min.mjs quando navigator.gpu existe, sessao ['webgpu'] forcada, fallback ort.min.mjs wasm nomeado, backend/threads/isolado no log, tile 384 no webgpu (626x900: 6 tiles em vez de 15), saida degenerada (zeros/NaN/media divergente) do webgpu cai nomeada para wasm, projecao apos 2o tile >120s/pagina aborta nomeado upscale-lento-backend sem cozinhar o aparelho. Teste upscale-tile-lento-1323. Upscale seis paginas: bloco de ate 6 ampliado na chegada antes do pedido de visao, um motor residente, pagina individual, saida normal; documentacao em docs/upscale-seis-paginas.md linkada no indice. Teste upscale-seis-paginas-1324.
+- Campo Moto G15, velocidade em segundos e pagina limpa seguem NAO PROVADOS. Nenhum ticket fechado nesta rodada/pela IA.
