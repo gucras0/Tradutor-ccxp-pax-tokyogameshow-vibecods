@@ -13,7 +13,8 @@ import { planMangaRedraw, summarizeMangaAudit } from '../assets/manga.js';
 const plan = planMangaVision({ pages: 52,
   keyEntry: { provider: 'gemini', model: 'gemini-3.5-flash-lite' } });
 assert.equal(plan.allowed, true);
-assert.equal(plan.calls, 52);
+assert.equal(plan.calls, 18, '9 pedidos de seis + 9 grades QC');
+assert.equal(plan.batchCalls, 9); assert.equal(plan.gradeQcCalls, 9);
 assert.match(plan.estimatePt, /52 página/);
 assert.match(plan.estimatePt, /OCR local.*reserva|reserva.*OCR local/i);
 assert.equal(planMangaVision({ pages: 52, restricted: true,
@@ -53,6 +54,9 @@ assert.equal(planMangaRedraw({ ...parsed.bubbles[0], type: 'titulo' },
 let seenUrl = '', seenBody = null, seenHeaders = null;
 const fetchImpl = async (url, opts) => {
   seenUrl = url; seenHeaders = opts.headers; seenBody = JSON.parse(opts.body);
+  if (/contact sheet/i.test(JSON.stringify(seenBody)))
+    return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{
+      text: JSON.stringify({ paginas: [{ pagina: 1, defeitos: [] }] }) }] } }] }) };
   return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{
     text: JSON.stringify({ bubbles: [{ text: 'ありがとう',
       translation: 'Obrigado.', type: 'fala', x: 700, y: 200, w: 130,
@@ -106,7 +110,7 @@ import { makeManga } from '../assets/manga.js';
 class FakeCtx {
   constructor(canvas) { this.canvas = canvas; }
   drawImage() {} beginPath() {} moveTo() {} arcTo() {} closePath() {}
-  fill() {} fillText() {}
+  fill() {} fillText() {} fillRect() {} strokeRect() {} save() {} restore() {}
   measureText(t) { return { width: String(t).length * 10 }; }
   getImageData(x, y, w, h) {
     const data = new Uint8ClampedArray(Math.max(4, w * h * 4)).fill(255);
@@ -124,21 +128,24 @@ globalThis.createImageBitmap = async () => ({ width: 1350, height: 1920, close()
 const visionCacheStore = new Map();
 const visionCache = { get: async p => visionCacheStore.get(p) || null,
   set: async (p, v) => visionCacheStore.set(p, v) };
+const gradeQcStore = new Map();
+const gradeQcCache = { get: async p => gradeQcStore.get(p) || null,
+  set: async (p, v) => gradeQcStore.set(p, v) };
 const page = { name: 'pagina-001.jpg', blob: new Blob(['x']) };
 const out1 = await makeManga([], { pages: [page], pdf: false,
   provider: 'gemini', apiKey: 'chave-falsa', model: 'gemini-3.5-flash-lite',
   sourceLanguage: 'japonês', targetLanguage: 'português brasileiro',
-  visionCache,
+  visionCache, gradeQcCache, _upscaleIaSession: { upscale: async c => ({ canvas: c, ms: 1, tiles: 1 }) },
   vision: { enabled: true, confirmFn: () => true, fetchImpl } });
 assert.equal(out1.stats.visionPages, 1);
-assert.equal(out1.stats.visionCalls, 1);
+assert.equal(out1.stats.visionCalls, 2, 'pagina individual + grade seis QC');
 assert.equal(out1.stats.aiCalls, 0, 'visão já traduziu: sem segunda chamada de texto');
 assert.equal(out1.audit.complete, true);
 assert.ok(out1.cbzBytes.length > 0);
 const out2 = await makeManga([], { pages: [page], pdf: false,
   provider: 'gemini', apiKey: 'chave-falsa', model: 'gemini-3.5-flash-lite',
   sourceLanguage: 'japonês', targetLanguage: 'português brasileiro',
-  visionCache,
+  visionCache, gradeQcCache, _upscaleIaSession: { upscale: async c => ({ canvas: c, ms: 1, tiles: 1 }) },
   vision: { enabled: true, confirmFn: () => true,
     fetchImpl: async () => { throw new Error('não regastar'); } } });
 assert.equal(out2.stats.visionCachedPages, 1);
