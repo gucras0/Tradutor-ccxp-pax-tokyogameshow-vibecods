@@ -22,19 +22,16 @@ export function planoTilesUpscale(w, h, tile = 256, overlap = 16) {
   }
   return tiles;
 }
-// Campo 26/12 v1.2.74: x4 integral 626x900, tile webgpu 25556ms,
-// falhou nomeado. Aparelho aguenta: o calculo e' que estava errado.
-// Modelo e' x4 fixo; alimentar entrada reduzida a metade da escala
-// final corta o calculo a 1/4 (pixels) e a saida continua 2x o
-// original, nitida para leitura. Nao fingir 4K: escalaFinal nomeada.
+// Campo 26/12 print 01:29: entrada encolhida 626x900->313x450
+// jogava detalhe fora antes da rede; rede nao recupera original.
+// Correcao: entrada ORIGINAL integral nos tiles x4; so a SAIDA
+// costurada desce para 2x (teto 1600), detalhe da inferencia
+// preservado. Aquecimento paga shader fora do tile real.
 export function planoUpscaleRapido(w,h){
-  const escalaFinal=Math.max(1,Math.min(2,1600/Math.max(1,w)));
-  const fatorEntrada=escalaFinal/4;
-  const entradaW=Math.max(32,Math.round(w*fatorEntrada));
-  const entradaH=Math.max(32,Math.round(h*fatorEntrada));
-  return Object.freeze({escalaFinal:+escalaFinal.toFixed(3),fatorEntrada:+fatorEntrada.toFixed(4),
-    entradaW,entradaH,saidaW:entradaW*4,saidaH:entradaH*4,
-    reducaoCalculo:+(fatorEntrada*fatorEntrada).toFixed(3)});
+  const escalaFinal=Math.max(1,Math.min(4,3840/Math.max(1,w))); // 4K uma vez: x4 integral, teto 3840
+  return Object.freeze({escalaFinal:+escalaFinal.toFixed(3),fatorEntrada:1,
+    entradaW:w,entradaH:h,saidaW:Math.round(w*escalaFinal),saidaH:Math.round(h*escalaFinal),
+    reducaoCalculo:1});
 }
 export function nitidezPixels(data, w, h) {
   let soma = 0, n = 0;
@@ -69,7 +66,7 @@ export function saidaDegenerada(saida, entrada) {
 }
 export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = fetch } = {}) {
   const t0 = Date.now();
-  // Log campo 25/12 23:39 (v1.2.78): tile 9-13s, ETA ~3min/pagina.
+  // Log campo 25/12 23:39 (v1.2.79): tile 9-13s, ETA ~3min/pagina.
   // Causa: ort.min.mjs NAO traz o provedor WebGPU; pedir
   // ['webgpu','wasm'] nele caia em WASM lento sem nomear. Bundle
   // certo do WebGPU e ort.webgpu.min.mjs (doc oficial ORT Web).
@@ -138,8 +135,8 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
       const ectx = entradaCanvas.getContext('2d');
       ectx.imageSmoothingEnabled = true; ectx.imageSmoothingQuality = 'high';
       ectx.drawImage(canvas, 0, 0, plano.entradaW, plano.entradaH);
-      prog(`upscale-ia entrada-reduzida ${canvas.width}x${canvas.height}->${plano.entradaW}x${plano.entradaH} escalaFinal=${plano.escalaFinal} saida=${plano.saidaW}x${plano.saidaH} calculo=1/${Math.round(1/plano.reducaoCalculo)}`);
-      const tiles = planoTilesUpscale(plano.entradaW, plano.entradaH, epUsado === 'webgpu' ? 384 : 256, 16);
+      prog(`upscale-ia entrada-original ${canvas.width}x${canvas.height} sem-downscale escalaFinal=${plano.escalaFinal} saida=${plano.saidaW}x${plano.saidaH}`);
+      const tiles = planoTilesUpscale(plano.entradaW, plano.entradaH, 256, 16);
       const out = document.createElement('canvas');
       out.width = plano.saidaW;
       out.height = plano.saidaH;
@@ -182,9 +179,9 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
         }
         tctx.putImageData(od, 0, 0);
         const sx = (t.coreX - t.x0) * 4, sy = (t.coreY - t.y0) * 4;
-        const dx0 = t.coreX * 4, dy0 = t.coreY * 4;
-        const dx1 = (t.coreX + t.coreW) * 4;
-        const dy1 = (t.coreY + t.coreH) * 4;
+        const dx0 = t.coreX * escala, dy0 = t.coreY * escala;
+        const dx1 = (t.coreX + t.coreW) * escala;
+        const dy1 = (t.coreY + t.coreH) * escala;
         octx.drawImage(tileCanvas, sx, sy, t.coreW * 4, t.coreH * 4,
           dx0, dy0, dx1 - dx0, dy1 - dy0);
         tileCanvas.width = tileCanvas.height = 0;

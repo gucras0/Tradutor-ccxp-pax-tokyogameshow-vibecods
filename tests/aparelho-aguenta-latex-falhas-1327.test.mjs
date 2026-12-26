@@ -10,12 +10,12 @@ const up = readFileSync(new URL('../assets/upscale-ia.js', import.meta.url), 'ut
 // aguenta: entrada reduzida, calculo 1/4, saida 2x, sem culpar.
 assert.doesNotMatch(up, /aparelho-nao-aguenta/, 'sem culpar o aparelho');
 assert.match(up, /aquecimento backend=/, 'shader paga no aquecimento');
-assert.match(up, /entrada-reduzida/, 'log nomeia entrada reduzida');
+assert.match(up, /entrada-original/, 'log nomeia entrada original'); assert.doesNotMatch(up,/entrada-reduzida/,'sem downscale');
 const plano = planoUpscaleRapido(626, 900);
-assert.equal(plano.escalaFinal, 2); assert.equal(plano.entradaW, 313);
-assert.equal(plano.saidaW, 1252); assert.equal(plano.reducaoCalculo, 0.25);
-assert.equal(planoTilesUpscale(plano.entradaW, plano.entradaH, 384, 16).length, 2, '2 tiles, nao 6');
-assert.equal(planoUpscaleRapido(1200, 1700).reducaoCalculo, 0.111);
+assert.equal(plano.escalaFinal, 4); assert.equal(plano.entradaW, 626); assert.equal(plano.entradaH,900);
+assert.equal(plano.saidaW, 2504); assert.equal(plano.saidaH,3600); assert.equal(plano.reducaoCalculo, 1);
+assert.equal(planoTilesUpscale(plano.entradaW, plano.entradaH, 256, 16).length, 15, 'tiles 256 entrada original');
+assert.equal(planoUpscaleRapido(1200, 1700).entradaW, 1200);
 // LaTeX falhas cobertas
 const reg = {id:'r1',tipo:'fala',bbox:{x:10,y:10,width:100,height:50},textoOriginal:'a',traducao:'Ola',fonte:'Comic Neue',tamanhoBp:12};
 const pag = {pagina:1,origW:626,origH:900,artePath:'p001_arte.png',detectados:1,descartados:[],regioes:[reg]};
