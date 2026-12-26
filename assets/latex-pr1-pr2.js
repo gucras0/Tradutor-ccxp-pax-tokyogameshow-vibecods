@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // PR1+PR2 LaTeX: fundacao e compositor deterministico, puros e
 // testaveis. Nao finge compilador WASM nem campo Moto G15.
-import { conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.92';
+import { conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.93';
+import { caixaComGlifosDoBalao } from './manga-reconstrucao-textura.js?v=1.2.93';
 export const TIPOS_REGIAO_CONTRATO = Object.freeze(['fala','sfx','legenda','titulo','editorial','placa','margem-vertical','autor']);
 export const POLITICAS_SFX_CONTRATO = Object.freeze(['manter','legenda','substituir']);
 export const MOTIVOS_FECHADOS = Object.freeze(['arte-sobreposta-sfx','fundo-complexo-sem-inpainting','politica-manter-jbc','vertical-legenda-lateral','sem-texto-traduzivel','baixa-confianca-ocr','editorial-preservado','credito-autor-original','outro']);
@@ -131,11 +132,16 @@ export function mascaraLetraRGBA(src,w,h,regioes,{limiarTinta=185,dilatacaoPx=1,
     if(x>=0&&x<w&&y>=0&&y<h&&cinza(x,y)>=limiarTinta){const i=(y*w+x)*4;amostras.push([src[i],src[i+1],src[i+2]]);}
   const med=k=>amostras.length?amostras.map(a=>a[k]).sort((p,q)=>p-q)[amostras.length>>1]:255;
   const bg=[med(0),med(1),med(2)],hits=new Uint8Array(w*h);
-  for(const c of(r.lineBoxes?.length?r.lineBoxes:[{x0:b.x0+margemContornoPx,y0:b.y0+margemContornoPx,x1:b.x1-margemContornoPx,y1:b.y1-margemContornoPx}]))
+  const g=r.tipo==='fala'?caixaComGlifosDoBalao(src,w,h,b,regioes.filter(o=>o!==r).map(o=>normalizarBboxXYXY(o.bbox))):null;
+  const caixas=r.lineBoxes?.length?[...r.lineBoxes]:[{x0:b.x0+margemContornoPx,y0:b.y0+margemContornoPx,x1:b.x1-margemContornoPx,y1:b.y1-margemContornoPx}];
+  if(g)caixas.push(...(g.componentes?.length?g.componentes:[g]));
+  const a={x0:b.x0+margemContornoPx,y0:b.y0+margemContornoPx,x1:b.x1-margemContornoPx,y1:b.y1-margemContornoPx};
+  if(g){a.x0=Math.min(a.x0,g.x0-dilatacaoPx);a.y0=Math.min(a.y0,g.y0-dilatacaoPx);a.x1=Math.max(a.x1,g.x1+dilatacaoPx);a.y1=Math.max(a.y1,g.y1+dilatacaoPx);}
+  for(const c of caixas)
    for(let y=Math.max(0,c.y0);y<Math.min(h,c.y1);y++)for(let x=Math.max(0,c.x0);x<Math.min(w,c.x1);x++)
     if(cinza(x,y)<limiarTinta)hits[y*w+x]=1;
-  for(let y=Math.max(0,b.y0+margemContornoPx);y<Math.min(h,b.y1-margemContornoPx);y++)
-   for(let x=Math.max(0,b.x0+margemContornoPx);x<Math.min(w,b.x1-margemContornoPx);x++){
+  for(let y=Math.max(0,a.y0);y<Math.min(h,a.y1);y++)
+   for(let x=Math.max(0,a.x0);x<Math.min(w,a.x1);x++){
     let apagar=!!hits[y*w+x];
     if(!apagar)for(let dy=-dilatacaoPx;dy<=dilatacaoPx&&!apagar;dy++)for(let dx=-dilatacaoPx;dx<=dilatacaoPx;dx++){
      const nx=x+dx,ny=y+dy;if(nx>=0&&nx<w&&ny>=0&&ny<h&&hits[ny*w+nx])apagar=true;}

@@ -1,3 +1,8 @@
+## 1.2.93 — 2026-12-26 — patch japones no balao + auditoria PDF LaTeX
+- Patch externo (autor nao nomeado) auditado e adaptado da v1.2.90 para a v1.2.92: caixaComGlifosDoBalao acha letra cercada pelo branco do balao fora da caixa da visao (janela limitada p/ G15, balao aberto nao provado devolve null), limpeza/QC pelo interior unido aos componentes, mascara LaTeX apaga so componentes de letra sem pintar contorno (regressao do patch original no teste 1319 corrigida). Teste glifos-fora-da-caixa verde.
+- PDF LaTeX 2 paginas auditado local: XeTeX real compilou fora do app, mas japones vivo, texto sobre arte, marcadores duplicados 11/22/33/44 e rodapé duplicando fala; G32/G33 reprovados visualmente, compilador no aparelho NAO PROVADO.
+- Campo/pagina limpa/japones zero NAO PROVADOS. Nenhum ticket fechado.
+
 ## 1.2.92 — 2026-12-26 — auditoria externa ZIP 15:29: caixa pagina inteira, SFX Qwen, logo
 - Auditoria externa conferida no ZIP local: caixa box_2d pagina inteira fundindo baloes marcada fraca p/ segunda leitura; SFX com traducao da visao fora do lote local Qwen; sfxNotaLixoPt rejeita palavra comum como som; nota de titulo nao apaga logo. Teste zip1529-externa-1346. Campo/pagina limpa NAO PROVADOS. Nenhum ticket fechado.
 
