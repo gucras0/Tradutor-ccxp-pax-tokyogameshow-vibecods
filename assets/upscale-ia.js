@@ -22,6 +22,20 @@ export function planoTilesUpscale(w, h, tile = 256, overlap = 16) {
   }
   return tiles;
 }
+// Campo 26/12 v1.2.74: x4 integral 626x900, tile webgpu 25556ms,
+// falhou nomeado. Aparelho aguenta: o calculo e' que estava errado.
+// Modelo e' x4 fixo; alimentar entrada reduzida a metade da escala
+// final corta o calculo a 1/4 (pixels) e a saida continua 2x o
+// original, nitida para leitura. Nao fingir 4K: escalaFinal nomeada.
+export function planoUpscaleRapido(w,h){
+  const escalaFinal=Math.max(1,Math.min(2,1600/Math.max(1,w)));
+  const fatorEntrada=escalaFinal/4;
+  const entradaW=Math.max(32,Math.round(w*fatorEntrada));
+  const entradaH=Math.max(32,Math.round(h*fatorEntrada));
+  return Object.freeze({escalaFinal:+escalaFinal.toFixed(3),fatorEntrada:+fatorEntrada.toFixed(4),
+    entradaW,entradaH,saidaW:entradaW*4,saidaH:entradaH*4,
+    reducaoCalculo:+(fatorEntrada*fatorEntrada).toFixed(3)});
+}
 export function nitidezPixels(data, w, h) {
   let soma = 0, n = 0;
   const cinza = i => (data[i] + data[i + 1] + data[i + 2]) / 3;
@@ -55,7 +69,7 @@ export function saidaDegenerada(saida, entrada) {
 }
 export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = fetch } = {}) {
   const t0 = Date.now();
-  // Log campo 25/12 23:39 (v1.2.75): tile 9-13s, ETA ~3min/pagina.
+  // Log campo 25/12 23:39 (v1.2.76): tile 9-13s, ETA ~3min/pagina.
   // Causa: ort.min.mjs NAO traz o provedor WebGPU; pedir
   // ['webgpu','wasm'] nele caia em WASM lento sem nomear. Bundle
   // certo do WebGPU e ort.webgpu.min.mjs (doc oficial ORT Web).
@@ -101,6 +115,13 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
     catch { sessao = await criarWasm(); }
   } else sessao = await criarWasm();
   onProgress(`upscale-ia backend=${epUsado} threads=${ort.env.wasm.numThreads} isolado=${globalThis.crossOriginIsolated ? 1 : 0}`);
+  // Aquecimento: compilacao de shader WebGPU cobrava no 1o tile
+  // (25s) e abortava a pagina. Tile minusculo 64x64 paga esse custo
+  // uma vez, nomeado, fora da conta do tile real.
+  try{const tw=Date.now();const zeros=new Float32Array(3*64*64).fill(0.5);
+    await sessao.run({[sessao.inputNames[0]]:new ort.Tensor('float32',zeros,[1,3,64,64])});
+    onProgress(`upscale-ia aquecimento backend=${epUsado} ms=${Date.now()-tw}`);}
+  catch(e){onProgress(`upscale-ia aquecimento falhou nomeado: ${String(e?.message||e).slice(0,80)}`);}
   // Fila de tiles: seis paginas simultaneas compartilham um motor
   // residente; tiles nao rodam duplicados nem concorrentes na
   // mesma sessao ORT (concorrencia na sessao e' insegura).
@@ -110,13 +131,20 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
       if (lento) throw new Error(`upscale-lento-nao-repetido backend=${lento} (fila seis simultaneas)`);
       const tIni = Date.now();
       if (canvas.width >= 3840) throw new Error(`upscale recusado: largura ${canvas.width} >= 3840 (evita downscale)`);
-      const escala = Math.max(1, Math.min(4, 3840 / canvas.width));
-      const tiles = planoTilesUpscale(canvas.width, canvas.height, epUsado === 'webgpu' ? 384 : 256, 16);
+      const plano = planoUpscaleRapido(canvas.width, canvas.height);
+      const escala = plano.escalaFinal;
+      const entradaCanvas = document.createElement('canvas');
+      entradaCanvas.width = plano.entradaW; entradaCanvas.height = plano.entradaH;
+      const ectx = entradaCanvas.getContext('2d');
+      ectx.imageSmoothingEnabled = true; ectx.imageSmoothingQuality = 'high';
+      ectx.drawImage(canvas, 0, 0, plano.entradaW, plano.entradaH);
+      prog(`upscale-ia entrada-reduzida ${canvas.width}x${canvas.height}->${plano.entradaW}x${plano.entradaH} escalaFinal=${plano.escalaFinal} saida=${plano.saidaW}x${plano.saidaH} calculo=1/${Math.round(1/plano.reducaoCalculo)}`);
+      const tiles = planoTilesUpscale(plano.entradaW, plano.entradaH, epUsado === 'webgpu' ? 384 : 256, 16);
       const out = document.createElement('canvas');
-      out.width = Math.round(canvas.width * escala);
-      out.height = Math.round(canvas.height * escala);
+      out.width = plano.saidaW;
+      out.height = plano.saidaH;
       const octx = out.getContext('2d');
-      const sctx = canvas.getContext('2d');
+      const sctx = entradaCanvas.getContext('2d');
       for (let k = 0; k < tiles.length; k++) {
         if (signal?.aborted) throw Object.assign(new Error('cancelado'), { code: 'aborted' });
         const t = tiles[k];
@@ -154,9 +182,9 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
         }
         tctx.putImageData(od, 0, 0);
         const sx = (t.coreX - t.x0) * 4, sy = (t.coreY - t.y0) * 4;
-        const dx0 = Math.round(t.coreX * escala), dy0 = Math.round(t.coreY * escala);
-        const dx1 = Math.round((t.coreX + t.coreW) * escala);
-        const dy1 = Math.round((t.coreY + t.coreH) * escala);
+        const dx0 = t.coreX * 4, dy0 = t.coreY * 4;
+        const dx1 = (t.coreX + t.coreW) * 4;
+        const dy1 = (t.coreY + t.coreH) * 4;
         octx.drawImage(tileCanvas, sx, sy, t.coreW * 4, t.coreH * 4,
           dx0, dy0, dx1 - dx0, dy1 - dy0);
         tileCanvas.width = tileCanvas.height = 0;
@@ -164,7 +192,7 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
         // Anti-trava (ticket #188: tile 12-19s, pagina nunca acaba):
         // primeiro tile lento demais aborta nomeado; leitura segue
         // no original com Pronto barrado, sem travar o update.
-        if (k === 0 && msTile > 25000) throw new Error(`upscale-lento-tile backend=${epUsado} ms=${msTile} teto=25000 aparelho-nao-aguenta`);
+        if (k === 0 && msTile > 25000) throw new Error(`upscale-lento-tile backend=${epUsado} ms=${msTile} teto=25000 sem-culpar-aparelho`);
         // Anti-trava real (log 23:39: tile ~10s x 15 = ~3min/pagina
         // cozinhando o aparelho): projecao apos o 2o tile acima de
         // 120s/pagina aborta nomeado; leitura segue no original.
@@ -173,7 +201,8 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
         prog(`upscale-ia tile ${k + 1}/${tiles.length} backend=${epUsado} threads=${ort.env.wasm.numThreads} ms=${msTile} etaTilesMs=${Math.round(msTile * (tiles.length - k - 1))}`);
         await new Promise(r => setTimeout(r, 0)); // respiro anti-calor
       }
-      return { canvas: out, ms: Date.now() - tIni, tiles: tiles.length, escala, backend: epUsado };
+      entradaCanvas.width = entradaCanvas.height = 0;
+      return { canvas: out, ms: Date.now() - tIni, tiles: tiles.length, escala, backend: epUsado, entradaW: plano.entradaW, entradaH: plano.entradaH };
   };
   return { cacheEstado, prepMs: Date.now() - t0, quemTrabalhou: UPSCALE_IA.id + ':' + epUsado + ':threads' + ort.env.wasm.numThreads,
     upscale(canvas, opts = {}) {
