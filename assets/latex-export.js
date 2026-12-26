@@ -99,6 +99,6 @@ export function gerarLatexManga(paginas = [], { politicaSfx = 'legenda-rodape' }
   out.push('\\end{document}', '');
   return out.join('\n');
 }
-export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA } from './latex-pr1-pr2.js?v=1.2.78';
+export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA } from './latex-pr1-pr2.js?v=1.2.79';
 
-export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.78'; // tela: adaptador disponivel, motor real nao baixado nem provado
+export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.79'; // tela: adaptador disponivel, motor real nao baixado nem provado
