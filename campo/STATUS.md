@@ -2,7 +2,7 @@
 
 ## Estado atual — 2026-12-25 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.70 nesta publicacao** — LaTeX itens 13-22, gates G31-G33, guardiao compilador/log PT/QC PDF/ETA mediana; rollback v1.2.68 commit `4458b6436db728f93732cbcb35ab5c75c3f97643`. Actions/pagina limpa/campo NAO PROVADOS. `1.2.70` sha256 basico `59e908ddbe275a60ee3b68d95186f108ff4042b1817627d6847e4f7333791b36`.
+- **Tradutor v1.2.71 nesta publicacao** — PR3 sandbox compilador LaTeX 1 pagina, guardiao plugavel/manifesto allowlist/sem rede-shell, candidatos auditados sem download; rollback v1.2.70 commit `611d8e9f5d8e8f1c596fc4b749457f387a6d16d5`. Compilador/PDF/campo/Actions/Pages NAO PROVADOS. `1.2.71` sha256 basico `ea98d7b055589688470210f301591f14ddf01731d53acb9e99e5e9dd98718fed`.
 - **Tradutor v1.2.63 publicada** — correcoes campo 19:08 (lote Qwen 75s, motor morto nomeado, contabilidade divergencia) e instrumento GPU medicaoGpuCpuQwen; testes 1299-1300; Gustavo aprovou tudo trabalhar terminar. Rollback v1.2.62 commit `96faf5693cdc2237a64c9eb932b46c99a48c2200`. `1.2.63` sha256 basico `63fdb74278e9996d53c973d0a9227b767498fd4769c926de46677e85393bf1f0`.
 - NAO PROVADO (v1.2.61): campo novo/pagina limpa/Actions/Pages ate conferir mesmo commit; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.60 publicada** — commit `20ef0a4951fc248e7ab04801902871eed0294095`, versao remota e site conferidos em 1.2.60; Actions/Pages NAO PROVADOS por limite de leitura, sem falha vista.
