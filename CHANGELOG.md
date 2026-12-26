@@ -1,3 +1,8 @@
+## 1.2.97 — 2026-12-26 — Mesa VTT explicada e corrigida
+- Secao "O que um Virtual Tabletop precisa para funcionar" na vtt.html: dados abertos, fichas, mapa/tokens, cartas/iniciativa, estado guardado; grupo vendo a mesma rolagem ao mesmo tempo precisa de servidor (parte que falta, nomeada); conteudo do livro fora, PDF da pessoa abre no aparelho.
+- Musica de verdade pelo player da banda (antes o botao so mudava o texto), sem botao de apoio como foco. Estado da mesa guardado no aparelho + salvar/carregar JSON. Nomes escapados, Benny zero nao ressuscita, token arrasta com o dedo. 404 conferido: pagina responde no ar.
+- Teste vtt-pwa-celular-1349 ampliado vermelho/verde. Campo G15 frio/Actions/Pages NAO PROVADOS. Nenhum ticket fechado.
+
 ## 1.2.96 — 2026-12-26 — Mesa VTT no celular (PWA)
 - Gustavo pediu o VTT de Savage Worlds no site/GitHub e aplicativo no celular. Fato: GitHub Pages e estatico e nao roda o servidor Django/Python do Gravewright (0.4.6 Alpha, GPL-3.0 com excecao de modulo, conferido no GitHub). Pagina nova vtt.html: mesa leve em portugues que roda no aparelho — rolagem de traco com Dado Selvagem/As/Ampliacao/falha critica, dano, Bennies, carta de acao (54), fichas com gerador/derivados/salvar no aparelho/rolar da ficha, mapa local com token e nevoa que revela (ideia adaptada de Dungeon Revealer ISC e Dungeon Club MIT, nenhum codigo copiado), instalacao PWA na tela inicial e offline pelo service worker.
 - Produtos existentes linkados: Gravewright demo/codigo/pacote Savage Worlds 0.1.4 (sem texto do livro, compatibilidade com host atual NAO PROVADA), DICE LINKED e d20s (sala de dados compartilhada), Rollune (ficha no celular). Material de fa gratuito, sem afiliacao, sem texto do livro.

@@ -61,14 +61,14 @@ const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
 const vtt = read('vtt.html');
 assert.match(vtt, /manifest\.webmanifest/);
-assert.match(vtt, /assets\/vtt-dados\.js\?v=1\.2\.96/);
+assert.match(vtt, /assets\/vtt-dados\.js\?v=1\.2\.97/);
 assert.match(vtt, /tela inicial/i);
 assert.match(vtt, /GitHub Pages/);
 assert.match(vtt, /Django/);
 assert.match(vtt, /gravewright\.com/);
 assert.match(vtt, /github\.com\/Gravewright\/gravewright/);
 assert.match(vtt, /sem texto do livro/i);
-assert.match(vtt, /v1\.2\.96/);
+assert.match(vtt, /v1\.2\.97/);
 assert.match(read('index.html'), /href="vtt\.html"/);
 assert.match(read('sw.js'), /'vtt\.html'/);
 assert.match(read('sw.js'), /'vtt-dados'/);
@@ -90,7 +90,10 @@ assert.equal(revelarNevoa(nevoa, 0.2, 0.2, 0.1).length, 2);
 assert.match(vtt, /Dungeon Revealer/);
 assert.match(vtt, /Dungeon Club/);
 assert.match(vtt, /id="mapa"/);
-assert.match(vtt, /nenhum código copiado/i);
+assert.match(vtt, /gravewright-hand\.js/);
+assert.match(vtt, /fanLayout/);
+assert.match(vtt, /Foundry VTT e Owlbear Rodeo são fechados/);
+assert.match(vtt, /Termux/);
 
 // Fichas: gerador de personagem para a mesa, rolar direto da ficha.
 const ficha = gerarFicha(() => 0.5, 'Teste');
@@ -127,5 +130,35 @@ assert.deepEqual(ordenarIniciativa([
 ]).map(c => c.nome), ['B', 'A']);
 assert.match(vtt, /Escudo do Mestre/);
 assert.match(vtt, /sem copiar livro/i);
-assert.match(vtt, /Apoiar a banda/);
+assert.match(vtt, /Ouvir a banda/);
 console.log('vtt-pwa-celular-1349 ok');
+
+// v1.2.97: explicacao do que um Virtual Tabletop precisa, mesinha
+// que guarda estado, musica de verdade (player da banda), nomes
+// escapados e 404 nao: pagina e links internos existem.
+assert.match(vtt, /O que um Virtual Tabletop precisa/);
+assert.match(vtt, /mesma rolagem ao mesmo tempo/);
+assert.match(vtt, /createMusic/);
+assert.match(vtt, /assets\/musica\.js\?v=1\.2\.97/);
+assert.match(vtt, /id="mesa-exportar"/);
+assert.match(vtt, /id="mesa-importar"/);
+assert.match(vtt, /vtt-mesa-estado/);
+assert.match(vtt, /escaparHtml/);
+assert.match(vtt, /pointermove/);
+assert.doesNotMatch(vtt, /Apoiar a banda no Patreon/);
+
+// v1.2.97: codigo JS pronto copiado do Gravewright (GPL-3.0, credito)
+import { fanLayout, fanPose } from '../assets/gravewright-hand.js';
+assert.equal(fanLayout(1, 320).width, 130);
+assert.ok(fanLayout(6, 320).overlap < 0);
+assert.equal(fanPose(0, 3).rotation, -7);
+assert.match(read('assets/gravewright-hand.js'), /Copiado verbatim de Gravewright/);
+assert.match(read('licencas-js.html'), /gravewright-hand/);
+console.log('gravewright-hand copiado ok');
+import { oraculoDestino, testarCena, penalidadePerseguicao, importarFichaTexto } from '../assets/vtt-dados.js';
+assert.equal(oraculoDestino({caos:5,chance:0}, () => 50).resposta, 'SIM');
+assert.equal(testarCena(5, () => 3).cena, 'alterada');
+assert.equal(penalidadePerseguicao(1,4), -6);
+assert.equal(importarFichaTexto('Ana\nAgilidade d8 Lutar d10').pericias[0].dado, 10);
+assert.match(read('vtt.html'), /Oráculo solo e sub-sistemas/);
+console.log('oraculo subsistemas ok');

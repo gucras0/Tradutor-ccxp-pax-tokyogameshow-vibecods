@@ -24,7 +24,7 @@ em português, sem compêndio e sem texto do livro; o guia dele ainda
 documenta o host 0.2.3, então a compatibilidade com o 0.4.6 está
 **NÃO PROVADA**.
 
-## O que foi feito (v1.2.96)
+## O que foi feito (v1.2.96, corrigido na v1.2.97)
 
 Página `vtt.html` no site, mesa leve que roda inteira no celular:
 
@@ -116,3 +116,35 @@ Roadmap, cada módulo só com prova no celular frio:
 4. **Nunca sem licença:** compêndio, texto de livro, arte ou PDF
    restrito dentro da página. PDF que a pessoa já tem fica no
    aparelho dela; a mesa não copia nem publica livro.
+
+
+## v1.2.97 — explicação e correções da mesinha
+
+A página ganhou a explicação simples do que um Virtual Tabletop
+precisa para funcionar e a lacuna nomeada: grupo cada um no seu
+celular vendo a mesma rolagem ao mesmo tempo precisa de servidor,
+que o GitHub Pages não tem. Música passou a tocar de verdade pelo
+player da banda (antes o botão só mudava o texto), o estado da
+mesa fica guardado no aparelho com salvar/carregar em JSON, nomes
+são escapados, Benny em zero fica zero e o token arrasta com o
+dedo. Campo no Moto G15 frio segue NÃO PROVADO.
+
+
+## Auditoria Foundry / Gravewright / Owlbear (26/12/2026)
+
+- **Foundry VTT**: fechado/proprietário e pago; sistema e módulos SWADE
+  (swade-tools, SWIM, Better Rolls, Toolkit) só rodam dentro dele.
+  Nenhum código copiado.
+- **Owlbear Rodeo**: fechado/proprietário, SDK para extensões dentro
+  dele; sem motor SWADE nativo. Nenhum código copiado.
+- **Gravewright**: GPL-3.0-only com permissão de módulo independente.
+  O módulo JavaScript de cartas `hand.js` (commit e6bc402) foi copiado
+  verbatim para `assets/gravewright-hand.js`, com crédito, e desenha a
+  mão de cartas da iniciativa na página.
+- **404**: a página remota respondeu v1.2.96 na conferência; o 404 visto
+  no celular foi propagação/cache do GitHub Pages logo após publicar.
+- **Gravewright hospedado no celular enquanto usa a página**: limite
+  nomeado — servidor Django/Python não roda em página estática nem no
+  navegador; caminho Android conhecido é Termux/Python, experimental,
+  sem instalador simples, Android pode matar processo em segundo plano.
+  NÃO PROVADO no Moto G15. A mesa de um aparelho roda no celular.
