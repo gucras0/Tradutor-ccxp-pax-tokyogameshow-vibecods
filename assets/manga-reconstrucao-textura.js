@@ -205,3 +205,71 @@ export function planoDilatacaoMascara({ fontePx = 20, interior = null } = {}) {
     interiorSeguro = { x0: interior.x0+m, y0: interior.y0+m, x1: interior.x1-m, y1: interior.y1-m }; }
   return { dilatacaoPx, fontePx, interiorSeguro, umaVez: true };
 }
+
+// Campo 26/12 v1.2.89 p.17 (patch externo auditado/adaptado): a caixa
+// da visao corta colunas e o japones fica vivo fora da limpeza. Letra
+// de balao = mancha escura cercada pelo branco do proprio balao.
+// Janela limitada em volta da caixa (memoria do G15): se o branco
+// encosta na borda da janela, balao nao provado fechado -> null e o
+// chamador usa o interior provado/bbox como antes.
+export function caixaComGlifosDoBalao(data, W, H, box, vizinhas = []) {
+  if (!data || !box || data.length < W * H * 4) return null;
+  const x0 = Math.max(0, Math.floor(box.x0)), y0 = Math.max(0, Math.floor(box.y0));
+  const x1 = Math.min(W, Math.ceil(box.x1)), y1 = Math.min(H, Math.ceil(box.y1));
+  if (x1 <= x0 || y1 <= y0) return null;
+  const mx = Math.max(80, (x1 - x0) * 1.5), my = Math.max(80, (y1 - y0) * 1.5);
+  const wx0 = Math.max(0, Math.floor(x0 - mx)), wy0 = Math.max(0, Math.floor(y0 - my));
+  const wx1 = Math.min(W, Math.ceil(x1 + mx)), wy1 = Math.min(H, Math.ceil(y1 + my));
+  const ww = wx1 - wx0, wh = wy1 - wy0;
+  if (ww * wh > 4000000) return null; // janela grande demais p/ G15
+  const claro = new Uint8Array(ww * wh), fila = [];
+  const acender = (x, y) => { const i = (y - wy0) * ww + (x - wx0);
+    if (!claro[i] && lum(data, y * W + x) >= 200) { claro[i] = 1; fila.push(i); } };
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) acender(x, y);
+  let bx0 = W, by0 = H, bx1 = 0, by1 = 0;
+  for (let n = 0; n < fila.length; n++) {
+    const i = fila[n], x = wx0 + (i % ww), y = wy0 + (i / ww | 0);
+    if ((x === wx0 && wx0 > 0) || (y === wy0 && wy0 > 0) ||
+        (x === wx1 - 1 && wx1 < W) || (y === wy1 - 1 && wy1 < H))
+      return null; // branco vazou da janela: balao aberto/papel
+    bx0 = Math.min(bx0, x); by0 = Math.min(by0, y);
+    bx1 = Math.max(bx1, x + 1); by1 = Math.max(by1, y + 1);
+    if (x > wx0) acender(x - 1, y);
+    if (x < wx1 - 1) acender(x + 1, y);
+    if (y > wy0) acender(x, y - 1);
+    if (y < wy1 - 1) acender(x, y + 1);
+  }
+  if (!fila.length) return null;
+  const gx0 = Math.max(wx0, bx0 - 1), gy0 = Math.max(wy0, by0 - 1);
+  const gx1 = Math.min(wx1, bx1 + 1), gy1 = Math.min(wy1, by1 + 1);
+  const visto = new Uint8Array(ww * wh);
+  const escuro = (x, y) => !claro[(y - wy0) * ww + (x - wx0)];
+  const juntar = (sx, sy) => { const comp = [[sx, sy]];
+    visto[(sy - wy0) * ww + (sx - wx0)] = 1;
+    for (let n = 0; n < comp.length; n++) { const [x, y] = comp[n];
+      for (const [nx, ny] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]])
+        if (nx >= gx0 && nx < gx1 && ny >= gy0 && ny < gy1 && escuro(nx, ny) &&
+            !visto[(ny - wy0) * ww + (nx - wx0)]) {
+          visto[(ny - wy0) * ww + (nx - wx0)] = 1; comp.push([nx, ny]); } }
+    return comp; };
+  for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++)
+    if ((x === gx0 || y === gy0 || x === gx1 - 1 || y === gy1 - 1) &&
+        escuro(x, y) && !visto[(y - wy0) * ww + (x - wx0)]) juntar(x, y);
+  const maxLado = Math.max(24, W * 0.07);
+  const uniao = { x0, y0, x1, y1, componentes: [] };
+  for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) {
+    if (!escuro(x, y) || visto[(y - wy0) * ww + (x - wx0)]) continue;
+    let ax = W, ay = H, bx = 0, by = 0;
+    for (const [qx, qy] of juntar(x, y)) {
+      ax = Math.min(ax, qx); ay = Math.min(ay, qy);
+      bx = Math.max(bx, qx + 1); by = Math.max(by, qy + 1); }
+    if (bx - ax > maxLado || by - ay > maxLado) continue;
+    const cx = (ax + bx) / 2, cy = (ay + by) / 2;
+    if (vizinhas.some(v => v && cx >= v.x0 && cx < v.x1 && cy >= v.y0 && cy < v.y1))
+      continue;
+    uniao.x0 = Math.min(uniao.x0, ax); uniao.y0 = Math.min(uniao.y0, ay);
+    uniao.x1 = Math.max(uniao.x1, bx); uniao.y1 = Math.max(uniao.y1, by);
+    uniao.componentes.push({ x0: ax, y0: ay, x1: bx, y1: by });
+  }
+  return uniao;
+}
