@@ -43,3 +43,18 @@ remoto; SHA divergente ou não medido bloqueia.
 
 Aparelho nomeado, campo frio, página limpa conferida e palavra do
 Gustavo. IA nunca fecha este gate nem ticket.
+
+## Delta v1.2.89 — ledger com carimbos e config fail-closed
+
+Pacote externo de 5 módulos comparado com a v1.2.88: não aplicado
+como está (duplicaria `latex-ir`/`gates`). Delta: `assets/config-decisoes.js`
+(decisões/limiares `null` = cadeira do Gustavo vazia; `null` nunca
+vira PASS) e `criarLedgerGates` em `assets/gates-g31-g33.js` —
+cada PASS carrega `codeSha` + `inputHash` + `limiaresUsados` iguais
+aos pré-registrados; evidência velha e limiar pós-hoc bloqueiam.
+Escopo `lab` compila mas não alimenta arte final/campo. Ordem de
+publicação é ENTRADA do G34: o ledger confere, nunca publica.
+Temperatura numérica sem método bloqueia (`NOT_MEASURED` até medir).
+Mapa vigente mantido (G34 publicação verificada, G35 campo/palavra);
+mapa alternativo externo não adotado sem decisão do Gustavo.
+Teste `gates-delta-1343`. Campo/compilador/Actions/Pages NÃO PROVADOS.
