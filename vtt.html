@@ -154,6 +154,32 @@ manda é o livro da sua mesa.</p>
 </section>
 
 <section class="bolha">
+<h2>Oráculo solo e sub-sistemas</h2>
+<p>Em palavras nossas, sem copiar tabela de livro. Para jogar sozinho ou improvisar.</p>
+<label>Fator Caos (1 a 9)<input id="caos" type="number" min="1" max="9" value="5"></label>
+<label>Chance<select id="chance"><option value="-2">muito improvável</option><option value="-1">improvável</option><option value="0" selected>50/50</option><option value="1">provável</option><option value="2">muito provável</option></select></label>
+<button id="oraculo" type="button">Perguntar sim ou não</button>
+<button id="significado" class="secundario" type="button">Ação + tema</button>
+<button id="cena" class="secundario" type="button">Testar cena</button>
+<button id="cena-fechar" class="secundario" type="button">Fechar cena no controle</button>
+<p id="oraculo-resultado" aria-live="polite"></p>
+<div class="linha">
+<button id="tabela-lesao" class="secundario mini" type="button">Lesão 2d6</button>
+<button id="tabela-medo" class="secundario mini" type="button">Medo d20</button>
+<button id="tabela-reacao" class="secundario mini" type="button">Reação 2d6</button>
+<button id="interludio" class="secundario mini" type="button">Interlúdio</button>
+</div>
+<label>Marcadores da tarefa dramática<input id="tarefa-marcadores" type="number" value="0"></label>
+<label>Rodadas restantes<input id="tarefa-rodadas" type="number" value="3"></label>
+<button id="tarefa" class="secundario" type="button">Conferir tarefa dramática</button>
+<label>Minha carta na perseguição (1 a 9)<input id="perseg-minha" type="number" min="1" max="9" value="1"></label>
+<label>Carta do alvo (1 a 9)<input id="perseg-alvo" type="number" min="1" max="9" value="3"></label>
+<button id="perseguicao" class="secundario" type="button">Penalidade de perseguição</button>
+<label>Colar ficha em texto puro<textarea id="ficha-texto" rows="4" style="width:100%" placeholder="Nome&#10;Agilidade d8 Espírito d6 Lutar d8 Atirar d6"></textarea></label>
+<button id="ficha-importar" class="secundario" type="button">Importar ficha do texto</button>
+</section>
+
+<section class="bolha">
 <h2>📄 Meu PDF na mesa</h2>
 <p>Abra um PDF que <strong>já é seu</strong> e está no celular:
 escudo do mestre, ficha, mapa ou aventura. O arquivo fica só no
@@ -321,7 +347,9 @@ dados, cartas, Bennies, mapa e token no seu celular.</p>
 import { rolarTraco, rolarDano, criarBaralhoAcao, comprarCartaAcao,
   textoResultadoTraco, criarToken, moverToken,
   revelarNevoa, gerarFicha, derivadosFicha, resultadoDano,
-  ordenarIniciativa } from './assets/vtt-dados.js?v=1.2.97';
+  ordenarIniciativa, oraculoDestino, significadoOraculo, testarCena,
+  fecharCena, tarefaDramatica, penalidadePerseguicao, interludio,
+  tabelaRapida, importarFichaTexto } from './assets/vtt-dados.js?v=1.2.97';
 // Código JavaScript pronto copiado do Gravewright (GPL-3.0, crédito no arquivo):
 import { fanLayout, fanPose } from './assets/gravewright-hand.js?v=1.2.97';
 
@@ -453,6 +481,33 @@ $('embaralhar').addEventListener('click', () => {
   baralho = criarBaralhoAcao();
   $('resultado-carta').textContent = 'Baralho embaralhado: 54 cartas.';
 });
+
+
+// Oraculo solo e sub-sistemas (palavras proprias).
+const mostrarOraculo = texto => { $('oraculo-resultado').textContent = texto; registrar(texto); };
+$('oraculo').addEventListener('click', () => {
+  const r = oraculoDestino({ caos: Number($('caos').value), chance: Number($('chance').value) });
+  mostrarOraculo(`Oráculo: ${r.rolagem} contra ${r.alvo} — ${r.resposta}${r.evento ? ' + EVENTO: ' + significadoOraculo() : ''}`);
+});
+$('significado').addEventListener('click', () => mostrarOraculo(`Significado: ${significadoOraculo()}`));
+$('cena').addEventListener('click', () => { const r = testarCena(Number($('caos').value));
+  mostrarOraculo(`Cena ${r.cena} (${r.rolagem} contra caos ${r.caos})`); });
+$('cena-fechar').addEventListener('click', () => { $('caos').value = fecharCena(Number($('caos').value), true);
+  mostrarOraculo(`Cena fechada. Fator Caos agora ${$('caos').value}.`); });
+for (const [id, tipo, nome] of [['tabela-lesao','lesao','Lesão'],['tabela-medo','medo','Medo'],['tabela-reacao','reacao','Reação']])
+  $(id).addEventListener('click', () => { const r = tabelaRapida(tipo); mostrarOraculo(`${nome}: ${r.rolagem} — ${r.texto}`); });
+$('interludio').addEventListener('click', () => { if (!baralho.length) baralho = criarBaralhoAcao();
+  const compra = comprarCartaAcao(baralho); baralho = compra.restantes;
+  mostrarOraculo(`Interlúdio ${compra.carta.nome}: conte sobre ${interludio(compra.carta)}.`); });
+$('tarefa').addEventListener('click', () => { if (!baralho.length) baralho = criarBaralhoAcao();
+  const compra = comprarCartaAcao(baralho); baralho = compra.restantes;
+  const r = tarefaDramatica({ marcadores: Number($('tarefa-marcadores').value),
+    rodadas: Number($('tarefa-rodadas').value), carta: compra.carta });
+  mostrarOraculo(`Tarefa dramática ${r.estado}: ${r.marcadores}/${r.meta}, ${r.rodadas} rodadas, carta ${compra.carta.nome}. ${r.texto}`); });
+$('perseguicao').addEventListener('click', () =>
+  mostrarOraculo(`Perseguição: penalidade ${penalidadePerseguicao(Number($('perseg-minha').value), Number($('perseg-alvo').value))}.`));
+$('ficha-importar').addEventListener('click', () => { mostrarFicha(importarFichaTexto($('ficha-texto').value));
+  registrar('Ficha importada do texto colado.'); });
 
 // Fichas: gerar, mostrar, salvar no aparelho, rolar da ficha.
 let fichaAtual = null;
