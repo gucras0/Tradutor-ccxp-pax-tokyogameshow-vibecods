@@ -1,4 +1,4 @@
-## 1.2.94 — 2026-12-26 — ZIP 16:11 OCR paginas zeradas
+## 1.2.95 — 2026-12-26 — ZIP 16:11 OCR paginas zeradas
 - ZIP v1.2.91 (33 paginas): visao leu 12, cota 429/503, OCR de reserva zerou paginas 13-33 com "reconhecerMs is not defined" (const dentro do bloco Tesseract, pageEvent fora; PPOCR primario pulando o bloco derrubava a pagina lida). reconhecerMs/tiles declarados fora do bloco. Teste zip1611-ocr-reconhecer-1347 vermelho antes, verde depois.
 - Prints 16:13-16:16 conferem japones vivo/caixa branca/texto sobre arte/duplicacao p.2-6. Upscale nao aplicado 33/33 (tile webgpu 12033ms, projecao 180495ms). Campo frio/pagina limpa/japones zero NAO PROVADOS. Nenhum ticket fechado.
 
