@@ -1,5 +1,5 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.2.71';
-import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.71';
+import { fieldRunRecord } from './campo-frio.js?v=1.2.72';
+import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.72';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:

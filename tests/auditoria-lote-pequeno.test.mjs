@@ -1,7 +1,7 @@
 // Campo v1.2.57: um lote lento desligava o Qwen para o capítulo inteiro.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { criarSequenciaMotores } from '../assets/motor-sequencia.js?v=1.2.71';
+import { criarSequenciaMotores } from '../assets/motor-sequencia.js?v=1.2.72';
 
 const falas = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 const montar = lote => {
