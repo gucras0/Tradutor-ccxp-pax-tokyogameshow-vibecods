@@ -1,9 +1,10 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.2.67';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.2.67';
-import { assertProjectExportAllowed } from './gate.js?v=1.2.67';
+import { createZip } from './zip.js?v=1.2.68';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.2.68';
+import { assertProjectExportAllowed } from './gate.js?v=1.2.68';
+import { gerarLatexDocumento } from './latex-export.js?v=1.2.68';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -43,7 +44,8 @@ export const EXPORT_FORMATS = [
   { id: 'mobi', label: 'MOBI (Kindle antigo)', ext: 'mobi', mime: 'application/x-mobipocket-ebook' },
   { id: 'html', label: 'HTML', ext: 'html', mime: 'text/html;charset=utf-8' },
   { id: 'markdown', label: 'Markdown (ZIP por capítulos)', ext: 'zip', mime: 'application/zip' },
-  { id: 'txt', label: 'TXT (texto puro)', ext: 'txt', mime: 'text/plain;charset=utf-8' }
+  { id: 'txt', label: 'TXT (texto puro)', ext: 'txt', mime: 'text/plain;charset=utf-8' },
+  { id: 'latex', label: 'LaTeX ZIP (.tex + imagens)', ext: 'zip', mime: 'application/zip' }
 ];
 
 // Caractere de controle vindo do PDF (\u0000-\u0008, \u000B, \u000C,
@@ -817,6 +819,9 @@ export function exportDocument(doc, format, options = {}) {
     : format === 'txt' ? encoder.encode(exportTxt(doc))
     // Grok-06: catálogo promete Markdown ZIP; aqui sai ZIP de
     // verdade (antes saía .md solto com mime de ZIP).
+    : format === 'latex' ? createZip([{ name: 'main.tex', data: gerarLatexDocumento(doc, options) },
+        ...(doc.pages || []).flatMap((page, pi) => (page.images || []).filter(img => img.bytes)
+          .map((img, ii) => ({ name: `imagens/pagina-${pi + 1}-${ii + 1}.${img.format === 'png' ? 'png' : 'jpg'}`, data: img.bytes })))])
     : format === 'markdown' ? createZip([{ name: `${base}.md`,
         data: exportMarkdownDoc(doc) }])
     : null;
