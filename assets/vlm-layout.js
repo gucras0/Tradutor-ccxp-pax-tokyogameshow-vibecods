@@ -7,10 +7,10 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.2.91';
-import { AI_PROVIDERS } from './providers.js?v=1.2.91';
-import { isMangaInvariant } from './manga-invariante.js?v=1.2.91';
-import { recordLlmFeedback } from './llm-feedback.js?v=1.2.91'; // feedback LLM local, fire-and-forget
+import { assertEgressUrl } from './qualidade.js?v=1.2.92';
+import { AI_PROVIDERS } from './providers.js?v=1.2.92';
+import { isMangaInvariant } from './manga-invariante.js?v=1.2.92';
+import { recordLlmFeedback } from './llm-feedback.js?v=1.2.92'; // feedback LLM local, fire-and-forget
 
 // Print 18:12: codificacao assincrona fatiada, sem travar toque.
 export async function canvasBase64Chunked(canvas,{quality=0.78,chunkBytes=32766,yieldFn=()=>new Promise(r=>setTimeout(r,0))}={}){
@@ -507,6 +507,12 @@ export function validateMangaVisionBubbles(rawPayload, pageWidth = 1000, pageHei
     const giantLimit = ['legenda', 'manuscrito'].includes(type) ? 0.32 : 0.2;
     const giantBox = area > giantLimit || (w > 820 && h > 420);
     if (giantBox) salvage('caixa-gigante');
+    // ZIP 15:29 p.12: visao devolveu box_2d [0,0,1000,1000] e
+    // fundiu dois baloes num item; caixa da pagina inteira nao e
+    // regiao: marca fraca p/ segunda leitura, nunca nota solta
+    // sobre a arte como se fosse balao localizado.
+    const caixaPaginaInteira = area >= 0.85;
+    if (caixaPaginaInteira) salvage('caixa-pagina-inteira');
     let needsTranslation = false;
     const sourceInText = (text.match(SOURCE_SCRIPT_RE) || []).length;
     if (!invariant && mangaNorm(text) === mangaNorm(translation) && sourceInText) {
@@ -534,7 +540,8 @@ export function validateMangaVisionBubbles(rawPayload, pageWidth = 1000, pageHei
       centroDetectado: { x: (bbox.x0+bbox.x1)/2, y: (bbox.y0+bbox.y1)/2 },
       ...(invariant ? { invariant: true } : {}),
       ...(needsTranslation ? { needsTranslation: true } : {}),
-      ...(giantBox ? { giantBox: true } : {}),
+       ...(giantBox ? { giantBox: true } : {}),
+      ...(caixaPaginaInteira ? { caixaPaginaInteira: true } : {}),
       lineBoxes: [{ ...bbox }], confidence: Math.round(conf * 100),
       orientation: r?.orientation === 'vertical' ? 'vertical' : 'horizontal',
       region: type === 'onomatopeia' ? 'onomatopeia-provavel' : type,
