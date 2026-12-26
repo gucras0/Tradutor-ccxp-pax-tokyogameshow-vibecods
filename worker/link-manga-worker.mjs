@@ -11,11 +11,27 @@ export function validateProxyUrl(raw) {
       /^(?:10\.|127\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|169\.254\.|0\.)/.test(h)) return null;
   return u;
 }
+// 526 (print 26/12 08:41): certificado SSL invalido na origem do site
+// atras do Cloudflare. A serie existe; o host colado e que nao responde.
+// Em erro de origem 520-527 o intermedio tenta o mesmo caminho no host
+// variante (www) e no espelho conhecido, um de cada vez, nomeando.
+const ESPELHOS = { 'rawkuma.net': 'kumaraw.com', 'kumaraw.com': 'rawkuma.net' };
+export function variantesOrigem52x(u) {
+  const out = [], seen = new Set([u.href]);
+  const add = v => { if (v && !seen.has(v.href)) { seen.add(v.href); out.push(v); } };
+  const www = new URL(u.href);
+  www.hostname = www.hostname.startsWith('www.') ? www.hostname.slice(4) : 'www.' + www.hostname;
+  add(www);
+  const espelhoHost = ESPELHOS[u.hostname.toLowerCase().replace(/^www\./, '')];
+  if (espelhoHost) { const e = new URL(u.href); e.hostname = espelhoHost; add(e); }
+  if (u.protocol === 'https:') { const h = new URL(u.href); h.protocol = 'http:'; add(h); }
+  return out;
+}
 export default { async fetch(request) {
   const origin = request.headers.get('Origin') || '';
   const cors = { 'Access-Control-Allow-Origin': originOk(origin) ? origin : 'https://gucras0.github.io',
     'Access-Control-Allow-Methods': 'GET,OPTIONS', Vary: 'Origin',
-    'Access-Control-Expose-Headers': 'X-Link-Final-Url,X-Link-Proxy' };
+    'Access-Control-Expose-Headers': 'X-Link-Final-Url,X-Link-Proxy,X-Link-Tentativas' };
   if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
   const req = new URL(request.url);
   if (request.method !== 'GET' || req.pathname !== '/v1/link-manga')
@@ -24,7 +40,9 @@ export default { async fetch(request) {
     return Response.json({ ok: false, error: 'origem-nao-permitida' }, { status: 403, headers: cors });
   let target = validateProxyUrl(req.searchParams.get('url') || '');
   if (!target) return Response.json({ ok: false, error: 'link-invalido-ou-privado' }, { status: 400, headers: cors });
-  let upstream;
+  const tentativas = [];
+  const tentar = async inicial => {
+  let upstream, target = inicial;
   for (let hop = 0; hop < 5; hop++) {
     upstream = await fetch(target.href, { redirect: 'manual',
       // Leitura pública pedida pela pessoa: UA honesto do Tradutor,
@@ -36,17 +54,34 @@ export default { async fetch(request) {
         referer: target.origin + '/',
         'user-agent': 'Tradutor-link-autorizado/1.3 (+https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)' },
       signal: AbortSignal.timeout(20000) }).catch(() => null);
-    if (!upstream) return Response.json({ ok: false, error: 'rede-do-site' }, { status: 502, headers: cors });
+    if (!upstream) return { erro: Response.json({ ok: false, error: 'rede-do-site' }, { status: 502, headers: cors }) };
     if (![301,302,303,307,308].includes(upstream.status)) break;
     const next = validateProxyUrl(new URL(upstream.headers.get('location') || '', target).href);
-    if (!next) return Response.json({ ok: false, error: 'redirect-privado' }, { status: 400, headers: cors });
+    if (!next) return { erro: Response.json({ ok: false, error: 'redirect-privado' }, { status: 400, headers: cors }) };
     target = next;
   }
+  return { upstream, target };
+  };
+  let { upstream, target: alvoFinal, erro } = await tentar(target);
+  if (erro) return erro;
+  tentativas.push(alvoFinal.hostname + ' ' + upstream.status);
+  if (upstream.status >= 520 && upstream.status <= 527) {
+    for (const variante of variantesOrigem52x(target)) {
+      const r = await tentar(variante);
+      if (r.erro) continue;
+      tentativas.push(r.target.hostname + ' ' + r.upstream.status);
+      upstream = r.upstream; alvoFinal = r.target;
+      if (!(upstream.status >= 520 && upstream.status <= 527)) break;
+    }
+  }
+  target = alvoFinal;
+  cors['X-Link-Tentativas'] = tentativas.join('; ');
   if ([401,403,429].includes(upstream.status))
     return Response.json({ ok: false, error: upstream.status === 429 ? 'limite-do-site' : 'login-ou-paywall' },
       { status: upstream.status, headers: cors });
   if (!upstream.ok)
-    return Response.json({ ok: false, error: 'http-' + upstream.status }, { status: upstream.status, headers: cors });
+    return Response.json({ ok: false, error: upstream.status === 526 ? 'origem-ssl-526' : 'http-' + upstream.status,
+      tentativas }, { status: upstream.status, headers: cors });
   const type = upstream.headers.get('content-type') || '';
   if (!/^(?:text\/html|application\/(?:json|xhtml\+xml)|image\/(?:jpeg|png|webp|gif|avif))/i.test(type))
     return Response.json({ ok: false, error: 'tipo-nao-permitido' }, { status: 415, headers: cors });
