@@ -1,3 +1,7 @@
+## 1.2.94 — 2026-12-26 — ZIP 16:11 OCR paginas zeradas
+- ZIP v1.2.91 (33 paginas): visao leu 12, cota 429/503, OCR de reserva zerou paginas 13-33 com "reconhecerMs is not defined" (const dentro do bloco Tesseract, pageEvent fora; PPOCR primario pulando o bloco derrubava a pagina lida). reconhecerMs/tiles declarados fora do bloco. Teste zip1611-ocr-reconhecer-1347 vermelho antes, verde depois.
+- Prints 16:13-16:16 conferem japones vivo/caixa branca/texto sobre arte/duplicacao p.2-6. Upscale nao aplicado 33/33 (tile webgpu 12033ms, projecao 180495ms). Campo frio/pagina limpa/japones zero NAO PROVADOS. Nenhum ticket fechado.
+
 ## 1.2.93 — 2026-12-26 — patch japones no balao + auditoria PDF LaTeX
 - Patch externo (autor nao nomeado) auditado e adaptado da v1.2.90 para a v1.2.92: caixaComGlifosDoBalao acha letra cercada pelo branco do balao fora da caixa da visao (janela limitada p/ G15, balao aberto nao provado devolve null), limpeza/QC pelo interior unido aos componentes, mascara LaTeX apaga so componentes de letra sem pintar contorno (regressao do patch original no teste 1319 corrigida). Teste glifos-fora-da-caixa verde.
 - PDF LaTeX 2 paginas auditado local: XeTeX real compilou fora do app, mas japones vivo, texto sobre arte, marcadores duplicados 11/22/33/44 e rodapé duplicando fala; G32/G33 reprovados visualmente, compilador no aparelho NAO PROVADO.

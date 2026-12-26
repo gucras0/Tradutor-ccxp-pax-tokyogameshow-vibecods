@@ -8,7 +8,7 @@ const loop = manga.indexOf('for (const [index, page] of pages.entries())');
 assert.ok(preload > 0 && preload < loop, 'preload antes das paginas');
 // PP-OCR primario em toda pagina, Tesseract reserva.
 assert.match(manga, /ppocr-primario/);
-assert.ok(manga.indexOf('ppocr-primario') < manga.indexOf('const tiles = planMangaOcrTiles'),
+assert.ok(manga.indexOf('ppocr-primario') < manga.indexOf('tiles = planMangaOcrTiles'),
   'PP-OCR antes dos tiles Tesseract');
 // Cache persistente dos pesos, download uma vez.
 assert.ok(leve.includes("caches?.open('ppocrv5-cache-v1')"));
