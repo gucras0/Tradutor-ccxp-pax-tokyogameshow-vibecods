@@ -5,8 +5,8 @@
 // checklist barra regiao sem traducao/residuo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { criarSequenciaMotores } from '../assets/motor-sequencia.js?v=1.2.88';
-import { traduzirPaginaEmLote, checklistP0Pagina } from '../assets/manga-page-pipeline.js?v=1.2.88';
+import { criarSequenciaMotores } from '../assets/motor-sequencia.js?v=1.2.89';
+import { traduzirPaginaEmLote, checklistP0Pagina } from '../assets/manga-page-pipeline.js?v=1.2.89';
 
 test('lote com motor que morre devolve erro nomeado e morto', async () => {
   const seq = criarSequenciaMotores({ descansoMs: 0, motores: [{
