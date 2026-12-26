@@ -61,14 +61,14 @@ const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
 const vtt = read('vtt.html');
 assert.match(vtt, /manifest\.webmanifest/);
-assert.match(vtt, /assets\/vtt-dados\.js\?v=1\.2\.97/);
+assert.match(vtt, /assets\/vtt-dados\.js\?v=1\.2\.98/);
 assert.match(vtt, /tela inicial/i);
 assert.match(vtt, /GitHub Pages/);
 assert.match(vtt, /Django/);
 assert.match(vtt, /gravewright\.com/);
 assert.match(vtt, /github\.com\/Gravewright\/gravewright/);
 assert.match(vtt, /sem texto do livro/i);
-assert.match(vtt, /v1\.2\.97/);
+assert.match(vtt, /v1\.2\.98/);
 assert.match(read('index.html'), /href="vtt\.html"/);
 assert.match(read('sw.js'), /'vtt\.html'/);
 assert.match(read('sw.js'), /'vtt-dados'/);
@@ -133,13 +133,13 @@ assert.match(vtt, /sem copiar livro/i);
 assert.match(vtt, /Ouvir a banda/);
 console.log('vtt-pwa-celular-1349 ok');
 
-// v1.2.97: explicacao do que um Virtual Tabletop precisa, mesinha
+// v1.2.98: explicacao do que um Virtual Tabletop precisa, mesinha
 // que guarda estado, musica de verdade (player da banda), nomes
 // escapados e 404 nao: pagina e links internos existem.
 assert.match(vtt, /O que um Virtual Tabletop precisa/);
 assert.match(vtt, /mesma rolagem ao mesmo tempo/);
 assert.match(vtt, /createMusic/);
-assert.match(vtt, /assets\/musica\.js\?v=1\.2\.97/);
+assert.match(vtt, /assets\/musica\.js\?v=1\.2\.98/);
 assert.match(vtt, /id="mesa-exportar"/);
 assert.match(vtt, /id="mesa-importar"/);
 assert.match(vtt, /vtt-mesa-estado/);
@@ -147,7 +147,7 @@ assert.match(vtt, /escaparHtml/);
 assert.match(vtt, /pointermove/);
 assert.doesNotMatch(vtt, /Apoiar a banda no Patreon/);
 
-// v1.2.97: codigo JS pronto copiado do Gravewright (GPL-3.0, credito)
+// v1.2.98: codigo JS pronto copiado do Gravewright (GPL-3.0, credito)
 import { fanLayout, fanPose } from '../assets/gravewright-hand.js';
 assert.equal(fanLayout(1, 320).width, 130);
 assert.ok(fanLayout(6, 320).overlap < 0);
@@ -162,3 +162,17 @@ assert.equal(penalidadePerseguicao(1,4), -6);
 assert.equal(importarFichaTexto('Ana\nAgilidade d8 Lutar d10').pericias[0].dado, 10);
 assert.match(read('vtt.html'), /Oráculo solo e sub-sistemas/);
 console.log('oraculo subsistemas ok');
+
+// Funcoes dos PDFs em nomes/numeros, sem transcricao de livro:
+import { danoComPA, absorcao, custoPoder, estagioPorAvancos,
+  batalhaEmMassa, MODIFICADORES_COMBATE, ESTADOS_MESA } from '../assets/vtt-dados.js';
+assert.equal(danoComPA({ dano: 13, resistencia: 5, armadura: 4, pa: 2 }).ferimentos, 1);
+assert.equal(danoComPA({ dano: 8, resistencia: 5, armadura: 4, pa: 9 }).armaduraEfetiva, 0);
+assert.equal(absorcao({ ferimentos: 2, sucesso: true, ampliacoes: 1 }).restantes, 0);
+assert.equal(custoPoder({ base: 2, modificadores: 1, pontos: 10 }).sobra, 7);
+assert.equal(estagioPorAvancos(9).nome, 'Veterano');
+assert.equal(batalhaEmMassa({ diferenca: 9 }).b, 7);
+assert.ok(MODIFICADORES_COMBATE.length >= 15 && ESTADOS_MESA.length >= 8);
+assert.match(read('vtt.html'), /Regras da mesa em números/);
+assert.match(read('vtt.html'), /sem transcrever livro/);
+console.log('regras numeros pdfs ok');

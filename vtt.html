@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline'; media-src 'self' https:; frame-src blob: https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
-<title>Mesa VTT no celular — Tradutor v1.2.97</title>
+<title>Mesa VTT no celular — Tradutor v1.2.98</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#0b1020;color:#e8f5e9;max-width:720px;margin:auto;padding:12px;line-height:1.45}
 h1{color:#7ee787;font-size:1.5rem}
@@ -32,7 +32,7 @@ input[type=file]{min-height:48px;width:100%;color:#e8f5e9}
 </head>
 <body>
 <h1>🎲 Mesa VTT no celular</h1>
-<p>Tradutor v1.2.97 · mesa de dados gratuita em português, sem conta,
+<p>Tradutor v1.2.98 · mesa de dados gratuita em português, sem conta,
 funcionando no seu celular. Role o dado do traço com o Dado Selvagem,
 dano, Bennies e carta de ação.</p>
 
@@ -151,6 +151,70 @@ manda é o livro da sua mesa.</p>
 <button id="iniciativa-limpar" class="secundario" type="button">Nova rodada (limpar ordem)</button>
 <p id="iniciativa" aria-live="polite">Ninguém na ordem ainda.</p>
 <div id="mao-cartas" aria-label="Cartas de iniciativa na mão" style="display:flex;overflow:hidden;padding:18px 4px"></div>
+</section>
+
+<section class="bolha">
+<h2>⚔️ Regras da mesa em números</h2>
+<p>Nomes, números e resumos nossos, tirados das funções dos livros
+da sua mesa, <strong>sem transcrever livro nenhum</strong>. Para o
+texto completo, abra o seu PDF aqui na mesa.</p>
+<h3>Modificadores rápidos</h3>
+<ul>
+<li>Cobertura leve −2 · média −4 · pesada −6 · quase total −8</li>
+<li>Penumbra −2 · escuridão −4 · breu −6</li>
+<li>Alcance médio −2 · longo −4 · extremo −8</li>
+<li>Duas ações −2 · três ações −4 · mirar um turno +2</li>
+<li>Ataque localizado: membros −2 · cabeça −4</li>
+<li>Agrupamento: +1 por aliado encostado, até +4</li>
+</ul>
+<h3>Estados</h3>
+<ul>
+<li><strong>Abalado:</strong> só se move; Espírito para recuperar.</li>
+<li><strong>Atordoado:</strong> sem ação e caído; Vigor para recuperar.</li>
+<li><strong>Distraído:</strong> −2 nos testes. <strong>Vulnerável:</strong> ataques contra ele +2.</li>
+<li><strong>Agarrado:</strong> preso, teste resistido para soltar. <strong>Caído:</strong> −2 para atacar.</li>
+<li><strong>Ferimento:</strong> −1 por Ferimento, até 3. <strong>Fadiga:</strong> −1 por nível, até 2.</li>
+</ul>
+<h3>Dano com armadura e PA</h3>
+<div class="linha">
+<label>Dano<input id="pa-dano" type="number" value="13"></label>
+<label>Resistência sem armadura<input id="pa-resistencia" type="number" value="5"></label>
+<label>Armadura<input id="pa-armadura" type="number" value="4"></label>
+<label>PA da arma<input id="pa-valor" type="number" value="2"></label>
+</div>
+<button id="pa-calcular" type="button">Calcular dano com PA</button>
+<p id="pa-resultado" aria-live="polite"></p>
+<h3>Absorção com Benny</h3>
+<div class="linha">
+<label>Ferimentos sofridos<input id="abs-ferimentos" type="number" value="2" min="0"></label>
+<label>Ampliações no Vigor<input id="abs-ampliacoes" type="number" value="0" min="0"></label>
+</div>
+<button id="abs-calcular" class="secundario" type="button">Absorveu (sucesso no Vigor)</button>
+<p id="abs-resultado" aria-live="polite"></p>
+<h3>Poderes, estágio e batalha em massa</h3>
+<div class="linha">
+<label>Custo base do poder (PP)<input id="pp-base" type="number" value="2" min="0"></label>
+<label>Modificadores (PP)<input id="pp-mods" type="number" value="0"></label>
+<label>Meus PP<input id="pp-meus" type="number" value="10" min="0"></label>
+</div>
+<button id="pp-calcular" class="secundario" type="button">Custo do poder</button>
+<div class="linha">
+<label>Avanços do personagem<input id="avancos" type="number" value="0" min="0"></label>
+<label>Diferença na batalha em massa<input id="massa-diferenca" type="number" value="0"></label>
+</div>
+<button id="estagio-calcular" class="secundario" type="button">Estágio e batalha em massa</button>
+<p id="regras-resultado" aria-live="polite"></p>
+<h3>Veículo na mesa</h3>
+<p>Anote na ficha: Tamanho, Manobra, Velocidade máxima, Resistência,
+Armadura, Tripulação, Carga e Armas. Perseguição usa a trilha de
+9 cartas aqui embaixo; dano de veículo compara com a Resistência
+dele, igual ao dano em personagem.</p>
+<h3>Gêneros dos compêndios</h3>
+<p>Fantasia, horror, ficção científica e super-poderes mudam
+ancestralidades, vantagens, equipamentos, poderes e regras de
+cenário — a rolagem continua a mesma: traço explodindo contra 4,
+Dado Selvagem para Carta Selvagem, cartas para iniciativa.
+Crie a ficha com os nomes do seu livro e role tocando nela.</p>
 </section>
 
 <section class="bolha">
@@ -339,9 +403,9 @@ dados, cartas, Bennies, mapa e token no seu celular.</p>
 <button id="musica" type="button">🎵 Música sempre</button>
 <p><a href="https://humanrights.bio.link/">🎧 Ouvir a banda Rubik's Cube Human Rights</a></p>
 <div id="credits-end"></div>
-<p><a href="./?v=1.2.97">Tradutor</a> · <a href="swarm.html">Swarm</a> ·
+<p><a href="./?v=1.2.98">Tradutor</a> · <a href="swarm.html">Swarm</a> ·
 <a href="forja.html">Forja</a> · <a href="tux-math.html">Tux Math</a></p>
-<footer>v1.2.97 estável · Mesa VTT no celular · AGPL-3.0</footer>
+<footer>v1.2.98 estável · Mesa VTT no celular · AGPL-3.0</footer>
 
 <script type="module">
 import { rolarTraco, rolarDano, criarBaralhoAcao, comprarCartaAcao,
@@ -349,9 +413,10 @@ import { rolarTraco, rolarDano, criarBaralhoAcao, comprarCartaAcao,
   revelarNevoa, gerarFicha, derivadosFicha, resultadoDano,
   ordenarIniciativa, oraculoDestino, significadoOraculo, testarCena,
   fecharCena, tarefaDramatica, penalidadePerseguicao, interludio,
-  tabelaRapida, importarFichaTexto } from './assets/vtt-dados.js?v=1.2.97';
+  tabelaRapida, importarFichaTexto, danoComPA, absorcao,
+  custoPoder, estagioPorAvancos, batalhaEmMassa } from './assets/vtt-dados.js?v=1.2.98';
 // Código JavaScript pronto copiado do Gravewright (GPL-3.0, crédito no arquivo):
-import { fanLayout, fanPose } from './assets/gravewright-hand.js?v=1.2.97';
+import { fanLayout, fanPose } from './assets/gravewright-hand.js?v=1.2.98';
 
 const $ = id => document.getElementById(id);
 const historico = [];
@@ -482,6 +547,30 @@ $('embaralhar').addEventListener('click', () => {
   $('resultado-carta').textContent = 'Baralho embaralhado: 54 cartas.';
 });
 
+
+
+// Regras em numeros: dano com PA, absorcao, poderes, estagio, massa.
+$('pa-calcular').addEventListener('click', () => {
+  const r = danoComPA({ dano: Number($('pa-dano').value),
+    resistencia: Number($('pa-resistencia').value),
+    armadura: Number($('pa-armadura').value), pa: Number($('pa-valor').value) });
+  $('pa-resultado').textContent = r.texto; registrar(r.texto);
+});
+$('abs-calcular').addEventListener('click', () => {
+  const r = absorcao({ ferimentos: Number($('abs-ferimentos').value),
+    sucesso: true, ampliacoes: Number($('abs-ampliacoes').value) });
+  $('abs-resultado').textContent = r.texto; registrar(r.texto);
+});
+$('pp-calcular').addEventListener('click', () => {
+  const r = custoPoder({ base: Number($('pp-base').value),
+    modificadores: Number($('pp-mods').value), pontos: Number($('pp-meus').value) });
+  $('regras-resultado').textContent = r.texto; registrar(r.texto);
+});
+$('estagio-calcular').addEventListener('click', () => {
+  const texto = estagioPorAvancos(Number($('avancos').value)).texto + ' '
+    + batalhaEmMassa({ diferenca: Number($('massa-diferenca').value) }).texto;
+  $('regras-resultado').textContent = texto; registrar(texto);
+});
 
 // Oraculo solo e sub-sistemas (palavras proprias).
 const mostrarOraculo = texto => { $('oraculo-resultado').textContent = texto; registrar(texto); };
@@ -745,12 +834,12 @@ $('instalar').addEventListener('click', async () => {
 
 // Offline depois da primeira visita: mesmo service worker do site.
 if ('serviceWorker' in navigator)
-  navigator.serviceWorker.register('sw.js?v=1.2.97').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=1.2.98').catch(() => {});
 
 // Musica sempre, de verdade: player da banda (mesmo do Tradutor,
 // assets/musica.js). Toca muda ao abrir e ganha som no primeiro
 // toque, como o navegador exige; o botao so desliga/liga.
-import('./assets/musica.js?v=1.2.97').then(({ createMusic }) => {
+import('./assets/musica.js?v=1.2.98').then(({ createMusic }) => {
   const musica = createMusic({ bgMount: $('credits-end') });
   let ligada = true;
   const btnMusica = $('musica');
