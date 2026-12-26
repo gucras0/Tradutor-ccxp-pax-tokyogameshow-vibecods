@@ -7,17 +7,51 @@ import { createZip, verifyZipEntries } from './zip.js';
 export const LINK_MANGA_MAX_PAGES = 600;
 export const LINK_MANGA_PROXY = 'https://tradutor-link-manga-api.guca0.workers.dev/v1/link-manga?url=';
 export function fetchComProxyOptIn(fetchImpl = fetch, useProxy = true) {
+  const viaIntermedio = async (url, options, tentativas) => {
+    const r = await fetchImpl(LINK_MANGA_PROXY + encodeURIComponent(url), options);
+    const finalUrl = r.headers?.get?.('x-link-final-url') || url;
+    return { ok: r.ok, status: r.status, url: finalUrl, headers: r.headers,
+      tentativas: [...tentativas, 'intermédio ' + r.status],
+      text: () => r.text(), arrayBuffer: () => r.arrayBuffer(),
+      json: r.json ? () => r.json() : undefined };
+  };
   return async (url, options) => {
-    try { return await fetchImpl(url, options); }
+    let direto;
+    try { direto = await fetchImpl(url, options); }
     catch (e) {
       if (!useProxy || e?.name === 'AbortError') throw e;
-      const r = await fetchImpl(LINK_MANGA_PROXY + encodeURIComponent(url), options);
-      const finalUrl = r.headers?.get?.('x-link-final-url') || url;
-      return { ok: r.ok, status: r.status, url: finalUrl, headers: r.headers,
-        text: () => r.text(), arrayBuffer: () => r.arrayBuffer(),
-        json: r.json ? () => r.json() : undefined };
+      return viaIntermedio(url, options, ['direto sem resposta (CORS/rede)']);
+    }
+    if (direto.ok || !useProxy) return direto;
+    // Print 26/12 07:19: a série existe, mas a leitura respondeu 404 e
+    // nada foi tentado depois. Erro HTTP direto (403/404/410/5xx) não é
+    // resposta final: o intermédio lê a mesma URL pública antes de
+    // nomear a falha. 401 (login) e 429 (esperar) não são contornados.
+    if (![403, 404, 410].includes(direto.status) && direto.status < 500) return direto;
+    try {
+      return await viaIntermedio(url, options, ['direto ' + direto.status]);
+    } catch (e) {
+      if (e?.name === 'AbortError') throw e;
+      direto.tentativas = ['direto ' + direto.status, 'intermédio sem resposta (CORS/rede)'];
+      return direto;
     }
   };
+}
+// 404 em série/capítulo muitas vezes é forma da URL (barra final ou
+// www), não série inexistente: variantes canônicas, uma de cada vez.
+export function variantesUrl404(rawUrl) {
+  let u; try { u = new URL(rawUrl); } catch { return []; }
+  const out = [], seen = new Set([u.href]);
+  const add = v => { if (v && !seen.has(v.href)) { seen.add(v.href); out.push(v.href); } };
+  const barra = new URL(u.href);
+  barra.pathname = barra.pathname.endsWith('/') && barra.pathname.length > 1
+    ? barra.pathname.slice(0, -1) : barra.pathname + '/';
+  add(barra);
+  const www = new URL(u.href);
+  www.hostname = www.hostname.startsWith('www.')
+    ? www.hostname.slice(4) : 'www.' + www.hostname;
+  add(www);
+  return out;
 }
 const IMG_EXT = /\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$)/i;
 const named = (code, message) => Object.assign(new Error(message), { code });
@@ -97,13 +131,15 @@ async function fetchNamed(url, fetchImpl, accept, signal) {
       'CORS/rede: nem direto nem pelo intermédio do Tradutor o site respondeu. ' +
       'Confira o link e tente de novo, ou adicione o arquivo.');
   }
+  const tentativas = response.tentativas?.length > 1
+    ? ` Tentativas: ${response.tentativas.join('; ')}.` : '';
   if ([401, 403].includes(response.status))
     throw named('site-recusou',
-      `O site recusou a leitura (${response.status}). Tente de novo daqui a pouco, outro link da mesma série, ou adicione o arquivo.`);
+      `O site recusou a leitura (${response.status}).${tentativas} Tente de novo daqui a pouco, outro link da mesma série, ou adicione o arquivo.`);
   if (response.status === 429)
     throw named('limite-do-site', 'O site pediu para esperar (429). Tente depois, sem insistir.');
   if (!response.ok)
-    throw named('http-' + response.status, `O site respondeu ${response.status}; nada foi baixado.`);
+    throw named('http-' + response.status, `O site respondeu ${response.status}; nada foi baixado.${tentativas}`);
   return response;
 }
 
@@ -146,7 +182,21 @@ export async function detectMangaLink(rawUrl, { fetchImpl = fetch, authorized = 
     return { title, images: [], chapters, sourceUrl: url.href };
   }
   if (IMG_EXT.test(url.href)) return { title: url.pathname.split('/').pop(), images: [url.href], chapters: [], sourceUrl: url.href };
-  const response = await fetchNamed(url.href, fetchImpl, 'text/html,application/json');
+  let response;
+  try {
+    response = await fetchNamed(url.href, fetchImpl, 'text/html,application/json');
+  } catch (e) {
+    if (e?.code !== 'http-404') throw e;
+    // 404 depois de direto+intermédio: tenta a forma canônica da URL
+    // (barra final, www) antes de dizer que nada foi baixado.
+    let ultimo = e;
+    for (const variante of variantesUrl404(url.href)) {
+      try { response = await fetchNamed(variante, fetchImpl, 'text/html,application/json'); break; }
+      catch (e2) { if (e2?.code !== 'http-404') throw e2; ultimo = e2; }
+    }
+    if (!response) throw named('http-404',
+      ultimo.message + ' Variantes da URL (barra final/www) também responderam 404: confira se o link da série/capítulo está certo ou adicione o arquivo.');
+  }
   const tipo = response.headers?.get?.('content-type') || '';
   if (/^image\//i.test(tipo)) return { title: url.pathname.split('/').pop(), images: [response.url || url.href], chapters: [], sourceUrl: response.url || url.href };
   const html = await response.text();
