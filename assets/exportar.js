@@ -1,9 +1,9 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.2.66';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.2.66';
-import { assertProjectExportAllowed } from './gate.js?v=1.2.66';
+import { createZip } from './zip.js?v=1.2.67';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.2.67';
+import { assertProjectExportAllowed } from './gate.js?v=1.2.67';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -230,27 +230,39 @@ export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubi
   let imageIndex = 0, cover = null, coverImage = null, coverId = null;
   doc.pages.forEach((page, i) => {
     const pageName = `pagina-${String(i + 1).padStart(3, '0')}.xhtml`;
-    const images = (page.images || []).filter(img => img.bytes).map(img => {
+    // Ordem do layout: imagem entre paragrafos fica entre eles
+    // (posicao y); sem y em nada, ordem antiga imagens->texto.
+    const imageEntries = (page.images || []).filter(img => img.bytes).map(img => {
       const ext = img.format === 'png' ? 'png' : 'jpg';
       const name = `images/arte-${++imageIndex}.${ext}`;
       files.push({ name: `OEBPS/${name}`, data: img.bytes });
       const isCover = !cover && i === 0 && !img.decorative;
       if (isCover) { cover = name; coverImage = img; coverId = `arte-${imageIndex}`; }
       manifest.push(`<item id="arte-${imageIndex}" href="${name}" media-type="image/${ext === 'png' ? 'png' : 'jpeg'}"${isCover ? ' properties="cover-image"' : ''}/>`);
-      return isCover ? '' : `<p><img ${imageAltAttrs(img, `Arte da página ${page.number ?? i + 1}`)} src="${name}"/></p>`;
-    }).join('\n');
+      return { y: Number.isFinite(img.y) ? img.y : null,
+        html: isCover ? '' : `<p><img ${imageAltAttrs(img, `Arte da página ${page.number ?? i + 1}`)} src="${name}"/></p>` };
+    });
     let headingIndex = 0;
-    const blocks = page.blocks.map(b => {
+    const blockEntries = page.blocks.map(b => {
       const html = blockHtml(b);
       if (b.type === 'heading') {
         const anchor = `cap-${i + 1}-${++headingIndex}`;
         chapters.push({ href: `${pageName}#${anchor}`, label: stripInline(b.text).trim() || `Página ${page.number ?? i + 1}` });
-        return html.replace(/^(<h\d)/, `$1 id="${anchor}"`);
+        return { y: Number.isFinite(b.y) ? b.y : null,
+          html: html.replace(/^(<h\d)/, `$1 id="${anchor}"`) };
       }
-      return html;
-    }).join('\n');
+      return { y: Number.isFinite(b.y) ? b.y : null, html };
+    });
+    const comY = [...imageEntries, ...blockEntries]
+      .some(e => e.y !== null && e.html);
+    const corpo = (comY
+      ? [...imageEntries.map((e, k) => ({ ...e, ordem: k })),
+         ...blockEntries.map((e, k) => ({ ...e, ordem: 1000 + k }))]
+          .sort((a, b) => (a.y ?? 0) - (b.y ?? 0) || a.ordem - b.ordem)
+      : [...imageEntries, ...blockEntries])
+      .map(e => e.html).filter(Boolean).join('\n');
     const content = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" xml:lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
-      `<head><title>Página ${page.number ?? i + 1}</title><link rel="stylesheet" type="text/css" href="estilo.css"/></head><body><span epub:type="pagebreak" role="doc-pagebreak" aria-label="${page.number ?? i + 1}" title="${page.number ?? i + 1}"></span>${images}${blocks}${(page.footerNotes || []).map(n => `<footer>${inlineHtml(n)}</footer>`).join('')}</body></html>`;
+      `<head><title>Página ${page.number ?? i + 1}</title><link rel="stylesheet" type="text/css" href="estilo.css"/></head><body><span epub:type="pagebreak" role="doc-pagebreak" aria-label="${page.number ?? i + 1}" title="${page.number ?? i + 1}"></span>${corpo}${(page.footerNotes || []).map(n => `<footer>${inlineHtml(n)}</footer>`).join('')}</body></html>`;
     files.push({ name: `OEBPS/${pageName}`, data: content });
     manifest.push(`<item id="pagina-${i + 1}" href="${pageName}" media-type="application/xhtml+xml"/>`);
     spine.push(`<itemref idref="pagina-${i + 1}"/>`);

@@ -1,7 +1,20 @@
 // Boot externo do Tradutor: nenhum script inline no index.html,
 // para a CSP não precisar de 'unsafe-inline' em script-src.
-const version = new URL(import.meta.url).searchParams.get('v') || '1.2.66';
+const version = new URL(import.meta.url).searchParams.get('v') || '1.2.67';
 const imp = n => import('./basico.js?v=' + version + (n ? '&retry=' + n : ''));
+// Isolamento COOP/COEP vem do service worker: com controlador
+// ativo e sem crossOriginIsolated, um reload unico (marcado em
+// sessionStorage, sem loop) entra isolado e libera
+// SharedArrayBuffer/multithreading WASM. Sem controlador ou ja
+// isolado, nada recarrega. Medido no log gpu/threads do campo.
+try {
+  if (!globalThis.crossOriginIsolated && navigator.serviceWorker?.controller
+      && !sessionStorage.getItem('tradutor-coi-reload')) {
+    sessionStorage.setItem('tradutor-coi-reload', '1');
+    location.reload();
+  } else if (globalThis.crossOriginIsolated)
+    sessionStorage.removeItem('tradutor-coi-reload');
+} catch {}
 imp(0).catch(() => imp(1)).catch(async () => {
   try {
     const r = await navigator.serviceWorker.register('sw.js?v=' + version, { updateViaCache: 'none' });
