@@ -3,7 +3,7 @@
 // Sem chave de API salva; Modo Missão nunca grava em disco.
 // Adaptado do patch da assistente: grafica/booklet separados, sem
 // chamar de "1:1 Fiel" o que não embute arte (ticket #31).
-import { PDF_PROFILES, normalizePrintOptions } from './layout.js?v=1.2.67';
+import { PDF_PROFILES, normalizePrintOptions } from './layout.js?v=1.2.68';
 
 export const PDF_PROFILE_STORAGE_KEY = 'tradutor-pdf-perfil';
 
@@ -121,4 +121,23 @@ export function mountPdfProfilesUi(adv, { isMission = () => false, storage = glo
   adv.append(box);
   apply();
   return { box, getOptions: apply };
+}
+
+// Grafica honesta (Perplexity parte 4, item 19): dpi efetivo da
+// pagina no tamanho fisico; abaixo de 300 avisa, nunca finge.
+// Sem pixel ou sem tamanho fisico: nao medido nomeado.
+export function dpiEfetivo(pxLargura, larguraMm) {
+  const px = Number(pxLargura), mm = Number(larguraMm);
+  if (!(px > 0) || !(mm > 0)) return null;
+  return px / (mm / 25.4);
+}
+export function avisoDpiGrafica(pxLargura, larguraMm) {
+  const dpi = dpiEfetivo(pxLargura, larguraMm);
+  if (dpi == null) return 'AVISO: dpi efetivo nao medido (sem pixel ou tamanho fisico); grafica nao provada.';
+  if (dpi >= 300) return null;
+  return `AVISO: ${Math.round(dpi)} dpi efetivos, abaixo de 300; original nao sustenta grafica sem upscale provado.`;
+}
+export function caixaComSangriaMm(wMm, hMm, sangriaMm) {
+  const s = Math.max(0, Number(sangriaMm) || 0);
+  return { w: Number(wMm) + 2 * s, h: Number(hMm) + 2 * s, sangriaMm: s };
 }

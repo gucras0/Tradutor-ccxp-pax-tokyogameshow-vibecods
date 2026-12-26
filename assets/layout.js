@@ -3772,14 +3772,6 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         imagesPlacedCount++;
       } catch { embedFailures.push(`Página ${index + 1}: fundo original não embutível — arte perdida, não sai conferido.`);
         report.push(embedFailures[embedFailures.length - 1]); }
-      for (const cover of page.covers || []) {
-        // LIC-281: cobertura na cor do fundo da linha quando
-        // declarada (faixa azul), branco só sem cor conhecida.
-        // Fora do try do fundo: fundo quebrado não apaga a cobertura.
-        try { pdfPage.drawRectangle({ x: X(cover.x), y: Y(cover.y + cover.height),
-          width: cover.width, height: cover.height,
-          color: normalizeRgb(cover.color, rgb) || rgb(1, 1, 1) }); } catch { /* cobertura inválida nomeada pelo preflight */ }
-      }
     }
     for (const image of kind === 'original' ? (page.images || []) : []) {
       if (!image.bytes) { report.push(`Página ${index + 1}: arte sem bytes extraídos (${image.name || 'imagem'}), não recolocada.`); continue; }
@@ -3793,6 +3785,21 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         imagesPlacedCount++;
       } catch { embedFailures.push(`Página ${index + 1}: arte não embutível (${image.name || 'imagem'}) — arte perdida, não sai conferido.`);
         report.push(embedFailures[embedFailures.length - 1]); }
+    }
+    // V7 composicao (Perplexity partes 4-5): TODA arte original
+    // antes das mascaras OCR. Imagem de pagina inteira depois da
+    // mascara recolocava o texto original sobre a limpeza.
+    // Ordem: arte -> covers -> figuras/boxes -> lettering -> QC.
+    // Cobertura na cor do fundo da linha quando declarada
+    // (LIC-281), branco so sem cor conhecida; sem fundo tambem
+    // cobre, fundo quebrado nao apaga a cobertura.
+    if (kind === 'original' && page.covers?.length) {
+      for (const cover of page.covers) {
+        try { pdfPage.drawRectangle({ x: X(cover.x), y: Y(cover.y + cover.height),
+          width: cover.width, height: cover.height,
+          color: normalizeRgb(cover.color, rgb) || rgb(1, 1, 1) }); }
+        catch { report.push(`Página ${index + 1}: cobertura OCR inválida não desenhada.`); }
+      }
     }
     // LIC-276: figura detectada (VLM opt-in) vira caixa marcada na
     // posição original — nunca a imagem do scan com inglês impresso.
