@@ -44,7 +44,7 @@ remoto; SHA divergente ou não medido bloqueia.
 Aparelho nomeado, campo frio, página limpa conferida e palavra do
 Gustavo. IA nunca fecha este gate nem ticket.
 
-## Delta v1.2.90 — ledger com carimbos e config fail-closed
+## Delta v1.2.91 — ledger com carimbos e config fail-closed
 
 Pacote externo de 5 módulos comparado com a v1.2.88: não aplicado
 como está (duplicaria `latex-ir`/`gates`). Delta: `assets/config-decisoes.js`
