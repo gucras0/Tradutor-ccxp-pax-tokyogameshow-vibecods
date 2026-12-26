@@ -1,4 +1,4 @@
-## 1.2.74 — 2026-12-26 — print ordem upscale antes da visao, backend lento nao repete
+## 1.2.75 — 2026-12-26 — print ordem upscale antes da visao, backend lento nao repete
 - Print campo 00:00 v1.2.73: rotulo Visao lendo os baloes pagina 1 aparecia antes do bloco upscale-seis-paginas. Correcao: lerLote (bloco upscale seis) roda antes de qualquer rotulo visao no log, cache conferido em silencio para nao gastar pedido em pagina guardada. Ticket #190: backend lento falhou nomeado 1x, paginas seguintes registram upscale-lento-nao-repetido sem rodar tile de novo cozinhando o aparelho; leitura segue no original, Pronto barrado. Teste print-ordem-upscale-1325. Campo/velocidade/pagina limpa NAO PROVADOS. Nenhum ticket fechado nesta rodada/pela IA.
 
 ## 1.2.73 — 2026-12-25 — upscale tile lento: bundle WebGPU real, backend nomeado
@@ -7,6 +7,9 @@
 ## 1.2.72 — 2026-12-25 — motorUsaGpu verdade, camadas reais e fallback nomeado
 
 # Changelog
+
+## 1.2.75 — 2026-12-26 — ticket #191 seis simultaneas sem redundancia
+- Bloco upscale seis paginas lancado simultaneo (Promise.all) antes da visao, single-flight por pagina/sessao, um motor residente fila de tiles, lento nao repetido na fila, sem chamada redundante em reduzirPagina. Teste 1326. Campo/velocidade/pagina limpa NAO PROVADOS. Nenhum ticket fechado nesta rodada/pela IA.
 
 ## 1.2.64 — 2026-12-25 — evidencias checklist, Qwen real virtual, golden sintetica
 - Pagina docs/evidencias-checklist.md com placar ticado so com evidencia; golden sintetica completa local 5 fala+5 onomatopeia posicao conhecida (teste golden-sintetica-1304), sem amostra real. Qwen real GGUF medido no ambiente virtual (396705472 bytes, sha256 ac2d9771...524a, llama.cpp CPU ctx512 loadMs=2223 inferMs=1984, revisao validada); wllama navegador nao subiu no Node por storage, limite nomeado. Actions/fixture real/pagina limpa/campo Moto G15 nao provados. Nenhum ticket fechado nesta rodada/pela IA.

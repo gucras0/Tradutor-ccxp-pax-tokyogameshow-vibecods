@@ -6,7 +6,7 @@ assert.match(mg, /aplicarUpscaleSeisPaginas/, 'bloco seis paginas existe');
 assert.match(mg, /upscale-seis-paginas bloco paginas/, 'log nomeia bloco');
 assert.match(mg, /indices\.slice\(0, 6\)/, 'teto seis paginas');
 const iBloco = mg.indexOf('await aplicarUpscaleSeisPaginas(pages, indices');
-const iImagens = mg.indexOf('const imagens = []', iBloco);
+const iImagens = mg.indexOf('const imagens = await Promise.all', iBloco);
 assert.ok(iBloco > 0 && iImagens > iBloco, 'upscale seis antes de montar pedido visao');
 assert.match(mg, /backend=\$\{r\.backend/, 'backend no registro da chegada');
 // Documentacao funcionando: arquivo existe e link no indice docs

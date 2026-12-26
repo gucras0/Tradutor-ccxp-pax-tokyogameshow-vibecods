@@ -2,7 +2,7 @@
 
 ## Estado atual — 2026-12-25 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.2.74 nesta publicacao** — upscale tile lento corrigido: bundle WebGPU real ort.webgpu.min.mjs, backend/threads nomeados no log, tile 384 webgpu, saida degenerada cai wasm, projecao >120s/pagina aborta nomeado; rollback v1.2.72 commit `b59d8716dd1bddf43c47d4073de6f962a6ed9d88`. Campo/velocidade/pagina limpa/Actions/Pages NAO PROVADOS. `1.2.74` sha256 basico `4b24521a93b24be69fe7f33449114ce4ab20a30778d112599d1d57efe9f43e72`.
+- **Tradutor v1.2.75 nesta publicacao** — ticket #191 seis simultaneas sem redundancia: Promise.all bloco seis, single-flight pagina/sessao, fila tiles um motor, lento nao repetido; rollback v1.2.74 commit `c485d2f4a11992da7df7cca089664aaa4f512ebe`. Campo/velocidade/pagina limpa/Actions/Pages NAO PROVADOS. `1.2.75` sha256 basico `43d3651ac78c18aa4fbe2b34279fb1f3a2fbfc68f3dee74b86fecab6018991bc`.
 - **Tradutor v1.2.63 publicada** — correcoes campo 19:08 (lote Qwen 75s, motor morto nomeado, contabilidade divergencia) e instrumento GPU medicaoGpuCpuQwen; testes 1299-1300; Gustavo aprovou tudo trabalhar terminar. Rollback v1.2.62 commit `96faf5693cdc2237a64c9eb932b46c99a48c2200`. `1.2.63` sha256 basico `4b24521a93b24be69fe7f33449114ce4ab20a30778d112599d1d57efe9f43e72`.
 - NAO PROVADO (v1.2.61): campo novo/pagina limpa/Actions/Pages ate conferir mesmo commit; nenhum ticket fechado nesta rodada/pela IA.
 - **Tradutor v1.2.60 publicada** — commit `20ef0a4951fc248e7ab04801902871eed0294095`, versao remota e site conferidos em 1.2.60; Actions/Pages NAO PROVADOS por limite de leitura, sem falha vista.
