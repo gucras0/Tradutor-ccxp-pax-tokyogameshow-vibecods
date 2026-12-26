@@ -55,9 +55,9 @@ assert.equal(avaliarG31({ qwenAccepted: true, irValid: true }).pronto, false, 's
 assert.equal(avaliarG33({ g32 }).pronto, false);
 const g33ok = avaliarG33({ g32, preflightOk: true, rasterQcOk: true, bleedOk: true, trimBleedBoxOk: true, mobileField: true });
 assert.equal(avaliarG34({ g33: g33ok }).pronto, false, 'Actions/Pages sem prova nao passa');
-const g34 = avaliarG34({ g33: g33ok, actionsOk: true, pagesOk: true, commitSha: 'abc', actionsSha: 'abc', pagesSha: 'abc', versaoEsperada: '1.2.91', versaoRemota: '1.2.91' });
+const g34 = avaliarG34({ g33: g33ok, actionsOk: true, pagesOk: true, commitSha: 'abc', actionsSha: 'abc', pagesSha: 'abc', versaoEsperada: '1.2.92', versaoRemota: '1.2.92' });
 assert.equal(g34.pronto, true);
-assert.equal(avaliarG34({ g33: g33ok, actionsOk: true, pagesOk: true, commitSha: 'abc', actionsSha: 'abc', pagesSha: 'xyz', versaoEsperada: '1.2.91', versaoRemota: '1.2.91' }).pronto, false, 'SHA divergente bloqueia');
+assert.equal(avaliarG34({ g33: g33ok, actionsOk: true, pagesOk: true, commitSha: 'abc', actionsSha: 'abc', pagesSha: 'xyz', versaoEsperada: '1.2.92', versaoRemota: '1.2.92' }).pronto, false, 'SHA divergente bloqueia');
 assert.equal(avaliarG35({ g34 }).pronto, false, 'campo/decisao pendentes bloqueiam');
 const g35 = avaliarG35({ g34, aparelhoNomeado: true, campoFrio: true, paginaLimpa: true, palavraGustavo: true });
 assert.equal(g35.pronto, true);
@@ -71,7 +71,7 @@ assert.equal(avaliarPortaoProducao({
   trimBleedBoxOk: true, mobileField: true,
   actionsOk: true, pagesOk: true, commitSha: 'abc',
   actionsSha: 'abc', pagesSha: 'abc',
-  versaoEsperada: '1.2.91', versaoRemota: '1.2.91',
+  versaoEsperada: '1.2.92', versaoRemota: '1.2.92',
   aparelhoNomeado: true, campoFrio: true, paginaLimpa: true,
   palavraGustavo: true }).pronto, true);
 
