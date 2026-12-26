@@ -7,7 +7,7 @@ import { symptomCode } from '../assets/basico.js';
 // ERR_SUDDEN_DEATH progresso 0. Correcao: Guardado/Retomar e estado
 // nomeado proprio, e projecao lenta (>120s/pagina) aborta nomeada ja
 // no 1o tile, sem cozinhar o aparelho ate o 2o.
-assert.equal(symptomCode({}, { version: '1.2.83',
+assert.equal(symptomCode({}, { version: '1.2.84',
   lastBreath: { step: 'upscale-chegada' },
   stage: 'Guardado (não está rodando): última etapa registrada foi [trecho]; aperte Retomar.' }),
   'STATE_GUARDADO_RETOMAR');

@@ -69,7 +69,10 @@ export default { async fetch(request) {
   // Print 26/12 09:20: rawkuma 526 -> espelho kumaraw 403 e a fila
   // parava no 403. 403 de host publico tambem tenta as variantes
   // restantes (www do espelho/http); 401 login e 429 nao.
-  const tentaVariante = st => st === 403 || (st >= 520 && st <= 527);
+  // Print 26/12 09:36: espelho 403 -> www do espelho 530 (erro de
+  // origem/DNS atras do Cloudflare) e a fila parava no 530 sem
+  // tentar o http. 530 entra na fila de variantes.
+  const tentaVariante = st => st === 403 || (st >= 520 && st <= 530);
   if (tentaVariante(upstream.status)) {
     for (const variante of variantesOrigem52x(target)) {
       const r = await tentar(variante);
@@ -85,7 +88,8 @@ export default { async fetch(request) {
     return Response.json({ ok: false, error: upstream.status === 429 ? 'limite-do-site' : 'login-ou-paywall' },
       { status: upstream.status, headers: cors });
   if (!upstream.ok)
-    return Response.json({ ok: false, error: upstream.status === 526 ? 'origem-ssl-526' : 'http-' + upstream.status,
+    return Response.json({ ok: false, error: upstream.status === 526 ? 'origem-ssl-526'
+      : upstream.status === 530 ? 'origem-dns-530' : 'http-' + upstream.status,
       tentativas }, { status: upstream.status, headers: cors });
   const type = upstream.headers.get('content-type') || '';
   if (!/^(?:text\/html|application\/(?:json|xhtml\+xml)|image\/(?:jpeg|png|webp|gif|avif))/i.test(type))

@@ -50,6 +50,6 @@ const musica = readFileSync('assets/musica.js','utf8');
 const basico = readFileSync('assets/basico.js','utf8');
 const sw = readFileSync('sw.js','utf8');
 ok(musica.includes('status()') && musica.includes('watchdogAtivo') && musica.includes('playerState'), 'status medido musica');
-ok(basico.includes("musica-teste") && basico.includes('musica-plugin-teste.js?v=1.2.83'), 'basico plugin sob demanda');
+ok(basico.includes("musica-teste") && basico.includes('musica-plugin-teste.js?v=1.2.84'), 'basico plugin sob demanda');
 ok(sw.includes("'musica-plugin-teste'"), 'sw core plugin');
 console.log(`musica-plugin-472 ${n}/${n}`);
