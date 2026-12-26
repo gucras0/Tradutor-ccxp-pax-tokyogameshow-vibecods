@@ -155,6 +155,9 @@ async function fetchNamed(url, fetchImpl, accept, signal) {
   if (response.status === 530)
     throw named('http-530',
       `O site respondeu 530 (erro de origem/DNS do site, não é o link nem o Tradutor); nada foi baixado.${tentativas}`);
+  if (response.status === 404)
+    throw named('http-404',
+      `O site respondeu 404; nada foi baixado.${tentativas} A série pode existir e a origem estar instável: tente de novo daqui a pouco ou adicione o arquivo.`);
   if (!response.ok)
     throw named('http-' + response.status, `O site respondeu ${response.status}; nada foi baixado.${tentativas}`);
   return response;
@@ -216,7 +219,7 @@ export async function detectMangaLink(rawUrl, { fetchImpl = fetch, authorized = 
           !/^http-(404|52\d|530)$/.test(e2?.code || '')) throw e2; ultimo = e2; }
     }
     if (!response) throw named(e.code,
-      ultimo.message + ' Variantes da URL (barra final/www/espelho) também falharam: confira se o link da série/capítulo está certo, tente de novo daqui a pouco ou adicione o arquivo.');
+      ultimo.message + ' Variantes da URL (barra final/www/espelho) também falharam.');
   }
   const tipo = response.headers?.get?.('content-type') || '';
   if (/^image\//i.test(tipo)) return { title: url.pathname.split('/').pop(), images: [response.url || url.href], chapters: [], sourceUrl: response.url || url.href };

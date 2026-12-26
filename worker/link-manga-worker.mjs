@@ -72,7 +72,11 @@ export default { async fetch(request) {
   // Print 26/12 09:36: espelho 403 -> www do espelho 530 (erro de
   // origem/DNS atras do Cloudflare) e a fila parava no 530 sem
   // tentar o http. 530 entra na fila de variantes.
-  const tentaVariante = st => st === 403 || (st >= 520 && st <= 530);
+  // Print 26/12 11:17: kumaraw 403 -> www.kumaraw 530 -> rawkuma 404
+  // e a fila parava no 404, sem www/http. A serie existe e a origem
+  // esta instavel (403/530/404 em sequencia): 404/410 tambem seguem
+  // a fila e, se tudo falhar, o host colado repete uma unica vez.
+  const tentaVariante = st => [403, 404, 410].includes(st) || (st >= 520 && st <= 530);
   if (tentaVariante(upstream.status)) {
     for (const variante of variantesOrigem52x(target)) {
       const r = await tentar(variante);
@@ -80,6 +84,13 @@ export default { async fetch(request) {
       tentativas.push(r.target.hostname + ' ' + r.upstream.status);
       upstream = r.upstream; alvoFinal = r.target;
       if (!tentaVariante(upstream.status)) break;
+    }
+    if (tentaVariante(upstream.status)) {
+      const r = await tentar(target);
+      if (!r.erro) {
+        tentativas.push(r.target.hostname + ' ' + r.upstream.status + ' repete');
+        upstream = r.upstream; alvoFinal = r.target;
+      }
     }
   }
   target = alvoFinal;
