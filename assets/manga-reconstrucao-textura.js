@@ -128,10 +128,17 @@ export function caixaDoTexto(b) {
   // no eixo curto e o glifo, mais largo que o bbox, caia fora da
   // caixa e era filtrado como desenho. Eixo curto de caixa fina
   // alarga proporcional ao eixo longo, com teto.
+  // ZIP 15:29 print p.9: coluna 30x52 com glifo acima do bbox da
+  // visao era filtrada como desenho (fy so 10px) e o QC mediu so
+  // dentro da caixa truncada, declarando limpo com japones vivo.
+  // Eixo longo de caixa fina tambem alarga, com teto; a mascara de
+  // tinta e a regra da borda continuam protegendo a arte.
   const fx = Math.max(10, 0.25 * Math.min(w, h),
-    h > w * 2 && w < 24 ? Math.min(30, h * 0.35) : 0);
+    h > w * 1.6 && w < 40 ? Math.min(30, h * 0.35) : 0,
+    w > h * 1.6 ? Math.min(44, w * 0.6) : 0);
   const fy = Math.max(10, 0.25 * Math.min(w, h),
-    w > h * 2 && h <= 16 ? Math.min(30, w * 0.35) : 0);
+    w > h * 1.6 && h <= 24 ? Math.min(30, w * 0.35) : 0,
+    h > w * 1.6 ? Math.min(44, h * 0.6) : 0);
   return { x0: b.x0 - fx, y0: b.y0 - fy, x1: b.x1 + fx, y1: b.y1 + fy };
 }
 
