@@ -7,7 +7,7 @@ ok(mangaDedupSfxTranslation('THUMP\nTHUMP\nTHUMP')==='THUMP','dedup THUMP');
 const foot=planMangaSfxFootnotes([
  {bbox:{x0:0,y0:0,x1:50,y1:50},text:'ドッ',translation:'THUMP\nTHUMP'},
  {bbox:{x0:60,y0:0,x1:110,y1:50},text:'ドッ!!',translation:'THUMP'}],1179,1724);
-ok(foot.items.length===1,'rodape SFX sem duplicado');
+ok(foot.items.length===2 && foot.footer.lines.length===1,'marcador por SFX, legenda sem duplicado');
 // residuo sore wo fora das linhas portuguesas nao some sob caixa
 const W=100,H=100,d=new Uint8ClampedArray(W*H*4).fill(255);
 for(let y=5;y<35;y++)for(let x=30;x<70;x++){const i=(y*W+x)*4;d[i]=d[i+1]=d[i+2]=0;}

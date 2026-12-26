@@ -22,7 +22,7 @@ let visto=null; const lote=await traduzirPaginaEmLote(regs.map(x=>({...x})),{
  traduzirUm:async()=>'', validar:(b,t)=>!!t});
 assert.equal(visto.length,3); assert.equal(lote.stats.needsReview,1);
 const manga=fs.readFileSync('assets/manga.js','utf8'), modelo=fs.readFileSync('assets/modelo-local.js','utf8'), motor=fs.readFileSync('assets/motor-sequencia.js','utf8');
-assert.match(manga,/qwen_contexto=\$\{localPagina\.lotes > 0 \? 1 : 0\}/); assert.match(manga,/Math\.max\(localPagina\.needsReview/); assert.match(manga,/tokens_in=null/);
+assert.match(manga,/qwen_contexto=\$\{localPagina\.lotes > 0 \? 1 : 0\}/); assert.match(manga,/Math\.max\(localPagina\.needsReview/); assert.match(manga,/tokens_in=\$\{localPagina\.tokensIn/);
 assert.match(modelo,/contextos: opts\.contextos/); assert.match(modelo,/tokensIn: r\.tokensIn \?\? null/);
 assert.match(motor,/contextos = \[\]/);
 const ruim=aplicarDecisaoContextualQwen(regs,[{id_regiao:'p49-r1',kind:'balao-magico'}]);

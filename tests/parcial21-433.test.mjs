@@ -62,8 +62,8 @@ test('rodape JBC indice unico sem duplicado', () => {
   const r=planMangaSfxFootnotes([nota(100),nota(300),
     {text:'バン',translation:'baque',bbox:{x0:500,y0:100,x1:560,y1:160}}],
     1000,1400);
-  assert.equal(r.items.length,2);
-  assert.deepEqual(r.items.map(i=>i.marker),['*1','*2']);
+  assert.equal(r.items.length,3,'cada onomatopeia marcador');
+  assert.deepEqual(r.items.map(i=>i.marker),['*1','*1','*2'],'repetida compartilha legenda');
   assert.equal(new Set(r.footer.lines.map(l=>l.text)).size,
     r.footer.lines.length);
 });

@@ -3,7 +3,7 @@ const manga=fs.readFileSync('assets/manga.js','utf8');
 assert(!manga.includes('validTranslation(bubble, bubble.translation) && !localTranslate'),'visao valida nao retraduz local #183');
 assert(manga.includes('localPuladosVisaoValida'));
 const {maxTokensQwenGguf,promptQwenGguf}=await import('../assets/modelo-local.js');
-assert.equal(maxTokensQwenGguf('oi'),32);assert.equal(maxTokensQwenGguf('x'.repeat(500)),128);
+assert.equal(maxTokensQwenGguf('oi'),32);assert.equal(maxTokensQwenGguf('x'.repeat(500)),256);
 assert(promptQwenGguf('こんにちは').length<180);
 const ml=fs.readFileSync('assets/modelo-local.js','utf8');
 for(const k of ['filaMs','promptChars','retry: tentativas - 1','reload:','prefillMs: null','decodeMs: null','onMedicao'])assert(ml.includes(k),k);
