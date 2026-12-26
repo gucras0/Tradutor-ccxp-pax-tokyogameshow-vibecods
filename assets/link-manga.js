@@ -11,7 +11,8 @@ export function fetchComProxyOptIn(fetchImpl = fetch, useProxy = true) {
     const r = await fetchImpl(LINK_MANGA_PROXY + encodeURIComponent(url), options);
     const finalUrl = r.headers?.get?.('x-link-final-url') || url;
     return { ok: r.ok, status: r.status, url: finalUrl, headers: r.headers,
-      tentativas: [...tentativas, 'intermédio ' + r.status],
+      tentativas: [...tentativas, 'intermédio ' + r.status +
+        (r.headers?.get?.('x-link-tentativas') ? ' (' + r.headers.get('x-link-tentativas') + ')' : '')],
       text: () => r.text(), arrayBuffer: () => r.arrayBuffer(),
       json: r.json ? () => r.json() : undefined };
   };
@@ -52,6 +53,15 @@ export function variantesUrl404(rawUrl) {
     ? www.hostname.slice(4) : 'www.' + www.hostname;
   add(www);
   return out;
+}
+// Espelho conhecido do mesmo site (print 26/12 08:41: rawkuma.net
+// respondeu 526, certificado SSL da origem; a série existe).
+const ESPELHOS_LINK = { 'rawkuma.net': 'kumaraw.com', 'kumaraw.com': 'rawkuma.net' };
+export function variantesEspelho(rawUrl) {
+  let u; try { u = new URL(rawUrl); } catch { return []; }
+  const host = ESPELHOS_LINK[u.hostname.toLowerCase().replace(/^www\./, '')];
+  if (!host) return [];
+  const e = new URL(u.href); e.hostname = host; return [e.href];
 }
 const IMG_EXT = /\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$)/i;
 const named = (code, message) => Object.assign(new Error(message), { code });
@@ -138,6 +148,9 @@ async function fetchNamed(url, fetchImpl, accept, signal) {
       `O site recusou a leitura (${response.status}).${tentativas} Tente de novo daqui a pouco, outro link da mesma série, ou adicione o arquivo.`);
   if (response.status === 429)
     throw named('limite-do-site', 'O site pediu para esperar (429). Tente depois, sem insistir.');
+  if (response.status === 526)
+    throw named('http-526',
+      `O site respondeu 526 (certificado SSL da origem do site, não é o link nem o Tradutor); nada foi baixado.${tentativas}`);
   if (!response.ok)
     throw named('http-' + response.status, `O site respondeu ${response.status}; nada foi baixado.${tentativas}`);
   return response;
@@ -186,16 +199,17 @@ export async function detectMangaLink(rawUrl, { fetchImpl = fetch, authorized = 
   try {
     response = await fetchNamed(url.href, fetchImpl, 'text/html,application/json');
   } catch (e) {
-    if (e?.code !== 'http-404') throw e;
-    // 404 depois de direto+intermédio: tenta a forma canônica da URL
-    // (barra final, www) antes de dizer que nada foi baixado.
+    if (!/^http-(404|52\d)$/.test(e?.code || '')) throw e;
+    // 404/52x depois de direto+intermédio: tenta a forma canônica da
+    // URL (barra final, www) e o espelho conhecido do site antes de
+    // dizer que nada foi baixado. 526 é SSL da origem (print 08:41).
     let ultimo = e;
-    for (const variante of variantesUrl404(url.href)) {
+    for (const variante of [...variantesUrl404(url.href), ...variantesEspelho(url.href)]) {
       try { response = await fetchNamed(variante, fetchImpl, 'text/html,application/json'); break; }
-      catch (e2) { if (e2?.code !== 'http-404') throw e2; ultimo = e2; }
+      catch (e2) { if (!/^http-(404|52\d)$/.test(e2?.code || '')) throw e2; ultimo = e2; }
     }
-    if (!response) throw named('http-404',
-      ultimo.message + ' Variantes da URL (barra final/www) também responderam 404: confira se o link da série/capítulo está certo ou adicione o arquivo.');
+    if (!response) throw named(e.code,
+      ultimo.message + ' Variantes da URL (barra final/www/espelho) também falharam: confira se o link da série/capítulo está certo, tente de novo daqui a pouco ou adicione o arquivo.');
   }
   const tipo = response.headers?.get?.('content-type') || '';
   if (/^image\//i.test(tipo)) return { title: url.pathname.split('/').pop(), images: [response.url || url.href], chapters: [], sourceUrl: response.url || url.href };
