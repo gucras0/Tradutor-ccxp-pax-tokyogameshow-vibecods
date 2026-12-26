@@ -33,3 +33,6 @@ Cada gate aponta evidencia no repositorio; estado honesto: ESCRITO/TESTADO LOCAL
 - G28 campo frio: evidencia `campo/STATUS.md`; criterio arquivo/teste existe e CI completa verde; campo/Pages/Actions so provados quando conferidos.
 - G29 Actions/Pages: evidencia `campo/STATUS.md`; criterio arquivo/teste existe e CI completa verde; campo/Pages/Actions so provados quando conferidos.
 - G30 publicacao snapshot: evidencia `campo/STATUS.md`; criterio arquivo/teste existe e CI completa verde; campo/Pages/Actions so provados quando conferidos.
+- G31 tex deterministico escape: evidencia `assets/latex-gates.js`; criterio teste 1318 e CI completa verde; compilacao/campo nao provados.
+- G32 diagramacao sozinha LaTeX ordem camadas: evidencia `assets/latex-export.js`; criterio teste 1317/1318 e CI completa verde; pagina real nao provada.
+- G33 PDF compilado raster QC: evidencia `assets/latex-gates.js`; criterio teste 1318 e CI completa verde; PDF real reaberto/campo nao provados.
