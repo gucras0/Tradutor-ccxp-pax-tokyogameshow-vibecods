@@ -78,3 +78,91 @@ export function avaliarPortaoProducao(e = {}) {
   return { gates, pronto: gates.every(g => g.pronto),
     bloqueios: gates.flatMap(g => g.bloqueios) };
 }
+
+// Ledger da cadeia (delta externo auditado 26/12/2026): cada PASS
+// carrega codeSha + inputHash + limiaresUsados iguais aos
+// pre-registrados; evidencia velha ou limiar pos-hoc bloqueia.
+// Escopo lab compila mas nao alimenta arte final/campo. Ordem de
+// publicacao e ENTRADA do G34: o ledger confere, nunca publica.
+// Mapa vigente: G34=publicacao verificada, G35=campo+decisao.
+export function criarLedgerGates({ codeSha, inputHash, limiares, decisoes } = {}) {
+  const state = {}; const log = [];
+  const fail = (g, reason) => { log.push({ g, ok: false, reason }); return { ok: false, reason }; };
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const lim = limiares || {}; const dec = decisoes || {};
+
+  function validar(g, ev) {
+    if (g === 'G31') {
+      const r = avaliarG31(ev);
+      return r.pronto ? true : r.bloqueios[0];
+    }
+    if (g === 'G32') {
+      if (!['lab', 'device'].includes(ev.scope)) return 'ESCOPO_INVALIDO';
+      if (lim.pagesEsperadas === null || lim.pagesEsperadas === undefined)
+        return 'LIMIARES_NAO_PRE_REGISTRADOS';
+      const r = avaliarG32({ ...ev, g31: { pronto: true } });
+      if (!r.pronto) return r.bloqueios[0];
+      if (ev.paginasPdf !== lim.pagesEsperadas) return 'PAGINAS_DIVERGENTES';
+      return true;
+    }
+    if (g === 'G33') {
+      if (state.G32?.ev.scope !== 'device') return 'G32_ESCOPO_LAB_NAO_VALE_CAMPO';
+      if (lim.whitelistJapones === null || lim.whitelistJapones === undefined)
+        return 'LIMIARES_NAO_PRE_REGISTRADOS';
+      if (!eq(ev.qc?.whitelist, lim.whitelistJapones)) return 'WHITELIST_DIVERGENTE';
+      for (const [k, max] of Object.entries(lim.qcMax || {})) {
+        if (max === null || max === undefined)
+          return 'LIMIARES_NAO_PRE_REGISTRADOS:' + k;
+        if (typeof ev.qc?.[k] !== 'number' || ev.qc[k] > max)
+          return 'QC_FALHOU:' + k;
+      }
+      const r = avaliarG33({ ...ev, g32: { pronto: true } });
+      return r.pronto ? true : r.bloqueios[0];
+    }
+    if (g === 'G34') {
+      if (typeof dec.ordemPublicacao !== 'string' || !dec.ordemPublicacao)
+        return 'ORDEM_DE_PUBLICACAO_AUSENTE';
+      const r = avaliarG34({ ...ev, g33: { pronto: true } });
+      return r.pronto ? true : r.bloqueios[0];
+    }
+    if (g === 'G35') {
+      if (ev.device !== 'Moto G15') return 'DEVICE_ERRADO';
+      if (ev.temperature !== 'NOT_MEASURED' &&
+          !(typeof ev.temperature === 'number' && ev.temperatureMethod))
+        return 'TEMPERATURA_SEM_METODO';
+      if (typeof ev.battery !== 'number') return 'BATTERY_NAO_MEDIDA';
+      if (!(ev.pages > 0) || ev.success + ev.failed !== ev.pages)
+        return 'CONTAGEM_INCONSISTENTE';
+      if (lim.overflowMax === null || lim.overflowMax === undefined)
+        return 'LIMIARES_NAO_PRE_REGISTRADOS';
+      if (ev.overflow > lim.overflowMax) return 'OVERFLOW';
+      if (ev.japanese_residue > (lim.qcMax?.japaneseResidual ?? -1))
+        return 'RESIDUO_JAPONES';
+      const r = avaliarG35({ ...ev, g34: { pronto: true } });
+      return r.pronto ? true : r.bloqueios[0];
+    }
+    return 'GATE_DESCONHECIDO';
+  }
+
+  function pass(g, ev) {
+    if (!GATES_PRODUCAO.includes(g)) return fail(g, 'GATE_DESCONHECIDO');
+    for (const prev of GATES_PRODUCAO.slice(0, GATES_PRODUCAO.indexOf(g)))
+      if (state[prev]?.status !== 'PASS')
+        return fail(g, 'PRE_REQUISITO_ABERTO:' + prev);
+    if (!ev || ev.codeSha !== codeSha) return fail(g, 'SHA_DIVERGENTE');
+    if (ev.inputHash !== inputHash) return fail(g, 'INPUT_DIVERGENTE');
+    if (!eq(ev.limiaresUsados, limiares)) return fail(g, 'LIMIARES_POS_HOC');
+    const v = validar(g, ev);
+    if (v !== true) return fail(g, v);
+    state[g] = { status: 'PASS', ev }; log.push({ g, ok: true });
+    return { ok: true };
+  }
+  return {
+    pass,
+    status: () => Object.fromEntries(
+      GATES_PRODUCAO.map(g => [g, state[g]?.status ?? 'ABERTO'])),
+    // Calculo, nao declaracao: declarar Pronto e do Gustavo.
+    pronto: () => GATES_PRODUCAO.every(g => state[g]?.status === 'PASS'),
+    log,
+  };
+}
