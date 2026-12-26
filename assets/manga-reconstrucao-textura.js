@@ -123,8 +123,16 @@ export function reconstruirFundo(data, W, H, mask) {
 // Caixa do texto original com folga (a caixa da visao pode cortar coluna).
 export function caixaDoTexto(b) {
   if (!b) return null;
-  const f = Math.max(10, 0.25 * Math.min(b.x1 - b.x0, b.y1 - b.y0));
-  return { x0: b.x0 - f, y0: b.y0 - f, x1: b.x1 + f, y1: b.y1 + f };
+  const w = b.x1 - b.x0, h = b.y1 - b.y0;
+  // ZIP 26/12 11:53: caixa fina vertical (11x74) expandia so 10px
+  // no eixo curto e o glifo, mais largo que o bbox, caia fora da
+  // caixa e era filtrado como desenho. Eixo curto de caixa fina
+  // alarga proporcional ao eixo longo, com teto.
+  const fx = Math.max(10, 0.25 * Math.min(w, h),
+    h > w * 2 && w < 24 ? Math.min(30, h * 0.35) : 0);
+  const fy = Math.max(10, 0.25 * Math.min(w, h),
+    w > h * 2 && h <= 16 ? Math.min(30, w * 0.35) : 0);
+  return { x0: b.x0 - fx, y0: b.y0 - fy, x1: b.x1 + fx, y1: b.y1 + fy };
 }
 
 // So apaga o traco (componente da mascara) com metade ou mais dentro da
