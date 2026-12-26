@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { escapeLatex, normalizarRegiaoLatex, posicionarGlosaSfx, gerarLatexDocumento, gerarLatexManga } from '../assets/latex-export.js';
+import { EXPORT_FORMATS, exportDocument } from '../assets/exportar.js';
+assert.equal(escapeLatex('a_b & 100%'), 'a\\_b \\& 100\\%');
+const sfx=normalizarRegiaoLatex({type:'onomatopeia',text:'ドキドキ',translation:'tum-tum',romaji:'dokidoki',categoriaSfx:'gitaigo',box_2d:[100,200,300,500],rotacao:12});
+assert.deepEqual(sfx.bbox,{x0:.2,y0:.1,x1:.5,y1:.3}); assert.equal(sfx.categoriaSfx,'gitaigo');
+assert.ok(posicionarGlosaSfx(sfx,[sfx.bbox]));
+const tex=gerarLatexManga([{imagem:'p1.png',regioes:[{type:'fala',translation:'Olá',bbox:{x0:.1,y0:.1,x1:.3,y1:.2}},sfx]}]);
+assert.match(tex,/fill=white,align=center/); assert.match(tex,/\* tum-tum/); assert.doesNotMatch(tex,/fill=white,align=center[^;]*tum-tum/);
+const doc={title:'Livro & teste',pages:[{blocks:[{type:'heading',text:'Capítulo_1'}],images:[{bytes:new Uint8Array([1,2]),format:'png'}]}]};
+assert.match(gerarLatexDocumento(doc),/\\section\{Capítulo\\_1\}/);
+assert.ok(EXPORT_FORMATS.some(f=>f.id==='latex'));
+const zip=exportDocument(doc,'latex',{diagnostic:true}); assert.match(zip.name,/\.zip$/); assert.ok(zip.data.length>100);
+assert.match(readFileSync(new URL('../assets/app.js',import.meta.url),'utf8'),/LaTeX ZIP/);
+console.log('latex-jbc-onomatopeia-1317 ok');

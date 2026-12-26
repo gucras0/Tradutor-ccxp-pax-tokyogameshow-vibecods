@@ -23,9 +23,9 @@ test('prova pixel ponto null honesto sem instrumento', () => {
   assert.equal(provaPixelPonto({ x: 999, y: 10, regiao: r, instrumento: 'toque' }).dentro, false);
   assert.equal(provaPixelPonto({ x: 10, y: 10, regiao: null }).motivo, 'regiao-ausente');
 });
-test('diario entrada bibliotecaria e versao 1.2.67', () => {
+test('diario entrada bibliotecaria e versao 1.2.68', () => {
   const d = readFileSync(new URL('../docs/diario-de-desenvolvimento.md', import.meta.url), 'utf8');
   assert.ok(d.includes('Bibliotecária níveis 12–14'));
   assert.ok(d.includes('src/leitor'));
-  assert.equal(readFileSync(new URL('../versao.txt', import.meta.url), 'utf8').trim(), '1.2.67');
+  assert.equal(readFileSync(new URL('../versao.txt', import.meta.url), 'utf8').trim(), '1.2.68');
 });
