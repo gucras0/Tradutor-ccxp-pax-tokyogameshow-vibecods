@@ -5955,3 +5955,7 @@ Gustavo mandou corrigir print upscale no desenho a 0 por cento e publicar versao
 - Causa no codigo: assets/upscale-ia.js importava ort.min.mjs, bundle sem provedor WebGPU; pedir ['webgpu','wasm'] caia em WASM lento e o log dizia webgpu-ou-wasm sem nomear quem trabalhou.
 - Correcao: ort.webgpu.min.mjs quando navigator.gpu existe, sessao ['webgpu'] forcada, fallback ort.min.mjs wasm nomeado, backend/threads/isolado no log, tile 384 no webgpu (626x900: 6 tiles em vez de 15), saida degenerada (zeros/NaN/media divergente) do webgpu cai nomeada para wasm, projecao apos 2o tile >120s/pagina aborta nomeado upscale-lento-backend sem cozinhar o aparelho. Teste upscale-tile-lento-1323. Upscale seis paginas: bloco de ate 6 ampliado na chegada antes do pedido de visao, um motor residente, pagina individual, saida normal; documentacao em docs/upscale-seis-paginas.md linkada no indice. Teste upscale-seis-paginas-1324.
 - Campo Moto G15, velocidade em segundos e pagina limpa seguem NAO PROVADOS. Nenhum ticket fechado nesta rodada/pela IA.
+
+## 26/12/2026 00:00 — Print ordem upscale (v1.2.74)
+
+Print do Gustavo: visao antes do bloco upscale-seis. Correcao ordem lerLote antes do rotulo visao; ticket #190 backend lento nao repete pagina a pagina. Fato: teste 1325 verde local. NAO PROVADO: campo frio, velocidade, pagina limpa. Nenhum ticket fechado pela IA.
