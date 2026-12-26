@@ -72,7 +72,11 @@ await stepAsync('suíte inteira', async () => {
     'ticket13-referencia-leve.test.mjs',
     'tickets-mobi-foto-manga-310.test.mjs',
     'vlm-layout-optin-11139.test.mjs',
-    'workers-glossario-vivo-11144.test.mjs']);
+    'workers-glossario-vivo-11144.test.mjs',
+    // CI #116 remota: 4 importadores pesados de manga.js falharam
+    // no pool (local verde); seriais, sem competir por CPU/memoria.
+    'parcial21-433.test.mjs','parcial26-436.test.mjs',
+    'ping-local-183.test.mjs','qwen-contexto-1235.test.mjs']);
   const rodar = async f => {
     try {
       await execFileP(process.execPath, ['tests/' + f],
@@ -81,7 +85,9 @@ await stepAsync('suíte inteira', async () => {
     } catch (e) {
       const msg = [e?.stderr, e?.stdout].map(b => b ? String(b).trim() : '')
         .filter(Boolean).join(' | ') || String(e?.message || e);
-      return `${f}: ${msg.split('\n').slice(-4).join(' | ')}`;
+      const linhas=msg.split('\n').filter(Boolean);
+      const trecho=linhas.length<=10?linhas:[...linhas.slice(0,5),'...',...linhas.slice(-5)];
+      return `${f}: ${trecho.join(' | ')}`;
     }
   };
   const falhas = (await pool(

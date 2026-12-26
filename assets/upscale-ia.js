@@ -41,7 +41,7 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
   const t0 = Date.now();
   const ort = await import(/* @vite-ignore */
     'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.mjs');
-  ort.env.wasm.numThreads = 1;
+  ort.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
   ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
   let buf = null, cacheEstado = 'miss';
   try {
@@ -66,8 +66,10 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
   const hash = await sha256Hex(buf);
   if (hash !== UPSCALE_IA.sha256)
     throw new Error('upscale IA sha256 divergente, modelo recusado');
-  const sessao = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] });
-  return { cacheEstado, prepMs: Date.now() - t0, quemTrabalhou: UPSCALE_IA.id,
+  let sessao, epUsado = 'wasm';
+  try { sessao = await ort.InferenceSession.create(buf, { executionProviders: ['webgpu', 'wasm'], graphOptimizationLevel: 'all' }); epUsado = 'webgpu-ou-wasm'; }
+  catch { sessao = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); }
+  return { cacheEstado, prepMs: Date.now() - t0, quemTrabalhou: UPSCALE_IA.id + ':' + epUsado + ':threads' + ort.env.wasm.numThreads,
     async upscale(canvas, { onProgress: prog = () => {}, signal = null } = {}) {
       const tIni = Date.now();
       if (canvas.width >= 3840) throw new Error(`upscale recusado: largura ${canvas.width} >= 3840 (evita downscale)`);
@@ -88,6 +90,7 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
           entrada[t.w * t.h + i] = img.data[i * 4 + 1] / 255;
           entrada[2 * t.w * t.h + i] = img.data[i * 4 + 2] / 255;
         }
+        const tTile = Date.now();
         const saida = await sessao.run({ [sessao.inputNames[0]]:
           new ort.Tensor('float32', entrada, [1, 3, t.h, t.w]) });
         const o = saida[sessao.outputNames[0]];
@@ -110,7 +113,12 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
         octx.drawImage(tileCanvas, sx, sy, t.coreW * 4, t.coreH * 4,
           dx0, dy0, dx1 - dx0, dy1 - dy0);
         tileCanvas.width = tileCanvas.height = 0;
-        prog(`upscale-ia tile ${k + 1}/${tiles.length}`);
+        const msTile = Date.now() - tTile;
+        // Anti-trava (ticket #188: tile 12-19s, pagina nunca acaba):
+        // primeiro tile lento demais aborta nomeado; leitura segue
+        // no original com Pronto barrado, sem travar o update.
+        if (k === 0 && msTile > 25000) throw new Error(`upscale-lento-tile ms=${msTile} teto=25000 aparelho-nao-aguenta`);
+        prog(`upscale-ia tile ${k + 1}/${tiles.length} ms=${msTile} etaTilesMs=${Math.round(msTile * (tiles.length - k - 1))}`);
         await new Promise(r => setTimeout(r, 0)); // respiro anti-calor
       }
       return { canvas: out, ms: Date.now() - tIni, tiles: tiles.length, escala };

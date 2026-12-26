@@ -5944,3 +5944,8 @@ Gustavo mandou continuar o compilador e preparar analise externa completa do que
 
 ## 2026-12-25 23:02 — Print upscale no desenho 0 por cento corrigido (entrada propria)
 Gustavo mandou corrigir print upscale no desenho a 0 por cento e publicar versao nova com card. Auditoria: chegada ja ampliava, mas etapa final ainda podia baixar/rodar upscale no desenho quando canvas final seguia abaixo de 3840, repetindo etapa trocada. Correcao: desenho nunca baixa nem roda upscale; se chegada nao ampliou, falha nomeada upscale-chegada-nao-aplicado barra Pronto e manda retomar; se ampliou, relatorio registra sem repetir. Teste upscale-desenho-0pct-1321. Campo segue nao provado. Nenhum ticket fechado nesta rodada/pela IA.
+
+## 25/12/2026 noite — CI asserts + update travando (v1.2.72)
+- Fato: CI remota #116 vermelha com 4 testes nomeados (parcial21-433, parcial26-436, ping-local-183, qwen-contexto-1235); local os 4 passam isolados. Correção: os 4 importadores pesados de manga.js viram seriais no ci-local (sem competir no pool) e a falha passa a nomear o assert (início+fim, sem cortar nas últimas 4 linhas).
+- Fato ticket #188: upscale na chegada, tile 12–19s, update travando. Correção: ONNX tenta WebGPU→WASM, threads até 4 com isolamento, ms/ETA por tile e watchdog anti-trava (primeiro tile >25s aborta nomeado upscale-lento-tile, leitura segue no original, Pronto barrado). Campo/velocidade NÃO PROVADOS.
+- Nenhum ticket fechado pela IA.
