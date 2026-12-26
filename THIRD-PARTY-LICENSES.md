@@ -97,3 +97,8 @@ translates with a local free model, Ollama on the user's machine, or
 the offline Space Station mode.
 
 | TeXlyre BusyTeX / SwiftLaTeX / BusyTeX | AGPL-3.0 / AGPL-3.0 / MIT+TeX Live | candidatos a compilador LaTeX WASM auditados em docs/latex-pr3-sandbox-compilador.md; nenhum codigo/binario copiado ou baixado; guardiao proprio AGPL em assets/latex-engine-guard.js e adaptador proprio AGPL em assets/latex-texlyre.js (motor real nao baixado) |
+
+- Gravewright `hand.js` — copiado verbatim para `assets/gravewright-hand.js`
+  (commit e6bc40247a50d1ed90f0ec130bf04ade54ee12e1,
+  https://github.com/Gravewright/gravewright), GPL-3.0-only com a permissão
+  de módulo independente do projeto. Crédito no cabeçalho do arquivo.
