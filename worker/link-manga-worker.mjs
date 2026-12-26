@@ -27,7 +27,14 @@ export default { async fetch(request) {
   let upstream;
   for (let hop = 0; hop < 5; hop++) {
     upstream = await fetch(target.href, { redirect: 'manual',
-      headers: { accept: 'text/html,application/json,image/*', 'user-agent': 'Tradutor-link-autorizado/1.2.52' },
+      // Leitura pública pedida pela pessoa: UA honesto do Tradutor,
+      // língua e referer da própria origem do site (sem cookie/login).
+      // Sem accept-language/referer alguns sites de mangá respondem
+      // 404 para a série que existe (print 26/12 07:19).
+      headers: { accept: 'text/html,application/json,image/*',
+        'accept-language': 'pt-BR,ja;q=0.8,en;q=0.7',
+        referer: target.origin + '/',
+        'user-agent': 'Tradutor-link-autorizado/1.3 (+https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)' },
       signal: AbortSignal.timeout(20000) }).catch(() => null);
     if (!upstream) return Response.json({ ok: false, error: 'rede-do-site' }, { status: 502, headers: cors });
     if (![301,302,303,307,308].includes(upstream.status)) break;

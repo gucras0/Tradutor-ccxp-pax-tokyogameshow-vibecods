@@ -10,5 +10,5 @@ ok[0].residuoJaponesBalao=1;assert.equal(avaliarGateQcPdfLatex({paginasEntrada:5
 assert.equal(calcularPerfilGrafica({origW:1200,origH:1700,trimWMm:170,trimHMm:240}).dpiEfetivo,179);
 const c=criarCronometroEtapas();c.iniciar('latex-compile',36);c.registrarAmostra('latex-compile',1000);
 assert.equal(c.snapshot('latex-compile').etaTexto,'calculando…');
-assert.match(linksPublicacao('1.2.79').tradutor,/v=1\.2\.79/);
+assert.match(linksPublicacao('1.2.80').tradutor,/v=1\.2.80/);
 console.log('ok latex itens13-22 1318');
