@@ -2,7 +2,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as M from '../assets/modelo-local.js?v=1.2.72';
+import * as M from '../assets/modelo-local.js?v=1.2.73';
 
 const linhas = m => (m.mensagens[1].content.match(/^\[\d+\]/gm) || []).length;
 class Falso {
