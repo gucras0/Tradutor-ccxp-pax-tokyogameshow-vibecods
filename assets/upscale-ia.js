@@ -66,7 +66,7 @@ export function saidaDegenerada(saida, entrada) {
 }
 export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = fetch } = {}) {
   const t0 = Date.now();
-  // Log campo 25/12 23:39 (v1.2.80): tile 9-13s, ETA ~3min/pagina.
+  // Log campo 25/12 23:39 (v1.2.81): tile 9-13s, ETA ~3min/pagina.
   // Causa: ort.min.mjs NAO traz o provedor WebGPU; pedir
   // ['webgpu','wasm'] nele caia em WASM lento sem nomear. Bundle
   // certo do WebGPU e ort.webgpu.min.mjs (doc oficial ORT Web).
@@ -193,7 +193,9 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
         // Anti-trava real (log 23:39: tile ~10s x 15 = ~3min/pagina
         // cozinhando o aparelho): projecao apos o 2o tile acima de
         // 120s/pagina aborta nomeado; leitura segue no original.
-        if (k === 1 && msTile * tiles.length > 120000)
+        // #193: tile 1/15 ms=12106 ja projeta ~3min/pagina; abortar
+        // nomeado no 1o tile, nao cozinhar ate o 2o para descobrir.
+        if (k <= 1 && msTile * tiles.length > 120000)
           throw new Error(`upscale-lento-backend backend=${epUsado} msTile=${msTile} tiles=${tiles.length} projecaoMs=${msTile * tiles.length} tetoPaginaMs=120000`);
         prog(`upscale-ia tile ${k + 1}/${tiles.length} backend=${epUsado} threads=${ort.env.wasm.numThreads} ms=${msTile} etaTilesMs=${Math.round(msTile * (tiles.length - k - 1))}`);
         await new Promise(r => setTimeout(r, 0)); // respiro anti-calor
