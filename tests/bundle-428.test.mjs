@@ -9,5 +9,5 @@ test('bundle final checklist, noteBox antes qcPixels, revisao separada', () => {
   const m = read('assets/manga.js');
   assert.ok(m.indexOf('const noteBoxes') < m.indexOf('const pixelQc = qcPixels'));
   assert.match(m, /falhasRevisao/);
-  assert.equal(read('versao.txt').trim(), '1.2.84');
+  assert.equal(read('versao.txt').trim(), '1.2.85');
 });
