@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 // compartilhado, "toys"/desenho/formas, Yjs CRDT + y-webrtc
 // (sinalizacao so faz o aperto de mao WebRTC, nunca ve o conteudo),
 // IndexedDB local, sem conta e sem servidor guardando dados.
-// Busca no fork por SWADE/Savage: zero ocorrencias. Deploy da
+// Busca original no fork por SWADE/Savage: zero; depois entrou a bandeja Traco (1394). Deploy da
 // copia: deploy.yml copia src/ para o Pages em push na master;
 // sincronizar entre aparelhos precisa de servidor de sinalizacao
 // (demo do autor, Cloudflare ou proprio) - Pages so serve estatico.
@@ -20,7 +20,7 @@ test('pagina diz o que a Table e, sem mecanica inventada', () => {
   assert.match(pagina, /sinalização/);
   assert.match(pagina, /IndexedDB/);
   assert.match(pagina, /não é uma mecânica/);
-  assert.match(pagina, /nenhuma mecânica de SWADE foi inventada/i);
+  assert.match(pagina, /nada de estatística de união do grupo inventada/i);
   assert.doesNotMatch(pagina, /valor: 0\.\.5|tendencia:/);
 });
 test('auditoria do fork nomeada: commit, licenca, deploy, limite', () => {
