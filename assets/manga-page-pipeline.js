@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.118';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.119';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,

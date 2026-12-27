@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // PR1+PR2 LaTeX: fundacao e compositor deterministico, puros e
 // testaveis. Nao finge compilador WASM nem campo Moto G15.
-import { conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.118';
-import { caixaComGlifosDoBalao } from './manga-reconstrucao-textura.js?v=1.2.118';
+import { conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.119';
+import { caixaComGlifosDoBalao } from './manga-reconstrucao-textura.js?v=1.2.119';
 export const TIPOS_REGIAO_CONTRATO = Object.freeze(['fala','sfx','legenda','titulo','editorial','placa','margem-vertical','autor']);
 export const POLITICAS_SFX_CONTRATO = Object.freeze(['manter','legenda','substituir']);
 export const MOTIVOS_FECHADOS = Object.freeze(['arte-sobreposta-sfx','fundo-complexo-sem-inpainting','politica-manter-jbc','vertical-legenda-lateral','sem-texto-traduzivel','baixa-confianca-ocr','editorial-preservado','credito-autor-original','outro']);
@@ -11,6 +11,21 @@ export const ESTILOS_CLASSE_LATEX = Object.freeze({
  legenda:{fonte:'Patrick Hand',align:'flush left',rotate:0},titulo:{fonte:'Bangers',align:'center',rotate:0},
  editorial:{fonte:'Noto Sans',align:'flush left',rotate:0},placa:{fonte:'Noto Sans',align:'center',rotate:0},
  'margem-vertical':{fonte:'Patrick Hand',align:'center',rotate:90},autor:{fonte:'Noto Sans',align:'center',rotate:0}});
+export const FONTES_LATEX_CONTRATO = Object.freeze([...new Set(
+ Object.values(ESTILOS_CLASSE_LATEX).map(e=>e.fonte))]);
+// Analise LaTeX v1.2.119: upscale e preparacao de leitura, fora do
+// LaTeX. Registro honesto: sem trat medido, leitura/escala null.
+export function registroEscalaPagina(plano={}){
+ const origOk=Number.isInteger(plano.origW)&&plano.origW>0&&
+  Number.isInteger(plano.origH)&&plano.origH>0;
+ const tratOk=Number.isInteger(plano.tratW)&&plano.tratW>0&&
+  Number.isInteger(plano.tratH)&&plano.tratH>0;
+ return {original:origOk?{w:plano.origW,h:plano.origH}:null,
+  leitura:tratOk?{w:plano.tratW,h:plano.tratH}:null,
+  escala:origOk&&tratOk?{x:plano.tratW/plano.origW,
+   y:plano.tratH/plano.origH}:null,
+  upscaleAplicado:typeof plano.upscaleAplicado==='boolean'
+   ?plano.upscaleAplicado:null};}
 export function normalizarBboxXYXY(b){if(!b)return null;
  const x0=Number.isFinite(b.x0)?b.x0:b.x,y0=Number.isFinite(b.y0)?b.y0:b.y;
  const x1=Number.isFinite(b.x1)?b.x1:b.x+b.width,y1=Number.isFinite(b.y1)?b.y1:b.y+b.height;
@@ -40,24 +55,55 @@ export function compararDerivadoComOriginal(a,b,w,h,{maxMae=18,maxDeltaTinta=.08
  if(mae>maxMae)erros.push(`derivado-rejeitado:mae-${mae.toFixed(2)}`);
  if(deltaTinta>maxDeltaTinta)erros.push(`derivado-rejeitado:densidade-tinta-${deltaTinta.toFixed(4)}`);
  return{ok:!erros.length,erros,mae:+mae.toFixed(3),deltaTinta:+deltaTinta.toFixed(5)};}
-export function validarPlanoLatexPagina(plano){const erros=[],ids=new Set();
+export function validarPlanoLatexPagina(plano,{dpiSaida=300}={}){
+ const erros=[],ids=new Set(),ordens=new Set();
  if(!plano||!Number.isInteger(plano.pagina)||plano.pagina<1)erros.push('plano:pagina-invalida');
- if(!(plano?.origW>0&&plano?.origH>0))erros.push('plano:dimensoes-invalidas');
+ const origOk=Number.isInteger(plano?.origW)&&plano.origW>0&&
+  Number.isInteger(plano?.origH)&&plano.origH>0;
+ if(!origOk)erros.push('plano:dimensoes-invalidas');
+ if(plano?.tratW!==undefined||plano?.tratH!==undefined){
+  if(!(Number.isInteger(plano.tratW)&&plano.tratW>0&&
+   Number.isInteger(plano.tratH)&&plano.tratH>0))
+   erros.push('plano:dimensoes-leitura-invalidas');}
+ if(plano?.upscaleAplicado!==undefined&&
+  typeof plano.upscaleAplicado!=='boolean')
+  erros.push('plano:upscaleAplicado-invalido');
+ for(const campo of ['artePath','mascaraPath','reconstrucaoPath']){
+  if(campo==='artePath'&&!plano?.artePath)erros.push('plano:artePath-ausente');
+  else if(plano?.[campo]){try{caminhoTexSeguro(plano[campo]);}
+   catch{erros.push(`plano:${campo}-caminho-fora-da-allowlist`);}}}
+ if(!Array.isArray(plano?.regioes))erros.push('plano:regioes-invalido');
  for(const r of plano?.regioes||[]){if(!r.id)erros.push('regiao:sem-id');
   else if(!/^[A-Za-z0-9_-]+$/.test(r.id))erros.push(`${r.id}:id-invalido-tex`);
   else if(ids.has(r.id))erros.push(`${r.id}:id-duplicado`);else ids.add(r.id);
+  if(!Number.isInteger(r.ordem)||r.ordem<1)erros.push(`${r.id}:ordem-invalida`);
+  else if(ordens.has(r.ordem))erros.push(`${r.id}:ordem-duplicada`);
+  else ordens.add(r.ordem);
   if(!TIPOS_REGIAO_CONTRATO.includes(r.tipo))erros.push(`${r.id}:tipo-invalido:${r.tipo}`);
-  if(!normalizarBboxXYXY(r.bbox))erros.push(`${r.id}:bbox-invalido`);
+  const bb=normalizarBboxXYXY(r.bbox);
+  if(!bb)erros.push(`${r.id}:bbox-invalido`);
+  else if(origOk&&(bb.x0<0||bb.y0<0||bb.x1>plano.origW||bb.y1>plano.origH))
+   erros.push(`${r.id}:bbox-fora-da-pagina`);
   if(typeof r.textoOriginal!=='string')erros.push(`${r.id}:textoOriginal-ausente`);
+  else if(!r.textoOriginal.trim())erros.push(`${r.id}:textoOriginal-vazio`);
   if(typeof r.traducao!=='string')erros.push(`${r.id}:traducao-ausente`);
+  else if(!r.traducao.trim())erros.push(`${r.id}:traducao-vazia`);
   if(r.tipo==='sfx'&&!POLITICAS_SFX_CONTRATO.includes(r.politicaSfx))erros.push(`${r.id}:sfx-sem-politica`);
   if(!r.fonte)erros.push(`${r.id}:fonte-ausente`);
-  else if(!/^[A-Za-z0-9 -]+$/.test(r.fonte))erros.push(`${r.id}:fonte-fora-da-allowlist`);
-  if(!(r.tamanhoBp>0))erros.push(`${r.id}:tamanhoBp-invalido`);}
- const detectados=plano?.detectados,desc=plano?.descartados||[];
- if(Number.isFinite(detectados)&&detectados!==(plano.regioes||[]).length+desc.length)
+  else if(!FONTES_LATEX_CONTRATO.includes(r.fonte))erros.push(`${r.id}:fonte-fora-da-allowlist`);
+  if(!(Number.isFinite(r.tamanhoBp)&&r.tamanhoBp>=4&&r.tamanhoBp<=144))
+   erros.push(`${r.id}:tamanhoBp-invalido`);
+  else if(bb){const eixoPx=r.tipo==='margem-vertical'?bb.x1-bb.x0:bb.y1-bb.y0;
+   if(r.tamanhoBp>eixoPx/dpiSaida*72+0.01)
+    erros.push(`${r.id}:tamanhoBp-maior-que-caixa`);}}
+ const detectados=plano?.detectados,desc=plano?.descartados;
+ if(!Number.isInteger(detectados)||detectados<0)erros.push('plano:detectados-ausente');
+ if(!Array.isArray(desc))erros.push('plano:descartados-invalido');
+ if(Number.isInteger(detectados)&&Array.isArray(desc)&&
+  detectados!==(plano.regioes||[]).length+desc.length)
   erros.push(`regiao-sem-destino:${detectados}!=${(plano.regioes||[]).length}+${desc.length}`);
- return{ok:!erros.length,erros,totalRegioes:(plano?.regioes||[]).length};}
+ return{ok:!erros.length,erros,totalRegioes:(plano?.regioes||[]).length,
+  escala:registroEscalaPagina(plano||{})};}
 export function auditarMotivosNaoPintado(regioes){const np=regioes.filter(r=>['nota','preservado'].includes(r.destino));
  const contagem={},erros=[];for(const r of np){const m=MOTIVOS_FECHADOS.includes(r.motivo)?r.motivo:'outro';
   if(m!==r.motivo)erros.push(`${r.id}:motivo-invalido:${r.motivo??'vazio'}`);contagem[m]=(contagem[m]||0)+1;}
@@ -84,7 +130,9 @@ export function deduplicarLegendasSfx(regioes){const mapa=new Map(),rodape=[],at
 export function gerarTexDeterministico(paginas,{dpiSaida=300}={}){
  if(!paginas?.length)throw new Error('tex:sem-paginas');
  const ordenadas=[...paginas].sort((a,b)=>a.pagina-b.pagina);
- for(const p of ordenadas){const v=validarPlanoLatexPagina(p);if(!v.ok)throw new Error(`tex:plano-invalido-p${p.pagina}:${v.erros.join(',')}`);}
+ if(new Set(ordenadas.map(p=>p.pagina)).size!==ordenadas.length)
+  throw new Error('tex:pagina-duplicada');
+ for(const p of ordenadas){const v=validarPlanoLatexPagina(p,{dpiSaida});if(!v.ok)throw new Error(`tex:plano-invalido-p${p.pagina}:${v.erros.join(',')}`);}
  const m0=criarMapaCoordenadas({origW:ordenadas[0].origW,origH:ordenadas[0].origH,dpiSaida});
  const L=['% Tradutor Universal - contrato v1 - deterministico','\\documentclass{article}',
   `\\usepackage[paperwidth=${fmt(m0.pageWbp)}bp,paperheight=${fmt(m0.pageHbp)}bp,margin=0bp]{geometry}`,
@@ -104,12 +152,12 @@ export function gerarTexDeterministico(paginas,{dpiSaida=300}={}){
    const bb=m.bboxOrigToLatexNW(normalizarBboxXYXY(r.bbox)),est=ESTILOS_CLASSE_LATEX[r.tipo];
    const cx=bb.x0Bp+bb.wBp/2,cy=bb.y0Bp-bb.hBp/2;
    if(r.tipo==='sfx'&&r.politicaSfx==='substituir'){
-    L.push(`% SFX-SUBSTITUIR ${r.id}`,`\\sfxHalo{0.6bp}{${fmt(cx)}bp}{${fmt(cy)}bp}{\\fontspec{${est.fonte}}\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont ${conteudoDaRegiaoLatex(r)}}`);}
+    L.push(`% SFX-SUBSTITUIR ${r.id}`,`\\sfxHalo{0.6bp}{${fmt(cx)}bp}{${fmt(cy)}bp}{\\fontspec{${r.fonte}}\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont ${conteudoDaRegiaoLatex(r)}}`);}
    else if(r.tipo==='sfx'){const num=sfx.atribuicoes.find(a=>a.id===r.id)?.num;
-    L.push(`% SFX-LEGENDA ${r.id}`,`\\sfxHalo{0.6bp}{${fmt(cx)}bp}{${fmt(cy)}bp}{${num}}`);}
+    L.push(`% SFX-LEGENDA ${r.id}`,`\\sfxHalo{0.6bp}{${fmt(cx)}bp}{${fmt(cy)}bp}{\\fontspec{${r.fonte}}\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont ${num}}`);}
    else L.push(`% REGIAO ${r.id} (${r.tipo})`,
-    `\\node[anchor=center,align=${est.align},rotate=${est.rotate},text width=${fmt(Math.max(1,bb.wBp))}bp,inner sep=0bp,font=\\fontspec{${est.fonte}}\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont] (reg-${r.id}) at (${fmt(cx)}bp,${fmt(cy)}bp) {${conteudoDaRegiaoLatex(r)}};`);}
-  if(sfx.rodape.length)L.push(`\\node[anchor=south west,align=left] at (0bp,${fmt(-m.pageHbp)}bp) {${sfx.rodape.map(x=>`${x.num}: ${conteudoDaRegiaoLatex({traducao:x.traducao})}`).join(' \\\\ ')}};`);
+    `\\node[anchor=center,align=${est.align},rotate=${est.rotate},text width=${fmt(Math.max(1,bb.wBp))}bp,inner sep=0bp,font=\\fontspec{${r.fonte}}\\fontsize{${fmt(r.tamanhoBp)}bp}{${fmt(r.tamanhoBp*1.15)}bp}\\selectfont] (reg-${r.id}) at (${fmt(cx)}bp,${fmt(cy)}bp) {${conteudoDaRegiaoLatex(r)}};`);}
+  if(sfx.rodape.length)L.push(`\\node[anchor=south west,align=left,font=\\fontspec{Patrick Hand}\\fontsize{9bp}{11bp}\\selectfont] at (0bp,${fmt(-m.pageHbp)}bp) {${sfx.rodape.map(x=>`${x.num}: ${conteudoDaRegiaoLatex({traducao:x.traducao})}`).join(' \\\\ ')}};`);
   L.push('\\end{tikzpicture}\\clearpage',`% END-PAGE ${p.pagina}`);}
  L.push('\\end{document}','');return L.join('\n');}
 export function validarOrdemCamadasTex(tex){const erros=[],blocos=String(tex).split(/% BEGIN-PAGE (\d+)/).slice(1);
