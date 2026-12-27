@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.105';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.106';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -534,7 +534,7 @@ export function qcPorTipo(regioes = []) {
     t.total++;
     if (destino === 'balao') t.balao++; else if (destino === 'nota') t.nota++;
     else { t.naoPintado++; motivos.add(tipo + ':nao-pintado'); }
-    const residuo = r.residuo === true || r.qc?.residuo_origem?.ok === false;
+    const residuo = r.residuo === true || r.qc?.residuo === true || r.qc?.residuo_origem?.ok === false;
     // Onomatopeia/capa preservada por decisao (SFX manter/anotar ou
     // legenda de rodape) e aviso, nunca falha: Pronto nao pode ser
     // impossivel em pagina com SFX. Sem decisao, barra igual.
@@ -544,10 +544,11 @@ export function qcPorTipo(regioes = []) {
     else if (residuo) { t.residuo++; motivos.add(tipo + ':residuo'); }
     if (r.needsReview || r.status === 'needs_review') { t.needsReview++; motivos.add(tipo + ':needs_review'); }
     // Swarm14 B: balao pintado vazio/cortado/fora nunca pronto
-    const txtQc = r.translation ?? r.traducao ?? r.textoTraduzido;
-    if (destino === 'balao' && txtQc != null && !String(txtQc).trim()) motivos.add(tipo + ':vazio');
+    const txtQc = r.translation ?? r.traducao ?? r.textoTraduzido ?? r.textoFinal;
+    if (destino === 'balao' && ((txtQc != null && !String(txtQc).trim()) || r.qc?.vazio === true)) motivos.add(tipo + ':vazio');
     if (r.corte === true || r.qc?.corte === true) motivos.add(tipo + ':corte');
-    if (r.fora === true || r.qc?.fora === true) motivos.add(tipo + ':fora');
+    const foraPx = r.foraMascaraAlterados ?? r.qc?.foraMascaraAlterados ?? r.qc?.provaPixel?.foraMascaraAlterados;
+    if (r.fora === true || r.qc?.fora === true || (typeof foraPx === 'number' && foraPx > 0)) motivos.add(tipo + ':fora');
   }
   return { porTipo, motivos: [...motivos], avisos: [...avisos], pronto: motivos.size === 0,
     total: (regioes || []).length };
@@ -576,7 +577,7 @@ export function compararTraceV6(trace = {}) {
 // adversaria auditada). Qwen so texto; fitting/costura/QC sao
 // deterministicos. Piso e parametro pre-registrado, nao exemplo.
 export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).length * fs * 0.5,
-  piso = 10, teto = 24, padding = 4, tipo = 'fala' } = {}) {
+  piso = 10, teto = 24, padding = 4, tipo = 'fala', linhaAltura = 1.15 } = {}) {
   const alinhamento = tipo === 'fala' ? 'centro' : (tipo === 'titulo' || tipo === 'capa') ? 'centro' : 'esquerda';
   if (!bbox) return { linhas: [], cabe: false, needsReview: true, alinhamento, fontSize: null };
   const largura = Math.max(0, (bbox.x1 - bbox.x0) - padding * 2);
@@ -609,7 +610,7 @@ export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).le
   };
   for (let fs = teto; fs >= piso; fs--) {
     const linhas = quebrar(fs);
-    if (linhas && linhas.length * fs * 1.15 <= altura &&
+    if (linhas && linhas.length * fs * linhaAltura <= altura &&
         linhas.every(l => !/^[.,!?;:]/.test(l)))
       return { linhas, cabe: true, needsReview: false, alinhamento, fontSize: fs };
   }
@@ -710,7 +711,9 @@ export function validarTermosTravados(regiao = {}, glossario = []) {
   const motivos = [];
   for (const g of glossario || []) {
     const termo = g.termo || g.origem, alvo = g.alvo || g.destino;
-    if (termo && alvo && orig.includes(termo) && !t.includes(alvo))
+    const latino = v => /^[A-Za-zÀ-ÿ0-9' -]+$/.test(String(v));
+    const tem = (txt, v) => latino(v) ? termoInteiro(txt, v) : txt.includes(v);
+    if (termo && alvo && tem(orig, termo) && !tem(t, alvo))
       motivos.push('termo-travado-ausente:' + termo);
   }
   return { ok: motivos.length === 0, needsReview: motivos.length > 0, motivos };
