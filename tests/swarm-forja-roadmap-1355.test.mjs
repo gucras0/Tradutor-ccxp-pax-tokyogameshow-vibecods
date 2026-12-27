@@ -27,4 +27,11 @@ test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   const forja = read('forja.html');
   for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.108', 'pagina', 'TRUNCADO', 'loop lock'])
     assert.ok(forja.includes(trecho), 'forja: ' + trecho);
+  // Pergunta única evolui: agora é como o LaTeX se relaciona, nunca repetir A/B/C/ZIP.
+  assert.match(forja, /como o LaTeX se relaciona com o Tradutor inteiro/, 'forja pergunta LaTeX');
+  assert.doesNotMatch(forja, /como evoluir A lettering C glossario B costura/, 'forja sem pergunta velha A B C');
+  assert.doesNotMatch(forja, /usando o ZIP que ja existe/, 'forja sem ZIP repetido');
+  assert.match(forja, /Perguntas evoluindo/, 'forja fila de perguntas');
+  assert.match(forja, /PERGUNTAS EVOLUINDO/, 'capsula carrega fila');
+  assert.match(forja, /nunca repetir a mesma/, 'fila nunca repete');
 });
