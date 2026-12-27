@@ -114,6 +114,21 @@ export const nllbCode=name=>{
 // ja foi relatado gerando lixo e GPU obtida nao e util medida;
 // CPU/WASM e o caminho provavel, sem esquentar com threads.
 export const NLLB_CONFIG=Object.freeze({device:'wasm',dtype:'q8',threads:1});
+// ARM auditado 26/12: Android nao prova ARM e desktop ARM nao sobe
+// fios sem medicao de calor/velocidade. Fraco = Android ou RAM<=4:
+// WASM q8, 1 fio, trecho de 280; folga mantem 420. Temperatura e
+// GPU util sem instrumento = null, nunca numero inventado.
+export function planoNllbArm({userAgent='',deviceMemoryGB=null,cores=null}={}){
+ const ua=String(userAgent||'');
+ const android=/android/i.test(ua);
+ const arm=/aarch64|arm64|armv[78]|\barm\b|apple silicon/i.test(ua);
+ const mem=Number(deviceMemoryGB)||null;
+ const fraco=android||(mem!==null&&mem<=4);
+ return Object.freeze({device:'wasm',dtype:'q8',threads:1,arm,fraco,
+  maxChars:fraco?280:420,temperatura:null,gpuUtil:null,
+  calorEstado:'sem-api-web-nao-medido',
+  motivo:fraco?'fraco-1-fio-wasm-q8-trecho-280':'folga-1-fio-wasm-q8-trecho-420'});}
+export function maxCharsNllbArm(cfg){return cfg?.fraco?280:420;}
 export const NLLB_MODEL='Xenova/nllb-200-distilled-600M';
 // LIC-265 (Google08 Q2): pré-voo antes do degrau 1 parágrafo.
 // Tamanho é estimativa declarada (~600 MB, como a tela já dizia),
@@ -206,15 +221,16 @@ export async function loadNllb({onProgress,nav=globalThis.navigator,
    `Espaço insuficiente para o modelo local (~${Math.round(NLLB_META.estimatedBytes/1048576)} MB) — nada foi baixado e o pronto segue guardado.`);
  }
  if(signal?.aborted)throw abortErr();
- const gpu=await detectWebGpu(nav); const opfs=await opfsStatus(nav);
- onProgress?.(`Baixando o NLLB-200 local (~600 MB, só desta vez; device=wasm dtype=q8 threads=1${opfs.available?', cache do navegador/OPFS disponível':''})…`);
+ const opfs=await opfsStatus(nav);
+ const cfg=planoNllbArm({userAgent:nav?.userAgent,deviceMemoryGB:nav?.deviceMemory,cores:nav?.hardwareConcurrency});
+ onProgress?.(`Baixando o NLLB-200 local (~600 MB, só desta vez; device=${cfg.device} dtype=${cfg.dtype} threads=${cfg.threads} trecho=${cfg.maxChars} ${cfg.motivo}${opfs.available?', cache do navegador/OPFS disponível':''})…`);
  const {pipeline,env}=await import(/* @vite-ignore */CDN.transformers);
  if(signal?.aborted)throw abortErr();
  if(env){env.useBrowserCache=true; // pesos no cache do navegador
-  try{env.backends.onnx.wasm.numThreads=NLLB_CONFIG.threads;}catch{}}
+  try{env.backends.onnx.wasm.numThreads=cfg.threads;}catch{}}
  const downloadFiles=new Map(); let lastProgressAt=0;
  const pipe=await pipeline('translation',model,
-  {dtype:NLLB_CONFIG.dtype,device:NLLB_CONFIG.device,
+  {dtype:cfg.dtype,device:cfg.device,
    progress_callback:r=>{
     if(r?.file&&(r.loaded!=null||r.total!=null))
      downloadFiles.set(r.file,{loaded:r.loaded||0,total:r.total||0});
@@ -223,10 +239,23 @@ export async function loadNllb({onProgress,nav=globalThis.navigator,
     lastProgressAt=now;
     onProgress?.(nllbDownloadProgressText(downloadFiles)); }});
  if(signal?.aborted)throw abortErr();
+ // Persistencia best-effort: pedir nao prova que o navegador
+ // guardou; resultado nomeado, falha nao bloqueia nem apaga nada.
+ let persistido=null;
+ try{persistido=await nav?.storage?.persist?.()??null;}catch{persistido=null;}
+ // Frio/aquecido medidos nas chamadas reais da pessoa, sem
+ // inferencia extra de warm-up esquentando o aparelho.
+ const medicao={chamadas:0,primeiroMs:null,segundoMs:null,
+  temperatura:null,gpuUtil:null,campo:'nao-provado',persistido,plano:cfg};
  const fn=async (text,{src='eng_Latn',tgt='por_Latn'}={})=>{
   if(signal?.aborted)throw abortErr();
+  const t0=performance.now();
   const out=await pipe(text,{src_lang:src,tgt_lang:tgt});
+  const ms=Math.round(performance.now()-t0); medicao.chamadas++;
+  if(medicao.chamadas===1)medicao.primeiroMs=ms;
+  if(medicao.chamadas===2)medicao.segundoMs=ms;
   return out?.[0]?.translation_text||'' };
+ fn.medicaoNllb=medicao;
  loadedNllb=fn;loadedNllbName=model;loadedNllbPipe=pipe;
  return fn;
 }
