@@ -2,29 +2,31 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#12100e">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Mesa Livre — mesa virtual leve</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Mesa virtual leve no celular: baralho, dados, fichas, peões, tabuleiro e regras em números. Sem conta, sem servidor.">
 <style>
 :root{--f:#12100e;--p:#1d1a17;--b:#2b2621;--l:#40382f;--t:#f3ece0;--m:#a89c8b;--o:#e2a93b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--f);color:var(--t);font:14px system-ui,sans-serif}
+html,body{overscroll-behavior:none}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--f);color:var(--t);font:15px system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,input,select{font:inherit;color:var(--t)}
-button{min-height:46px;padding:4px 6px;border:1px solid var(--l);border-radius:10px;background:var(--b)}
+button{min-height:54px;padding:6px 8px;font-size:15px;touch-action:manipulation;border:1px solid var(--l);border-radius:10px;background:var(--b)}
 button:active{transform:scale(.96)}
 button:focus-visible{outline:2px solid var(--o)}
-header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--l)}
+header{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:var(--p);border-bottom:1px solid var(--l)}
 header b{font:700 18px Georgia,serif;color:var(--o);white-space:nowrap}
 #log{flex:1;min-height:36px;max-height:58px;overflow:auto;font-size:13px;line-height:1.35;display:flex;align-items:center}
 canvas{flex:1;min-height:0;width:100%;touch-action:none;display:block}
 #sel{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:var(--p);border-top:1px solid var(--l)}
-#sel button{flex:none;min-width:72px}
+#sel button{flex:none;min-width:84px;min-height:54px}
 #sel button:disabled{display:none}
 #sel:not(:has(button:enabled)){display:none}
-.painel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;background:var(--p)}
+.painel{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px;background:var(--p);max-height:38dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .painel[hidden]{display:none}
-#abas{display:grid;grid-template-columns:repeat(4,1fr);background:var(--p);border-top:1px solid var(--l)}
+#abas{display:grid;grid-template-columns:repeat(4,1fr);background:var(--p);border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom)}#abas button{min-height:62px;font-size:16px}
 #abas button{border:0;border-radius:0;background:none;color:var(--m);border-top:3px solid transparent}
 #abas button.on{color:var(--o);border-top-color:var(--o);font-weight:700}
 .forte{background:var(--o);color:#1b1408;border-color:var(--o);font-weight:700}
@@ -34,20 +36,21 @@ dialog h2{margin:0 0 10px;font:700 18px Georgia,serif;color:var(--o)}
 .linha{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
 .tres{grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:center}
 .linha button.on{background:var(--o);color:#1b1408;font-weight:700}
-dialog input[type=text]{width:100%;min-height:46px;padding:0 10px;margin-bottom:10px;background:var(--f);border:1px solid var(--l);border-radius:10px}
+dialog input[type=text]{width:100%;min-height:56px;font-size:18px;padding:0 10px;margin-bottom:10px;background:var(--f);border:1px solid var(--l);border-radius:10px}
 input[type=file]{display:none}
-#p-sw{grid-template-columns:repeat(5,1fr);font-size:12px;line-height:1.15}
-#p-regras{display:block;overflow:auto;max-height:46vh;font-size:13px;line-height:1.45}
+#p-sw{grid-template-columns:repeat(3,1fr);font-size:14px;line-height:1.2}#p-sw .forte{min-height:60px;font-size:16px}
+#p-regras{display:block;overflow:auto;max-height:52dvh;font-size:13px;line-height:1.45}
 #p-regras[hidden]{display:none}
 #p-regras h3{margin:10px 0 4px;color:var(--o);font:700 15px Georgia,serif}
 #p-regras .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#p-regras input,#p-regras textarea{width:100%;min-height:40px;padding:6px;background:var(--f);border:1px solid var(--l);border-radius:8px;color:var(--t)}
+#p-regras input,#p-regras textarea{width:100%;min-height:52px;font-size:16px;padding:6px;background:var(--f);border:1px solid var(--l);border-radius:8px;color:var(--t)}
 #p-regras ul{margin:4px 0;padding-left:18px}
+@media(max-width:700px){dialog{width:100vw;max-width:100vw;margin:auto auto 0;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}.linha button{min-height:60px;font-size:17px}}
 #historico{white-space:pre-line;background:var(--f);border:1px solid var(--l);border-radius:8px;padding:6px;max-height:110px;overflow:auto}
 </style>
 </head>
 <body>
-<header><b>Mesa Livre</b><div id="log" role="status">Arraste as peças. Dois dedos: zoom.</div></header>
+<header><b>Mesa Livre</b><div id="log" role="status">Arraste as peças. Dois dedos: zoom. Toque duas vezes numa ficha para rolar.</div><button id="bTela" aria-label="Tela cheia" style="flex:none;min-height:48px">⛶ Tela cheia</button></header>
 <canvas id="c"></canvas>
 <div id="sel"><button id="aVirar">Virar</button><button id="aComprar">Comprar</button><button id="aMisturar">Embaralhar</button><button id="aRolar">Rolar</button><button id="sFer">Ferir</button><button id="sCura">Curar</button><button id="sFad">Fadiga</button><button id="sAbal">Abalado</button><button id="sBene">Bene +</button><button id="sGasta">Bene −</button><button id="aGirar">Girar</button><button id="aTravar">Travar</button><button id="aCopiar">Copiar</button><button id="aApagar">Apagar</button></div>
 <div class="painel" id="p-sw"><button id="sTraco" class=forte>Rolar traço</button><button id="sDano" class=forte>Dano</button><button id="sIni" class=forte>Iniciativa</button><button id="sGrade">Grade</button><button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Extra</button><button id="sCone">Cone</button><button id="sP">Explosão P</button><button id="sM">Explosão M</button><button id="sG">Explosão G</button><button id="sNevoa">Névoa</button><button id="sRevelar">Revelar</button><button id="sMusica">🎵 Música da banda</button><button id="sPdf">Meu PDF</button><button id="sInstalar">Instalar app</button></div>
@@ -70,8 +73,8 @@ input[type=file]{display:none}
 <h3>Histórico da mesa</h3><div id="historico"></div>
 <p>Código pronto copiado com crédito: Gravewright (cartas e desenho, GPL-3.0), swade-initiative-tracker (baralho, GPL-3.0), lipefl (Ampliações, MIT). Regras em nomes e números, sem texto de livro. Um aparelho só: sem servidor, sem multiplayer online. GitHub Pages não roda o servidor Django do Gravewright (gravewright.com); hospedar no celular via Termux é experimental e NÃO PROVADO. Foundry VTT e Owlbear Rodeo são fechados, nenhum código deles aqui. Para virar aplicativo: menu do navegador, Adicionar à tela inicial. Sem texto do livro, sem transcrever livro.</p>
 </section>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.102 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button><button data-p="regras">Regras</button></nav>
-<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.101 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <dialog id="dTraco"><h2>Rolar traço</h2><div class="linha" id="dados"></div>
 <div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
 <div class="linha tres"><button id="cancela">Fechar</button><span></span><button id="rola" class="forte">Rolar</button></div></dialog>
@@ -164,8 +167,10 @@ function pintar(o){
   if(o===sel){x.strokeStyle="#ffd24a";x.lineWidth=3;x.strokeRect(a-4,b-4,w+8,h+8)}
   x.restore();
 }
+let quadroPendente=false;
+function agendar(){if(quadroPendente)return;quadroPendente=true;requestAnimationFrame(()=>{quadroPendente=false;desenhar()})}
 function desenhar(){
-  const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  const d=Math.min(devicePixelRatio||1,1.5),w=cv.clientWidth,h=cv.clientHeight;
   if(!w||!h)return;
   if(!cam){const z=Math.min(1,w/520,h/520);cam={x:w/2,y:h/2,z}}
   if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
@@ -187,7 +192,7 @@ const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.c
 const mundo=p=>({x:(p.x-cam.x)/cam.z,y:(p.y-cam.y)/cam.z});
 function acerta(o,p){
   const [w,h]=tam(o),a=-(o.r||0)*Math.PI/180,dx=p.x-o.x,dy=p.y-o.y;
-  return Math.abs(dx*Math.cos(a)-dy*Math.sin(a))<=w/2&&Math.abs(dx*Math.sin(a)+dy*Math.cos(a))<=h/2;
+  const folga=16/(cam?cam.z:1);return Math.abs(dx*Math.cos(a)-dy*Math.sin(a))<=w/2+folga&&Math.abs(dx*Math.sin(a)+dy*Math.cos(a))<=h/2+folga;
 }
 function zoom(f,cx,cy){
   const z=Math.min(3,Math.max(.2,cam.z*f)),r=z/cam.z;
@@ -219,7 +224,7 @@ cv.onpointerdown=e=>{
   desenhar();
 };
 cv.onpointermove=e=>{
-  if(tracoAtual){const m1=mundo(pos(e));tracoAtual.pts.push([m1.x-tracoAtual.x,m1.y-tracoAtual.y]);desenhar();return}
+  if(tracoAtual){const m1=mundo(pos(e)),u=tracoAtual.pts[tracoAtual.pts.length-1];if(Math.hypot(m1.x-tracoAtual.x-u[0],m1.y-tracoAtual.y-u[1])>3)tracoAtual.pts.push([m1.x-tracoAtual.x,m1.y-tracoAtual.y]);agendar();return}
   if(!dedos.has(e.pointerId))return;
   const p=pos(e);dedos.set(e.pointerId,p);
   if(!gesto)return;
@@ -228,8 +233,8 @@ cv.onpointermove=e=>{
     if(u.d>0)zoom(n.d/u.d,n.x,n.y);gesto.u=n;
   }else if(gesto.t==="mesa"){cam.x+=p.x-gesto.u.x;cam.y+=p.y-gesto.u.y;gesto.u=p}
   else if(gesto.t==="obj"){const m=mundo(p);sel.x=m.x+gesto.dx;sel.y=m.y+gesto.dy;
-    if(sel.t==="peao")log("Movimento em linha reta: "+Math.round(Math.hypot(sel.x-gesto.x0,sel.y-gesto.y0)/Q)+" quadrados")}
-  desenhar();
+    if(sel.t==="peao"){const q=Math.round(Math.hypot(sel.x-gesto.x0,sel.y-gesto.y0)/Q);if(q!==gesto.q){gesto.q=q;log("Movimento em linha reta: "+q+" quadrados")}}}
+  agendar();
 };
 cv.onpointerup=cv.onpointercancel=e=>{
   if(tracoAtual){tracoAtual=null;modoDesenho=false;salvar();desenhar();return}
@@ -238,6 +243,11 @@ cv.onpointerup=cv.onpointercancel=e=>{
 };
 cv.onwheel=e=>{e.preventDefault();const p=pos(e);zoom(e.deltaY<0?1.1:1/1.1,p.x,p.y);desenhar()};
 
+let ultimoToque={t:0,o:null};
+cv.addEventListener("pointerup",()=>{if(sel&&sel.nome){const agora=Date.now();if(ultimoToque.o===sel&&agora-ultimoToque.t<380){ultimoToque={t:0,o:null};const b=$("sTraco");if(b)b.click()}else ultimoToque={t:agora,o:sel}}});
+cv.oncontextmenu=e=>e.preventDefault();
+$("bTela").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();setTimeout(desenhar,120)}catch(e){log("Tela cheia: menu do navegador, Adicionar à tela inicial.")}};
+document.addEventListener("fullscreenchange",()=>setTimeout(desenhar,120));
 const fim=()=>{desenhar();salvar()};
 function novo(o){
   const c=mundo({x:cv.clientWidth/2,y:cv.clientHeight/2}), k=(obj.length%5)*14;
@@ -391,7 +401,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEvento=e})
 $("sInstalar").onclick=async()=>{if(instalarEvento){instalarEvento.prompt();instalarEvento=null}
   else log("Para virar aplicativo: menu do navegador, Adicionar à tela inicial.")};
 $("sMusica").onclick=async()=>{
-  try{const {createMusic}=await import("./assets/musica.js?v=1.2.101");
+  try{const {createMusic}=await import("./assets/musica.js?v=1.2.102");
     if(!window.__musicaMesa)window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
     window.__musicaMesa.setEnabled(true);log("Música da banda para ouvir. 🎵");
   }catch(e){log("Música não abriu agora; tente de novo com internet.")}
@@ -400,9 +410,9 @@ try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){
 new ResizeObserver(desenhar).observe(cv);
 </script>
 <script type="module">
-import * as V from "./assets/vtt-dados.js?v=1.2.101";
-import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.101";
-import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.101";
+import * as V from "./assets/vtt-dados.js?v=1.2.102";
+import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.102";
+import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.102";
 const $=id=>document.getElementById(id);
 const diz=t=>{const l=$("log");l.textContent=t;const h=$("historico");h.textContent=t+"\n"+h.textContent};
 // escudo
@@ -442,7 +452,7 @@ $("rImportar").onclick=()=>{const t=$("rTexto").value.trim();if(t)mostraFicha(V.
 $("rFichas").onclick=()=>{const l=fichas();diz(l.length?"Fichas salvas: "+l.map(f=>f.nome).join(", "):"Nenhuma ficha salva ainda.")};
 // névoa, desenho, régua usam a mesa (objetos guardados no mesmo salvar)
 window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
-import("./assets/musica.js?v=1.2.101").then(({createMusic})=>{
+import("./assets/musica.js?v=1.2.102").then(({createMusic})=>{
   window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
 }).catch(()=>{});
 </script>

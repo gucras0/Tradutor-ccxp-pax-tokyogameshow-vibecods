@@ -6086,6 +6086,10 @@ Gustavo cobrou pegar negócio já pronto em JavaScript, não outra coisa parecid
 Gustavo enviou index.html pronto da Mesa Livre (baralho, dados, fichas, peões, tabuleiro, imagens próprias, zoom com dois dedos, salvar em arquivo; depois funções Savage Worlds em números: dados explosivos, dado selvagem, ampliações, falha crítica, dano, iniciativa com curingas +2, Carta Selvagem/Extra com ferimentos/fadiga/Abalado/benes e penalidades automáticas, grade e explosões P/M/G e cone). Auditoria: arquivo único sem rede, sem script externo, sem eval/innerHTML/fetch, estado só no aparelho (localStorage) e arquivo JSON da pessoa; imagem importada vira data:image local. Publicado como mesa-livre.html no site, ligado no rodapé e na Mesa VTT, no cache offline. Material de fã gratuito, sem afiliação, sem texto de livro — só nomes e números. Sem 3D, física, névoa nem multiplayer online. Teste mesa-livre-1350. Campo no Moto G15 frio e Actions/Pages no mesmo SHA NAO PROVADOS; nenhum ticket fechado.
 
 
-## 26/12/2026 — Mesa Livre é a única mesa (v1.2.101)
+## 26/12/2026 — Mesa Livre é a única mesa (v1.2.102)
 
 Pedido do Gustavo: implementar todo o conteúdo na Mesa Livre e deixar só a Mesa Livre. Fichas (gerador/importar/salvas), Escudo do Mestre, regras em números (PA, absorção, PP, estágio, batalha em massa, veículo, gêneros), oráculo solo e sub-sistemas, névoa, desenho livre, régua, PDF local, música da banda, instalar app e histórico entraram na Mesa Livre. Código pronto copiado com crédito: Gravewright cartas e desenho (GPL-3.0), swade-initiative-tracker (GPL-3.0), lipefl Ampliações (MIT). Links do site apontam só a Mesa Livre; vtt.html virou redirecionamento para ela. Sem texto de livro. Campo no Moto G15 frio NÃO PROVADO.
+
+## 26/12/2026 noite — Mesa Livre mobile v1.2.102
+
+Versão mobile direito para o Moto G15: tela cheia por botão, abas grandes embaixo (62px) com área segura, botões de 54px, painel Savage em 3 colunas com rolagem própria, diálogos como folha de baixo, toque com folga maior nas peças, toque duas vezes numa ficha para rolar traço, desenho do mapa agrupado por quadro (requestAnimationFrame) e resolução do canvas limitada a 1,5x para não travar nem esquentar. Campo no Moto G15 frio NÃO PROVADO.
