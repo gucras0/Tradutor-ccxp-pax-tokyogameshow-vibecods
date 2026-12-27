@@ -336,7 +336,7 @@ export function eraseSavedDecision(info={},confirmed=false){
   const hasWork=parts>0||pages>0||documents>0||done>0||pendingRepair>0;
   return {allowed:!hasWork||!!confirmed,hasWork,parts,pages,documents,done,pendingRepair,
     message:hasWork
-      ?`Apagar guardado destrói ${parts} parte(s) prontas (${pages} página(s)), ${documents} documento(s), ${done} pronto(s)${pendingRepair?` e ${pendingRepair} reparo(s) pendente(s)`:''} neste aparelho. Baixe a Cópia progresso antes se quiser voltar. Apagar mesmo assim e começar do zero?`
+      ?`Apagar guardado destrói ${parts} parte(s) prontas (${pages} página(s)), ${documents} documento(s) guardado(s) (o arquivo aberto nesta aba fica), ${done} pronto(s)${pendingRepair?` e ${pendingRepair} reparo(s) pendente(s)`:''} neste aparelho. Baixe a Cópia progresso antes se quiser voltar. Apagar mesmo assim e começar do zero?`
       :'Nada guardado para apagar.'};
 }
 // Apagar durante a tradução nunca: rodando, fechando (Parar

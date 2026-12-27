@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.103';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.104';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -543,6 +543,11 @@ export function qcPorTipo(regioes = []) {
     if (residuo && preservado) { t.residuo++; avisos.add(tipo + ':preservado-aviso'); }
     else if (residuo) { t.residuo++; motivos.add(tipo + ':residuo'); }
     if (r.needsReview || r.status === 'needs_review') { t.needsReview++; motivos.add(tipo + ':needs_review'); }
+    // Swarm14 B: balao pintado vazio/cortado/fora nunca pronto
+    const txtQc = r.translation ?? r.traducao ?? r.textoTraduzido;
+    if (destino === 'balao' && txtQc != null && !String(txtQc).trim()) motivos.add(tipo + ':vazio');
+    if (r.corte === true || r.qc?.corte === true) motivos.add(tipo + ':corte');
+    if (r.fora === true || r.qc?.fora === true) motivos.add(tipo + ':fora');
   }
   return { porTipo, motivos: [...motivos], avisos: [...avisos], pronto: motivos.size === 0,
     total: (regioes || []).length };
@@ -576,9 +581,14 @@ export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).le
   if (!bbox) return { linhas: [], cabe: false, needsReview: true, alinhamento, fontSize: null };
   const largura = Math.max(0, (bbox.x1 - bbox.x0) - padding * 2);
   const altura = Math.max(0, (bbox.y1 - bbox.y0) - padding * 2);
-  const palavras = String(texto).split(/\s+/).filter(Boolean);
+  if (!String(texto).trim()) return { linhas: [], cabe: false, needsReview: true, alinhamento, fontSize: null, motivo: 'vazio' };
+  const paragrafos = String(texto).split(/\r?\n/);
   const quebrar = fs => {
-    const linhas = []; let atual = '';
+    const linhas = [];
+    for (const par of paragrafos) {
+    const palavras = par.split(/\s+/).filter(Boolean);
+    if (!palavras.length) { linhas.push(''); continue; }
+    let atual = '';
     for (const w of palavras) {
       if (medir(w, fs) > largura) return null; // sem hifenizar em balao
       const tent = atual ? atual + ' ' + w : w;
@@ -586,6 +596,7 @@ export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).le
       else { linhas.push(atual); atual = w; }
     }
     if (atual) linhas.push(atual);
+    }
     // orfa: ultima linha de uma palavra curta, rebalanceia se der
     if (linhas.length > 1 && linhas[linhas.length-1].split(/\s+/).length === 1) {
       const prev = linhas[linhas.length-2].split(/\s+/);
@@ -605,15 +616,19 @@ export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).le
   return { linhas: [], cabe: false, needsReview: true, alinhamento, fontSize: null,
     motivo: 'nao-cabe-no-piso' };
 }
+const termoInteiro = (texto, termo) => {
+  const esc = String(termo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(?<![\\p{L}\\p{N}_])' + esc + '(?![\\p{L}\\p{N}_])', 'iu').test(String(texto));
+};
 export function validarGlossarioTravado(texto = '', glossario = []) {
   const violacoes = [];
   for (const g of glossario || []) {
-    if (!g?.destino) continue;
-    // termo travado ausente no destino = Qwen substituiu: rejeita
-    const presenteOrigem = g.origem && String(texto).includes(g.origem);
-    if (g.politica === 'preservar' && !String(texto).includes(g.destino) && !presenteOrigem)
+    if (!g?.destino && !g?.proibido) continue;
+    // Swarm14 C: destino inteiro obrigatorio; origem no lugar nao
+    // satisfaz, substring dentro de outra palavra nao conta.
+    if (g.politica === 'preservar' && g.destino && !termoInteiro(texto, g.destino))
       violacoes.push('termo-preservado-ausente:' + g.destino);
-    if (g.proibido && String(texto).includes(g.proibido))
+    if (g.proibido && termoInteiro(texto, g.proibido))
       violacoes.push('termo-proibido:' + g.proibido);
   }
   return { ok: violacoes.length === 0, needsReview: violacoes.length > 0, violacoes };
@@ -654,18 +669,22 @@ export function redistribuirCostura(texto = '', partes = []) {
   const ok = out.every(p => p.texto.length > 0) && idx >= palavras.length;
   return { ok, needsReview: !ok, partes: out };
 }
-export function provaPixelPagina({ antes, depois, largura = 0, mascara = [] } = {}) {
+export function provaPixelPagina({ antes, depois, largura = 0, mascara = [], canais: canaisOpt = null } = {}) {
   // ZIP prova: fora da mascara pixel igual; dentro pode mudar.
   if (!antes || !depois || antes.length !== depois.length || !largura)
     return { foraMascaraAlterados: null, ok: false, motivo: 'sem-pixel-comparavel' };
-  const canais = antes.length % (largura) === 0 && antes.length / largura % 4 === 0 ? 4 : 1;
+  const canais = canaisOpt || (antes.length % (largura) === 0 && antes.length / largura % 4 === 0 ? 4 : 1);
   const altura = Math.floor(antes.length / (largura * canais));
   let fora = 0;
-  for (let y = 0; y < altura; y++) for (let x = 0; x < largura; x++) {
-    const dentro = (mascara || []).some(m => x >= m.x0 && x < m.x1 && y >= m.y0 && y < m.y1);
+  for (let y = 0; y < altura; y++) {
+    const intervalos = (mascara || []).filter(m => y >= m.y0 && y < m.y1)
+      .map(m => [Math.max(0, m.x0), Math.min(largura, m.x1)]).sort((a,b)=>a[0]-b[0]);
+    for (let x = 0; x < largura; x++) {
+    const dentro = intervalos.some(([x0,x1]) => x >= x0 && x < x1);
     if (dentro) continue;
     const base = (y * largura + x) * canais;
     for (let c = 0; c < canais; c++) if (antes[base+c] !== depois[base+c]) { fora++; break; }
+    }
   }
   return { foraMascaraAlterados: fora, ok: fora === 0 };
 }
