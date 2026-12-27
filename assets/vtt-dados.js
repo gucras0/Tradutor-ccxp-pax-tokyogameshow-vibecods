@@ -6,6 +6,13 @@
 // Mecanica de dado apenas: nenhum texto de livro aqui. O servidor
 // completo (Gravewright, Django/Python) nao roda no GitHub Pages,
 // que so serve pagina estatica; esta mesa roda inteira no aparelho.
+// Codigo JavaScript pronto copiado (credito e licenca nos arquivos):
+// baralho/ordem/embaralhar de twistymaze/swade-initiative-tracker
+// (GPL-3.0) e conta de Ampliacao da macro de lipefl (MIT).
+import { CARDS, generateAllCardIds, getCardScore, isJokerId,
+  fisherYatesShuffle } from './swade-initiative-tracker-cartas.js';
+import { ampliacoesDaMacro } from './lipefl-ampliacao-calc.js';
+
 export const DADOS_VALIDOS = [4, 6, 8, 10, 12];
 
 const dadoPadrao = lados => 1 + Math.floor(Math.random() * lados);
@@ -37,7 +44,7 @@ export function rolarTraco({ lados = 6, modificador = 0, alvo = 4,
     : traco.total;
   const total = maior + modificador;
   const sucesso = total >= alvo;
-  const ampliacoes = sucesso ? Math.floor((total - alvo) / 4) : 0;
+  const ampliacoes = sucesso ? ampliacoesDaMacro(total, alvo) : 0;
   const falhaCritica = Boolean(selvagem &&
     traco.rolagens[0] === 1 && selvagem.rolagens[0] === 1);
   return { traco, selvagem, modificador, alvo, cartaSelvagem,
@@ -61,25 +68,26 @@ export function rolarDano({ dados = [6], modificador = 0 } = {},
   };
 }
 
-const NAIPES = ['Espadas', 'Copas', 'Ouros', 'Paus'];
-const VALORES = ['Ás', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-  'Valete', 'Dama', 'Rei'];
+// Baralho de acao montado com o codigo copiado do
+// swade-initiative-tracker: generateAllCardIds gera as 54 cartas,
+// fisherYatesShuffle embaralha e getCardScore da a ordem oficial
+// (Curinga preto, Curinga vermelho, As a 2, Espadas>Copas>Ouros>Paus).
+// Aqui so traduzimos o nome da carta para portugues.
+const NAIPE_PT = { S: 'Espadas', H: 'Copas', D: 'Ouros', C: 'Paus' };
+const VALOR_PT = { A: 'Ás', K: 'Rei', Q: 'Dama', J: 'Valete' };
 
 export function criarBaralhoAcao(aleatorio = Math.random) {
-  const cartas = [];
-  for (const naipe of NAIPES)
-    for (let i = 0; i < VALORES.length; i++)
-      cartas.push({ nome: `${VALORES[i]} de ${naipe}`, naipe,
-        valor: VALORES[i], ordem: i, curinga: false });
-  cartas.push({ nome: 'Curinga preto', naipe: '', valor: 'Curinga',
-    ordem: 13, curinga: true });
-  cartas.push({ nome: 'Curinga vermelho', naipe: '', valor: 'Curinga',
-    ordem: 13, curinga: true });
-  for (let i = cartas.length - 1; i > 0; i--) {
-    const j = Math.min(i, Math.floor(aleatorio() * (i + 1)));
-    [cartas[i], cartas[j]] = [cartas[j], cartas[i]];
-  }
-  return cartas;
+  const cartas = generateAllCardIds().map(id => {
+    const carta = CARDS[id];
+    if (isJokerId(id)) return { id,
+      nome: carta.jokerColor === 'RED' ? 'Curinga vermelho' : 'Curinga preto',
+      naipe: '', valor: 'Curinga', ordem: getCardScore(id), curinga: true };
+    const valor = VALOR_PT[carta.rank] || carta.rank;
+    const naipe = NAIPE_PT[carta.suit];
+    return { id, nome: `${valor} de ${naipe}`, naipe, valor,
+      ordem: getCardScore(id), curinga: false };
+  });
+  return fisherYatesShuffle(cartas, aleatorio);
 }
 
 export function comprarCartaAcao(baralho) {
@@ -116,7 +124,7 @@ export const ATRIBUTOS_FICHA = ['Agilidade', 'Astúcia', 'Espírito',
   'Força', 'Vigor'];
 export const PERICIAS_FICHA = ['Atirar', 'Atletismo', 'Conhecimento Geral',
   'Dirigir', 'Furtividade', 'Intimidar', 'Lutar', 'Perceber',
-  'Persuadir', 'Reparar', 'Sobrevivência', 'Ocultismo'];
+  'Persuadir', 'Consertar', 'Sobrevivência', 'Ocultismo'];
 const DEGRAUS = [4, 6, 8, 10, 12];
 
 export function gerarFicha(aleatorio = Math.random, nome = '') {
@@ -134,10 +142,13 @@ export function gerarFicha(aleatorio = Math.random, nome = '') {
     const j = Math.min(i, Math.floor(aleatorio() * (i + 1)));
     [embaralhadas[i], embaralhadas[j]] = [embaralhadas[j], embaralhadas[i]];
   }
-  const pericias = embaralhadas.slice(0, 6).map((nomePericia, i) => ({
-    nome: nomePericia,
-    dado: DEGRAUS[Math.min(3, Math.floor(aleatorio() * 3) + (i < 2 ? 1 : 0))],
-  }));
+  const pericias = embaralhadas.slice(0, 6).map(nomePericia => ({
+    nome: nomePericia, dado: 4 }));
+  for (let i = 0; i < 6; i++) { // 12 pontos de pericia: 6x d4 + 6 degraus
+    const p = pericias[Math.min(5, Math.floor(aleatorio() * 6))];
+    const atual = DEGRAUS.indexOf(p.dado);
+    if (atual < 3) p.dado = DEGRAUS[atual + 1];
+  }
   return { nome: String(nome || 'Personagem sem nome'),
     atributos, pericias, bennies: 3, ferimentos: 0 };
 }
@@ -167,11 +178,12 @@ export function resultadoDano(dano, resistencia) {
       : `Abalado (${total} contra Resistência ${alvo})` };
 }
 
-const ORDEM_NAIPE = { Espadas: 4, Copas: 3, Ouros: 2, Paus: 1, '': 5 };
 export function ordenarIniciativa(combatentes) {
-  return [...combatentes].sort((a, b) =>
-    (b.carta.ordem - a.carta.ordem) ||
-    ((ORDEM_NAIPE[b.carta.naipe] || 0) - (ORDEM_NAIPE[a.carta.naipe] || 0)));
+  // Ordem do codigo copiado: getCardScore maior primeiro. Carta
+  // guardada antiga sem id cai no campo ordem ja salvo.
+  const pontos = c => c.carta.id ? getCardScore(c.carta.id)
+    : (c.carta.ordem || 0);
+  return [...combatentes].sort((a, b) => pontos(b) - pontos(a));
 }
 
 // Oraculo solo em palavras proprias (sem copiar tabela de livro):
@@ -217,11 +229,11 @@ export function interludio(carta) {
 export function tabelaRapida(tipo, rolar = null) {
   const d = lados => rolar ? rolar(lados) : 1 + Math.floor(Math.random() * lados);
   if (tipo === 'reacao') { const r = d(6) + d(6);
-    return { rolagem: r, texto: r <= 4 ? 'hostil ou não amigável' : r <= 8 ? 'neutro' : r <= 11 ? 'amigável' : 'prestativo' }; }
+    return { rolagem: r, texto: r <= 4 ? 'Hostil' : r <= 8 ? 'Neutro' : r <= 11 ? 'Amigável' : 'Prestativo' }; }
   if (tipo === 'medo') { const r = d(20);
-    return { rolagem: r, texto: r <= 8 ? 'abalado' : r <= 12 ? 'pânico' : r <= 16 ? 'fobia menor' : r <= 19 ? 'fobia maior' : 'colapso' }; }
+    return { rolagem: r, texto: r <= 8 ? 'Abalado' : r <= 12 ? 'Pânico' : r <= 16 ? 'Fobia menor' : r <= 19 ? 'Fobia maior' : 'Colapso' }; }
   const r = d(6) + d(6);
-  return { rolagem: r, texto: r <= 4 ? 'braço' : r <= 9 ? 'tronco' : r === 10 ? 'perna' : 'cabeça' };
+  return { rolagem: r, texto: r <= 4 ? 'Braço' : r <= 9 ? 'Tronco' : r === 10 ? 'Perna' : 'Cabeça' };
 }
 // Importador de ficha em texto puro colado pela pessoa (statblock):
 export function importarFichaTexto(texto) {
@@ -233,3 +245,64 @@ export function importarFichaTexto(texto) {
     .map(p => ({ nome: p, dado: dado(p) }));
   return { nome, atributos, pericias, bennies: 3, ferimentos: 0 };
 }
+
+// Regras da mesa em numeros, nomes e resumos proprios (sem texto de
+// livro): modificadores, estados, dano com PA e absorcao, poderes,
+// veiculo, batalha em massa, estagio por avancos.
+export const MODIFICADORES_COMBATE = [
+  ['Cobertura leve', -2], ['Cobertura média', -4], ['Cobertura pesada', -6],
+  ['Cobertura quase total', -8], ['Penumbra', -2], ['Escuridão', -4],
+  ['Escuridão total', -6], ['Alcance médio', -2], ['Alcance longo', -4],
+  ['Alcance extremo', -8], ['Ações múltiplas: duas', -2], ['Ações múltiplas: três', -4],
+  ['Ataque localizado: membros', -2], ['Ataque localizado: cabeça', -4],
+  ['Alvo Vulnerável', 2], ['Atacante Distraído', -2], ['Ferimento ou Fadiga, por nível', -1], ['Agrupamento por aliado (máx. +4)', 1],
+  ['Defesa total (Aparar)', 4], ['Mirar um turno', 2], ['Curinga na iniciativa', 2],
+];
+export const ESTADOS_MESA = [
+  ['Abalado', 'só se move; Espírito para recuperar'],
+  ['Atordoado', 'sem ação e Caído; Vigor para recuperar'],
+  ['Distraído', '-2 nos testes até o fim do próximo turno'],
+  ['Vulnerável', 'ataques contra ele ganham +2'],
+  ['Agarrado', 'preso; teste resistido para soltar'],
+  ['Caído', '-2 para atacar, corpo a corpo contra ele +2'],
+  ['Fatigado', '-1 nos testes'], ['Exausto', '-2 nos testes'],
+  ['Ferimento', '-1 por Ferimento, até 3; depois Incapacitado'],
+  ['Incapacitado', 'fora de ação; Vigor para não morrer'],
+];
+export function danoComPA({ dano = 0, resistencia = 0, armadura = 0, pa = 0 } = {}) {
+  const armaduraEfetiva = Math.max(0, (Number(armadura) || 0) - (Number(pa) || 0));
+  const alvo = (Number(resistencia) || 0) + armaduraEfetiva;
+  const r = resultadoDano(Number(dano) || 0, alvo);
+  return { ...r, armaduraEfetiva, alvo,
+    texto: `${r.texto} (armadura efetiva ${armaduraEfetiva} depois da PA ${Number(pa) || 0})` };
+}
+export function absorcao({ ferimentos = 0, sucesso = false, ampliacoes = 0 } = {}) {
+  const removidos = sucesso ? 1 + Math.max(0, Number(ampliacoes) || 0) : 0;
+  const restantes = Math.max(0, (Number(ferimentos) || 0) - removidos);
+  return { removidos: Math.min(removidos, Number(ferimentos) || 0), restantes,
+    texto: sucesso ? `Absorveu ${Math.min(removidos, Number(ferimentos) || 0)}; restam ${restantes} Ferimento(s) e sai do Abalado.`
+      : `Não absorveu; restam ${restantes} Ferimento(s).` };
+}
+export function custoPoder({ base = 0, modificadores = 0, pontos = 0 } = {}) {
+  const custo = Math.max(0, (Number(base) || 0) + (Number(modificadores) || 0));
+  const sobra = (Number(pontos) || 0) - custo;
+  return { custo, sobra, pode: sobra >= 0,
+    texto: sobra >= 0 ? `Custa ${custo} Pontos de Poder; sobram ${sobra}.` : `Custa ${custo} Pontos de Poder; faltam ${-sobra}.` };
+}
+export function estagioPorAvancos(avancos = 0) {
+  const a = Math.max(0, Number(avancos) || 0);
+  const nome = a >= 16 ? 'Lendário' : a >= 12 ? 'Heroico' : a >= 8 ? 'Veterano'
+    : a >= 4 ? 'Experiente' : 'Novato';
+  return { avancos: a, nome, texto: `${a} Avanço(s): Estágio ${nome}.` };
+}
+export function batalhaEmMassa({ marcadoresA = 10, marcadoresB = 10, diferenca = 0 } = {}) {
+  const d = Number(diferenca) || 0;
+  const perdaB = d > 0 ? 1 + Math.floor((d - 1) / 4) : 0;
+  const perdaA = d < 0 ? 1 + Math.floor((-d - 1) / 4) : 0;
+  return { a: Math.max(0, (Number(marcadoresA) || 0) - perdaA),
+    b: Math.max(0, (Number(marcadoresB) || 0) - perdaB),
+    texto: d === 0 ? 'Empate: ninguém perde marcador.'
+      : `Perde ${Math.max(perdaA, perdaB)} marcador(es) o lado que perdeu por ${Math.abs(d)}.` };
+}
+export const CAMPOS_VEICULO = ['Tamanho', 'Manobra', 'Velocidade máxima',
+  'Resistência', 'Armadura', 'Tripulação', 'Carga', 'Armas'];
