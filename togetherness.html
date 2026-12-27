@@ -22,15 +22,31 @@ footer a{color:#e2a93b}
 <body>
 <header>
 <b>Togetherness Table</b>
-<p>Esta é a mesa virtual inteira do <b>sjbrown</b>, livre, licença <b>AGPL-3.0</b>, aberta aqui dentro do site na versão que o próprio autor hospeda. Ela guarda o documento no seu navegador e sincroniza entre aparelhos, sem conta.</p>
-<p>Estado honesto: o fork inteiro para a conta do Gustavo ainda não foi criado, porque o GitHub recusou a cópia automática (403). O botão abaixo abre a página de fork: um toque em “Create fork” copia tudo, com imagens e fontes, para a conta dele. Depois disso a gente aponta esta página para a cópia dele.</p>
+<p>Esta é a mesa virtual inteira do <b>sjbrown</b>, livre, licença <b>AGPL-3.0</b>, agora na <b>cópia do Gustavo</b>: o fork inteiro, com imagens e fontes, está na conta dele. Ela guarda o documento no seu navegador e sincroniza entre aparelhos, sem conta.</p>
+<p id="estado-copia">Estado honesto: fork confirmado em <b>github.com/gucras0/togetherness</b>, mesmo commit do autor (234c8d4). Esta página tenta abrir a mesa hospedada da cópia do Gustavo; se o Pages da cópia ainda não estiver ligado, ela cai para a mesa hospedada pelo autor e avisa aqui, sem fingir.</p>
 <div class="botoes">
-<a class="forte" href="https://sjbrown.github.io/togetherness/index.html" target="_blank" rel="noopener">Abrir a mesa inteira</a>
-<a href="https://github.com/sjbrown/togetherness/fork" target="_blank" rel="noopener">Fazer o fork inteiro</a>
+<a class="forte" href="https://gucras0.github.io/togetherness/index.html" target="_blank" rel="noopener">Abrir a cópia do Gustavo</a>
+<a href="https://github.com/gucras0/togetherness" target="_blank" rel="noopener">Código da cópia dele</a>
+<a href="https://sjbrown.github.io/togetherness/index.html" target="_blank" rel="noopener">Mesa do autor (reserva)</a>
 <a href="mesa-livre.html">Voltar à Mesa Livre</a>
 </div>
 </header>
-<iframe title="Togetherness Table" src="https://sjbrown.github.io/togetherness/index.html" allow="fullscreen" loading="lazy"></iframe>
-<footer>Togetherness Table v1.2.139 · código de sjbrown, AGPL-3.0, commit de referência 234c8d4 · fonte: <a href="https://github.com/sjbrown/togetherness">github.com/sjbrown/togetherness</a> · <a href="mesa-livre.html">Mesa Livre</a> · <a href="index.html">Tradutor</a> · <a href="agpl.html">Licença AGPL</a></footer>
+<iframe id="mesa" title="Togetherness Table" allow="fullscreen"></iframe>
+<script>
+(function(){
+  var copia='https://gucras0.github.io/togetherness/index.html';
+  var autor='https://sjbrown.github.io/togetherness/index.html';
+  var quadro=document.getElementById('mesa');
+  var estado=document.getElementById('estado-copia');
+  fetch(copia,{method:'HEAD'}).then(function(r){
+    if(r.ok){quadro.src=copia;estado.textContent='Aberta aqui dentro: a mesa hospedada da cópia do Gustavo (fork em github.com/gucras0/togetherness, commit 234c8d4, AGPL-3.0, código de sjbrown).';}
+    else{throw new Error('pages-copia-'+r.status);}
+  }).catch(function(){
+    quadro.src=autor;
+    estado.textContent='O Pages da cópia do Gustavo ainda não abriu, então esta página caiu para a mesa hospedada pelo autor sjbrown, sem fingir. O fork inteiro já está na conta dele: github.com/gucras0/togetherness. Para a cópia dele hospedar, falta ligar o Pages/Actions nela.';
+  });
+})();
+</script>
+<footer>Togetherness Table v1.2.140 · código de sjbrown, AGPL-3.0, commit de referência 234c8d4 · cópia do Gustavo: <a href="https://github.com/gucras0/togetherness">github.com/gucras0/togetherness</a> · fonte original: <a href="https://github.com/sjbrown/togetherness">github.com/sjbrown/togetherness</a> · <a href="mesa-livre.html">Mesa Livre</a> · <a href="index.html">Tradutor</a> · <a href="agpl.html">Licença AGPL</a></footer>
 </body>
 </html>

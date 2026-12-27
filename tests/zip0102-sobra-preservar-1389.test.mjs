@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { apagarSobraManga, preserveMangaRegion, rectsPreservarSobra }
   from '../assets/manga.js';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-// ZIP 27/12 01:02 v1.2.139 (amostra so local): 55 paginas, 443
+// ZIP 27/12 01:02 v1.2.140 (amostra so local): 55 paginas, 443
 // regioes, 310 pintados, 134 pintados com residuo medido apos
 // apagar a sobra, upscale nao aplicado 55/55, desktop, bateria
 // 75%, temperatura NAO MEDIDA, campo frio NAO PROVADO.

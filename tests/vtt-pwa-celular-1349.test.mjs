@@ -69,7 +69,7 @@ assert.match(vtt, /gravewright\.com/);
 assert.match(read('assets/gravewright-hand.js'), /github\.com\/Gravewright\/gravewright/);
 assert.match(vtt, /sem texto do livro/i);
 assert.match(vtt, /v1\.2\.138/);
-assert.match(read('index.html'), /href="mesa-livre\.html\?v=1.2.139"/);
+assert.match(read('index.html'), /href="mesa-livre\.html\?v=1.2.140"/);
 assert.doesNotMatch(read('index.html'), /href="vtt\.html"/);
 assert.match(read('vtt.html'), /url=mesa-livre\.html/);
 assert.match(read('sw.js'), /'mesa-livre\.html'/);
@@ -130,7 +130,7 @@ assert.match(vtt, /sem texto de livro/);
 assert.match(vtt, /Música da banda/);
 console.log('vtt-pwa-celular-1349 ok');
 
-// v1.2.139: explicacao do que um Virtual Tabletop precisa, mesinha
+// v1.2.140: explicacao do que um Virtual Tabletop precisa, mesinha
 // que guarda estado, musica de verdade (player da banda), nomes
 // escapados e 404 nao: pagina e links internos existem.
 assert.match(vtt, /a mesa do site/);
@@ -141,7 +141,7 @@ assert.match(vtt, /id="bAbrir"/);
 assert.match(vtt, /pointermove/);
 assert.doesNotMatch(vtt, /Apoiar a banda no Patreon/);
 
-// v1.2.139: codigo JS pronto copiado do Gravewright (GPL-3.0, credito)
+// v1.2.140: codigo JS pronto copiado do Gravewright (GPL-3.0, credito)
 import { fanLayout, fanPose } from '../assets/gravewright-hand.js';
 assert.equal(fanLayout(1, 320).width, 130);
 assert.ok(fanLayout(6, 320).overlap < 0);
@@ -171,7 +171,7 @@ assert.match(read('mesa-livre.html'), /Escudo do Mestre/);
 assert.match(read('mesa-livre.html'), /sem transcrever livro/);
 console.log('regras numeros pdfs ok');
 
-// v1.2.139: codigo JavaScript pronto copiado dos repositorios nomeados.
+// v1.2.140: codigo JavaScript pronto copiado dos repositorios nomeados.
 // swade-initiative-tracker (GPL-3.0): baralho, embaralhar e ordem.
 // Antes o As valia menos que o Rei na ordem guardada; agora a ordem
 // e a do codigo copiado (Curinga preto > vermelho > As > Rei).
