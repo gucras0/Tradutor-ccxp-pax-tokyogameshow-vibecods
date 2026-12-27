@@ -1,7 +1,7 @@
 // Memória de tradução, retomar onde parou, glossário vivo e conferência
 // de números/nomes/termos — tudo no navegador da pessoa (IndexedDB),
 // zero servidor, zero KV. Limpar os dados do site apaga: exportar guarda.
-import {stripSecretsDeep} from './saidas.js?v=1.2.106';
+import {stripSecretsDeep} from './saidas.js?v=1.2.107';
 export const TM_FORMAT='tradutor-memoria-traducao-v1';
 const DB='tradutor-memoria',STORES=['segmentos','estado'];
 // Grafia: NFC + apóstrofo reto — tupi/guarani (î, ỹ, ') e sumério

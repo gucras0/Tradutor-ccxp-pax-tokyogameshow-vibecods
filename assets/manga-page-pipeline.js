@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.106';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.107';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -534,7 +534,7 @@ export function qcPorTipo(regioes = []) {
     t.total++;
     if (destino === 'balao') t.balao++; else if (destino === 'nota') t.nota++;
     else { t.naoPintado++; motivos.add(tipo + ':nao-pintado'); }
-    const residuo = r.residuo === true || r.qc?.residuo === true || r.qc?.residuo_origem?.ok === false;
+    const residuo = r.residuo === true || r.qc?.residuo === true || (typeof r.qc?.residuo === 'number' && r.qc.residuo > 0) || r.qc?.residuo_origem?.ok === false;
     // Onomatopeia/capa preservada por decisao (SFX manter/anotar ou
     // legenda de rodape) e aviso, nunca falha: Pronto nao pode ser
     // impossivel em pagina com SFX. Sem decisao, barra igual.
@@ -545,7 +545,8 @@ export function qcPorTipo(regioes = []) {
     if (r.needsReview || r.status === 'needs_review') { t.needsReview++; motivos.add(tipo + ':needs_review'); }
     // Swarm14 B: balao pintado vazio/cortado/fora nunca pronto
     const txtQc = r.translation ?? r.traducao ?? r.textoTraduzido ?? r.textoFinal;
-    if (destino === 'balao' && ((txtQc != null && !String(txtQc).trim()) || r.qc?.vazio === true)) motivos.add(tipo + ':vazio');
+    if (destino === 'balao' && ((txtQc != null && !String(txtQc).trim()) || r.qc?.vazio === true || (typeof r.qc?.vazio === 'number' && r.qc.vazio > 0))) motivos.add(tipo + ':vazio');
+    if (r.falsoNegativo === true || r.qc?.falsoNegativo === true) motivos.add(tipo + ':falso-negativo');
     if (r.corte === true || r.qc?.corte === true) motivos.add(tipo + ':corte');
     const foraPx = r.foraMascaraAlterados ?? r.qc?.foraMascaraAlterados ?? r.qc?.provaPixel?.foraMascaraAlterados;
     if (r.fora === true || r.qc?.fora === true || (typeof foraPx === 'number' && foraPx > 0)) motivos.add(tipo + ':fora');
@@ -583,6 +584,8 @@ export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).le
   const largura = Math.max(0, (bbox.x1 - bbox.x0) - padding * 2);
   const altura = Math.max(0, (bbox.y1 - bbox.y0) - padding * 2);
   if (!String(texto).trim()) return { linhas: [], cabe: false, needsReview: true, alinhamento, fontSize: null, motivo: 'vazio' };
+  // Swarm14c A: metrica NaN/infinita e fonte nao medida; nunca cabe.
+  const medirSeguro = (t, fs) => { const v = medir(t, fs); return Number.isFinite(v) ? v : Infinity; };
   const paragrafos = String(texto).split(/\r?\n/);
   const quebrar = fs => {
     const linhas = [];
@@ -591,9 +594,9 @@ export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).le
     if (!palavras.length) { linhas.push(''); continue; }
     let atual = '';
     for (const w of palavras) {
-      if (medir(w, fs) > largura) return null; // sem hifenizar em balao
+      if (medirSeguro(w, fs) > largura) return null; // sem hifenizar em balao
       const tent = atual ? atual + ' ' + w : w;
-      if (medir(tent, fs) <= largura) atual = tent;
+      if (medirSeguro(tent, fs) <= largura) atual = tent;
       else { linhas.push(atual); atual = w; }
     }
     if (atual) linhas.push(atual);
@@ -603,7 +606,7 @@ export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).le
       const prev = linhas[linhas.length-2].split(/\s+/);
       if (prev.length > 2) {
         const cand = prev[prev.length-1] + ' ' + linhas[linhas.length-1];
-        if (medir(cand, fs) <= largura) { linhas[linhas.length-2] = prev.slice(0,-1).join(' '); linhas[linhas.length-1] = cand; }
+        if (medirSeguro(cand, fs) <= largura) { linhas[linhas.length-2] = prev.slice(0,-1).join(' '); linhas[linhas.length-1] = cand; }
       }
     }
     return linhas;
@@ -675,6 +678,9 @@ export function provaPixelPagina({ antes, depois, largura = 0, mascara = [], can
   if (!antes || !depois || antes.length !== depois.length || !largura)
     return { foraMascaraAlterados: null, ok: false, motivo: 'sem-pixel-comparavel' };
   const canais = canaisOpt || (antes.length % (largura) === 0 && antes.length / largura % 4 === 0 ? 4 : 1);
+  // Swarm14c QC: rabo parcial ignorado aprovaria pixel nao comparado.
+  if (!Number.isInteger(canais) || canais < 1 || antes.length % (largura * canais) !== 0)
+    return { foraMascaraAlterados: null, ok: false, motivo: 'sem-pixel-comparavel' };
   const altura = Math.floor(antes.length / (largura * canais));
   let fora = 0;
   for (let y = 0; y < altura; y++) {
