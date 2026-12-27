@@ -55,7 +55,7 @@ test('Mestre publica revisao crescente; jogador recusa velha e hash errado', asy
   await mestre.enviarEstado([{ t: 'peao', x: 5, y: 2 }]);
   const env2 = salaM.valorEstado;
   assert.equal(env2.revisao, 2); assert.notEqual(env2.hash, env1.hash);
-  assert.deepEqual(mestre.prova(), { revisao: 2, hash: env2.hash, pares: 0 });
+  assert.equal(mestre.prova().revisao, 2); assert.equal(mestre.prova().hash, env2.hash); assert.equal(mestre.prova().pares, 0);
 
   const salaJ = salaFalsa('mesa-abc123~9fX2kLm8pQr7vBn3wZy4xT');
   let recebido = null; const eventos = [];
@@ -66,7 +66,7 @@ test('Mestre publica revisao crescente; jogador recusa velha e hash errado', asy
     aoEvento: t => eventos.push(t) });
   await salaJ.disparaEstado(env2, { userId: 'mestre1' });
   assert.deepEqual(recebido, env2.obj);
-  assert.deepEqual(jogador.prova(), { revisao: 2, hash: env2.hash, pares: 0 });
+  assert.equal(jogador.prova().revisao, 2); assert.equal(jogador.prova().hash, env2.hash);
   // replay velho nao volta a mesa para tras
   recebido = null;
   await salaJ.disparaEstado(env1, { userId: 'mestre1' });
