@@ -1,17 +1,42 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.124';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.125';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
 // retry so invalido, uma composicao (limpeza/reconstrucao/
 // lettering/QC/checkpoint) por pagina. G0-G3 e qualidade intactos.
-export function planoPaginaManga(bubbles = [], pagina = 1, { capaEditorial = false } = {}) {
+// Transformacao fonte->trabalho (upscale/rotacao): sem dimensoes
+// reais escala e null nomeado, nunca 1 chutado. bbox localiza;
+// glyphMask (caixa dos glifos) e a area autorizada a apagar.
+export function transformacaoPagina(t = null) {
+  const n = v => Number.isFinite(v) && v > 0 ? v : null;
+  const sw=n(t?.sourceWidth), sh=n(t?.sourceHeight), ww=n(t?.workingWidth), wh=n(t?.workingHeight);
+  const ok = !!(sw && sh && ww && wh);
+  return Object.freeze({ ok, sourceWidth:sw, sourceHeight:sh,
+    workingWidth:ww, workingHeight:wh,
+    scaleX: ok ? ww/sw : null, scaleY: ok ? wh/sh : null,
+    rotation: Number.isFinite(t?.rotation) ? t.rotation : null,
+    motivo: ok ? null : 'transformacao-nao-medida' });
+}
+export function mapearCaixaTransform(box, t) {
+  if (!box || !t?.ok) return null;
+  return { x0:Math.round(box.x0*t.scaleX), y0:Math.round(box.y0*t.scaleY),
+    x1:Math.round(box.x1*t.scaleX), y1:Math.round(box.y1*t.scaleY) };
+}
+export function planoPaginaManga(bubbles = [], pagina = 1, { capaEditorial = false, transform = null } = {}) {
   const regioes = (bubbles || []).map((b, i) => ({
     id_regiao: b.id_regiao || `p${pagina}-r${i + 1}`,
     pagina, ordem: b.order ?? i + 1, tipo: b.type || 'fala',
     bbox: b.bbox ? { ...b.bbox } : null,
     lineBoxes: (b.lineBoxes || []).map(l => ({ ...l })),
     mascara: (b.maskRects || []).map(m => ({ ...m })),
+    glyphMask: (Array.isArray(b.glyphMask) ? b.glyphMask
+      : b.caixaGlifos ? [b.caixaGlifos] : []).map(m => ({ ...m })),
+    qc: { beforeJapanese: b.qc?.beforeJapanese ?? null,
+      afterJapanese: b.qc?.afterJapanese ?? null,
+      outsideMaskChanged: b.qc?.outsideMaskChanged ?? null,
+      contourChanged: b.qc?.contourChanged ?? null,
+      denominator: b.qc?.denominator ?? null },
     temTraducao: !!String(b.translation || '').trim(),
     visaoValida: !!(b.vision && String(b.translation || '').trim() && !b.untranslated),
     blocoId: `p${pagina}-b${i + 1}`,
@@ -19,6 +44,7 @@ export function planoPaginaManga(bubbles = [], pagina = 1, { capaEditorial = fal
     estado: b.untranslated ? 'sem-traducao' : (String(b.translation || '').trim() ? 'traduzido' : 'detectado'),
   }));
   return { pagina, regioes, totalRegioes: regioes.length,
+    transform: transformacaoPagina(transform),
     fases: ['limpeza', 'reconstrucao', 'lettering', 'qc', 'checkpoint'],
     ciclosComposicao: 1, unidade: 'pagina-cena-inteira', capaEditorial: !!capaEditorial, estados: ESTADOS_REGIAO_V6 };
 }
@@ -385,7 +411,8 @@ export async function processarPoolRegioes(itens = [], fn,
 export function checklistP0Pagina(regioes = [], { glossarioCheckpoint = false,
   painelSpreadRtl = false, pisoFonte = 10, foraMascaraAlterados = null,
   qcFinalResiduo = null, detectorPosRemocao = null, detectados = null, manual = null,
-  residuoJapones = null, traducaoCobriuLetra = null } = {}) {
+  residuoJapones = null, traducaoCobriuLetra = null, contornoAlterado = null,
+  coberturaMascara = null, denominador = null } = {}) {
   const motivos = [];
   const dentro = (box, dest) => box && dest &&
     box.x >= dest.x0 && box.y >= dest.y0 &&
@@ -417,8 +444,15 @@ export function checklistP0Pagina(regioes = [], { glossarioCheckpoint = false,
     if (r.residuo === true || r.qc?.residuo_origem?.ok === false)
       motivos.push(id + ':residuo');
   }
-  if (foraMascaraAlterados !== null && foraMascaraAlterados !== 0)
-    motivos.push('pagina:pixel-fora-mascara');
+  // Japones zero: null nunca vira zero (fora/contorno/cobertura).
+  if (foraMascaraAlterados == null) motivos.push('pagina:pixel-fora-mascara-nao-medido');
+  else if (foraMascaraAlterados !== 0) motivos.push('pagina:pixel-fora-mascara');
+  if (contornoAlterado == null) motivos.push('pagina:contorno-nao-medido');
+  else if (contornoAlterado !== 0) motivos.push('pagina:contorno-alterado');
+  if (coberturaMascara == null) motivos.push('pagina:cobertura-mascara-nao-medida');
+  else if (coberturaMascara === false) motivos.push('pagina:mascara-incompleta');
+  if (!(Number.isInteger(denominador) && denominador >= 5))
+    motivos.push('pagina:amostragem-nao-medida');
   // Campo 25/12: QC pixel final e detector pos-remocao barravam
   // no texto mas checklist/resumo diziam pronto=true na mesma pagina.
   // Japones zero 26/12: medicao ausente nao vira zero; sem QC
@@ -953,7 +987,7 @@ export function provaPixelCompleta({ antes, depois, largura = 0, mascara = [], r
 // exige evidencia de regiao japonesa; SFX so preserva com politica
 // registrada (manter/legenda); sem prova pixel nao passa.
 export function validarJaponesZeroBalao({ tipo = 'fala', politicaSfx = null,
-  ocrDepois = '', pixel = null, regiaoJaponesa = false } = {}) {
+  ocrDepois = '', pixel = null, regiaoJaponesa = false, origemCjk = null } = {}) {
   const t = String(ocrDepois || '');
   const kana = /[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9d]/.test(t);
   const han = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(t);
@@ -962,13 +996,64 @@ export function validarJaponesZeroBalao({ tipo = 'fala', politicaSfx = null,
       return { ok: false, pronto: false, motivo: 'balao:sfx-sem-politica' };
     return { ok: true, pronto: true, preservada: true, motivo: null };
   }
-  if (kana || (han && regiaoJaponesa))
+  // Han e compartilhado (japones/chines/coreano): origem nomeada
+  // condena com nome certo; sem evidencia, needsReview, nao zero.
+  if (kana || (han && (regiaoJaponesa || origemCjk === 'ja')))
     return { ok: false, pronto: false, motivo: 'balao:japones-residual', kana, han };
+  if (han && /^(zh|ko)/.test(String(origemCjk || '')))
+    return { ok: false, pronto: false, motivo: 'balao:cjk-residual', kana, han };
   if (han) return { ok: false, pronto: false, needsReview: true,
     motivo: 'balao:han-sem-evidencia-japonesa', kana, han };
   if (!pixel || pixel.ok !== true || pixel.foraMascaraAlterados !== 0)
     return { ok: false, pronto: false, motivo: 'balao:pixel-qc-nao-medido' };
   return { ok: true, pronto: true, motivo: null, kana, han };
+}
+
+// Contorno protegido: conta pixel alterado DENTRO da faixa
+// protegida (externa sugeria reusar provaPixelPagina com a faixa
+// como mascara, o que contaria o fora dela: semantica invertida).
+export function provaContornoProtegido({ antes, depois, largura = 0,
+  mascaraProtegida = [], canais: canaisOpt = null } = {}) {
+  if (!antes || !depois || antes.length !== depois.length ||
+      !Number.isInteger(largura) || largura < 1)
+    return { contornoAlterado: null, ok: false, motivo: 'sem-pixel-comparavel' };
+  const canais = canaisOpt || (antes.length % largura === 0 &&
+    antes.length / largura % 4 === 0 ? 4 : 1);
+  if (!Number.isInteger(canais) || canais < 1 ||
+      antes.length % (largura * canais) !== 0)
+    return { contornoAlterado: null, ok: false, motivo: 'sem-pixel-comparavel' };
+  const altura = antes.length / (largura * canais); let alterados = 0;
+  for (let y = 0; y < altura; y++) for (let x = 0; x < largura; x++) {
+    if (!(mascaraProtegida || []).some(m => x >= m.x0 && x < m.x1 &&
+        y >= m.y0 && y < m.y1)) continue;
+    const base = (y * largura + x) * canais;
+    for (let c = 0; c < canais; c++)
+      if (antes[base+c] !== depois[base+c]) { alterados++; break; }
+  }
+  return { contornoAlterado: alterados, ok: alterados === 0 };
+}
+// Gate unico japones/chines zero: OCR pos + detector pos + fora da
+// mascara + contorno protegido + cobertura + denominador >=5.
+// Qualquer null barra nomeado; amostragem menor nao vira 100%.
+export function provaZeroJapones({ ocrDepois = null, detectorDepois = null,
+  foraMascaraAlterados = null, contornoAlterado = null,
+  coberturaMascara = null, denominador = null } = {}) {
+  const motivos = [];
+  if (ocrDepois == null || detectorDepois == null)
+    motivos.push('pagina:qc-final-nao-medido');
+  else if (ocrDepois > 0 || detectorDepois > 0)
+    motivos.push('pagina:japones-residual');
+  if (foraMascaraAlterados == null) motivos.push('pagina:pixel-fora-mascara-nao-medido');
+  else if (foraMascaraAlterados !== 0) motivos.push('pagina:pixel-fora-mascara');
+  if (contornoAlterado == null) motivos.push('pagina:contorno-nao-medido');
+  else if (contornoAlterado !== 0) motivos.push('pagina:contorno-alterado');
+  if (coberturaMascara == null) motivos.push('pagina:cobertura-mascara-nao-medida');
+  else if (coberturaMascara === false) motivos.push('pagina:mascara-incompleta');
+  const amostragem = Number.isInteger(denominador) && denominador >= 5
+    ? 'medido' : 'nao-medido';
+  if (amostragem !== 'medido') motivos.push('pagina:amostragem-nao-medida');
+  const ok = motivos.length === 0;
+  return { ok, pronto: ok, amostragem, denominador, motivos };
 }
 
 // v1.2.60 bibliotecaria 12-14 auditada (externa Nemotron):
