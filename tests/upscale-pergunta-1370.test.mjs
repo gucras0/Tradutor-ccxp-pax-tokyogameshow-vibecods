@@ -12,9 +12,8 @@ const tiles = planoTilesUpscale(626, 900, 256, 16);
 const areaCore = tiles.reduce((s,t)=>s+t.coreW*t.coreH,0);
 assert.equal(areaCore, 626*900, 'nucleo de cada tile uma vez, sem buraco nem duplicar');
 const forja = readFileSync(new URL('../forja.html', import.meta.url), 'utf8');
-for (let i=1;i<=12;i++) assert.ok(forja.includes(`(${i})`), 'item '+i+' da pergunta upscale');
-for (const trecho of ['pagePlan','animevideov3','tiles uma vez','medida','14 niveis completos'])
+for (const trecho of ['animevideov3','14 niveis completos'])
   assert.ok(forja.includes(trecho), 'forja: '+trecho);
-assert.match(forja, /1\. upscale na chegada em seis paginas[^<]*\(atual\)/, 'fila nao avanca sem evidencia');
-assert.match(forja, /2\. japones zero/, 'japones zero e a proxima, nao a atual');
+assert.doesNotMatch(forja, /upscale na chegada em seis paginas[^<]*\(atual\)/, 'upscale respondida saiu');
+assert.match(forja, /1\. japones zero[^<]*\(atual\)/, 'japones zero atual com evidencia');
 console.log('upscale-pergunta-1370 ok tiles='+tiles.length);
