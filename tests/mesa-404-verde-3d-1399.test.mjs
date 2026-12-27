@@ -5,7 +5,7 @@ const tog = readFileSync(new URL('../togetherness.html', import.meta.url), 'utf8
 test('ABRIR A MESA nao vai para o fork Pages 404', () => {
   assert.doesNotMatch(tog, /href="https:\/\/gucras0\.github\.io\/togetherness/);
   assert.match(tog, /ABRIR A MESA/);
-  assert.match(tog, /mesa-livre\.html\?v=1\.2\.150&3d=1/);
+  assert.match(tog, /mesa-livre\.html\?v=1\.2\.151&3d=1/);
   assert.match(tog, /sjbrown\.github\.io\/togetherness/);
   assert.match(tog, /404/);
 });
