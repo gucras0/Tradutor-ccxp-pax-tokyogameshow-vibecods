@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const root = new URL('../', import.meta.url);
+const read = p => readFileSync(new URL(p, root), 'utf8');
+const mesa = read('mesa-livre.html');
+assert.match(mesa, /<title>Mesa Livre/);
+assert.match(mesa, /Rolar traço/);
+assert.match(mesa, /Carta Selvagem/);
+assert.match(mesa, /Explosão P/);
+assert.match(mesa, /material de fã gratuito, sem afiliação e sem texto de livro/);
+assert.match(mesa, /v1\.2\.100/);
+assert.doesNotMatch(mesa, /https?:\/\//);
+assert.doesNotMatch(mesa, /eval\(|innerHTML|fetch\(|WebSocket/);
+assert.match(read('index.html'), /href="mesa-livre\.html"/);
+assert.match(read('vtt.html'), /mesa-livre\.html/);
+assert.match(read('sw.js'), /'mesa-livre\.html'/);
+assert.equal(read('versao.txt').trim(), '1.2.100');
+console.log('mesa-livre-1350 ok');
