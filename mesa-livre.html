@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Mesa Livre — mesa virtual leve</title>
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Mesa virtual leve no celular: baralho, dados, fichas, peões, tabuleiro e regras em números. Sem conta, sem servidor.">
 <style>
 :root{--f:#12100e;--p:#1d1a17;--b:#2b2621;--l:#40382f;--t:#f3ece0;--m:#a89c8b;--o:#e2a93b}
@@ -23,7 +24,7 @@ canvas{flex:1;min-height:0;width:100%;touch-action:none;display:block}
 #sel:not(:has(button:enabled)){display:none}
 .painel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;background:var(--p)}
 .painel[hidden]{display:none}
-#abas{display:grid;grid-template-columns:repeat(3,1fr);background:var(--p);border-top:1px solid var(--l)}
+#abas{display:grid;grid-template-columns:repeat(4,1fr);background:var(--p);border-top:1px solid var(--l)}
 #abas button{border:0;border-radius:0;background:none;color:var(--m);border-top:3px solid transparent}
 #abas button.on{color:var(--o);border-top-color:var(--o);font-weight:700}
 .forte{background:var(--o);color:#1b1408;border-color:var(--o);font-weight:700}
@@ -36,36 +37,60 @@ dialog h2{margin:0 0 10px;font:700 18px Georgia,serif;color:var(--o)}
 dialog input[type=text]{width:100%;min-height:46px;padding:0 10px;margin-bottom:10px;background:var(--f);border:1px solid var(--l);border-radius:10px}
 input[type=file]{display:none}
 #p-sw{grid-template-columns:repeat(5,1fr);font-size:12px;line-height:1.15}
+#p-regras{display:block;overflow:auto;max-height:46vh;font-size:13px;line-height:1.45}
+#p-regras[hidden]{display:none}
+#p-regras h3{margin:10px 0 4px;color:var(--o);font:700 15px Georgia,serif}
+#p-regras .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#p-regras input,#p-regras textarea{width:100%;min-height:40px;padding:6px;background:var(--f);border:1px solid var(--l);border-radius:8px;color:var(--t)}
+#p-regras ul{margin:4px 0;padding-left:18px}
+#historico{white-space:pre-line;background:var(--f);border:1px solid var(--l);border-radius:8px;padding:6px;max-height:110px;overflow:auto}
 </style>
 </head>
 <body>
 <header><b>Mesa Livre</b><div id="log" role="status">Arraste as peças. Dois dedos: zoom.</div></header>
 <canvas id="c"></canvas>
 <div id="sel"><button id="aVirar">Virar</button><button id="aComprar">Comprar</button><button id="aMisturar">Embaralhar</button><button id="aRolar">Rolar</button><button id="sFer">Ferir</button><button id="sCura">Curar</button><button id="sFad">Fadiga</button><button id="sAbal">Abalado</button><button id="sBene">Bene +</button><button id="sGasta">Bene −</button><button id="aGirar">Girar</button><button id="aTravar">Travar</button><button id="aCopiar">Copiar</button><button id="aApagar">Apagar</button></div>
-<div class="painel" id="p-sw"><button id="sTraco" class=forte>Rolar traço</button><button id="sDano" class=forte>Dano</button><button id="sIni" class=forte>Iniciativa</button><button id="sGrade">Grade</button><button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Extra</button><button id="sCone">Cone</button><button id="sP">Explosão P</button><button id="sM">Explosão M</button><button id="sG">Explosão G</button></div>
-<div class="painel" id="p-pecas" hidden><button id="bBaralho">Baralho</button><button id="bDado">Dado</button><button id="bFicha">Ficha</button><button id="bPeao">Peão</button><button id="bTab">Tabuleiro</button><button id="bImg">Imagem</button></div>
+<div class="painel" id="p-sw"><button id="sTraco" class=forte>Rolar traço</button><button id="sDano" class=forte>Dano</button><button id="sIni" class=forte>Iniciativa</button><button id="sGrade">Grade</button><button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Extra</button><button id="sCone">Cone</button><button id="sP">Explosão P</button><button id="sM">Explosão M</button><button id="sG">Explosão G</button><button id="sNevoa">Névoa</button><button id="sRevelar">Revelar</button><button id="sMusica">🎵 Música da banda</button><button id="sPdf">Meu PDF</button><button id="sInstalar">Instalar app</button></div>
+<div class="painel" id="p-pecas" hidden><button id="bBaralho">Baralho</button><button id="bDado">Dado</button><button id="bFicha">Ficha</button><button id="bPeao">Peão</button><button id="bTab">Tabuleiro</button><button id="bImg">Imagem</button><button id="bDesenhar">Desenhar</button><button id="bRegua">Régua</button></div>
 <div class="painel" id="p-mesa" hidden><button id="bSalvar">Salvar</button><button id="bAbrir">Abrir</button><button id="bNova">Nova mesa</button></div>
-<nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button></nav>
-<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.100 atualizada · material de fã gratuito, sem afiliação e sem texto de livro · <a href="vtt.html" style="color:#e2a93b">Mesa VTT</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
+<section class="painel" id="p-regras" hidden>
+<h3>Fichas: gerador e importar</h3>
+<div class="grade"><button id="rGerar">✨ Gerar ficha</button><button id="rFichas">Fichas salvas</button><button id="rImportar">Importar texto</button></div>
+<textarea id="rTexto" rows="3" placeholder="Cole a ficha: Nome / Agilidade d8 Astúcia d6 Espírito d6 Força d8 Vigor d8 Lutar d8"></textarea>
+<div id="rFicha"></div>
+<h3>🛡️ Escudo do Mestre — modificadores</h3><ul id="rMods"></ul>
+<h3>Estados</h3><ul id="rEstados"></ul>
+<h3>Dano com armadura e PA · absorção</h3>
+<div class="grade"><input id="rDano" type="number" value="9" aria-label="Dano"><input id="rRes" type="number" value="5" aria-label="Resistência"><input id="rArm" type="number" value="2" aria-label="Armadura"><input id="rPA" type="number" value="1" aria-label="PA"><button id="rCalcPA">Calcular dano</button><button id="rAbsorver">Absorver (Benny)</button></div>
+<h3>Poderes, estágio, batalha em massa, veículo</h3>
+<div class="grade"><input id="rPPbase" type="number" value="2" aria-label="Custo base PP"><input id="rPPmod" type="number" value="1" aria-label="Modificadores PP"><input id="rPPtem" type="number" value="10" aria-label="PP que tem"><button id="rPP">Custo do poder</button><button id="rEstagio">Estágio</button><button id="rMassa">Batalha em massa</button><button id="rVeiculo">Veículo</button><button id="rGeneros">Gêneros</button></div>
+<h3>Oráculo solo e sub-sistemas</h3>
+<div class="grade"><button id="rOraculo">Sim ou não</button><button id="rSignificado">Ação + tema</button><button id="rCena">Testar cena</button><button id="rFechaCena">Fechar cena</button><button id="rLesao">Lesão 2d6</button><button id="rMedo">Medo d20</button><button id="rReacao">Reação 2d6</button><button id="rInterludio">Interlúdio</button><button id="rTarefa">Tarefa dramática</button><button id="rPerseguicao">Perseguição</button></div>
+<p>Caos: <output id="rCaos">5</output> · Cena, fios e personagens ficam no histórico e no salvar.</p>
+<h3>Histórico da mesa</h3><div id="historico"></div>
+<p>Código pronto copiado com crédito: Gravewright (cartas e desenho, GPL-3.0), swade-initiative-tracker (baralho, GPL-3.0), lipefl (Ampliações, MIT). Regras em nomes e números, sem texto de livro. Um aparelho só: sem servidor, sem multiplayer online. GitHub Pages não roda o servidor Django do Gravewright (gravewright.com); hospedar no celular via Termux é experimental e NÃO PROVADO. Foundry VTT e Owlbear Rodeo são fechados, nenhum código deles aqui. Para virar aplicativo: menu do navegador, Adicionar à tela inicial. Sem texto do livro, sem transcrever livro.</p>
+</section>
+<nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button><button data-p="regras">Regras</button></nav>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.101 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <dialog id="dTraco"><h2>Rolar traço</h2><div class="linha" id="dados"></div>
 <div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
 <div class="linha tres"><button id="cancela">Fechar</button><span></span><button id="rola" class="forte">Rolar</button></div></dialog>
 <dialog id="dDano"><h2>Dano</h2><input type="text" id="tDano" value="2d6" aria-label="Dano, por exemplo 2d6+1" autocapitalize="off">
 <div class="linha tres"><button id="cancelaD">Fechar</button><span></span><button id="rolaD" class="forte">Rolar</button></div></dialog>
-<input type="file" id="fImg" accept="image/*"><input type="file" id="fMesa" accept=".json,application/json">
+<input type="file" id="fImg" accept="image/*"><input type="file" id="fPdf" accept="application/pdf"><input type="file" id="fMesa" accept=".json,application/json">
 <script>
 "use strict";
 const $=id=>document.getElementById(id), cv=$("c"), x=cv.getContext("2d");
 const CORES=["#c0392b","#2874a6","#1e8449","#7d3c98","#ca6f1e","#222831"];
-const TIPOS=["carta","baralho","dado","ficha","peao","tabuleiro","imagem","grade","modelo"];
+const TIPOS=["carta","baralho","dado","ficha","peao","tabuleiro","imagem","grade","modelo","nevoa","desenho"];
 const CHAVE="mesa-livre";
 let obj=[], sel=null, cam=null, gesto=null;
 const dedos=new Map(), cache=new Map();
-const log=t=>$("log").textContent=t;
+const hist=[];const log=t=>{$("log").textContent=t;hist.unshift(t);const h=$("historico");if(h)h.textContent=hist.slice(0,40).join("\n")};
 const sorteio=n=>{const u=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do crypto.getRandomValues(u);while(u[0]>=lim);return u[0]%n};
 
 const TAM={carta:[70,100],baralho:[70,100],dado:[56,56],ficha:[46,46],peao:[44,62],tabuleiro:[480,480]};
-TAM.grade=[1200,900];
+TAM.grade=[1200,900];TAM.nevoa=[200,200];TAM.desenho=[10,10];
 const Q=50; /* 1 quadrado = 1" de mesa */
 const tam=o=>o.t==="imagem"?[o.w,o.h]:o.t==="modelo"?(o.d?[o.d*Q,o.d*Q]:[3*Q,9*Q]):TAM[o.t];
 
@@ -100,6 +125,12 @@ function pintar(o){
     x.fillStyle="rgba(230,120,30,.35)";x.strokeStyle="#ffb454";
     if(o.d)circulo(0,0,w/2);else{x.beginPath();x.moveTo(0,b);x.lineTo(w/2,h/2);x.lineTo(a,h/2);x.closePath()}
     x.fill();x.stroke();
+  }else if(o.t==="nevoa"){
+    x.fillStyle="rgba(10,10,16,.92)";x.fillRect(a,b,w,h);x.strokeStyle="#555";x.strokeRect(a,b,w,h);
+    x.fillStyle="#a89c8b";x.font="13px system-ui";x.fillText("névoa",0,0);
+  }else if(o.t==="desenho"){
+    x.strokeStyle=o.cor||"#ffd24a";x.lineWidth=3;x.beginPath();
+    (o.pts||[]).forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
   }else if(o.t==="imagem"){
     const i=imagem(o.src);if(i.complete&&i.naturalWidth)x.drawImage(i,a,b,w,h);
   }else if(o.t==="carta"||o.t==="baralho"){
@@ -164,8 +195,18 @@ function zoom(f,cx,cy){
 }
 const par=()=>{const [a,b]=[...dedos.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
 
+let modoDesenho=false,tracoAtual=null,modoRegua=false,reguaA=null;
 cv.onpointerdown=e=>{
   cv.setPointerCapture(e.pointerId);
+  if(modoDesenho||modoRegua){
+    const p0=pos(e); if(!cam)desenhar(); const m0=mundo(p0);
+    if(modoRegua){
+      if(!reguaA){reguaA=m0;log("Régua: toque o outro ponto.")}
+      else{log("Distância: "+Math.round(Math.hypot(m0.x-reguaA.x,m0.y-reguaA.y)/Q)+" quadrados");reguaA=null;modoRegua=false}
+      return;
+    }
+    tracoAtual={t:"desenho",x:m0.x,y:m0.y,r:0,cor:"#ffd24a",pts:[[0,0]]};obj.push(tracoAtual);sel=tracoAtual;return;
+  }
   const p=pos(e);dedos.set(e.pointerId,p);
   if(dedos.size===2){gesto={t:"zoom",u:par()};return}
   if(dedos.size>2)return;
@@ -178,6 +219,7 @@ cv.onpointerdown=e=>{
   desenhar();
 };
 cv.onpointermove=e=>{
+  if(tracoAtual){const m1=mundo(pos(e));tracoAtual.pts.push([m1.x-tracoAtual.x,m1.y-tracoAtual.y]);desenhar();return}
   if(!dedos.has(e.pointerId))return;
   const p=pos(e);dedos.set(e.pointerId,p);
   if(!gesto)return;
@@ -190,6 +232,7 @@ cv.onpointermove=e=>{
   desenhar();
 };
 cv.onpointerup=cv.onpointercancel=e=>{
+  if(tracoAtual){tracoAtual=null;modoDesenho=false;salvar();desenhar();return}
   dedos.delete(e.pointerId);
   if(!dedos.size){gesto=null;salvar()}else if(gesto&&gesto.t==="zoom"&&dedos.size<2)gesto=null;
 };
@@ -335,8 +378,73 @@ $("fMesa").onchange=async e=>{
 document.querySelectorAll("#abas button").forEach(b=>b.onclick=()=>{
   for(const o of $("abas").children){o.classList.toggle("on",o===b);$("p-"+o.dataset.p).hidden=o!==b}
 });
+
+$("sNevoa").onclick=()=>{novo({t:"nevoa"});log("Névoa na mesa. Arraste para cobrir; Revelar tira a de cima.")};
+$("sRevelar").onclick=()=>{const i=obj.map(o=>o.t).lastIndexOf("nevoa");if(i<0)return log("Sem névoa na mesa.");obj.splice(i,1);sel=null;fim();log("Revelado.")};
+$("bDesenhar").onclick=()=>{modoDesenho=true;log("Desenhe com o dedo na mesa.")};
+$("bRegua").onclick=()=>{modoRegua=true;reguaA=null;log("Régua: toque o primeiro ponto.")};
+$("sPdf").onclick=()=>$("fPdf").click();
+$("fPdf").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const u=URL.createObjectURL(f);window.open(u,"_blank");log("PDF aberto no aparelho, sem subir para servidor: "+f.name)};
+let instalarEvento=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEvento=e});
+$("sInstalar").onclick=async()=>{if(instalarEvento){instalarEvento.prompt();instalarEvento=null}
+  else log("Para virar aplicativo: menu do navegador, Adicionar à tela inicial.")};
+$("sMusica").onclick=async()=>{
+  try{const {createMusic}=await import("./assets/musica.js?v=1.2.101");
+    if(!window.__musicaMesa)window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
+    window.__musicaMesa.setEnabled(true);log("Música da banda para ouvir. 🎵");
+  }catch(e){log("Música não abriu agora; tente de novo com internet.")}
+};
 try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){}
 new ResizeObserver(desenhar).observe(cv);
+</script>
+<script type="module">
+import * as V from "./assets/vtt-dados.js?v=1.2.101";
+import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.101";
+import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.101";
+const $=id=>document.getElementById(id);
+const diz=t=>{const l=$("log");l.textContent=t;const h=$("historico");h.textContent=t+"\n"+h.textContent};
+// escudo
+$("rMods").replaceChildren(...V.MODIFICADORES_COMBATE.map(([n,v])=>{const li=document.createElement("li");li.textContent=n+": "+(v>0?"+"+v:v);return li}));
+$("rEstados").replaceChildren(...V.ESTADOS_MESA.map(([n,v])=>{const li=document.createElement("li");li.textContent=n+" — "+v;return li}));
+const num=id=>Number($(id).value)||0;
+$("rCalcPA").onclick=()=>diz(V.danoComPA({dano:num("rDano"),resistencia:num("rRes"),armadura:num("rArm"),pa:num("rPA")}).texto);
+$("rAbsorver").onclick=()=>{const r=V.rolarTraco({lados:6});diz("Vigor: "+V.textoResultadoTraco(r)+" · "+V.absorcao({ferimentos:3,sucesso:r.sucesso,ampliacoes:r.ampliacoes}).texto)};
+$("rPP").onclick=()=>diz(V.custoPoder({base:num("rPPbase"),modificadores:num("rPPmod"),pontos:num("rPPtem")}).texto);
+$("rEstagio").onclick=()=>diz(V.estagioPorAvancos(Number(prompt("Avanços:","4"))||0).texto);
+$("rMassa").onclick=()=>diz(V.batalhaEmMassa({diferenca:Number(prompt("Diferença da rolagem (positivo = lado A venceu):","5"))||0}).texto);
+$("rVeiculo").onclick=()=>diz("Veículo: "+V.CAMPOS_VEICULO.join(" · "));
+$("rGeneros").onclick=()=>diz("Gêneros: fantasia, horror, ficção científica, super-poderes — mesmos dados, cartas e estados; conteúdo é da mesa.");
+let caos=5;
+$("rOraculo").onclick=()=>{const r=V.oraculoDestino({caos});diz("Oráculo ("+r.rolagem+" contra "+r.alvo+"): "+r.resposta+(r.evento?" · evento: "+V.significadoOraculo():""))};
+$("rSignificado").onclick=()=>diz("Significado: "+V.significadoOraculo());
+$("rCena").onclick=()=>{const r=V.testarCena(caos);diz("Cena "+r.cena+" ("+r.rolagem+" contra caos "+caos+")")};
+$("rFechaCena").onclick=()=>{caos=V.fecharCena(caos,confirm("A cena ficou no controle?"));$("rCaos").textContent=caos;diz("Caos agora: "+caos)};
+$("rLesao").onclick=()=>{const r=V.tabelaRapida("lesao");diz("Lesão "+r.rolagem+": "+r.texto)};
+$("rMedo").onclick=()=>{const r=V.tabelaRapida("medo");diz("Medo "+r.rolagem+": "+r.texto)};
+$("rReacao").onclick=()=>{const r=V.tabelaRapida("reacao");diz("Reação "+r.rolagem+": "+r.texto)};
+$("rInterludio").onclick=()=>{const b=V.criarBaralhoAcao();const c=V.comprarCartaAcao(b);diz("Interlúdio: "+V.interludio({naipe:c.carta.naipe}))};
+$("rTarefa").onclick=()=>{const r=V.tarefaDramatica({marcadores:Number(prompt("Marcadores:","2"))||0});diz("Tarefa dramática: "+r.estado+" · "+r.texto)};
+$("rPerseguicao").onclick=()=>diz("Perseguição: penalidade "+V.penalidadePerseguicao(Number(prompt("Sua carta (2-14):","10"))||0,Number(prompt("Carta do alvo (2-14):","8"))||0));
+// fichas
+const CH="mesa-livre-fichas";
+const fichas=()=>{try{return JSON.parse(localStorage.getItem(CH))||[]}catch(e){return[]}};
+function mostraFicha(f){
+  const d=V.derivadosFicha(f);
+  const txt=f.nome+" · "+Object.entries(f.atributos).map(([k,v])=>k+" d"+v).join(", ")+" · "+f.pericias.map(p=>p.nome+" d"+p.dado).join(", ")+" · Movimento "+d.movimentacao+", Aparar "+d.parada+", Resistência "+d.resistencia+", Benes "+f.bennies;
+  $("rFicha").textContent=txt;diz(txt);
+  const lista=fichas().filter(x=>x.nome!==f.nome);lista.push(f);
+  try{localStorage.setItem(CH,JSON.stringify(lista))}catch(e){}
+}
+$("rGerar").onclick=()=>mostraFicha(V.gerarFicha(Math.random,(prompt("Nome:","Herói")||"Herói").slice(0,40)));
+$("rImportar").onclick=()=>{const t=$("rTexto").value.trim();if(t)mostraFicha(V.importarFichaTexto(t));else diz("Cole o texto da ficha primeiro.")};
+$("rFichas").onclick=()=>{const l=fichas();diz(l.length?"Fichas salvas: "+l.map(f=>f.nome).join(", "):"Nenhuma ficha salva ainda.")};
+// névoa, desenho, régua usam a mesa (objetos guardados no mesmo salvar)
+window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
+import("./assets/musica.js?v=1.2.101").then(({createMusic})=>{
+  window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
+}).catch(()=>{});
 </script>
 </body>
 </html>
