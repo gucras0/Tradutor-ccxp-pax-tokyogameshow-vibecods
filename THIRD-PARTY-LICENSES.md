@@ -128,3 +128,13 @@ the offline Space Station mode.
   proprio que carrega a biblioteca da rede (versao fixada 0.27.0,
   https://esm.run/trystero@0.27.0) so por acao explicita
   da pessoa na Mesa Livre multi-jogador.
+
+- Togetherness Table (sjbrown/togetherness,
+  https://github.com/sjbrown/togetherness), AGPL-3.0: nenhum arquivo
+  copiado para este repositorio ainda; `togetherness.html` abre a mesa
+  inteira na versao hospedada pelo autor
+  (https://sjbrown.github.io/togetherness/index.html, commit de
+  referencia 234c8d4dd293294722ae98a132363d049009a349) e liga para a
+  pagina de fork. Fork automatico pelo conector devolveu 403 em
+  26/12/2026; copia integral para a conta do Gustavo aguarda o toque
+  dele em Create fork.
