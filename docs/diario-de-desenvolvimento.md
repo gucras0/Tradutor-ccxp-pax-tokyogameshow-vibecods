@@ -6100,3 +6100,5 @@ Gustavo cobrou termos que funcionam, com as palavras certas do jogo. Auditoria d
 
 ## 2026-12-26 — Swarm externo 14 níveis auditado (v1.2.104)
 Material externo não nomeado auditado no código real. Premissa do ZIP com fontes/glossário não se confirmou no ZIP local existente (sem glossario.json nem fontes). Aplicados só achados provados A/C/B: lettering vazio não cabe e quebra explícita preservada; glossário exige termo inteiro no destino; QC balão vazio/corte/fora nunca pronto; prova pixel com canais explícitos e intervalos por linha. Teste swarm14-abc-1351 vermelho→verde. Campo NÃO PROVADO.
+
+- 26/12/2026 noite: Mesa Livre v1.2.105 — botão "Rolar traço" corrigido para o termo do livro PT-BR "Rolagem de Característica" (Atributo ou Perícia), "+ Extra" para "+ Figurante", Batalha em Massa e Tarefa Dramática com maiúsculas do livro; auditoria de todos os botões. Campo no Moto G15 frio NÃO PROVADO.
