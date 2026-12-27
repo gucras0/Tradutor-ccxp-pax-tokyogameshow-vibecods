@@ -93,12 +93,25 @@ export async function detectWebGpu(nav=globalThis.navigator){
   return adapter?{available:true}:{available:false,motivo:'sem adaptador GPU'};
  }catch(e){ return {available:false,motivo:String(e?.message||e)} }
 }
+// OPFS auditado 26/12: Qwen/Hy ja gravam pesos em OPFS com
+// streaming retomavel; status nomeia livre/persistido/motivo e
+// estimate invalido vira null (nao-medido), nunca numero inventado.
+// Quota e compartilhada OPFS+IDB+Cache; persistido nao e garantia.
 export async function opfsStatus(nav=globalThis.navigator){
- try{ if(!nav?.storage?.getDirectory) return {available:false};
+ const base={available:false,usage:null,quota:null,livre:null,
+  persisted:null,motivo:'sem-opfs'};
+ try{ if(!nav?.storage?.getDirectory) return base;
   await nav.storage.getDirectory();
   const est=await nav.storage.estimate?.().catch(()=>null);
-  return {available:true,usage:est?.usage??null,quota:est?.quota??null};
- }catch{ return {available:false} }
+  const num=v=>Number.isFinite(v)&&v>=0?v:null;
+  const usage=num(est?.usage),quota=num(est?.quota);
+  const persisted=(await nav.storage.persisted?.()
+   .catch(()=>null))??null;
+  return {available:true,usage,quota,
+   livre:usage!==null&&quota!==null?Math.max(0,quota-usage):null,
+   persisted:typeof persisted==='boolean'?persisted:null,motivo:null};
+ }catch(e){ return {...base,motivo:'opfs-erro:'+
+  String(e?.name||e?.message||e).slice(0,60)} }
 }
 export const NLLB_CODES={'português brasileiro':'por_Latn','português':'por_Latn',inglês:'eng_Latn',espanhol:'spa_Latn',español:'spa_Latn',guarani:'grn_Latn',japonês:'jpn_Jpan',chinês:'zho_Hans',coreano:'kor_Hang',árabe:'arb_Arab',russo:'rus_Cyrl',ucraniano:'ukr_Cyrl',alemão:'deu_Latn',francês:'fra_Latn',italiano:'ita_Latn',hebraico:'heb_Hebr',iorubá:'yor_Latn',suaíli:'swh_Latn',amárico:'amh_Ethi',haúça:'hau_Latn',zulu:'zul_Latn',tupi:'tup_Latn',urdu:'urd_Arab',pashto:'pbt_Arab',sindhi:'snd_Arab',panjabi:'pan_Guru',shahmukhi:'pnb_Arab',dari:'prs_Arab',persa:'pes_Arab',
  // nomes em ingles e ISO: cascata/UI nem sempre falam portugues
@@ -223,7 +236,7 @@ export async function loadNllb({onProgress,nav=globalThis.navigator,
  if(signal?.aborted)throw abortErr();
  const opfs=await opfsStatus(nav);
  const cfg=planoNllbArm({userAgent:nav?.userAgent,deviceMemoryGB:nav?.deviceMemory,cores:nav?.hardwareConcurrency});
- onProgress?.(`Baixando o NLLB-200 local (~600 MB, só desta vez; device=${cfg.device} dtype=${cfg.dtype} threads=${cfg.threads} trecho=${cfg.maxChars} ${cfg.motivo}${opfs.available?', cache do navegador/OPFS disponível':''})…`);
+ onProgress?.(`Baixando o NLLB-200 local (~600 MB, só desta vez; device=${cfg.device} dtype=${cfg.dtype} threads=${cfg.threads} trecho=${cfg.maxChars} ${cfg.motivo}${opfs.available?`, cache do navegador/OPFS disponível livre=${opfs.livre!==null?Math.round(opfs.livre/1048576)+'MB':'nao-medido'} persistido=${opfs.persisted===null?'nao-medido':opfs.persisted}`:`, OPFS ${opfs.motivo||'indisponivel'}`})…`);
  const {pipeline,env}=await import(/* @vite-ignore */CDN.transformers);
  if(signal?.aborted)throw abortErr();
  if(env){env.useBrowserCache=true; // pesos no cache do navegador
