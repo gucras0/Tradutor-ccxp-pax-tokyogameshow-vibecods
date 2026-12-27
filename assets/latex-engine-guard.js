@@ -7,10 +7,10 @@ import { gerarTexDeterministico, validarOrdemCamadasTex } from './latex-pr1-pr2.
 
 export const CANDIDATOS_MOTOR_LATEX = Object.freeze([
   Object.freeze({ id:'texlyre-busytex', nome:'TeXlyre BusyTeX (TeX Live 2026)', licenca:'AGPL-3.0',
-    motores:['lualatex','xelatex','pdflatex'], wasmBytesAprox:32*1024*1024,
+    motores:['pdflatex','xelatex','lualatex'], wasmBytesAprox:32*1024*1024,
     dadosBytesMin:90*1024*1024, dadosBytesMax:400*1024*1024,
     fonte:'https://github.com/TeXlyre/texlyre-busytex', sha256:null,
-    estado:'candidato-nao-baixado', observacao:'WASM ~32MB + dados 90-400MB; medir no G15 antes de escolher' }),
+    estado:'candidato-nao-baixado', observacao:'WASM ~32MB + dados 90-400MB publicados; licenca de cada pacote e fonte TeX Live a matriz antes de baixar; RAM/tempo/temperatura no G15 NAO MEDIDOS' }),
   Object.freeze({ id:'swiftlatex', nome:'SwiftLaTeX (TeX Live 2020)', licenca:'AGPL-3.0',
     motores:['pdflatex','xelatex'], wasmBytesAprox:null, dadosBytesMin:null, dadosBytesMax:null,
     fonte:'https://github.com/SwiftLaTeX/SwiftLaTeX', sha256:null,
@@ -45,7 +45,7 @@ export async function sha256Hex(dados){
   }
   return null; // nunca inventar hash
 }
-export async function criarManifestoBuildLatex({pagina=1,engine='lualatex',motorId=null,tex='',arquivos=[],fontes=[],imagens=[]}={}){
+export async function criarManifestoBuildLatex({pagina=1,engine='pdflatex',motorId=null,tex='',arquivos=[],fontes=[],imagens=[]}={}){
   if(!['lualatex','xelatex','pdflatex'].includes(engine))throw new Error(`engine-fora-da-allowlist:${engine}`);
   const lista=[...new Set([...arquivos,...fontes,...imagens].map(sanitizarNomeArquivoSandbox))];
   return Object.freeze({schema:'latex-build-v1',pagina,engine,motorId,
@@ -57,7 +57,7 @@ export async function criarManifestoBuildLatex({pagina=1,engine='lualatex',motor
 // compileLatex: unica porta. adapter injetado (BusyTeX/SwiftLaTeX) so
 // roda apos decisao de carga autorizada; sem adapter = erro nomeado,
 // alternativa pacote .tex ZIP, nunca PDF falso nem Pronto.
-export async function compileLatexSandbox({tex,arquivos=[],fontes=[],imagens=[],pagina=1,engine='lualatex',
+export async function compileLatexSandbox({tex,arquivos=[],fontes=[],imagens=[],pagina=1,engine='pdflatex',
   motor=null,usuarioConfirmouBytes=false,storageEstimate={},motoresAtivos=[],adapter=null,signal=null,onProgress=null}={}){
   const t0=Date.now(); onProgress?.({etapa:'validar-tex',pagina});
   const v=validarTexSandbox(tex);
@@ -79,7 +79,7 @@ export async function compileLatexSandbox({tex,arquivos=[],fontes=[],imagens=[],
   const log=traduzirLogLatexPT(saida?.log||'',pdfBytes);
   const ok=!!pdfBytes&&log.ok;
   return {ok,pronto:false, // sandbox nunca declara Pronto: falta raster QC (PR4)
-    erro:ok?null:(log.erros[0]?.codigo||'pdf-vazio'),log,pdfBytes,
+    erro:ok?null:(saida?.erro||log.erros[0]?.codigo||'pdf-vazio'),alternativa:ok?null:'pacote-tex-zip',log,pdfBytes,
     pdfSha256:pdfBytes?await sha256Hex(pdf instanceof Uint8Array?pdf:new Uint8Array(pdf)):null,
     manifesto,ms:Date.now()-t0,memoriaObservavel:globalThis.performance?.memory?.usedJSHeapSize??null,
     temperatura:'NAO-MEDIDA',proximaEtapa:'raster-qc-pr4'};
