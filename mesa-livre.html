@@ -53,7 +53,7 @@ input[type=file]{display:none}
 <header><b>Mesa Livre</b><div id="log" role="status">Arraste as peças. Dois dedos: zoom. Toque duas vezes numa ficha para rolar.</div><button id="bTela" aria-label="Tela cheia" style="flex:none;min-height:48px">⛶ Tela cheia</button></header>
 <canvas id="c"></canvas>
 <div id="sel"><button id="aVirar">Virar</button><button id="aComprar">Comprar</button><button id="aMisturar">Embaralhar</button><button id="aRolar">Rolar</button><button id="sFer">Ferir</button><button id="sCura">Curar</button><button id="sFad">Fadiga</button><button id="sAbal">Abalado</button><button id="sBene">Benes +</button><button id="sGasta">Benes −</button><button id="aGirar">Girar</button><button id="aTravar">Travar</button><button id="aCopiar">Copiar</button><button id="aApagar">Apagar</button></div>
-<div class="painel" id="p-sw"><button id="sTraco" class=forte>Rolar traço</button><button id="sDano" class=forte>Dano</button><button id="sIni" class=forte>Iniciativa</button><button id="sGrade">Grade</button><button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Extra</button><button id="sCone">Modelo de Cone</button><button id="sP">Explosão Pequena</button><button id="sM">Explosão Média</button><button id="sG">Explosão Grande</button><button id="sNevoa">Névoa</button><button id="sRevelar">Revelar</button><button id="sMusica">🎵 Música da banda</button><button id="sPdf">Meu PDF</button><button id="sInstalar">Instalar app</button></div>
+<div class="painel" id="p-sw"><button id="sTraco" class=forte>Rolagem de Característica</button><button id="sDano" class=forte>Dano</button><button id="sIni" class=forte>Iniciativa</button><button id="sGrade">Grade</button><button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Figurante</button><button id="sCone">Modelo de Cone</button><button id="sP">Explosão Pequena</button><button id="sM">Explosão Média</button><button id="sG">Explosão Grande</button><button id="sNevoa">Névoa</button><button id="sRevelar">Revelar</button><button id="sMusica">🎵 Música da banda</button><button id="sPdf">Meu PDF</button><button id="sInstalar">Instalar app</button></div>
 <div class="painel" id="p-pecas" hidden><button id="bBaralho">Baralho</button><button id="bDado">Dado</button><button id="bFicha">Ficha</button><button id="bPeao">Peão</button><button id="bTab">Tabuleiro</button><button id="bImg">Imagem</button><button id="bDesenhar">Desenhar</button><button id="bRegua">Régua</button></div>
 <div class="painel" id="p-mesa" hidden><button id="bSalvar">Salvar</button><button id="bAbrir">Abrir</button><button id="bNova">Nova mesa</button></div>
 <section class="painel" id="p-regras" hidden>
@@ -65,17 +65,17 @@ input[type=file]{display:none}
 <h3>Estados</h3><ul id="rEstados"></ul>
 <h3>Dano: Resistência (sem armadura) + Armadura − PA (Penetração de Armadura) · Absorção</h3>
 <div class="grade"><input id="rDano" type="number" value="9" aria-label="Dano"><input id="rRes" type="number" value="5" aria-label="Resistência"><input id="rArm" type="number" value="2" aria-label="Armadura"><input id="rPA" type="number" value="1" aria-label="PA"><button id="rCalcPA">Calcular dano</button><button id="rAbsorver">Absorção (1 Bene)</button></div>
-<h3>Poderes, estágio, batalha em massa, veículo</h3>
-<div class="grade"><input id="rPPbase" type="number" value="2" aria-label="Custo base em Pontos de Poder"><input id="rPPmod" type="number" value="1" aria-label="Modificadores em Pontos de Poder"><input id="rPPtem" type="number" value="10" aria-label="Pontos de Poder que tem"><button id="rPP">Custo do poder</button><button id="rEstagio">Estágio</button><button id="rMassa">Batalha em massa</button><button id="rVeiculo">Veículo</button><button id="rGeneros">Gêneros</button></div>
-<h3>Oráculo solo e sub-sistemas</h3>
-<div class="grade"><button id="rOraculo">Sim ou não</button><button id="rSignificado">Ação + tema</button><button id="rCena">Testar cena</button><button id="rFechaCena">Fechar cena</button><button id="rLesao">Lesão 2d6</button><button id="rMedo">Medo d20</button><button id="rReacao">Reação 2d6</button><button id="rInterludio">Interlúdio</button><button id="rTarefa">Tarefa dramática</button><button id="rPerseguicao">Perseguição</button></div>
+<h3>Poderes, estágio, Batalha em Massa, veículo</h3>
+<div class="grade"><input id="rPPbase" type="number" value="2" aria-label="Custo base em Pontos de Poder"><input id="rPPmod" type="number" value="1" aria-label="Modificadores em Pontos de Poder"><input id="rPPtem" type="number" value="10" aria-label="Pontos de Poder que tem"><button id="rPP">Custo do poder</button><button id="rEstagio">Estágio</button><button id="rMassa">Batalha em Massa</button><button id="rVeiculo">Veículo</button><button id="rGeneros">Gêneros</button></div>
+<h3>Oráculo solo e subsistemas</h3>
+<div class="grade"><button id="rOraculo">Sim ou não</button><button id="rSignificado">Ação + tema</button><button id="rCena">Testar cena</button><button id="rFechaCena">Fechar cena</button><button id="rLesao">Lesão 2d6</button><button id="rMedo">Medo d20</button><button id="rReacao">Reação 2d6</button><button id="rInterludio">Interlúdio</button><button id="rTarefa">Tarefa Dramática</button><button id="rPerseguicao">Perseguição</button></div>
 <p>Caos: <output id="rCaos">5</output> · Cena, fios e personagens ficam no histórico e no salvar.</p>
 <h3>Histórico da mesa</h3><div id="historico"></div>
 <p>Código pronto copiado com crédito: Gravewright (cartas e desenho, GPL-3.0), swade-initiative-tracker (baralho, GPL-3.0), lipefl (Ampliações, MIT). Regras em nomes e números, sem texto de livro. Um aparelho só: sem servidor, sem multiplayer online. GitHub Pages não roda o servidor Django do Gravewright (gravewright.com); hospedar no celular via Termux é experimental e NÃO PROVADO. Foundry VTT e Owlbear Rodeo são fechados, nenhum código deles aqui. Para virar aplicativo: menu do navegador, Adicionar à tela inicial. Sem texto do livro, sem transcrever livro.</p>
 </section>
-<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.104 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.105 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button><button data-p="regras">Regras</button></nav>
-<dialog id="dTraco"><h2>Rolar traço</h2><div class="linha" id="dados"></div>
+<dialog id="dTraco"><h2>Rolagem de Característica</h2><p>Atributo ou Perícia: escolha o dado.</p><div class="linha" id="dados"></div>
 <div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
 <div class="linha tres"><button id="cancela">Fechar</button><span></span><button id="rola" class="forte">Rolar</button></div></dialog>
 <dialog id="dDano"><h2>Dano</h2><input type="text" id="tDano" value="2d6" aria-label="Dano, por exemplo 2d6+1" autocapitalize="off">
@@ -318,8 +318,8 @@ $("rola").onclick=()=>{
   const pen=p?Math.min(p.fer,3)+Math.min(p.fad,2):0, joker=p&&p.carta&&p.carta[0]==="★"?2:0;
   const mod=ajuste-pen+joker;
   const a=explode(dado), w=selvagem?explode(6):0;
-  const det=(p?p.nome+": ":"")+"Traço "+a+(selvagem?", Dado Selvagem "+w:"")+", modificador "+(mod>0?"+"+mod:mod)+(p&&p.abalado?" (Abalado: Espírito para recuperar)":"");
-  if(a===1&&(!selvagem||w===1))return log(det+(selvagem?" → FALHA CRÍTICA (1 no Traço e 1 no Dado Selvagem)":" → 1 no Traço, falha"));
+  const det=(p?p.nome+": ":"")+"Característica "+a+(selvagem?", Dado Selvagem "+w:"")+", modificador "+(mod>0?"+"+mod:mod)+(p&&p.abalado?" (Abalado: Espírito para recuperar)":"");
+  if(a===1&&(!selvagem||w===1))return log(det+(selvagem?" → FALHA CRÍTICA (1 na Característica e 1 no Dado Selvagem)":" → 1 na Característica, falha"));
   const tot=Math.max(a,w)+mod, amp=Math.floor((tot-4)/4);
   log(det+" → "+tot+(tot<4?" Falha":" Sucesso"+(amp?" com "+amp+(amp===1?" Ampliação":" Ampliações"):"")));
 };
@@ -401,7 +401,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEvento=e})
 $("sInstalar").onclick=async()=>{if(instalarEvento){instalarEvento.prompt();instalarEvento=null}
   else log("Para virar aplicativo: menu do navegador, Adicionar à tela inicial.")};
 $("sMusica").onclick=async()=>{
-  try{const {createMusic}=await import("./assets/musica.js?v=1.2.104");
+  try{const {createMusic}=await import("./assets/musica.js?v=1.2.105");
     if(!window.__musicaMesa)window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
     window.__musicaMesa.setEnabled(true);log("Música da banda para ouvir. 🎵");
   }catch(e){log("Música não abriu agora; tente de novo com internet.")}
@@ -410,9 +410,9 @@ try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){
 new ResizeObserver(desenhar).observe(cv);
 </script>
 <script type="module">
-import * as V from "./assets/vtt-dados.js?v=1.2.104";
-import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.104";
-import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.104";
+import * as V from "./assets/vtt-dados.js?v=1.2.105";
+import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.105";
+import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.105";
 const $=id=>document.getElementById(id);
 const diz=t=>{const l=$("log");l.textContent=t;const h=$("historico");h.textContent=t+"\n"+h.textContent};
 // escudo
@@ -435,7 +435,7 @@ $("rLesao").onclick=()=>{const r=V.tabelaRapida("lesao");diz("Lesão "+r.rolagem
 $("rMedo").onclick=()=>{const r=V.tabelaRapida("medo");diz("Medo "+r.rolagem+": "+r.texto)};
 $("rReacao").onclick=()=>{const r=V.tabelaRapida("reacao");diz("Reação "+r.rolagem+": "+r.texto)};
 $("rInterludio").onclick=()=>{const b=V.criarBaralhoAcao();const c=V.comprarCartaAcao(b);diz("Interlúdio: "+V.interludio({naipe:c.carta.naipe}))};
-$("rTarefa").onclick=()=>{const r=V.tarefaDramatica({marcadores:Number(prompt("Marcadores:","2"))||0});diz("Tarefa dramática: "+r.estado+" · "+r.texto)};
+$("rTarefa").onclick=()=>{const r=V.tarefaDramatica({marcadores:Number(prompt("Marcadores:","2"))||0});diz("Tarefa Dramática: "+r.estado+" · "+r.texto)};
 $("rPerseguicao").onclick=()=>diz("Perseguição: penalidade "+V.penalidadePerseguicao(Number(prompt("Sua carta (2-14):","10"))||0,Number(prompt("Carta do alvo (2-14):","8"))||0));
 // fichas
 const CH="mesa-livre-fichas";
@@ -452,7 +452,7 @@ $("rImportar").onclick=()=>{const t=$("rTexto").value.trim();if(t)mostraFicha(V.
 $("rFichas").onclick=()=>{const l=fichas();diz(l.length?"Fichas salvas: "+l.map(f=>f.nome).join(", "):"Nenhuma ficha salva ainda.")};
 // névoa, desenho, régua usam a mesa (objetos guardados no mesmo salvar)
 window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
-import("./assets/musica.js?v=1.2.104").then(({createMusic})=>{
+import("./assets/musica.js?v=1.2.105").then(({createMusic})=>{
   window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
 }).catch(()=>{});
 </script>

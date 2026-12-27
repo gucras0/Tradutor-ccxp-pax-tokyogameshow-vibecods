@@ -4,7 +4,7 @@ const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
 const mesa = read('mesa-livre.html');
 assert.match(mesa, /<title>Mesa Livre/);
-assert.match(mesa, /Rolar traço/);
+assert.match(mesa, /Rolagem de Característica/);
 assert.match(mesa, /Carta Selvagem/);
 assert.match(mesa, /Explosão Pequena/);
 // termos oficiais PT-BR (nomes e numeros, sem texto de livro)
@@ -13,9 +13,11 @@ for (const termo of ['Consertar','Defesa total (Aparar)',"['Defesa total (Aparar
   assert.ok(dados.includes(termo), termo);
 for (const termo of ['Benes +','Absorção (1 Bene)','Dado Selvagem','Ampliações','Movimentação','Penetração de Armadura','Modelo de Cone','Explosão Média','Explosão Grande'])
   assert.ok(mesa.includes(termo), termo);
-assert.doesNotMatch(mesa + dados, /Benny|Reparar|prone|ampliação\(ões\)/);
+assert.doesNotMatch(mesa + dados, /Benny|Reparar|prone|ampliação\(ões\)|Rolar traço|\+ Extra/);
+assert.match(mesa, /\+ Figurante/);
+assert.match(mesa, /Atributo ou Perícia/);
 assert.match(mesa, /material de fã gratuito, sem afiliação e sem texto de livro/);
-assert.match(mesa, /v1\.2\.103/);
+assert.match(mesa, /v1\.2\.105/);
 for (const trecho of ['viewport-fit=cover','env(safe-area-inset-bottom)','id="bTela"','Tela cheia','min-height:62px','min-height:54px','requestAnimationFrame','Math.min(devicePixelRatio||1,1.5)','ultimoToque','oncontextmenu'])
   assert.match(mesa, new RegExp(trecho.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
 assert.ok(mesa.indexOf('<footer') < mesa.indexOf('<nav id="abas"'), 'abas embaixo, por último');
@@ -31,5 +33,5 @@ assert.doesNotMatch(mesa, /href="vtt\.html"/);
 for (const trecho of ['Escudo do Mestre','Oráculo solo','Gerar ficha','Importar texto','Névoa','Desenhar','Régua','Meu PDF','Música da banda','gravewright-drawing','vtt-dados','data-p="regras"'])
   assert.match(mesa, new RegExp(trecho.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
 assert.match(read('sw.js'), /'mesa-livre\.html'/);
-assert.equal(read('versao.txt').trim(), '1.2.103');
+assert.equal(read('versao.txt').trim(), '1.2.105');
 console.log('mesa-livre-1350 ok');
