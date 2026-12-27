@@ -12,8 +12,8 @@ test('nevoa lisa, sem bolinha', () => {
   assert.match(mesa, /nevoaLisa/);
   assert.doesNotMatch(mesa, /bolinha/i);
 });
-test('togetherness abre a copia do Gustavo com 3D e Savage', () => {
-  assert.match(tog, /gucras0\.github\.io\/togetherness/);
+test('togetherness abre mesa que funciona, fork Pages 404 nao e o botao', () => {
+  assert.doesNotMatch(tog, /href="https:\/\/gucras0\.github\.io\/togetherness/);
   assert.match(tog, /ABRIR A MESA/);
   assert.match(tog, /sjbrown\.github\.io\/togetherness/);
 });

@@ -6278,3 +6278,15 @@ Explosão Média, cone, névoa e baralho com coringas. togetherness.html abre a
 cópia do Gustavo, mesa do autor como reserva. Teste
 togetherness-3d-texturas-1398 vermelho para verde. Pages da cópia, Moto G15
 frio e dois aparelhos NAO PROVADOS; nenhum ticket fechado.
+
+## v1.2.150 — 404 do fork, fundo verde de volta, 3D de campo (27/12/2026)
+Print do Gustavo: gucras0.github.io/togetherness deu 404 — o Pages da copia
+esta desligado e nao ha ferramenta do conector para ligar. ABRIR A MESA nao
+vai mais para o 404: abre a Mesa Livre 3D verde (mesa-livre.html?v=1.2.150&3d=1),
+Togetherness do autor como botao que abre agora, fork como codigo. Fundo verde
+de volta (feltro), infinity branco saiu. Causa do 3D nao ligar no campo: o
+handler do botao flutuante f3d estava dentro do clique do b3d (chave faltando),
+so registrava depois de clicar em Pecas > 3D; agora alternar3d() e registrado
+na abertura, perspectiva verde visivel mesmo com a mesa vazia, selo 3D ligado,
+botao dourado. Teste mesa-404-verde-3d-1399 vermelho para verde. Pages do fork,
+Moto G15 frio e dois aparelhos NAO PROVADOS; nenhum ticket fechado.
