@@ -13,7 +13,7 @@ test('checklist sem QC medido nao fica pronto', () => {
   assert.equal(c.pronto, false);
   assert.ok(c.motivos.includes('pagina:qc-final-nao-medido'));
   assert.ok(c.motivos.includes('pagina:detector-pos-remocao-nao-medido'));
-  const bom = checklistP0Pagina(b, { glossarioCheckpoint: true, painelSpreadRtl: true, qcFinalResiduo: 0, detectorPosRemocao: 0 });
+  const bom = checklistP0Pagina(b, { glossarioCheckpoint: true, painelSpreadRtl: true, qcFinalResiduo: 0, detectorPosRemocao: 0, foraMascaraAlterados: 0, contornoAlterado: 0, coberturaMascara: true, denominador: 5 });
   assert.equal(bom.pronto, true);
 });
 test('resumo sem QC medido nao fica pronto', () => {
