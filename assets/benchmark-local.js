@@ -8,8 +8,8 @@
 // viram gate Pronto nem selecao automatica de producao antes de
 // medicao real no aparelho e decisao do Gustavo. Sugestao e so
 // relatorio; nao troca a escolha da pessoa sozinho.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.99';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.99';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.100';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.100';
 
 const S = (id, jp, pt) => ({ id, jp, pt, fonte: 'sintetica-propria' });
 export const AMOSTRA_SINTETICA_BENCHMARK = [
