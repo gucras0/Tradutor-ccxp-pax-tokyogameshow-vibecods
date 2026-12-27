@@ -91,3 +91,24 @@ Botões em Regras: **Escudo SWADE**, **Escudo Savage Pathfinder** e
    com desenho e texto próprios.
 5. Streaming: espectador com rolagem grande e câmera na peça da vez.
 6. Só depois, qualquer oferta: decisão do Gustavo. AGPL, sem venda.
+
+## Auditoria do JavaScript externo (27/12/2026)
+
+Conferido arquivo a arquivo, licença e crédito na fonte:
+
+| Peça | Origem | Licença | Como entra |
+|---|---|---|---|
+| `assets/gravewright-hand.js` | Gravewright, commit e6bc402 | GPL-3.0-only | copiado verbatim, crédito no arquivo |
+| `assets/gravewright-drawing.js` | Gravewright, commit e6bc402 | GPL-3.0-only | copiado verbatim, crédito no arquivo |
+| `assets/swade-initiative-tracker-cartas.js` | twistymaze/swade-initiative-tracker, commit 4f16f51 | GPL-3.0 | copiado, tipos removidos, crédito no arquivo |
+| `assets/lipefl-ampliacao-calc.js` | lipefl/Macros-Swade-Foundry, commit e451558 | MIT | conta copiada, crédito no arquivo |
+| Trystero 0.27.0 | dmotz/trystero | MIT | nenhum código copiado; adaptador próprio carrega da rede só por ação explícita, versão fixada |
+| Togetherness | sjbrown/togetherness | AGPL-3.0 | fork inteiro na conta do Gustavo com mods; na Mesa, só conceito local-first, implementação própria |
+| Geradores de imagem | Gemini / OpenAI | serviço externo | só com a chave da própria pessoa, guardada no aparelho; sem chave, nada chama |
+
+Não copiado, por licença ou por ser fechado: Foundry, Owlbear
+Rodeo, Roll20, pacote oficial Savage Pathfinder, Maeter/
+savage-dashboard e lipefl/swade-tools (sem licença visível).
+Ideia desses entra reimplementada em palavras próprias.
+Links de Discord, YouTube e Google só abrem no toque da pessoa.
+Registro completo em `licencas-js.html` e `THIRD-PARTY-LICENSES.md`.
