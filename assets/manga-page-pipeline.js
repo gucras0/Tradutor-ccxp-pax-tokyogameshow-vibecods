@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.123';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.124';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -384,7 +384,7 @@ export async function processarPoolRegioes(itens = [], fn,
 // Pronto continua decisao do Gustavo, isto so barra defeito medido.
 export function checklistP0Pagina(regioes = [], { glossarioCheckpoint = false,
   painelSpreadRtl = false, pisoFonte = 10, foraMascaraAlterados = null,
-  qcFinalResiduo = 0, detectorPosRemocao = 0, detectados = null, manual = null,
+  qcFinalResiduo = null, detectorPosRemocao = null, detectados = null, manual = null,
   residuoJapones = null, traducaoCobriuLetra = null } = {}) {
   const motivos = [];
   const dentro = (box, dest) => box && dest &&
@@ -421,8 +421,12 @@ export function checklistP0Pagina(regioes = [], { glossarioCheckpoint = false,
     motivos.push('pagina:pixel-fora-mascara');
   // Campo 25/12: QC pixel final e detector pos-remocao barravam
   // no texto mas checklist/resumo diziam pronto=true na mesma pagina.
-  if (qcFinalResiduo > 0) motivos.push('pagina:qc-final-japones-vivo');
-  if (detectorPosRemocao > 0) motivos.push('pagina:detector-pos-remocao');
+  // Japones zero 26/12: medicao ausente nao vira zero; sem QC
+  // pos-limpeza medido, checklist nao fica pronto.
+  if (qcFinalResiduo == null) motivos.push('pagina:qc-final-nao-medido');
+  else if (qcFinalResiduo > 0) motivos.push('pagina:qc-final-japones-vivo');
+  if (detectorPosRemocao == null) motivos.push('pagina:detector-pos-remocao-nao-medido');
+  else if (detectorPosRemocao > 0) motivos.push('pagina:detector-pos-remocao');
   // Feedback externo 25/12 10:41: tres numeros fortes alem do centro.
   if (detectados != null && manual != null && detectados < manual)
     motivos.push('pagina:cobertura-detectados-menor-manual');
@@ -838,7 +842,7 @@ export function normalizarMedicao(m) {
 // ZIP campo v1.2.41 (16p/195 regioes): resumo antes/depois por pagina
 // ligado ao relatorio; preservado por decisao nao vira residuo falho,
 // nota/preserve com CJK barra Pronto nomeado por motivo medido.
-export function resumoCampoPagina(bubbles = [], { qcFinalResiduo = 0, detectorPosRemocao = 0, detectados = null, manual = null,
+export function resumoCampoPagina(bubbles = [], { qcFinalResiduo = null, detectorPosRemocao = null, detectados = null, manual = null,
   residuoJapones = null, traducaoCobriuLetra = null } = {}) {
   const cjk = /[\u3040-\u30ff\u4e00-\u9fff]/;
   const out = { total: bubbles.length, pintados: 0, nota: 0, preservados: 0,
@@ -855,7 +859,7 @@ export function resumoCampoPagina(bubbles = [], { qcFinalResiduo = 0, detectorPo
     }
   }
   out.qcFinalResiduo = qcFinalResiduo; out.detectorPosRemocao = detectorPosRemocao;
-  out.pronto = out.residuoBarrando === 0 && qcFinalResiduo === 0 && detectorPosRemocao === 0;
+  out.pronto = out.residuoBarrando === 0 && qcFinalResiduo === 0 && detectorPosRemocao === 0; // null nao-medido barra
   return out;
 }
 
@@ -911,7 +915,10 @@ export function medidasAparelhoReal(m = {}) {
 export function provaPixelCompleta({ antes, depois, largura = 0, mascara = [], regioes = [] } = {}) {
   const motivos = [];
   const base = provaPixelPagina({ antes, depois, largura, mascara });
-  if (antes && depois && base.foraMascaraAlterados > 0) motivos.push('pagina:pixel-fora-mascara');
+  // Japones zero 26/12: sem pixel comparavel a prova nao existe;
+  // antes ok=true sem antes/depois (falso verde).
+  if (base.foraMascaraAlterados == null) motivos.push('pagina:pixel-qc-nao-medido');
+  else if (base.foraMascaraAlterados > 0) motivos.push('pagina:pixel-fora-mascara');
   // Caixa branca: dentro da mascara virou branco uniforme onde
   // antes havia variacao (textura/arte) = reconstrucao apagou.
   if (antes && depois && largura && (mascara || []).length) {
@@ -939,6 +946,29 @@ export function provaPixelCompleta({ antes, depois, largura = 0, mascara = [], r
   }
   return { ok: motivos.length === 0, motivos,
     foraMascaraAlterados: base.foraMascaraAlterados };
+}
+
+// Japones zero 26/12 (analise externa auditada): OCR e testemunha,
+// nao prova. Kana condena; Han sozinho pode ser chines/coreano e
+// exige evidencia de regiao japonesa; SFX so preserva com politica
+// registrada (manter/legenda); sem prova pixel nao passa.
+export function validarJaponesZeroBalao({ tipo = 'fala', politicaSfx = null,
+  ocrDepois = '', pixel = null, regiaoJaponesa = false } = {}) {
+  const t = String(ocrDepois || '');
+  const kana = /[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9d]/.test(t);
+  const han = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(t);
+  if (/onomatopeia|sfx/i.test(String(tipo))) {
+    if (!/manter|legenda/.test(String(politicaSfx || '')))
+      return { ok: false, pronto: false, motivo: 'balao:sfx-sem-politica' };
+    return { ok: true, pronto: true, preservada: true, motivo: null };
+  }
+  if (kana || (han && regiaoJaponesa))
+    return { ok: false, pronto: false, motivo: 'balao:japones-residual', kana, han };
+  if (han) return { ok: false, pronto: false, needsReview: true,
+    motivo: 'balao:han-sem-evidencia-japonesa', kana, han };
+  if (!pixel || pixel.ok !== true || pixel.foraMascaraAlterados !== 0)
+    return { ok: false, pronto: false, motivo: 'balao:pixel-qc-nao-medido' };
+  return { ok: true, pronto: true, motivo: null, kana, han };
 }
 
 // v1.2.60 bibliotecaria 12-14 auditada (externa Nemotron):
