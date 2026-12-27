@@ -56,8 +56,8 @@ input[type=file]{display:none}
 <div class="painel" id="p-sw"><button id="sTraco" class=forte>Rolagem de Característica</button><button id="sDano" class=forte>Dano</button><button id="sIni" class=forte>Iniciativa</button><button id="sGrade">Grade</button><button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Figurante</button><button id="sCone">Modelo de Cone</button><button id="sP">Explosão Pequena</button><button id="sM">Explosão Média</button><button id="sG">Explosão Grande</button><button id="sNevoa">Névoa</button><button id="sRevelar">Revelar</button><button id="sMusica">🎵 Música da banda</button><button id="sPdf">Meu PDF</button><button id="sInstalar">Instalar app</button></div>
 <div class="painel" id="p-pecas" hidden><button id="bBaralho">Baralho</button><button id="bDado">Dado</button><button id="bFicha">Ficha</button><button id="bPeao">Peão</button><button id="bTab">Tabuleiro</button><button id="bImg">Imagem</button><button id="bDesenhar">Desenhar</button><button id="bRegua">Régua</button></div>
 <div class="painel" id="p-mesa" hidden><button id="bSalvar">Salvar</button><button id="bAbrir">Abrir</button><button id="bNova">Nova mesa</button>
-<div class="grade"><input id="mCodigo" type="text" placeholder="codigo-da-sala" aria-label="Código da sala" autocapitalize="off"><button id="mHospedar">Hospedar sala</button><button id="mEntrar">Entrar na sala</button><button id="mEnviar">Enviar mesa</button><button id="mSair">Sair da sala</button></div>
-<p>Multi-jogador M0: o aparelho do Mestre hospeda a sala pelo Trystero (MIT), sem servidor nosso; os outros entram com o mesmo código. Só carrega com internet e toque seu. Dois aparelhos de verdade: NÃO PROVADO ainda.</p></div>
+<div class="grade"><input id="mNome" type="text" placeholder="Seu nome na sala" aria-label="Seu nome na sala" maxlength="40"><input id="mCodigo" type="text" placeholder="codigo-da-sala" aria-label="Código da sala" autocapitalize="off"><button id="mHospedar">Hospedar sala</button><button id="mEntrar">Entrar na sala</button><button id="mEnviar">Enviar mesa</button><button id="mSair">Sair da sala</button></div>
+<p>Multi-jogador: o aparelho do Mestre hospeda a sala pelo Trystero (MIT), sem servidor nosso; os outros entram com o código completo. Perfil de cada jogador e rolagem de dado vão como evento pequeno, nunca a tela inteira. Só carrega com internet e toque seu. Dois aparelhos de verdade: NÃO PROVADO ainda.</p></div>
 <section class="painel" id="p-regras" hidden>
 <h3>Fichas: gerador e importar</h3>
 <div class="grade"><button id="rGerar">✨ Gerar ficha</button><button id="rFichas">Fichas salvas</button><button id="rImportar">Importar texto</button></div>
@@ -75,7 +75,7 @@ input[type=file]{display:none}
 <h3>Histórico da mesa</h3><div id="historico"></div>
 <p>Código pronto copiado com crédito: Gravewright (cartas e desenho, GPL-3.0), swade-initiative-tracker (baralho, GPL-3.0), lipefl (Ampliações, MIT). Regras em nomes e números, sem texto de livro. Um aparelho só funciona sem internet; multi-jogador M0 pelo Trystero (MIT, crédito no adaptador), hospedado no aparelho do Mestre. GitHub Pages não roda o servidor Django do Gravewright (gravewright.com); hospedar no celular via Termux é experimental e NÃO PROVADO. Foundry VTT e Owlbear Rodeo são fechados, nenhum código deles aqui. Para virar aplicativo: menu do navegador, Adicionar à tela inicial. Sem texto do livro, sem transcrever livro.</p>
 </section>
-<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.133 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.134 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button><button data-p="regras">Regras</button></nav>
 <dialog id="dTraco"><h2>Rolagem de Característica</h2><p>Atributo ou Perícia: escolha o dado.</p><div class="linha" id="dados"></div>
 <div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
@@ -281,7 +281,7 @@ $("aComprar").onclick=()=>{
   fim();
 };
 $("aMisturar").onclick=()=>{misturar(sel.cartas);log("Baralho embaralhado.");fim()};
-$("aRolar").onclick=()=>{sel.v=1+sorteio(sel.lados);log("d"+sel.lados+" → "+sel.v);fim()};
+$("aRolar").onclick=()=>{sel.v=1+sorteio(sel.lados);log("d"+sel.lados+" → "+sel.v);window.__mesaRolagem&&window.__mesaRolagem({lados:sel.lados,resultado:sel.v});fim()};
 $("aGirar").onclick=()=>{sel.r=((sel.r||0)+45)%360;fim()};
 $("aTravar").onclick=()=>{sel.travado=!sel.travado;log(sel.travado?"Travado.":"Solto.");fim()};
 $("aCopiar").onclick=()=>{const c=JSON.parse(JSON.stringify(sel));c.x+=24;c.y+=24;c.travado=false;obj.push(c);sel=c;fim()};
@@ -326,7 +326,7 @@ $("rola").onclick=()=>{
   const det=(p?p.nome+": ":"")+"Característica "+a+(selvagem?", Dado Selvagem "+w:"")+", modificador "+(mod>0?"+"+mod:mod)+(p&&p.abalado?" (Abalado: Espírito para recuperar)":"");
   if(a===1&&(!selvagem||w===1))return log(det+(selvagem?" → FALHA CRÍTICA (1 na Característica e 1 no Dado Selvagem)":" → 1 na Característica, falha"));
   const tot=Math.max(a,w)+mod, amp=Math.floor((tot-4)/4);
-  log(det+" → "+tot+(tot<4?" Falha":" Sucesso"+(amp?" com "+amp+(amp===1?" Ampliação":" Ampliações"):"")));
+  log(det+" → "+tot+(tot<4?" Falha":" Sucesso"+(amp?" com "+amp+(amp===1?" Ampliação":" Ampliações"):"")));window.__mesaRolagem&&window.__mesaRolagem({lados:dado,resultado:Math.max(a,w),rotulo:(p?p.nome+" · ":"")+"Característica"});
 };
 $("sDano").onclick=()=>$("dDano").showModal();
 $("cancelaD").onclick=()=>$("dDano").close();
@@ -406,7 +406,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEvento=e})
 $("sInstalar").onclick=async()=>{if(instalarEvento){instalarEvento.prompt();instalarEvento=null}
   else log("Para virar aplicativo: menu do navegador, Adicionar à tela inicial.")};
 $("sMusica").onclick=async()=>{
-  try{const {createMusic}=await import("./assets/musica.js?v=1.2.133");
+  try{const {createMusic}=await import("./assets/musica.js?v=1.2.134");
     if(!window.__musicaMesa)window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
     window.__musicaMesa.setEnabled(true);log("Música da banda para ouvir. 🎵");
   }catch(e){log("Música não abriu agora; tente de novo com internet.")}
@@ -415,9 +415,9 @@ try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){
 new ResizeObserver(desenhar).observe(cv);
 </script>
 <script type="module">
-import * as V from "./assets/vtt-dados.js?v=1.2.133";
-import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.133";
-import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.133";
+import * as V from "./assets/vtt-dados.js?v=1.2.134";
+import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.134";
+import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.134";
 const $=id=>document.getElementById(id);
 const diz=t=>{const l=$("log");l.textContent=t;const h=$("historico");h.textContent=t+"\n"+h.textContent};
 // escudo
@@ -459,7 +459,7 @@ $("rFichas").onclick=()=>{const l=fichas();diz(l.length?"Fichas salvas: "+l.map(
 window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
 // Persistencia local-first: IndexedDB principal + espelho localStorage.
 (async()=>{try{
-  const P=await import("./assets/mesa-persistencia.js?v=1.2.133");
+  const P=await import("./assets/mesa-persistencia.js?v=1.2.134");
   const antes=JSON.stringify(window.__mesaEstado());
   const lido=await P.carregarMesaLocal();
   window.__mesaPersistir=o=>{P.guardarMesaLocal(o).catch(()=>{})};
@@ -468,7 +468,7 @@ window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
     diz("Mesa recuperada de "+lido.fonte+".");
   else if(lido.obj)window.__mesaPersistir(window.__mesaEstado());
 }catch(e){}})();
-import("./assets/musica.js?v=1.2.133").then(({createMusic})=>{
+import("./assets/musica.js?v=1.2.134").then(({createMusic})=>{
   window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
 }).catch(()=>{});
 </script>
@@ -477,11 +477,14 @@ const $m=id=>document.getElementById(id);
 let adaptador=null;
 async function ligar(papel){
   try{
-    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.133");
+    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.134");
     await adaptador?.sair();
     adaptador=await criarAdaptadorMesa({codigo:$m("mCodigo").value,papel,
+      perfil:{nome:($m("mNome").value.trim()||(papel==="mestre"?"Mestre":"Jogador")).slice(0,40),pronto:true,papel},
       aoReceberEstado:d=>window.__mesaAplicar(d),
+      aoReceberRolagem:(r)=>{const h=document.getElementById("historico");if(h)h.textContent="Rolagem da sala: d"+r.lados+" → "+r.resultado+(r.rotulo?" ("+r.rotulo+")":"")+"\n"+h.textContent},
       aoEvento:t=>{$m("log").textContent=t}});
+    window.__mesaRolagem=r=>{adaptador&&adaptador.enviarRolagem(r).catch(()=>{})};
     if(papel==="mestre"){$m("mCodigo").value=adaptador.codigoCompleto;
       await adaptador.enviarEstado(window.__mesaEstado());}
   }catch(e){$m("log").textContent="Sala não abriu: "+String(e?.message||e)+" A mesa deste aparelho segue normal."}
@@ -491,7 +494,7 @@ $m("mEntrar").onclick=()=>ligar("jogador");
 $m("mEnviar").onclick=async()=>{try{if(adaptador)await adaptador.enviarEstado(window.__mesaEstado());
   else $m("log").textContent="Hospede ou entre numa sala primeiro."}
   catch(e){$m("log").textContent="Mesa nao enviada: "+String(e?.message||e)}};
-$m("mSair").onclick=async()=>{await adaptador?.sair();adaptador=null};
+$m("mSair").onclick=async()=>{await adaptador?.sair();adaptador=null;window.__mesaRolagem=null};
 </script>
 </body>
 </html>
