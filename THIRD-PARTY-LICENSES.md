@@ -103,6 +103,11 @@ the offline Space Station mode.
   https://github.com/Gravewright/gravewright), GPL-3.0-only com a permissão
   de módulo independente do projeto. Crédito no cabeçalho do arquivo.
 
+- Gravewright `drawing.js` — copiado verbatim para
+  `assets/gravewright-drawing.js` (commit
+  e6bc40247a50d1ed90f0ec130bf04ade54ee12e1,
+  https://github.com/Gravewright/gravewright), GPL-3.0-only com a
+  permissão de módulo independente do projeto. Crédito no cabeçalho.
 - twistymaze/swade-initiative-tracker `src/utils/cardIds.ts`,
   `cardScoring.ts` e `shuffle.ts` — copiados para
   `assets/swade-initiative-tracker-cartas.js` (commit
