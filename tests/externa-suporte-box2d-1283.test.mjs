@@ -29,7 +29,7 @@ test('tres numeros cobertura residuo traducao cobriu',()=>{
  assert.equal(mau.pronto,false);assert.ok(mau.motivos.includes('pagina:cobertura-detectados-menor-manual'));
  assert.ok(mau.motivos.includes('pagina:japones-residual-apagamento'));assert.ok(mau.motivos.includes('pagina:traducao-nao-cobriu-letra'));
  assert.deepEqual(mau.tresNumeros,{detectados:8,manual:10,residuoJapones:3,traducaoCobriuLetra:false});
- const bom=checklistP0Pagina(b,{glossarioCheckpoint:true,painelSpreadRtl:true,detectados:10,manual:10,residuoJapones:0,traducaoCobriuLetra:true});
+ const bom=checklistP0Pagina(b,{glossarioCheckpoint:true,painelSpreadRtl:true,detectados:10,manual:10,residuoJapones:0,traducaoCobriuLetra:true,qcFinalResiduo:0,detectorPosRemocao:0});
  assert.equal(bom.pronto,true);});
 test('fonte leitura contagem visao tesseract ppocr nenhuma',()=>{
  const s=readFileSync(new URL('../assets/manga.js',import.meta.url),'utf8');
