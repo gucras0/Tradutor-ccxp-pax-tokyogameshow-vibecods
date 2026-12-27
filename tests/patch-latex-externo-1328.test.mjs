@@ -8,7 +8,7 @@ assert.equal(validarTexSandbox('\\begin{document}\\latelua{os.execute("x")}').ok
 const qc = avaliarGateQcPdfLatex({paginasEntrada:5,paginasPdf:5,metricasPorPagina:[{pagina:1,sha256:'x',coberturaLetraPct:99,traduzidos:1,totalTraduziveis:1}]});
 assert.match(qc.bloqueios.join(','), /metricas-faltando:1\/5/, 'metrica faltando barra Pronto');
 assert.equal(qc.pronto, false);
-const reg = {id:'r1',tipo:'fala',bbox:{x:10,y:10,width:100,height:50},textoOriginal:'a',traducao:'Ola',fonte:'Comic Neue',tamanhoBp:12};
+const reg = {id:'r1',tipo:'fala',ordem:1,bbox:{x:10,y:10,width:100,height:50},textoOriginal:'a',traducao:'Ola',fonte:'Comic Neue',tamanhoBp:12};
 const pag = {pagina:1,origW:626,origH:900,artePath:'p001-arte.png',detectados:1,descartados:[],regioes:[reg]};
 assert.match(validarPlanoLatexPagina({...pag,regioes:[{...reg,fonte:'Comic}Neue\\write18'}]}).erros.join(','), /fonte-fora-da-allowlist/);
 assert.equal(compararDerivadoComOriginal(new Uint8ClampedArray(4),new Uint8ClampedArray(4),10,10).ok, false, 'pixels curtos nao passam');

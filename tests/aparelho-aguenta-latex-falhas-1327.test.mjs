@@ -17,7 +17,7 @@ assert.equal(plano.saidaW, 2504); assert.equal(plano.saidaH,3600); assert.equal(
 assert.equal(planoTilesUpscale(plano.entradaW, plano.entradaH, 256, 16).length, 15, 'tiles 256 entrada original');
 assert.equal(planoUpscaleRapido(1200, 1700).entradaW, 1200);
 // LaTeX falhas cobertas
-const reg = {id:'r1',tipo:'fala',bbox:{x:10,y:10,width:100,height:50},textoOriginal:'a',traducao:'Ola',fonte:'Comic Neue',tamanhoBp:12};
+const reg = {id:'r1',tipo:'fala',ordem:1,bbox:{x:10,y:10,width:100,height:50},textoOriginal:'a',traducao:'Ola',fonte:'Comic Neue',tamanhoBp:12};
 const pag = {pagina:1,origW:626,origH:900,artePath:'p001_arte.png',detectados:1,descartados:[],regioes:[reg]};
 const tex = gerarTexDeterministico([pag]);
 assert.match(tex, /p001_arte\.png/, 'underscore do arquivo nao escapado');

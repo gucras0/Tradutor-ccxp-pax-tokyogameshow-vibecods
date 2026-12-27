@@ -7,9 +7,9 @@ const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   for (const pagina of ['swarm.html', 'forja.html']) {
     const html = read(pagina);
-    assert.match(html, /v1\.2\.118/, pagina + ' versao');
-    assert.match(html, /mesa-livre\.html\?v=1\.2\.118/, pagina + ' link Mesa Livre');
-    assert.match(html, /\.\/\?v=1\.2\.118/, pagina + ' link Tradutor');
+    assert.match(html, /v1\.2\.119/, pagina + ' versao');
+    assert.match(html, /mesa-livre\.html\?v=1\.2\.119/, pagina + ' link Mesa Livre');
+    assert.match(html, /\.\/\?v=1\.2\.119/, pagina + ' link Tradutor');
     assert.match(html, /docs\/ROADMAP\.md/, pagina + ' link roadmap');
     assert.match(html, /[Bb]alão não é onomatopeia/, pagina + ' instrucao central');
     assert.match(html, /NÃO PROVADO/, pagina + ' nao provado nomeado');
@@ -25,7 +25,7 @@ test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   for (const trecho of ['Upscale na chegada', 'G31 a G35', 'única mesa', 'Secundários pausados', 'Próxima atividade do usuário'])
     assert.ok(swarm.includes(trecho), 'swarm: ' + trecho);
   const forja = read('forja.html');
-  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.118', 'pagina', 'TRUNCADO', 'loop lock'])
+  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.119', 'pagina', 'TRUNCADO', 'loop lock'])
     assert.ok(forja.includes(trecho), 'forja: ' + trecho);
   // Pergunta única evolui: a do LaTeX no Tradutor foi respondida e saiu; atual é o compilador no G15.
   assert.match(forja, /compilador LaTeX real no Moto G15/, 'forja pergunta compilador G15');

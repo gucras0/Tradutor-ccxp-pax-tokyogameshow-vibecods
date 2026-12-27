@@ -38,7 +38,7 @@ assert.match(renderizarConteudoLatex('A área é \\(x^2+y^2\\)'), /\\\(x\^2\+y\^
 assert.match(renderizarConteudoLatex('vale \\frac{a}{b} fim'), /\\\(\\frac\{a\}\{b\}\\\)/);
 assert.equal(escapeTextoLatex('a\\b {c}'), 'a\\textbackslash{}b \\{c\\}', 'escape nao quebra o proprio comando');
 
-const page = { pagina: 1, origW: 1000, origH: 1400, artePath: 'p001-arte.png', detectados: 1, descartados: [], regioes: [{ id: 'r1', tipo: 'fala', bbox: { x0: 100, y0: 100, x1: 500, y1: 250 }, textoOriginal: 'a/b', traducao: '\\frac{a}{b}', fonte: 'Comic Neue', tamanhoBp: 14 }] };
+const page = { pagina: 1, origW: 1000, origH: 1400, artePath: 'p001-arte.png', detectados: 1, descartados: [], regioes: [{ id: 'r1', tipo: 'fala', ordem: 1, bbox: { x0: 100, y0: 100, x1: 500, y1: 250 }, textoOriginal: 'a/b', traducao: '\\frac{a}{b}', fonte: 'Comic Neue', tamanhoBp: 14 }] };
 assert.match(gerarTexDeterministico([page]), /\\\(\\frac\{a\}\{b\}\\\)/);
 const manga = gerarLatexManga([{ bubbles: [{ id: 1, type: 'fala', bbox: { x0: .1, y0: .1, x1: .5, y1: .3 }, translation: 'área \\(x^2\\)' }] }]);
 assert.match(manga, /\\\(x\^2\\\)/);
