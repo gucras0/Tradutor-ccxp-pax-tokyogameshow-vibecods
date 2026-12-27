@@ -14,7 +14,6 @@ header p{margin:6px 0;font-size:13px;line-height:1.45;color:#d8cdb8}
 .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .botoes a{flex:1;min-width:150px;min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;border-radius:12px;border:1px solid #40382f;background:#2b2621;color:#f3ece0;text-decoration:none;font-weight:700}
 .botoes a.forte{background:#e2a93b;color:#1b1408;border-color:#e2a93b}
-iframe{flex:1;width:100%;border:0;background:#fff}
 footer{padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b;line-height:1.5}
 footer a{color:#e2a93b}
 </style>
@@ -26,7 +25,9 @@ footer a{color:#e2a93b}
 <p><b>O que ela é, auditado no fork:</b> um documento SVG compartilhado onde várias pessoas mexem em peças ("toys"), desenham e editam formas juntas. Por dentro: Yjs (CRDT) com y-webrtc — a sinalização só faz o aperto de mão WebRTC e nunca vê o conteúdo do documento — e IndexedDB guardando tudo no seu navegador, sem conta e sem servidor guardando seus dados.</p>
 <p><b>O que ela não é:</b> Togetherness não é uma mecânica de jogo. Nenhuma mecânica de SWADE foi inventada aqui — nada de estatística de união do grupo; a busca no fork por SWADE/Savage deu zero ocorrências. É a mesa, inteira, como o autor fez.</p>
 <p><b>Limite honesto:</b> o deploy da cópia é o <b>deploy.yml</b> do próprio projeto (copia a pasta src/ para o Pages). O Pages só serve os arquivos; sincronizar entre dois aparelhos precisa de um servidor de sinalização (o da demo do autor, um no Cloudflare ou um próprio). Dois aparelhos de verdade e o Moto G15 frio: <b>NÃO PROVADO</b> ainda.</p>
-<p id="estado-copia">Estado honesto: fork confirmado em <b>github.com/gucras0/togetherness</b>, mesmo commit do autor (234c8d4). Esta página tenta abrir a mesa hospedada da cópia do Gustavo; se o Pages da cópia ainda não estiver ligado, ela cai para a mesa hospedada pelo autor e avisa aqui, sem fingir.</p>
+<p><b>Correção do print v1.2.141:</b> a mesa do sjbrown recusou a conexão dentro do quadro (iframe) desta página. Quadro removido: toque num botão abaixo e a mesa abre direto, em aba nova, sem quadro no meio.</p>
+<p><b>Baralho, dados e explosão, conferidos no fork:</b> o baralho de pôquer dela tem 52 cartas, sem coringa (registry.json: naipe 1–4, valor 1–13). Os arquivos dice_sw_* são dados de <b>Star Wars</b> (ability, boost, challenge, difficulty, force, proficiency, setback), não de Savage Worlds. A bandeja de explosão rola de novo num alvo ajustável, não no máximo de cada dado — misturar d6 e d8 sai errado para Savage Worlds. Dado selvagem: não encontrado. Quem já tem Savage Worlds pronto é a nossa Mesa Livre: baralho de 54 cartas com 2 curingas, dado selvagem e ases por tipo de dado.</p>
+<p id="estado-copia">Estado honesto: fork confirmado em <b>github.com/gucras0/togetherness</b>, mesmo commit do autor (234c8d4). Se o Pages da cópia do Gustavo ainda não estiver ligado, o botão da cópia pode não abrir; a mesa do autor é a reserva. Sem fingir.</p>
 <div class="botoes">
 <a class="forte" href="https://gucras0.github.io/togetherness/index.html" target="_blank" rel="noopener">Abrir a cópia do Gustavo</a>
 <a href="https://github.com/gucras0/togetherness" target="_blank" rel="noopener">Código da cópia dele</a>
@@ -34,22 +35,6 @@ footer a{color:#e2a93b}
 <a href="mesa-livre.html">Voltar à Mesa Livre</a>
 </div>
 </header>
-<iframe id="mesa" title="Togetherness Table" allow="fullscreen"></iframe>
-<script>
-(function(){
-  var copia='https://gucras0.github.io/togetherness/index.html';
-  var autor='https://sjbrown.github.io/togetherness/index.html';
-  var quadro=document.getElementById('mesa');
-  var estado=document.getElementById('estado-copia');
-  fetch(copia,{method:'HEAD'}).then(function(r){
-    if(r.ok){quadro.src=copia;estado.textContent='Aberta aqui dentro: a mesa hospedada da cópia do Gustavo (fork em github.com/gucras0/togetherness, commit 234c8d4, AGPL-3.0, código de sjbrown).';}
-    else{throw new Error('pages-copia-'+r.status);}
-  }).catch(function(){
-    quadro.src=autor;
-    estado.textContent='O Pages da cópia do Gustavo ainda não abriu, então esta página caiu para a mesa hospedada pelo autor sjbrown, sem fingir. O fork inteiro já está na conta dele: github.com/gucras0/togetherness. Para a cópia dele hospedar, falta ligar o Pages/Actions nela.';
-  });
-})();
-</script>
-<footer>Togetherness Table v1.2.142 · código de sjbrown, AGPL-3.0, commit de referência 234c8d4 · cópia do Gustavo: <a href="https://github.com/gucras0/togetherness">github.com/gucras0/togetherness</a> · fonte original: <a href="https://github.com/sjbrown/togetherness">github.com/sjbrown/togetherness</a> · <a href="mesa-livre.html">Mesa Livre</a> · <a href="index.html">Tradutor</a> · <a href="agpl.html">Licença AGPL</a></footer>
+<footer>Togetherness Table v1.2.143 · código de sjbrown, AGPL-3.0, commit de referência 234c8d4 · cópia do Gustavo: <a href="https://github.com/gucras0/togetherness">github.com/gucras0/togetherness</a> · fonte original: <a href="https://github.com/sjbrown/togetherness">github.com/sjbrown/togetherness</a> · <a href="mesa-livre.html">Mesa Livre</a> · <a href="index.html">Tradutor</a> · <a href="agpl.html">Licença AGPL</a></footer>
 </body>
 </html>
