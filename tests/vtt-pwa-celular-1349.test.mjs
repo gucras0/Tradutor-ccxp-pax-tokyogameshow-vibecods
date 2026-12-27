@@ -61,14 +61,14 @@ const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
 const vtt = read('vtt.html');
 assert.match(vtt, /manifest\.webmanifest/);
-assert.match(vtt, /assets\/vtt-dados\.js\?v=1\.2\.98/);
+assert.match(vtt, /assets\/vtt-dados\.js\?v=1\.2\.99/);
 assert.match(vtt, /tela inicial/i);
 assert.match(vtt, /GitHub Pages/);
 assert.match(vtt, /Django/);
 assert.match(vtt, /gravewright\.com/);
 assert.match(vtt, /github\.com\/Gravewright\/gravewright/);
 assert.match(vtt, /sem texto do livro/i);
-assert.match(vtt, /v1\.2\.98/);
+assert.match(vtt, /v1\.2\.99/);
 assert.match(read('index.html'), /href="vtt\.html"/);
 assert.match(read('sw.js'), /'vtt\.html'/);
 assert.match(read('sw.js'), /'vtt-dados'/);
@@ -133,13 +133,13 @@ assert.match(vtt, /sem copiar livro/i);
 assert.match(vtt, /Ouvir a banda/);
 console.log('vtt-pwa-celular-1349 ok');
 
-// v1.2.98: explicacao do que um Virtual Tabletop precisa, mesinha
+// v1.2.99: explicacao do que um Virtual Tabletop precisa, mesinha
 // que guarda estado, musica de verdade (player da banda), nomes
 // escapados e 404 nao: pagina e links internos existem.
 assert.match(vtt, /O que um Virtual Tabletop precisa/);
 assert.match(vtt, /mesma rolagem ao mesmo tempo/);
 assert.match(vtt, /createMusic/);
-assert.match(vtt, /assets\/musica\.js\?v=1\.2\.98/);
+assert.match(vtt, /assets\/musica\.js\?v=1\.2\.99/);
 assert.match(vtt, /id="mesa-exportar"/);
 assert.match(vtt, /id="mesa-importar"/);
 assert.match(vtt, /vtt-mesa-estado/);
@@ -147,7 +147,7 @@ assert.match(vtt, /escaparHtml/);
 assert.match(vtt, /pointermove/);
 assert.doesNotMatch(vtt, /Apoiar a banda no Patreon/);
 
-// v1.2.98: codigo JS pronto copiado do Gravewright (GPL-3.0, credito)
+// v1.2.99: codigo JS pronto copiado do Gravewright (GPL-3.0, credito)
 import { fanLayout, fanPose } from '../assets/gravewright-hand.js';
 assert.equal(fanLayout(1, 320).width, 130);
 assert.ok(fanLayout(6, 320).overlap < 0);
@@ -176,3 +176,33 @@ assert.ok(MODIFICADORES_COMBATE.length >= 15 && ESTADOS_MESA.length >= 8);
 assert.match(read('vtt.html'), /Regras da mesa em números/);
 assert.match(read('vtt.html'), /sem transcrever livro/);
 console.log('regras numeros pdfs ok');
+
+// v1.2.99: codigo JavaScript pronto copiado dos repositorios nomeados.
+// swade-initiative-tracker (GPL-3.0): baralho, embaralhar e ordem.
+// Antes o As valia menos que o Rei na ordem guardada; agora a ordem
+// e a do codigo copiado (Curinga preto > vermelho > As > Rei).
+import { generateAllCardIds, getCardScore, fisherYatesShuffle }
+  from '../assets/swade-initiative-tracker-cartas.js';
+import { ampliacoesDaMacro } from '../assets/lipefl-ampliacao-calc.js';
+assert.equal(generateAllCardIds().length, 54);
+assert.equal(new Set(generateAllCardIds()).size, 54);
+assert.ok(getCardScore('JK-B') > getCardScore('JK-R'));
+assert.ok(getCardScore('AS') > getCardScore('KS'));
+assert.ok(getCardScore('KS') > getCardScore('KH'));
+assert.deepEqual(fisherYatesShuffle([1, 2, 3], () => 0), [2, 3, 1]);
+assert.equal(ampliacoesDaMacro(12, 4), 2);
+const baralhoNovo = criarBaralhoAcao(() => 0.999);
+assert.equal(baralhoNovo.length, 54);
+assert.equal(baralhoNovo[0].nome, 'Ás de Espadas');
+assert.deepEqual(ordenarIniciativa([
+  { nome: 'Rei', carta: { id: 'KS' } },
+  { nome: 'As', carta: { id: 'AS' } },
+  { nome: 'Curinga', carta: { id: 'JK-B' } },
+]).map(c => c.nome), ['Curinga', 'As', 'Rei']);
+assert.match(read('assets/swade-initiative-tracker-cartas.js'),
+  /Copiado de twistymaze\/swade-initiative-tracker/);
+assert.match(read('assets/lipefl-ampliacao-calc.js'), /lipefl\/Macros-Swade-Foundry/);
+assert.match(read('vtt.html'), /swade-initiative-tracker/);
+assert.match(read('licencas-js.html'), /swade-initiative-tracker-cartas/);
+assert.match(read('sw.js'), /swade-initiative-tracker-cartas/);
+console.log('codigo pronto copiado ok');

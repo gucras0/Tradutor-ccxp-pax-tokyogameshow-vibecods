@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline'; media-src 'self' https:; frame-src blob: https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
-<title>Mesa VTT no celular — Tradutor v1.2.98</title>
+<title>Mesa VTT no celular — Tradutor v1.2.99</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#0b1020;color:#e8f5e9;max-width:720px;margin:auto;padding:12px;line-height:1.45}
 h1{color:#7ee787;font-size:1.5rem}
@@ -32,7 +32,7 @@ input[type=file]{min-height:48px;width:100%;color:#e8f5e9}
 </head>
 <body>
 <h1>🎲 Mesa VTT no celular</h1>
-<p>Tradutor v1.2.98 · mesa de dados gratuita em português, sem conta,
+<p>Tradutor v1.2.99 · mesa de dados gratuita em português, sem conta,
 funcionando no seu celular. Role o dado do traço com o Dado Selvagem,
 dano, Bennies e carta de ação.</p>
 
@@ -379,8 +379,8 @@ sem conta e sem internet depois da primeira visita.</p>
 
 <section class="bolha">
 <h2>Outros VTT livres estudados</h2>
-<p>Ideias adaptadas para esta página, com crédito e
-<strong>ideias adaptadas</strong>; o código JavaScript pronto copiado é o do Gravewright, abaixo:</p>
+<p>Código JavaScript pronto <strong>copiado</strong> dos repositórios
+livres abaixo, com crédito e licença; o resto é ideia adaptada:</p>
 <ul>
 <li><a href="https://github.com/dungeon-revealer/dungeon-revealer">Dungeon Revealer</a>
 (ISC) — revelar o mapa aos poucos, dados e notas, sem sistema pesado.
@@ -392,8 +392,16 @@ anda com um toque, pensado para o celular.</li>
 O módulo de cartas dele (<code>hand.js</code>) foi <strong>copiado</strong>
 para <code>assets/gravewright-hand.js</code>, com crédito, e desenha a mão
 de cartas da iniciativa aqui. O servidor dele não roda no GitHub Pages.</li>
-<li>Foundry VTT e Owlbear Rodeo são fechados/proprietários: nenhum código
-deles foi copiado. Módulo de Foundry só roda dentro do Foundry pago.</li>
+<li><a href="https://github.com/twistymaze/swade-initiative-tracker">swade-initiative-tracker</a>
+(GPL-3.0) — baralho de 54 cartas, embaralhar e ordem de iniciativa
+copiados para <code>assets/swade-initiative-tracker-cartas.js</code>
+(só os tipos TypeScript saíram). É ele que monta e ordena as cartas aqui.</li>
+<li><a href="https://github.com/lipefl/Macros-Swade-Foundry">Macros-Swade-Foundry</a>
+(MIT, lipefl) — a conta de Ampliações da macro AmpliacaoCalc copiada
+para <code>assets/lipefl-ampliacao-calc.js</code>.</li>
+<li>Sem licença visível no repositório, nada foi copiado de
+savage-dashboard nem de swade-tools; savaged-us-client não respondeu
+no endereço antigo. Foundry VTT e Owlbear Rodeo são fechados/proprietários: nenhum código deles foi copiado.</li>
 </ul>
 <p>Todos eles, para mesa com vários jogadores ao mesmo tempo,
 precisam de servidor ligado. Esta página é a mesa de um aparelho só:
@@ -403,9 +411,9 @@ dados, cartas, Bennies, mapa e token no seu celular.</p>
 <button id="musica" type="button">🎵 Música sempre</button>
 <p><a href="https://humanrights.bio.link/">🎧 Ouvir a banda Rubik's Cube Human Rights</a></p>
 <div id="credits-end"></div>
-<p><a href="./?v=1.2.98">Tradutor</a> · <a href="swarm.html">Swarm</a> ·
+<p><a href="./?v=1.2.99">Tradutor</a> · <a href="swarm.html">Swarm</a> ·
 <a href="forja.html">Forja</a> · <a href="tux-math.html">Tux Math</a></p>
-<footer>v1.2.98 estável · Mesa VTT no celular · AGPL-3.0</footer>
+<footer>v1.2.99 estável · Mesa VTT no celular · AGPL-3.0</footer>
 
 <script type="module">
 import { rolarTraco, rolarDano, criarBaralhoAcao, comprarCartaAcao,
@@ -414,9 +422,9 @@ import { rolarTraco, rolarDano, criarBaralhoAcao, comprarCartaAcao,
   ordenarIniciativa, oraculoDestino, significadoOraculo, testarCena,
   fecharCena, tarefaDramatica, penalidadePerseguicao, interludio,
   tabelaRapida, importarFichaTexto, danoComPA, absorcao,
-  custoPoder, estagioPorAvancos, batalhaEmMassa } from './assets/vtt-dados.js?v=1.2.98';
+  custoPoder, estagioPorAvancos, batalhaEmMassa } from './assets/vtt-dados.js?v=1.2.99';
 // Código JavaScript pronto copiado do Gravewright (GPL-3.0, crédito no arquivo):
-import { fanLayout, fanPose } from './assets/gravewright-hand.js?v=1.2.98';
+import { fanLayout, fanPose } from './assets/gravewright-hand.js?v=1.2.99';
 
 const $ = id => document.getElementById(id);
 const historico = [];
@@ -834,12 +842,12 @@ $('instalar').addEventListener('click', async () => {
 
 // Offline depois da primeira visita: mesmo service worker do site.
 if ('serviceWorker' in navigator)
-  navigator.serviceWorker.register('sw.js?v=1.2.98').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=1.2.99').catch(() => {});
 
 // Musica sempre, de verdade: player da banda (mesmo do Tradutor,
 // assets/musica.js). Toca muda ao abrir e ganha som no primeiro
 // toque, como o navegador exige; o botao so desliga/liga.
-import('./assets/musica.js?v=1.2.98').then(({ createMusic }) => {
+import('./assets/musica.js?v=1.2.99').then(({ createMusic }) => {
   const musica = createMusic({ bgMount: $('credits-end') });
   let ligada = true;
   const btnMusica = $('musica');
