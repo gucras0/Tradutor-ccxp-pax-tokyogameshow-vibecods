@@ -1,4 +1,4 @@
-import { renderizarConteudoLatex, conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.116';
+import { renderizarConteudoLatex, conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.117';
 // LaTeX no projeto (analise Google/JBC auditada): .tex real, nao
 // promessa. Balao cobre com fill branco; onomatopeia JBC mantem arte
 // intacta, marcador/glosa com halo sem caixa e legenda numerada.
@@ -8,8 +8,12 @@ export const escapeLatex = text => String(text ?? '').normalize('NFC')
   .replace(/([{}#$%&_])/g, '\\$1')
   .replace(/~/g, '\\textasciitilde{}')
   .replace(/\^/g, '\\textasciicircum{}');
-const inline = text => renderizarConteudoLatex(String(text || '').replace(/\*\*([^*]+)\*\*/g, '$1')
-  .replace(/\*([^*]+)\*/g, '$1').replace(/`([^`]+)`/g, '$1'));
+// Patch externo auditado 26/12: negrito/italico markdown so com
+// borda sem espaco; asterisco de multiplicacao (2 * 3) nao some.
+const inline = text => renderizarConteudoLatex(String(text || '')
+  .replace(/\*\*(?=\S)([^*]+?)(?<=\S)\*\*/g, '$1')
+  .replace(/(?<![\w*])\*(?=[^\s*])([^*]+?)(?<=[^\s*])\*(?![\w*])/g, '$1')
+  .replace(/`([^`]+)`/g, '$1'));
 const clamp01 = n => Math.max(0, Math.min(1, Number(n) || 0));
 export function normalizarRegiaoLatex(b = {}, i = 0) {
   const raw = b.box_2d || b.box2d;
@@ -61,6 +65,10 @@ export function gerarLatexDocumento(doc = {}, { language = 'pt-BR' } = {}) {
           ...rows.map(r => `${r.map(inline).join(' & ')} \\\\`), '\\end{longtable}');
       } else if (block.text) out.push(inline(block.text), '');
     }
+    // Imagens ja iam no ZIP (exportar.js) sem referencia no .tex:
+    // mesmo filtro/nome, senao somem do PDF compilado.
+    (page.images || []).filter(img => img.bytes).forEach((img, ii) => out.push(
+      `\\begin{center}\\includegraphics[width=\\linewidth,height=.9\\textheight,keepaspectratio]{imagens/pagina-${pi + 1}-${ii + 1}.${img.format === 'png' ? 'png' : 'jpg'}}\\end{center}`));
     for (const note of page.footerNotes || []) out.push(`\\footnote{${inline(note)}}`);
     out.push('\\clearpage');
   });
@@ -71,13 +79,20 @@ export function gerarLatexManga(paginas = [], { politicaSfx = 'legenda-rodape' }
   const out = ['\\documentclass{article}', '\\usepackage{fontspec}',
     '\\usepackage[brazilian]{babel}', '\\usepackage{graphicx,tikz}',
     '\\usepackage[paperwidth=170mm,paperheight=240mm,margin=0mm]{geometry}',
-    '\\setmainfont{DejaVu Sans}', '\\pagestyle{empty}', '\\begin{document}'];
+    '\\setmainfont{DejaVu Sans}', '\\pagestyle{empty}',
+    // Sem topskip e com baseline no topo, a pagina 170x240 cabe na
+    // folha; antes transbordava e gerava pagina em branco (G32).
+    '\\setlength{\\topskip}{0pt}\\setlength{\\parskip}{0pt}\\setlength{\\parindent}{0pt}',
+    '\\begin{document}'];
   paginas.forEach((pagina, pi) => {
     const regioes = (pagina.regioes || pagina.bubbles || []).map(normalizarRegiaoLatex);
     const ocupadas = regioes.map(r => r.bbox).filter(Boolean);
     const sfx = regioes.filter(r => r.tipo === 'onomatopeia');
     const unicas = [...new Map(sfx.map(r => [r.traducao.toLowerCase(), r])).values()];
-    out.push('\\noindent\\begin{tikzpicture}[x=170mm,y=-240mm]',
+    // Bounding box/clip exatos da pagina: no na borda nao estoura
+    // a caixa do TikZ nem gera pagina extra; corte segue barrado
+    // pelo QC, nao escondido como pronto.
+    out.push('\\noindent\\begin{tikzpicture}[x=170mm,y=-240mm,baseline=(current bounding box.north)]\\useasboundingbox (0,0) rectangle (1,1);\\clip (0,0) rectangle (1,1);',
       `\\node[anchor=north west,inner sep=0] at (0,0) {\\includegraphics[width=170mm,height=240mm]{${escapeLatex(pagina.imagem || `pagina-${pi + 1}.png`)}}};`);
     for (const r of regioes) {
       if (!r.bbox || !r.traducao) continue;
@@ -137,9 +152,9 @@ export function gerarMarkdownMarcas(paginas = []) {
   });
   return out.join('\n');
 }
-export { detectarLatex, validarLatexSeguro, renderizarConteudoLatex, normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.116';
-export { avaliarG31, avaliarG32, avaliarG33, avaliarG34, avaliarG35, avaliarPortaoProducao, criarLedgerGates } from './gates-g31-g33.js?v=1.2.116';
-export { decisoes, limiares } from './config-decisoes.js?v=1.2.116';
-export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA } from './latex-pr1-pr2.js?v=1.2.116';
+export { detectarLatex, validarLatexSeguro, renderizarConteudoLatex, normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.117';
+export { avaliarG31, avaliarG32, avaliarG33, avaliarG34, avaliarG35, avaliarPortaoProducao, criarLedgerGates } from './gates-g31-g33.js?v=1.2.117';
+export { decisoes, limiares } from './config-decisoes.js?v=1.2.117';
+export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA } from './latex-pr1-pr2.js?v=1.2.117';
 
-export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.116'; // tela: adaptador disponivel, motor real nao baixado nem provado
+export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.117'; // tela: adaptador disponivel, motor real nao baixado nem provado
