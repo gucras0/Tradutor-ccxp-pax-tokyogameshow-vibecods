@@ -6078,3 +6078,6 @@ avanços, batalha em massa, campos de veículo e gêneros dos
 compêndios — nomes e números, com o PDF da própria pessoa aberto
 na mesa para o texto completo. Teste da mesa verde com as funções
 novas. Campo no Moto G15 frio NÃO PROVADO.
+
+## 26/12/2026 — negócio já pronto em JavaScript copiado (v1.2.99)
+Gustavo cobrou pegar negócio já pronto em JavaScript, não outra coisa parecida. Auditoria dos repositórios nomeados: swade-initiative-tracker GPL-3.0 (baralho 54, embaralhar Fisher-Yates, ordem Curinga preto>vermelho>Ás>Rei e naipe) copiado para assets/swade-initiative-tracker-cartas.js, só tipos TypeScript removidos, e ligado de verdade em criarBaralhoAcao/ordenarIniciativa — corrigiu erro real nosso em que Ás valia menos que Rei. Macro AmpliacaoCalc de lipefl/Macros-Swade-Foundry MIT copiada para assets/lipefl-ampliacao-calc.js e ligada na conta de Ampliações. Gravewright hand.js já copiado segue. Sem licença visível: savage-dashboard e swade-tools, nada copiado. savaged-us-client endereço antigo 404, nada copiado. rpg-dice-roller MIT sem dist pronto no repositório; argas-dice-roller GPL-3.0 acoplado ao Foundry (game/ui), não ligado. Foundry/Owlbear fechados, nenhum código deles. Sem texto de livro. Teste vtt-pwa-celular-1349 verde com código pronto copiado ok. Campo Moto G15 frio e Actions/Pages mesmo SHA NÃO PROVADOS; nenhum ticket fechado.

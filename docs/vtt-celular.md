@@ -148,3 +148,11 @@ dedo. Campo no Moto G15 frio segue NÃO PROVADO.
   navegador; caminho Android conhecido é Termux/Python, experimental,
   sem instalador simples, Android pode matar processo em segundo plano.
   NÃO PROVADO no Moto G15. A mesa de um aparelho roda no celular.
+
+## v1.2.99 — código pronto copiado
+Baralho/embaralhar/ordem de twistymaze/swade-initiative-tracker
+(GPL-3.0) em assets/swade-initiative-tracker-cartas.js, ligado em
+criarBaralhoAcao/ordenarIniciativa; conta de Ampliações da macro
+AmpliacaoCalc de lipefl (MIT) em assets/lipefl-ampliacao-calc.js.
+Sem licença visível (savage-dashboard, swade-tools) nada copiado;
+savaged-us-client 404 no endereço antigo.
