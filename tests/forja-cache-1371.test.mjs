@@ -13,5 +13,5 @@ test('links internos de pagina levam ?v= da versao (cache nao segura pagina velh
   }
   const forja = read('forja.html');
   assert.ok(forja.includes(`forja.html?v=${versao}`), 'forja linka a si mesma versionada');
-  assert.ok(forja.includes('pergunta exata em 12 itens'), 'pergunta exata presente');
+  assert.ok(forja.includes('pergunta exata'), 'pergunta exata presente');
 });

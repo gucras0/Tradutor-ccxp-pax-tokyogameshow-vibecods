@@ -7,9 +7,9 @@ const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   for (const pagina of ['swarm.html', 'forja.html']) {
     const html = read(pagina);
-    assert.match(html, /v1\.2\.122/, pagina + ' versao');
-    assert.match(html, /mesa-livre\.html\?v=1\.2\.122/, pagina + ' link Mesa Livre');
-    assert.match(html, /\.\/\?v=1\.2\.122/, pagina + ' link Tradutor');
+    assert.match(html, /v1\.2\.123/, pagina + ' versao');
+    assert.match(html, /mesa-livre\.html\?v=1\.2\.123/, pagina + ' link Mesa Livre');
+    assert.match(html, /\.\/\?v=1\.2\.123/, pagina + ' link Tradutor');
     assert.match(html, /docs\/ROADMAP\.md/, pagina + ' link roadmap');
     assert.match(html, /[Bb]alão não é onomatopeia/, pagina + ' instrucao central');
     assert.match(html, /NÃO PROVADO/, pagina + ' nao provado nomeado');
@@ -25,11 +25,11 @@ test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   for (const trecho of ['Upscale na chegada', 'G31 a G35', 'única mesa', 'Secundários pausados', 'Próxima atividade do usuário'])
     assert.ok(swarm.includes(trecho), 'swarm: ' + trecho);
   const forja = read('forja.html');
-  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.122', 'pagina', 'TRUNCADO', 'loop lock'])
+  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.123', 'pagina', 'TRUNCADO', 'loop lock'])
     assert.ok(forja.includes(trecho), 'forja: ' + trecho);
   // Pergunta única evolui: LaTeX e compilador respondidas e saíram; atual é upscale seis páginas.
-  assert.match(forja, /upscale na chegada em seis paginas sem travar nem esquentar/, 'forja pergunta upscale seis');
-  for (const trecho of ['qual modulo', 'qual medida', 'scale nunca vira downscale'])
+  assert.match(forja, /japones zero dentro do balao numa pagina real/, 'forja pergunta japones zero');
+  for (const trecho of ['qual causa', 'prova no pixel', 'residuo zero'])
     assert.ok(forja.includes(trecho), 'forja upscale: ' + trecho);
   assert.doesNotMatch(forja, /compilador LaTeX real no Moto G15 — qual motor livre/, 'forja sem pergunta compilador respondida');
   assert.doesNotMatch(forja, /como o LaTeX se relaciona com o Tradutor inteiro/, 'forja sem pergunta respondida');
