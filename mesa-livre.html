@@ -10,7 +10,7 @@
 <meta name="description" content="Mesa virtual leve no celular: baralho, dados, fichas, peões, tabuleiro e regras em números. Sem conta, sem servidor.">
 <script>
 /* Mesa se atualiza sozinha: cache velho (print v1.2.145 verde) nao segura a pagina. */
-(function(){var ATUAL='1.2.150';
+(function(){var ATUAL='1.2.151';
 fetch('versao.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
 var remota=t.trim();if(!/^\d+\.\d+\.\d+$/.test(remota))return;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v='+remota,{updateViaCache:'none'}).then(function(reg){
@@ -34,6 +34,10 @@ header{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-
 header b{font:700 18px Georgia,serif;color:var(--o);white-space:nowrap}
 #log{flex:1;min-height:36px;max-height:58px;overflow:auto;font-size:13px;line-height:1.35;display:flex;align-items:center}
 #palco{position:relative;flex:1;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+body.espectador header,body.espectador #abas,body.espectador .painel,body.espectador #sel,body.espectador #flutuantes{display:none!important}
+#sairEspectador{display:none;position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:9;border-radius:999px;background:rgba(29,26,23,.88)}
+body.espectador #sairEspectador{display:block}
+#palco.com3d{perspective:900px}#palco.com3d canvas{transform:rotateX(38deg);transform-origin:50% 50%}
 #flutuantes{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
 #flutuantes button{width:56px;height:56px;min-height:56px;border-radius:50%;font-size:22px;background:rgba(29,26,23,.88);box-shadow:0 3px 10px rgba(0,0,0,.45)}
 #sel{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:var(--p);border-top:1px solid var(--l)}
@@ -67,12 +71,12 @@ input[type=file]{display:none}
 </head>
 <body>
 <header><b>Mesa Livre</b><div id="log" role="status">Arraste as peças. Dois dedos: zoom. Toque duas vezes numa ficha para rolar.</div><button id="bTela" aria-label="Tela cheia" style="flex:none;min-height:48px">⛶ Tela cheia</button></header>
-<div id="palco"><canvas id="c"></canvas><div id="flutuantes"><button id="fMais" aria-label="Aproximar">+</button><button id="fMenos" aria-label="Afastar">−</button><button id="fCentro" aria-label="Voltar ao centro">⌂</button><button id="f3d" aria-label="Ligar ou desligar 3D">3D</button></div></div>
+<button id="sairEspectador">Sair do espectador</button><div id="palco"><canvas id="c"></canvas><div id="flutuantes"><button id="fMais" aria-label="Aproximar">+</button><button id="fMenos" aria-label="Afastar">−</button><button id="fCentro" aria-label="Voltar ao centro">⌂</button><button id="f3d" aria-label="Ligar ou desligar 3D">3D</button></div></div>
 <div id="sel"><button id="aVirar">Virar</button><button id="aComprar">Comprar</button><button id="aMisturar">Embaralhar</button><button id="aRolar">Rolar</button><button id="sFer">Ferir</button><button id="sCura">Curar</button><button id="sFad">Fadiga</button><button id="sAbal">Abalado</button><button id="sBene">Benes +</button><button id="sGasta">Benes −</button><button id="aGirar">Girar</button><button id="aTravar">Travar</button><button id="aCopiar">Copiar</button><button id="aApagar">Apagar</button></div>
 <div class="painel" id="p-sw"><button id="sTraco" class=forte>Rolagem de Característica</button><button id="sDano" class=forte>Dano</button><button id="sIni" class=forte>Iniciativa</button><button id="sPathfinder" class=forte>Savage Pathfinder</button><button id="sGrade">Grade</button><button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Figurante</button><button id="sCone">Modelo de Cone</button><button id="sP">Explosão Pequena</button><button id="sM">Explosão Média</button><button id="sG">Explosão Grande</button><button id="sNevoa">Névoa</button><button id="sRevelar">Revelar</button><button id="sMusica">🎵 Música da banda</button><button id="sPdf">Meu PDF</button><button id="sInstalar">Instalar app</button></div>
 <div class="painel" id="p-pecas" hidden><button id="bBaralho">Baralho</button><button id="bDado">Dado</button><button id="bFicha">Ficha</button><button id="bPeao">Peão</button><button id="bTab">Tabuleiro</button><button id="bImg">Imagem</button><button id="bFundo">Meu fundo</button><button id="bMini">Minha miniatura</button><button id="bGerarMini">Gerar miniatura IA</button><button id="b3d">3D: desligado</button><button id="bDesenhar">Desenhar</button><button id="bRegua">Régua</button></div>
 <div class="painel" id="p-mesa" hidden><button id="bSalvar">Salvar</button><button id="bAbrir">Abrir</button><button id="bNova">Nova mesa</button>
-<div class="grade"><input id="mNome" type="text" placeholder="Seu nome na sala" aria-label="Seu nome na sala" maxlength="40"><input id="mCodigo" type="text" placeholder="codigo-da-sala" aria-label="Código da sala" autocapitalize="off"><button id="mHospedar">Hospedar sala</button><button id="mEntrar">Entrar na sala</button><button id="mEnviar">Enviar mesa</button><button id="mSair">Sair da sala</button><button id="mDiscord">Discord: transmitir</button><button id="mYoutube">YouTube: actual play SWADE</button><button id="mGoogle">Google: actual play SWADE</button><button id="mTranscricao">Transcrições / legendas</button></div>
+<div class="grade"><input id="mNome" type="text" placeholder="Seu nome na sala" aria-label="Seu nome na sala" maxlength="40"><input id="mCodigo" type="text" placeholder="codigo-da-sala" aria-label="Código da sala" autocapitalize="off"><button id="mHospedar">Hospedar sala</button><button id="mEntrar">Entrar na sala</button><button id="mEnviar">Enviar mesa</button><button id="mSair">Sair da sala</button><button id="mEspectador">Espectador: só a mesa</button><button id="mDiscord">Discord: transmitir</button><button id="mYoutube">YouTube: actual play SWADE</button><button id="mGoogle">Google: actual play SWADE</button><button id="mTranscricao">Transcrições / legendas</button></div>
 <p>Multi-jogador: o aparelho do Mestre hospeda a sala pelo Trystero (MIT), sem servidor nosso; os outros entram com o código completo. Perfil de cada jogador e rolagem de dado vão como evento pequeno, nunca a tela inteira. Só carrega com internet e toque seu. Dois aparelhos de verdade: NÃO PROVADO ainda.</p></div>
 <section class="painel" id="p-regras" hidden>
 <h3>Fichas: gerador e importar</h3>
@@ -92,7 +96,7 @@ input[type=file]{display:none}
 <h3>Histórico da mesa</h3><div id="historico"></div>
 <p>Código pronto copiado com crédito: Gravewright (cartas e desenho, GPL-3.0), swade-initiative-tracker (baralho, GPL-3.0), lipefl (Ampliações, MIT). Regras em nomes e números, sem texto de livro. Um aparelho só funciona sem internet; multi-jogador M0 pelo Trystero (MIT, crédito no adaptador), hospedado no aparelho do Mestre. GitHub Pages não roda o servidor Django do Gravewright (gravewright.com); hospedar no celular via Termux é experimental e NÃO PROVADO. Foundry VTT e Owlbear Rodeo são fechados, nenhum código deles aqui. Para virar aplicativo: menu do navegador, Adicionar à tela inicial. Sem texto do livro, sem transcrever livro.</p>
 </section>
-<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.150 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.151 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button><button data-p="regras">Regras</button></nav>
 <dialog id="dTraco"><h2>Rolagem de Característica</h2><p>Atributo ou Perícia: escolha o dado.</p><div class="linha" id="dados"></div>
 <div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
@@ -136,7 +140,7 @@ function circulo(a,b,r){x.beginPath();x.arc(a,b,r,0,7)}
 function pintar(o){
   const [w,h]=tam(o), a=-w/2, b=-h/2;
   x.save();x.translate(o.x,o.y);x.rotate((o.r||0)*Math.PI/180);
-  if(modo3d&&["fundo","tabuleiro","grade","modelo"].includes(o.t))x.scale(1,.62);
+  /* perspectiva de verdade no CSS do palco; sem achatar o fundo */
   if(modo3d&&["miniatura","peao","ficha"].includes(o.t)){const prof=Math.max(.75,Math.min(1.3,1+o.y/1600));x.scale(prof,prof);
     x.fillStyle="rgba(0,0,0,.4)";x.beginPath();x.ellipse(0,h/2,w*.42,9,0,0,7);x.fill();
     x.fillStyle="#3a2c1c";x.beginPath();x.ellipse(0,h/2-3,w*.4,8,0,0,7);x.fill();x.stroke()}
@@ -240,7 +244,11 @@ function botoes(){
   ["sFer","sCura","sFad","sAbal","sBene","sGasta"].forEach(i=>$(i).disabled=!(sel&&sel.nome));
   ["aGirar","aTravar","aCopiar","aApagar"].forEach(i=>$(i).disabled=!sel);
 }
-const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const pos=e=>{const r=cv.getBoundingClientRect();let px=e.clientX-r.left,py=e.clientY-r.top;
+  if(modo3d){const q=desprojetar3d(px,py,cv.clientWidth,cv.clientHeight);px=q.x;py=q.y}
+  return{x:px,y:py}};
+function desprojetar3d(px,py,w,h){const t=38*Math.PI/180,c=Math.cos(t),sn=Math.sin(t),d=900;
+  const dx=px-w/2,dy=py-h/2,Y=dy*d/(c*d+dy*sn);return{x:w/2+dx*(d-Y*sn)/d,y:h/2+Y}}
 const mundo=p=>({x:(p.x-cam.x)/cam.z,y:(p.y-cam.y)/cam.z});
 function acerta(o,p){
   const [w,h]=tam(o),a=-(o.r||0)*Math.PI/180,dx=p.x-o.x,dy=p.y-o.y;
@@ -342,7 +350,12 @@ const pedirImg=d=>{destinoImg=d;$("fImg").click()};
 $("bImg").onclick=()=>pedirImg("imagem");
 $("bFundo").onclick=()=>pedirImg("fundo");
 $("bMini").onclick=()=>pedirImg("miniatura");
-const rotulo3d=()=>{$("b3d").textContent="3D: "+(modo3d?"ligado":"desligado");$("f3d").style.background=modo3d?"#e2a93b":"rgba(29,26,23,.88)";$("f3d").style.color=modo3d?"#1b1408":"#f3ece0"};
+$("palco").classList.toggle("com3d",modo3d);
+const modoEspectador=on=>{document.body.classList.toggle("espectador",!!on);setTimeout(desenhar,60)};
+$("mEspectador").onclick=()=>modoEspectador(true);
+$("sairEspectador").onclick=()=>modoEspectador(false);
+if(new URLSearchParams(location.search).get("espectador")==="1")modoEspectador(true);
+const rotulo3d=()=>{document.getElementById("palco").classList.toggle("com3d",modo3d);$("b3d").textContent="3D: "+(modo3d?"ligado":"desligado");$("f3d").style.background=modo3d?"#e2a93b":"rgba(29,26,23,.88)";$("f3d").style.color=modo3d?"#1b1408":"#f3ece0"};
 function alternar3d(){modo3d=!modo3d;try{localStorage.setItem("mesa-livre-3d",modo3d?"1":"0")}catch(e){}rotulo3d();desenhar();log(modo3d?"3D ligado: mesa verde inclinada, miniaturas em pé com base.":"3D desligado.")}
 $("b3d").onclick=()=>alternar3d();
 $("bGerarMini").onclick=async()=>{
@@ -536,7 +549,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEvento=e})
 $("sInstalar").onclick=async()=>{if(instalarEvento){instalarEvento.prompt();instalarEvento=null}
   else log("Para virar aplicativo: menu do navegador, Adicionar à tela inicial.")};
 $("sMusica").onclick=async()=>{
-  try{const {createMusic}=await import("./assets/musica.js?v=1.2.150");
+  try{const {createMusic}=await import("./assets/musica.js?v=1.2.151");
     if(!window.__musicaMesa)window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
     window.__musicaMesa.setEnabled(true);log("Música da banda para ouvir. 🎵");
   }catch(e){log("Música não abriu agora; tente de novo com internet.")}
@@ -545,9 +558,9 @@ try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){
 new ResizeObserver(desenhar).observe(cv);
 </script>
 <script type="module">
-import * as V from "./assets/vtt-dados.js?v=1.2.150";
-import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.150";
-import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.150";
+import * as V from "./assets/vtt-dados.js?v=1.2.151";
+import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.151";
+import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.151";
 const $=id=>document.getElementById(id);
 const diz=t=>{const l=$("log");l.textContent=t;const h=$("historico");h.textContent=t+"\n"+h.textContent};
 // escudo
@@ -593,7 +606,7 @@ $("rFichas").onclick=()=>{const l=fichas();diz(l.length?"Fichas salvas: "+l.map(
 window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
 // Persistencia local-first: IndexedDB principal + espelho localStorage.
 (async()=>{try{
-  const P=await import("./assets/mesa-persistencia.js?v=1.2.150");
+  const P=await import("./assets/mesa-persistencia.js?v=1.2.151");
   const antes=JSON.stringify(window.__mesaEstado());
   const lido=await P.carregarMesaLocal();
   window.__mesaPersistir=o=>{P.guardarMesaLocal(o).catch(()=>{})};
@@ -602,7 +615,7 @@ window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
     diz("Mesa recuperada de "+lido.fonte+".");
   else if(lido.obj)window.__mesaPersistir(window.__mesaEstado());
 }catch(e){}})();
-import("./assets/musica.js?v=1.2.150").then(({createMusic})=>{
+import("./assets/musica.js?v=1.2.151").then(({createMusic})=>{
   window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
 }).catch(()=>{});
 </script>
@@ -611,7 +624,7 @@ const $m=id=>document.getElementById(id);
 let adaptador=null;
 async function ligar(papel){
   try{
-    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.150");
+    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.151");
     await adaptador?.sair();
     adaptador=await criarAdaptadorMesa({codigo:$m("mCodigo").value,papel,
       perfil:{nome:($m("mNome").value.trim()||(papel==="mestre"?"Mestre":"Jogador")).slice(0,40),pronto:true,papel},
