@@ -7,9 +7,9 @@ const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   for (const pagina of ['swarm.html', 'forja.html']) {
     const html = read(pagina);
-    assert.match(html, /v1\.2\.130/, pagina + ' versao');
-    assert.match(html, /mesa-livre\.html\?v=1\.2\.130/, pagina + ' link Mesa Livre');
-    assert.match(html, /\.\/\?v=1\.2\.130/, pagina + ' link Tradutor');
+    assert.match(html, /v1\.2\.136/, pagina + ' versao');
+    assert.match(html, /mesa-livre\.html\?v=1\.2\.136/, pagina + ' link Mesa Livre');
+    assert.match(html, /\.\/\?v=1\.2\.136/, pagina + ' link Tradutor');
     assert.match(html, /docs\/ROADMAP\.md/, pagina + ' link roadmap');
     assert.match(html, /[Bb]alão não é onomatopeia/, pagina + ' instrucao central');
     assert.match(html, /NÃO PROVADO/, pagina + ' nao provado nomeado');
@@ -25,11 +25,11 @@ test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   for (const trecho of ['Upscale na chegada', 'G31 a G35', 'única mesa', 'Secundários pausados', 'Próxima atividade do usuário'])
     assert.ok(swarm.includes(trecho), 'swarm: ' + trecho);
   const forja = read('forja.html');
-  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.135', 'pagina', 'TRUNCADO', 'loop lock'])
+  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.136', 'pagina', 'TRUNCADO', 'loop lock'])
     assert.ok(forja.includes(trecho), 'forja: ' + trecho);
   // Pergunta única evolui: motor local respondida e saiu; atual Mesa Livre.
-  assert.match(forja, /Mesa Livre multi-jogador/, 'forja pergunta mesa');
-  for (const trecho of ['quem hospeda', 'produto pronto', 'licenca compativel'])
+  assert.match(forja, /RESPONDIDA \/ AGUARDANDO PROVA DE CAMPO/, 'forja pergunta1 respondida');
+  for (const trecho of ['aparelho do Mestre', 'Trystero', 'dois aparelhos'])
     assert.ok(forja.includes(trecho), 'forja mesa: ' + trecho);
   assert.doesNotMatch(forja, /1\. motor local Qwen.*\(atual\)/, 'motor local saiu');
   assert.doesNotMatch(forja, /compilador LaTeX real no Moto G15 — qual motor livre/, 'forja sem pergunta compilador respondida');

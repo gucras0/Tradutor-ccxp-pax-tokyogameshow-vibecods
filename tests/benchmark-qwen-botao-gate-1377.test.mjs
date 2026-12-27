@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { gateBenchmarkQwenG15 } from '../assets/modelo-local.js';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 // Patch benchmark-qwen-g15 auditado inteiro: duplica a decisao da
-// v1.2.135 e nao entra como modulo novo. O que faltava era botao
+// v1.2.136 e nao entra como modulo novo. O que faltava era botao
 // ligado ao gate, sem selecao silenciosa do modelo principal.
 test('gate exige modelo escolhido e confirmacao explicita', () => {
   assert.equal(gateBenchmarkQwenG15({}).ok, false);
