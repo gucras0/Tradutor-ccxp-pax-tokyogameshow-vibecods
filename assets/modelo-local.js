@@ -1,12 +1,11 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.128';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.128';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.128';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.128';
-import { medirGanhoGpu } from './ganho-gpu.js?v=1.2.128';
-import { decidirMotorG15 } from './gpu-estado.js?v=1.2.128';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.128';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.129';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.129';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.129';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.129';
+import { QWEN_G15_BENCHMARK, AMOSTRAS_QWEN_G15, residuoCjkTexto, resumirBackendQwenG15, decidirBenchmarkQwenG15, textoResumoQwenG15 } from './benchmark-qwen-g15.js?v=1.2.129';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.129';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1279,12 +1278,8 @@ export async function carregarMotorQwenGguf(modeloId, opts = {}) {
   qwenTrava = tarefa.catch(() => {});
   return tarefa;
 }
-// Benchmark CPU x GPU do mesmo GGUF, forcando backend no worker
-// (cpu n_gpu_layers=0 x gpu parcial 4), um motor residente por
-// vez: descarrega confirmado entre rodadas, mesmo prompt e
-// maxTokens, intercalado com descarte. Ganho so pelo criterio
-// de ganho-gpu.js; sem campo bem e celular frio segue nao medido.
-// Hash do GGUF segue nao-fixado-nomeado ate decisao de fixar.
+// Benchmark CPU x GPU do mesmo GGUF no protocolo G15 (15 baloes
+// por backend); hash segue nao-fixado-nomeado ate decisao de fixar.
 // Gate do botao de benchmark Qwen: modelo vem da selecao da tela,
 // nunca do principal em silencio; sem confirmacao explicita com
 // tamanho, nada carrega nem baixa.
@@ -1296,47 +1291,76 @@ export function gateBenchmarkQwenG15({ modeloId = '', confirmado = false } = {})
     downloadMB: QWEN_GGUF_PINOS[modeloId].downloadMB });
 }
 export async function medirGanhoGpuQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
-    prompt = 'こんにちは、元気ですか？', n = 3, descarte = 1,
-    onEstado = () => {}, ...opts } = {}) {
+    prompt = null, onEstado = () => {}, ...opts } = {}) {
   const pinos = QWEN_GGUF_PINOS[modeloId];
   if (!pinos) throw new Error('modelo GGUF desconhecido: ' + modeloId);
-  const rodar = async ({ backend }) => {
-    const fora = await descarregarQwenGgufConfirmado();
-    if (!fora.confirmado) throw new Error(
-      'benchmark um motor por vez: descarregar nao confirmado (' +
-      (fora.erro || fora.estado) + '), guardado intacto');
-    onEstado('Benchmark GPU: carregando ' + backend +
-      ' (n_gpu_layers=' + (backend === 'gpu' ? 4 : 0) + '), mesmo GGUF.');
-    const pronto = await qwenPedido(
-      { tipo: 'carregar', pinos, forcarBackend: backend },
-      { ...opts, onEstado });
-    qwenCarregado = { ...pronto, id: modeloId, estado: 'rodando' };
-    const r = await qwenPedido({ tipo: 'traduzir', maxTokens: 32,
-      mensagens: [{ role: 'system', content: 'Translator. Only translation.' },
-        { role: 'user', content: prompt }] },
-      { ...opts, onEstado, timeoutMs: opts.timeoutMs || 75000 });
-    return { ...r, hash: pronto.sha256 || 'nao-fixado-nomeado' };
-  };
+  // Protocolo G15: 15 baloes por backend, 3 frios + 12 aquecidos,
+  // lote logico 3, contexto 512, carga uma vez por backend e ms so
+  // da inferencia (motorMs do worker). Temperatura e GPU fisica
+  // null nomeados; qualidade medida da saida real.
+  const amostras = Array.isArray(prompt) ? prompt.map(String)
+    : prompt ? Array(15).fill(String(prompt)) : [...AMOSTRAS_QWEN_G15];
+  if (amostras.length !== QWEN_G15_BENCHMARK.baloesPorBackend)
+    throw new Error('benchmark G15 exige exatamente 15 baloes por backend; nada reduzido silenciosamente');
+  const heapMB = () => globalThis.performance?.memory?.usedJSHeapSize
+    ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null;
+  const resultados = { cpu: [], gpu: [] };
+  const meta = { cpu: {}, gpu: {} };
+  let memoriaPicoMB = heapMB();
   try {
-    const resultado = await medirGanhoGpu({ rodar, prompt,
-      modelHash: 'nao-fixado-nomeado', n, descarte,
-      log: linha => onEstado(linha) });
-    // Benchmark de um prompt nao mede qualidade nem bateria de 15
-    // baloes: decisao manter/trocar sai NAO PROVADO nomeada.
-    const decisaoMotor = decidirMotorG15({ runtime: resultado.runtimeGpu,
-      camadasGpuEfetivas: resultado.camadasEfetivas,
-      fallbackMotivo: resultado.motivoQueda || 'nenhum',
-      cpuMedianaMs: resultado.medCpu ?? null,
-      gpuMedianaMs: resultado.medGpu ?? null,
-      vitorias: resultado.vitorias ?? null });
-    onEstado('Benchmark GPU decisaoMotor=' + decisaoMotor.decisao +
-      ' motivo=' + decisaoMotor.motivo + ' temperatura=null');
-    onEstado('Benchmark GPU status=' + resultado.status +
-      ' ganhoPct=' + (resultado.ganhoPct ?? 'null') +
-      ' camadasEfetivas=' + resultado.camadasEfetivas +
-      ' motivoQueda=' + (resultado.motivoQueda || 'nenhum') +
-      ' — ganho so vale com campo bem e celular frio.');
-    return { ...resultado, decisaoMotor };
+    for (const backend of ['cpu', 'gpu']) {
+      const fora = await descarregarQwenGgufConfirmado();
+      if (!fora.confirmado) throw new Error(
+        'benchmark um motor por vez: descarregar nao confirmado (' +
+        (fora.erro || fora.estado) + '), guardado intacto');
+      onEstado('G15 ' + backend.toUpperCase() + ': carregando uma vez (n_gpu_layers=' +
+        (backend === 'gpu' ? 4 : 0) + '), 15 baloes; 3 frios + 12 aquecidos; lote 3; contexto 512.');
+      const pronto = await qwenPedido(
+        { tipo: 'carregar', pinos, forcarBackend: backend },
+        { ...opts, onEstado });
+      qwenCarregado = { ...pronto, id: modeloId, estado: 'rodando' };
+      meta[backend] = { runtime: pronto.runtime || 'nao-carregado',
+        camadasGpuEfetivas: pronto.camadasGpuEfetivas ?? pronto.nGpuLayers ?? 0,
+        fallbackMotivo: pronto.fallbackMotivo || 'nenhum',
+        hash: pronto.sha256 || 'nao-fixado-nomeado' };
+      for (let i = 0; i < amostras.length; i++) {
+        const lote = Math.floor(i / QWEN_G15_BENCHMARK.lote) + 1;
+        const t0 = performance.now();
+        try {
+          const r = await qwenPedido({ tipo: 'traduzir', maxTokens: 32,
+            mensagens: [{ role: 'system', content: 'Translator. Only translation.' },
+              { role: 'user', content: amostras[i] }] },
+            { ...opts, onEstado, timeoutMs: opts.timeoutMs || 75000 });
+          resultados[backend].push({
+            ms: Number.isFinite(r.motorMs) && r.motorMs > 0 ? Math.round(r.motorMs)
+              : Math.max(1, Math.round(performance.now() - t0)),
+            lote, balao: i + 1, tokensOut: r.tokensOut ?? null,
+            residuoCjk: residuoCjkTexto(r.texto), truncado: false, erro: null });
+          if (r.runtime) meta[backend].runtime = r.runtime;
+          if (r.fallbackMotivo) meta[backend].fallbackMotivo = r.fallbackMotivo;
+        } catch (e) {
+          const msg = String(e?.message || e).slice(0, 200);
+          resultados[backend].push({ ms: null, lote, balao: i + 1,
+            tokensOut: null, residuoCjk: 0,
+            truncado: /saida-cortada/.test(msg), erro: msg });
+          onEstado('G15 ' + backend + ' balao ' + (i + 1) + ' erro nomeado: ' + msg);
+        }
+        const h = heapMB();
+        if (h !== null) memoriaPicoMB = Math.max(memoriaPicoMB ?? 0, h);
+      }
+    }
+    const cpu = resumirBackendQwenG15(resultados.cpu);
+    const gpu = resumirBackendQwenG15(resultados.gpu);
+    const decisaoMotor = decidirBenchmarkQwenG15({ cpu, gpu,
+      runtime: meta.gpu.runtime, camadasGpuEfetivas: meta.gpu.camadasGpuEfetivas,
+      fallbackMotivo: meta.gpu.fallbackMotivo });
+    const resumo = textoResumoQwenG15({ cpu, gpu, decisao: decisaoMotor });
+    onEstado(resumo + ' memoriaPicoHeapMB=' + (memoriaPicoMB ?? 'null') +
+      ' hash=' + meta.gpu.hash);
+    return { cpu, gpu, resultados, meta, decisaoMotor, resumo,
+      ganhoPct: decisaoMotor.ganhoPct, vitorias: decisaoMotor.vitorias,
+      memoriaPicoMB, memoriaEstado: memoriaPicoMB === null ? 'nao-medida' : 'heap-js-amostrado-nao-ram-android',
+      campo: 'NAO PROVADO', temperatura: null, gpuHardwareUtilPct: null };
   } finally {
     await descarregarQwenGgufConfirmado().catch(() => {});
   }
@@ -1347,7 +1371,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.128');
+      await import('./manga-page-pipeline.js?v=1.2.129');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1407,7 +1431,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.128');
+    await import('./manga-page-pipeline.js?v=1.2.129');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,
