@@ -33,5 +33,5 @@ assert.doesNotMatch(mesa, /href="vtt\.html"/);
 for (const trecho of ['Escudo do Mestre','Oráculo solo','Gerar ficha','Importar texto','Névoa','Desenhar','Régua','Meu PDF','Música da banda','gravewright-drawing','vtt-dados','data-p="regras"'])
   assert.match(mesa, new RegExp(trecho.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
 assert.match(read('sw.js'), /'mesa-livre\.html'/);
-assert.equal(read('versao.txt').trim(), '1.2.105');
+assert.equal(read('versao.txt').trim(), '1.2.106');
 console.log('mesa-livre-1350 ok');
