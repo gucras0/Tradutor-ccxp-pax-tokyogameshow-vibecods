@@ -71,11 +71,12 @@ input[type=file]{display:none}
 <div class="grade"><input id="rPPbase" type="number" value="2" aria-label="Custo base em Pontos de Poder"><input id="rPPmod" type="number" value="1" aria-label="Modificadores em Pontos de Poder"><input id="rPPtem" type="number" value="10" aria-label="Pontos de Poder que tem"><button id="rPP">Custo do poder</button><button id="rEstagio">Estágio</button><button id="rMassa">Batalha em Massa</button><button id="rVeiculo">Veículo</button><button id="rGeneros">Gêneros</button></div>
 <h3>Oráculo solo e subsistemas</h3>
 <div class="grade"><button id="rOraculo">Sim ou não</button><button id="rSignificado">Ação + tema</button><button id="rCena">Testar cena</button><button id="rFechaCena">Fechar cena</button><button id="rLesao">Lesão 2d6</button><button id="rMedo">Medo d20</button><button id="rReacao">Reação 2d6</button><button id="rInterludio">Interlúdio</button><button id="rTarefa">Tarefa Dramática</button><button id="rPerseguicao">Perseguição</button></div>
-<p>Caos: <output id="rCaos">5</output> · Cena, fios e personagens ficam no histórico e no salvar.</p>
+<div class="grade"><input id="rPerguntaOraculo" placeholder="Pergunta do oráculo (sim ou não)" aria-label="Pergunta do oráculo"><input id="rSeedOraculo" placeholder="Seed do oráculo" aria-label="Seed do oráculo"></div>
+<p>Caos: <output id="rCaos">5</output> · Cena: <output id="rCenaEstado">fechada</output> · Oráculo solo com tabelas próprias, seed repetível e estado guardado neste aparelho; sem texto de livro.</p>
 <h3>Histórico da mesa</h3><div id="historico"></div>
 <p>Código pronto copiado com crédito: Gravewright (cartas e desenho, GPL-3.0), swade-initiative-tracker (baralho, GPL-3.0), lipefl (Ampliações, MIT). Regras em nomes e números, sem texto de livro. Um aparelho só funciona sem internet; multi-jogador M0 pelo Trystero (MIT, crédito no adaptador), hospedado no aparelho do Mestre. GitHub Pages não roda o servidor Django do Gravewright (gravewright.com); hospedar no celular via Termux é experimental e NÃO PROVADO. Foundry VTT e Owlbear Rodeo são fechados, nenhum código deles aqui. Para virar aplicativo: menu do navegador, Adicionar à tela inicial. Sem texto do livro, sem transcrever livro.</p>
 </section>
-<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.137 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.138 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button><button data-p="regras">Regras</button></nav>
 <dialog id="dTraco"><h2>Rolagem de Característica</h2><p>Atributo ou Perícia: escolha o dado.</p><div class="linha" id="dados"></div>
 <div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
@@ -406,7 +407,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEvento=e})
 $("sInstalar").onclick=async()=>{if(instalarEvento){instalarEvento.prompt();instalarEvento=null}
   else log("Para virar aplicativo: menu do navegador, Adicionar à tela inicial.")};
 $("sMusica").onclick=async()=>{
-  try{const {createMusic}=await import("./assets/musica.js?v=1.2.137");
+  try{const {createMusic}=await import("./assets/musica.js?v=1.2.138");
     if(!window.__musicaMesa)window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
     window.__musicaMesa.setEnabled(true);log("Música da banda para ouvir. 🎵");
   }catch(e){log("Música não abriu agora; tente de novo com internet.")}
@@ -415,9 +416,9 @@ try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){
 new ResizeObserver(desenhar).observe(cv);
 </script>
 <script type="module">
-import * as V from "./assets/vtt-dados.js?v=1.2.137";
-import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.137";
-import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.137";
+import * as V from "./assets/vtt-dados.js?v=1.2.138";
+import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.138";
+import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.138";
 const $=id=>document.getElementById(id);
 const diz=t=>{const l=$("log");l.textContent=t;const h=$("historico");h.textContent=t+"\n"+h.textContent};
 // escudo
@@ -431,11 +432,15 @@ $("rEstagio").onclick=()=>diz(V.estagioPorAvancos(Number(prompt("Avanços:","4")
 $("rMassa").onclick=()=>diz(V.batalhaEmMassa({diferenca:Number(prompt("Diferença da rolagem (positivo = lado A venceu):","5"))||0}).texto);
 $("rVeiculo").onclick=()=>diz("Veículo: "+V.CAMPOS_VEICULO.join(" · "));
 $("rGeneros").onclick=()=>diz("Gêneros: fantasia, horror, ficção científica, super-poderes — mesmos dados, cartas e estados; conteúdo é da mesa.");
-let caos=5;
-$("rOraculo").onclick=()=>{const r=V.oraculoDestino({caos});diz("Oráculo ("+r.rolagem+" contra "+r.alvo+"): "+r.resposta+(r.evento?" · evento: "+V.significadoOraculo():""))};
-$("rSignificado").onclick=()=>diz("Significado: "+V.significadoOraculo());
-$("rCena").onclick=()=>{const r=V.testarCena(caos);diz("Cena "+r.cena+" ("+r.rolagem+" contra caos "+caos+")")};
-$("rFechaCena").onclick=()=>{caos=V.fecharCena(caos,confirm("A cena ficou no controle?"));$("rCaos").textContent=caos;diz("Caos agora: "+caos)};
+const CH_ORACULO="mesa-livre-oraculo";
+let oraculo=V.normalizarEstadoOraculo((()=>{try{return JSON.parse(localStorage.getItem(CH_ORACULO))}catch(e){return null}})());
+const guardaOraculo=()=>{try{localStorage.setItem(CH_ORACULO,JSON.stringify(oraculo))}catch(e){}$("rCaos").textContent=oraculo.caos;$("rCenaEstado").textContent=oraculo.cenaAberta?"aberta":"fechada";if(document.activeElement!==$("rSeedOraculo"))$("rSeedOraculo").value=oraculo.seed};
+guardaOraculo();
+$("rSeedOraculo").onchange=()=>{oraculo={...oraculo,seed:$("rSeedOraculo").value.trim()||"mesa-livre",passo:0};guardaOraculo();diz("Seed do oráculo: "+oraculo.seed)};
+$("rOraculo").onclick=()=>{const j=V.jogadaOraculo({seed:oraculo.seed,passo:oraculo.passo,caos:oraculo.caos,pergunta:$("rPerguntaOraculo").value});oraculo=V.registrarJogadaOraculo(oraculo,j);guardaOraculo();diz("Oráculo ("+j.rolagem+" contra "+j.alvo+"): "+j.resposta+(j.evento?" · evento: "+j.significado:"")+" · seed "+j.seed+" passo "+j.passo)};
+$("rSignificado").onclick=()=>{const j=V.jogadaOraculo({seed:oraculo.seed,passo:oraculo.passo,caos:oraculo.caos});oraculo=V.registrarJogadaOraculo(oraculo,{tipo:"acao-tema",seed:j.seed,passo:j.passo,significado:j.significado});guardaOraculo();diz("Ação + tema: "+j.significado+" · seed "+j.seed+" passo "+j.passo)};
+$("rCena").onclick=()=>{const r=V.testarCena(oraculo.caos);oraculo=V.registrarJogadaOraculo({...oraculo,cenaAberta:true},{tipo:"cena",cena:r.cena,rolagem:r.rolagem,caos:r.caos});guardaOraculo();diz("Cena "+r.cena+" ("+r.rolagem+" contra caos "+r.caos+")")};
+$("rFechaCena").onclick=()=>{oraculo=V.registrarJogadaOraculo({...oraculo,caos:V.fecharCena(oraculo.caos,confirm("A cena ficou no controle?")),cenaAberta:false},{tipo:"fecha-cena",caos:oraculo.caos});guardaOraculo();diz("Caos agora: "+oraculo.caos)};
 $("rLesao").onclick=()=>{const r=V.tabelaRapida("lesao");diz("Lesão "+r.rolagem+": "+r.texto)};
 $("rMedo").onclick=()=>{const r=V.tabelaRapida("medo");diz("Medo "+r.rolagem+": "+r.texto)};
 $("rReacao").onclick=()=>{const r=V.tabelaRapida("reacao");diz("Reação "+r.rolagem+": "+r.texto)};
@@ -459,7 +464,7 @@ $("rFichas").onclick=()=>{const l=fichas();diz(l.length?"Fichas salvas: "+l.map(
 window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
 // Persistencia local-first: IndexedDB principal + espelho localStorage.
 (async()=>{try{
-  const P=await import("./assets/mesa-persistencia.js?v=1.2.137");
+  const P=await import("./assets/mesa-persistencia.js?v=1.2.138");
   const antes=JSON.stringify(window.__mesaEstado());
   const lido=await P.carregarMesaLocal();
   window.__mesaPersistir=o=>{P.guardarMesaLocal(o).catch(()=>{})};
@@ -468,7 +473,7 @@ window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
     diz("Mesa recuperada de "+lido.fonte+".");
   else if(lido.obj)window.__mesaPersistir(window.__mesaEstado());
 }catch(e){}})();
-import("./assets/musica.js?v=1.2.137").then(({createMusic})=>{
+import("./assets/musica.js?v=1.2.138").then(({createMusic})=>{
   window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
 }).catch(()=>{});
 </script>
@@ -477,7 +482,7 @@ const $m=id=>document.getElementById(id);
 let adaptador=null;
 async function ligar(papel){
   try{
-    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.137");
+    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.138");
     await adaptador?.sair();
     adaptador=await criarAdaptadorMesa({codigo:$m("mCodigo").value,papel,
       perfil:{nome:($m("mNome").value.trim()||(papel==="mestre"?"Mestre":"Jogador")).slice(0,40),pronto:true,papel},
