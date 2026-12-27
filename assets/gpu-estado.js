@@ -2,6 +2,22 @@
 // Verdade motorUsaGpu: adaptador/device obtidos nao provam uso.
 // So carga ou inferencia concluidas com runtime WebGPU e camadas
 // efetivas > 0 dizem sim-parcial; fallback CPU nomeia o motivo.
+// Offload e fracao de camadas encaminhadas ao backend GPU.
+// WebGPU nao expoe utilizacao fisica percentual padronizada:
+// gpuHardwareUtilPct fica null nomeado, nunca 4/28 disfarcado.
+export function gpuOffloadInfo(m = {}) {
+  const total = Math.max(1, Math.round(Number(m.camadasTotais) || 28));
+  const pedidas = Math.max(0, Math.min(total,
+    Math.round(Number(m.camadasGpuPedidas) || 0)));
+  const efetivas = Math.max(0, Math.min(total,
+    Math.round(Number(m.camadasGpuEfetivas) || 0)));
+  return Object.freeze({ camadasTotais: total,
+    camadasGpuPedidas: pedidas, camadasGpuEfetivas: efetivas,
+    fracaoCamadasGpu: efetivas / total,
+    rotulo: 'camadas-' + efetivas + '/' + total,
+    gpuHardwareUtilPct: null,
+    gpuHardwareUtilEstado: 'nao-exposto-pelo-webgpu' });
+}
 export function estadoMotorGpuQwen(m = {}) {
   const pedidas = Math.max(0, Math.round(Number(m.camadasGpuPedidas) || 0));
   const efetivas = Math.max(0, Math.round(Number(m.camadasGpuEfetivas) || 0));
@@ -21,5 +37,8 @@ export function estadoMotorGpuQwen(m = {}) {
     camadasGpuPedidas: pedidas, camadasGpuEfetivas: efetivas,
     fallbackMotivo: motivo, gpuUtil: null,
     gpuUtilEstado: 'nao-medido-sem-instrumento',
+    gpuLayerOffload: gpuOffloadInfo(m),
+    gpuHardwareUtilPct: null,
+    gpuHardwareUtilEstado: 'nao-exposto-pelo-webgpu',
     ganhoGpu: null, ganhoGpuEstado: 'nao-medido-cpu-x-gpu' });
 }

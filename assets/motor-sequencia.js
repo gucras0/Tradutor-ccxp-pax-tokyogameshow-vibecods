@@ -14,7 +14,7 @@
 // confirmou; nao confirmado/sem cache = nao-executado nomeado.
 // Nao promete "nunca trava": campo/calor/memoria no G15 seguem
 // NAO PROVADOS sem campo frio da pessoa.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.125';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.126';
 
 export const erroMotorMorto = (erro) =>
   /disposed|device.*lost|GPUBuffer|mapAsync|external Instance|VK_ERROR_DEVICE_LOST|out of memory|\bOOM\b|unknown architecture|unsupported architecture|qwen35/i
@@ -234,7 +234,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
               ]).finally(() => clearTimeout(timerLote));
               const lista = (Array.isArray(r) ? r : r?.textos || []).map(x => limparSaidaLocal(x));
               grupo.forEach((_, i) => { saida[de + i] ||= lista[i] || ''; });
-              lotes.push({ motorId: motor.id, falas: grupo.length, ms: Date.now() - inicio, ok: lista.some(Boolean) });
+              lotes.push({ loteId: lotes.length + 1, motorId: motor.id, falas: grupo.length, tamanhoPlanejado: falasPorGrupo, ms: Date.now() - inicio, msMedioPorFala: Math.round((Date.now() - inicio) / Math.max(1, grupo.length)), ok: lista.some(Boolean) });
               if (lista.some(Boolean)) { motorId = motor.id; medicao = r?.medicao || null;
                 ultimoSucesso = motor.id; if (!usados.includes(motor.id)) usados.push(motor.id); }
               else { ultimoErro = 'lote-vazio-sem-traducao';
@@ -243,7 +243,7 @@ export function criarSequenciaMotores({ motores = [], descansoMs = 250,
               if (e?.code === 'aborted' || signal?.aborted) throw e;
               const erro = limparErro(e); ultimoErro = erro;
               fallbacks.push({ de: motor.id, motivo: erro });
-              if (inicio !== null) lotes.push({ motorId: motor.id, falas: grupo.length, ms: Date.now() - inicio, ok: false });
+              if (inicio !== null) lotes.push({ loteId: lotes.length + 1, motorId: motor.id, falas: grupo.length, tamanhoPlanejado: falasPorGrupo, ms: Date.now() - inicio, msMedioPorFala: Math.round((Date.now() - inicio) / Math.max(1, grupo.length)), ok: false });
               onEvento({ tipo: 'fallback', motorId: motor.id, motivo: erro });
               if (e?.code === 'timeout-lote' && textos.length <= falasPorGrupo &&
                   grupo.length > 1 && !(timeoutsLote.get(motor.id) > 0)) {

@@ -8,8 +8,8 @@
 // viram gate Pronto nem selecao automatica de producao antes de
 // medicao real no aparelho e decisao do Gustavo. Sugestao e so
 // relatorio; nao troca a escolha da pessoa sozinho.
-import { contagemJapones } from './escritas-unicode.js?v=1.2.125';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.125';
+import { contagemJapones } from './escritas-unicode.js?v=1.2.126';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.126';
 
 const S = (id, jp, pt) => ({ id, jp, pt, fonte: 'sintetica-propria' });
 export const AMOSTRA_SINTETICA_BENCHMARK = [
@@ -90,7 +90,8 @@ export async function rodarBenchmarkMotores({ motores = [],
       runtime: motor.runtime || 'nao-nomeado', n: amostra.length,
       resultados: [], naoExecutados: 0, msMedio: null, msP95: null,
       taxaResiduoMedia: null, taxaTruncamento: null, taxaErro: null,
-      memoriaAntes: null, memoriaDepois: null, cargaMs: null };
+      memoriaAntes: null, memoriaDepois: null, memoriaPicoMB: null,
+      memoriaPicoEstado: 'nao-medido', cargaMs: null };
     if (!motor.confirmado || motor.disponivel === false) {
       relatorios.push({ ...base, estado: 'nao-executado',
         motivo: motor.motivoNaoExecutado || 'nao-confirmado',
@@ -98,13 +99,19 @@ export async function rodarBenchmarkMotores({ motores = [],
       onProgress({ motorId: motor.id, estado: 'nao-executado' });
       continue;
     }
-    base.memoriaAntes = await medirMemoria().catch(() => ({ estado: 'nao-medido' }));
+    const amostrasMemoria = [];
+    const amostrarMemoria = async () => {
+      const m = await medirMemoria().catch(() => ({ estado: 'nao-medido' }));
+      amostrasMemoria.push(m); return m;
+    };
+    base.memoriaAntes = await amostrarMemoria();
     let estado = 'medido';
     try {
       const tCarga = agora();
       await sequencia.carregarMotor(motor.id, { signal,
         onProgress: (p) => onProgress({ motorId: motor.id, fase: 'carregar', ...p }) });
       base.cargaMs = Math.round(agora() - tCarga);
+      await amostrarMemoria();
     } catch (e) {
       estado = signal?.aborted ? 'parado' : 'erro-carregar';
       base.motivo = limparErro(e);
@@ -124,6 +131,7 @@ export async function rodarBenchmarkMotores({ motores = [],
         const r = await sequencia.traduzirComMotor(motor.id, item.jp,
           { signal, timeoutMs });
         const ms = Math.round(agora() - t0);
+        await amostrarMemoria();
         if (!r.ok) {
           const erro = r.estado === 'parado' ? 'parado'
             : (r.erro === 'timeout-motor-local' ? 'timeout-benchmark' : r.erro);
@@ -149,7 +157,14 @@ export async function rodarBenchmarkMotores({ motores = [],
     }
     // Descarregar aguardado sempre: proximo motor so sobe depois.
     await sequencia.descarregarAtual('benchmark-entre-motores');
-    base.memoriaDepois = await medirMemoria().catch(() => ({ estado: 'nao-medido' }));
+    base.memoriaDepois = await amostrarMemoria();
+    const valoresPico = amostrasMemoria.map(m =>
+      Number(m?.paginaMB ?? m?.heapUsadoMB)).filter(Number.isFinite);
+    base.memoriaPicoMB = valoresPico.length ? Math.max(...valoresPico) : null;
+    base.memoriaPicoEstado = !valoresPico.length ? 'nao-medido'
+      : amostrasMemoria.some(m => Number.isFinite(Number(m?.paginaMB)))
+        ? 'pico-amostrado-memoria-pagina'
+        : 'pico-amostrado-heap-js-nao-ram-total';
     const validos = base.resultados.filter(r => !r.erro);
     if (validos.length) {
       const tempos = validos.map(r => r.ms).sort((a, b) => a - b);
