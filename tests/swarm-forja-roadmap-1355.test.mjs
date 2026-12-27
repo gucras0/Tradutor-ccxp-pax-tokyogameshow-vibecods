@@ -25,7 +25,7 @@ test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   for (const trecho of ['Upscale na chegada', 'G31 a G35', 'única mesa', 'Secundários pausados', 'Próxima atividade do usuário'])
     assert.ok(swarm.includes(trecho), 'swarm: ' + trecho);
   const forja = read('forja.html');
-  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.108', 'pagina', 'TRUNCADO', 'loop lock'])
+  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.110', 'pagina', 'TRUNCADO', 'loop lock'])
     assert.ok(forja.includes(trecho), 'forja: ' + trecho);
   // Pergunta única evolui: agora é como o LaTeX se relaciona, nunca repetir A/B/C/ZIP.
   assert.match(forja, /como o LaTeX se relaciona com o Tradutor inteiro/, 'forja pergunta LaTeX');
