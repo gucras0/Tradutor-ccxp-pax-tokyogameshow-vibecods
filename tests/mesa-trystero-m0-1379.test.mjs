@@ -14,29 +14,38 @@ test('codigo de sala fechado', () => {
 });
 function salaFalsa() {
   const acoes = {};
-  return { acoes, onPeerJoin: null, onPeerLeave: null, saiu: false,
-    makeAction(nome) { const a = { enviados: [], onMessage: null,
-      send(d, alvo) { a.enviados.push([d, alvo]); } };
+  const sala = { acoes, saiu: false, valorEstado: null,
+    makeState(nome, init, cfg) { return {
+      set(v) { sala.valorEstado = v; },
+      onChange(cb) { sala.estadoCb = cb; return () => {}; } }; },
+    makeAction(nome, cfg) { const a = { cfg, enviados: [], cb: null,
+      onMessage(cb) { a.cb = cb; return () => {}; },
+      async send(d, alvo) { a.enviados.push([d, alvo]); } };
       acoes[nome] = a; return a; },
-    leave() { this.saiu = true; } };
+    onUserJoin(cb) { sala.joinCb = cb; return () => {}; },
+    onUserLeave(cb) { sala.leaveCb = cb; return () => {}; },
+    onError(cb) { return () => {}; },
+    async getSelf() { return { roomId: 'mesa-abc123~9fX2kLm8pQr7vBn3wZy4xT' }; },
+    async leave() { sala.saiu = true; } };
+  return sala;
 }
+const rolesFake = opts => ({ rolesOpts: opts || {} });
 test('adaptador hospeda, envia estado e recebe validado', async () => {
   const sala = salaFalsa(); let recebido = null, evento = '';
   const ad = await criarAdaptadorMesa({ codigo: 'mesa-abc123',
-    papel: 'mestre', joinRoom: (cfg, nome) => {
+    papel: 'mestre', roles: rolesFake, joinRoom: (cfg, nome) => {
       assert.equal(cfg.appId, APP_ID_MESA); assert.equal(nome, 'mesa-abc123');
       return sala; },
     aoReceberEstado: d => { recebido = d; return true; },
     aoEvento: t => { evento = t; } });
-  ad.enviarEstado([{ t: 'peao', x: 1, y: 2 }]);
-  assert.equal(sala.acoes.estado.enviados.length, 1);
-  sala.acoes.estado.onMessage({ tipo: 'estado', obj: [{ t: 'peao' }] },
-    { peerId: 'p1' });
-  assert.deepEqual(recebido, [{ t: 'peao' }]);
-  sala.acoes.estado.onMessage({ tipo: 'estado', obj: 'lixo' }, { peerId: 'p1' });
+  await ad.enviarEstado([{ t: 'peao', x: 1, y: 2 }]);
+  assert.deepEqual(sala.valorEstado, [{ t: 'peao', x: 1, y: 2 }]);
+  sala.estadoCb([{ t: 'peao', x: 1, y: 2 }], { userId: 'p1' });
+  assert.deepEqual(recebido, [{ t: 'peao', x: 1, y: 2 }]);
+  sala.estadoCb('lixo', { userId: 'p1' });
   assert.match(evento, /recusado/);
-  sala.onPeerJoin('p2'); assert.match(evento, /entrou/);
-  ad.sair(); assert.equal(sala.saiu, true);
+  sala.joinCb({ userId: 'p2' }); assert.match(evento, /entrou/);
+  await ad.sair(); assert.equal(sala.saiu, true);
 });
 test('mesa-livre liga M0 sem quebrar um aparelho', () => {
   const s = read('mesa-livre.html');

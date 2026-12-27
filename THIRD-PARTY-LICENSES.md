@@ -125,5 +125,6 @@ the offline Space Station mode.
 
 - Trystero (dmotz/trystero, https://github.com/dmotz/trystero), MIT:
   nenhum codigo copiado; `assets/mesa-trystero.js` e adaptador
-  proprio que carrega a biblioteca da rede so por acao explicita
-  da pessoa na Mesa Livre multi-jogador M0.
+  proprio que carrega a biblioteca da rede (versao fixada 0.27.0,
+  https://esm.run/trystero@0.27.0) so por acao explicita
+  da pessoa na Mesa Livre multi-jogador.
