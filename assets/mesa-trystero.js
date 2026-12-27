@@ -26,10 +26,24 @@
 // e nao substituem este transporte ja ligado: nenhum codigo deles
 // copiado, so o conceito host-autoritativo, que ja era o desenho.
 // Campo com dois aparelhos segue NAO PROVADO ate a prova 10/10.
+// Analise externa 26/12/2026 noite (pergunta 1 da fila): Trystero
+// confirmado, Colyseus fora (servidor Node), PeerJS nao e primeira
+// escolha (sala x peerId). Ja existia: makeState so-admin, revisao,
+// hash, base velha recusada (conflito), IndexedDB, capacidade.
+// Faltava provado: makeUserState (perfil de cada jogador, so o dono
+// escreve o seu) e makeAction de rolagem (dado como evento pequeno,
+// nunca canvas). Entram aqui com firewall proprio. Regra do Gustavo:
+// copiar VTT inteiro sim, com licenca compativel e credito; o
+// Togetherness (AGPL-3.0) inteiro, com imagens/fontes, vai por fork
+// (binario nao cabe no snapshot de texto), sem substituir por similar.
 export const APP_ID_MESA = 'mesa-livre-rubiks-cube-human-rights';
 export const TRYSTERO_VERSAO = '0.27.0';
 export const TRYSTERO_URL = 'https://esm.run/trystero@0.27.0';
 export const TETO_ESTADO_BYTES = 512 * 1024;
+// Capacidade nomeada da sala (Moto G15): acima disso recusa nomeada,
+// nunca degrada em silencio.
+export const CAPACIDADE_MESA = Object.freeze({ jogadores: 6,
+  objetos: 512, estadoBytes: TETO_ESTADO_BYTES });
 export const TETO_MAKESTATE_BYTES = 32 * 1024;
 const TIPOS_MESA = ['carta', 'baralho', 'dado', 'ficha', 'peao',
   'tabuleiro', 'imagem', 'grade', 'modelo', 'nevoa', 'desenho'];
@@ -55,7 +69,7 @@ const finito = (v, teto) => Number.isFinite(v) && Math.abs(v) <= teto;
 export function validarEstadoMesaRemoto(obj) {
   const recusa = motivo => Object.freeze({ ok: false, motivo, bytes: null });
   if (!Array.isArray(obj)) return recusa('estado-nao-e-lista');
-  if (obj.length > 512) return recusa('objetos-acima-de-512');
+  if (obj.length > CAPACIDADE_MESA.objetos) return recusa('objetos-acima-de-512');
   let bytes;
   try { bytes = new TextEncoder().encode(JSON.stringify(obj)).length; }
   catch { return recusa('estado-nao-serializavel'); }
@@ -117,6 +131,37 @@ export async function validarEnvelopeMesa(env) {
     return recusa('hash-nao-confere');
   return Object.freeze({ ok: true, motivo: 'ok', bytes: f.bytes });
 }
+export const LADOS_DADO_MESA = Object.freeze([4, 6, 8, 10, 12, 20, 100]);
+export function validarRolagemMesa(r) {
+  const recusa = motivo => Object.freeze({ ok: false, motivo });
+  if (!r || typeof r !== 'object' || Array.isArray(r))
+    return recusa('rolagem-invalida');
+  for (const k of Object.keys(r))
+    if (!['lados', 'resultado', 'rotulo'].includes(k))
+      return recusa('campo-nao-permitido-' + k);
+  if (!LADOS_DADO_MESA.includes(r.lados)) return recusa('lados-invalidos');
+  // dado que explode passa dos lados; teto nomeado, nunca infinito
+  if (!Number.isInteger(r.resultado) || r.resultado < 1
+      || r.resultado > 1000) return recusa('resultado-invalido');
+  if (r.rotulo !== undefined && (typeof r.rotulo !== 'string'
+      || r.rotulo.length > 80)) return recusa('rotulo-invalido');
+  return Object.freeze({ ok: true, motivo: 'ok' });
+}
+export function validarPerfilJogador(p) {
+  const recusa = motivo => Object.freeze({ ok: false, motivo });
+  if (!p || typeof p !== 'object' || Array.isArray(p))
+    return recusa('perfil-invalido');
+  for (const k of Object.keys(p))
+    if (!['nome', 'pronto', 'papel'].includes(k))
+      return recusa('campo-nao-permitido-' + k);
+  if (typeof p.nome !== 'string' || !p.nome.trim() || p.nome.length > 40)
+    return recusa('nome-invalido');
+  if (p.pronto !== undefined && typeof p.pronto !== 'boolean')
+    return recusa('pronto-invalido');
+  if (p.papel !== undefined && !['mestre', 'jogador'].includes(p.papel))
+    return recusa('papel-invalido');
+  return Object.freeze({ ok: true, motivo: 'ok' });
+}
 export async function carregarTrystero() {
   const mod = await import(TRYSTERO_URL);
   if (typeof mod.joinRoom !== 'function' || typeof mod.roles !== 'function')
@@ -125,7 +170,8 @@ export async function carregarTrystero() {
 }
 export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
     joinRoom = null, roles = null, aoReceberEstado = () => false,
-    aoEvento = () => {} } = {}) {
+    aoEvento = () => {}, perfil = null,
+    aoReceberRolagem = () => {}, aoReceberPerfil = () => {} } = {}) {
   const v = validarCodigoSala(codigo);
   if (!v.ok) throw new Error('codigo de sala invalido: ' + v.motivo);
   const mestre = papel === 'mestre';
@@ -137,11 +183,17 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
     joinRoom = joinRoom || lib.joinRoom;
     roles = roles || lib.roles;
   }
-  const sala = joinRoom({ appId: APP_ID_MESA, maxUsers: 6,
+  const sala = joinRoom({ appId: APP_ID_MESA, maxUsers: CAPACIDADE_MESA.jogadores,
     use: [mestre ? roles({ selfAsAdmin: true }) : roles()] },
     mestre ? v.codigo : v.roomId);
   const pares = new Set();
   let revisaoAtual = 0, hashAtual = null, envelopeAtual = null;
+  // Host perdido: jogador conhece a identidade do Mestre pelo codigo
+  // completo (base~identidade) e pelo autor do estado oficial.
+  // Eleicao de novo Mestre NAO SUPORTADA nesta versao (a autoridade
+  // esta amarrada a identidade do codigo); mesa local continua.
+  let mestreUserId = mestre ? null : v.mestreId;
+  let mestrePresente = mestre;
   const aplicarEnvelope = async (env, quem) => {
     const v = await validarEnvelopeMesa(env);
     if (!v.ok) {
@@ -153,6 +205,7 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
         + ' (atual ' + revisaoAtual + ').');
       return false;
     }
+    if (!mestre && quem) { mestreUserId = quem; mestrePresente = true; }
     if (aoReceberEstado(env.obj, quem)) {
       revisaoAtual = env.revisao; hashAtual = env.hash;
       envelopeAtual = env;
@@ -171,6 +224,17 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
       && validarEstadoMesaRemoto(next.obj).bytes <= TETO_MAKESTATE_BYTES) });
   const grande = sala.makeAction('estado-grande', { roles: ['admin'] });
   const proposta = sala.makeAction('proposta');
+  const rolagem = sala.makeAction('rolagem');
+  // Perfil por jogador: cada um so escreve o seu (makeUserState
+  // assinado por userId); nome/pronto/papel, nunca ficha inteira.
+  const perfilInicial = perfil && validarPerfilJogador(perfil).ok
+    ? perfil : { nome: mestre ? 'Mestre' : 'Jogador', pronto: false, papel };
+  const perfilSala = typeof sala.makeUserState === 'function'
+    ? sala.makeUserState('perfil', perfilInicial,
+        { maxBytes: 4096,
+          validate: v => v === null || validarPerfilJogador(v).ok })
+    : null;
+  const perfis = new Map();
   const publicarEnvelope = async env => {
     const f = validarEstadoMesaRemoto(env.obj);
     if (f.bytes <= TETO_MAKESTATE_BYTES) await estado.set(env);
@@ -210,10 +274,41 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
       else aoEvento('Proposta recusada pela validacao da mesa.');
     }),
     sala.onUserJoin(async ({ userId }) => { pares.add(userId);
+      if (!mestre && userId === mestreUserId) mestrePresente = true;
       aoEvento('Um aparelho entrou na sala (' + pares.size + ' conectado(s)).');
       if (mestre && envelopeAtual) await publicarEnvelope(envelopeAtual); }),
     sala.onUserLeave(({ userId }) => { pares.delete(userId);
+      if (!mestre && userId === mestreUserId) {
+        mestrePresente = false;
+        aoEvento('Mestre saiu da sala: eleicao de novo Mestre NAO '
+          + 'SUPORTADA nesta versao; a mesa deste aparelho continua '
+          + 'guardada. Hospede uma sala nova para seguir jogando.');
+        return;
+      }
       aoEvento('Um aparelho saiu da sala (' + pares.size + ' conectado(s)).'); }),
+    rolagem.onMessage((d, ctx) => {
+      const f = validarRolagemMesa(d);
+      if (!f.ok) {
+        aoEvento('Rolagem recebida recusada: ' + f.motivo + '.');
+        return;
+      }
+      aoReceberRolagem(d, ctx?.userId);
+      aoEvento('Rolagem da sala: d' + d.lados + ' -> ' + d.resultado
+        + (d.rotulo ? ' (' + d.rotulo + ')' : '') + '.');
+    }),
+    ...(perfilSala ? [perfilSala.onChange((valor, meta) => {
+      if (meta?.removed) { perfis.delete(meta.userId); return; }
+      if (meta?.self) return;
+      const f = validarPerfilJogador(valor);
+      if (!f.ok) {
+        aoEvento('Perfil recebido recusado: ' + f.motivo + '.');
+        return;
+      }
+      perfis.set(meta.userId, valor);
+      aoReceberPerfil(valor, meta.userId);
+      aoEvento('Jogador na sala: ' + valor.nome
+        + (valor.papel ? ' (' + valor.papel + ')' : '') + '.');
+    }, { replay: true })] : []),
     sala.onError(err => aoEvento('Sala: erro nomeado '
       + String(err?.code || err?.message || err)
       + '. A mesa deste aparelho continua.')),
@@ -230,7 +325,23 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
   return Object.freeze({ codigo: v.codigo, codigoCompleto, papel,
     pares: () => [...pares],
     prova: () => ({ revisao: revisaoAtual, hash: hashAtual,
-      pares: pares.size }),
+      pares: pares.size, mestrePresente, perfis: perfis.size,
+      capacidade: CAPACIDADE_MESA }),
+    perfis: () => [...perfis.values()],
+    async enviarRolagem(r) {
+      const f = validarRolagemMesa(r);
+      if (!f.ok) throw new Error('rolagem recusada: ' + f.motivo);
+      await rolagem.send(r);
+      aoEvento('Rolagem enviada para a sala: d' + r.lados
+        + ' -> ' + r.resultado + '.');
+    },
+    async enviarPerfil(p) {
+      const f = validarPerfilJogador(p);
+      if (!f.ok) throw new Error('perfil recusado: ' + f.motivo);
+      if (!perfilSala)
+        throw new Error('perfil-indisponivel: makeUserState ausente');
+      await perfilSala.set(p);
+    },
     async enviarEstado(obj) {
       const f = validarEstadoMesaRemoto(obj);
       if (!f.ok) throw new Error('estado da mesa recusado: ' + f.motivo);
@@ -238,6 +349,9 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
         aoEvento('Mesa enviada para a sala: revisao ' + env.revisao
           + ', hash ' + env.hash.slice(0, 12) + '.'); }
       else {
+        if (!mestrePresente)
+          throw new Error('mestre-ausente: proposta nao enviada; '
+            + 'mesa local continua guardada');
         await proposta.send({ tipo: 'proposta',
           baseRevisao: revisaoAtual, obj });
         aoEvento('Proposta enviada ao Mestre para validar e republicar.');
