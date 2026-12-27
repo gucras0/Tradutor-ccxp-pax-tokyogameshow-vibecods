@@ -5,9 +5,9 @@
 // GPU parcial 4 camadas se adapter/device, fallback CPU 1 fio nomeado, contexto curto. SHA do GGUF ainda NAO fixado (nomeado):
 // confere magic GGUF + bytes/etag do download e guarda marcador;
 // nao inventa hash. Guardado/chaves/cache nunca sao limpos aqui.
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.125';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.125';
-import { estadoMotorGpuQwen } from './gpu-estado.js?v=1.2.125';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.126';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.126';
+import { estadoMotorGpuQwen, gpuOffloadInfo } from './gpu-estado.js?v=1.2.126';
 let motor = null, pinosAtual = null, abortAtual = null, runtimeAtual = 'wllama-cpu';
 let arquivoAtual = null, modAtual = null, baseAtual = '', camadasAtual = 0, camadasPedidasAtual = 0, fallbackMotivoAtual = '', cargaMsAtual = null;
 let planoAtual = planoThreadsMotorLocal({ crossOriginIsolated: self.crossOriginIsolated,
@@ -90,11 +90,12 @@ async function arquivoConferido(id, pinos) {
     decorridoMs: Date.now() - inicio, fase: 'baixado-opfs' });
   return { arquivo: final, bytes: final.size, etag: r.etag || null };
 }
-// gpu_util medido, nao bloqueio: fracao das camadas do modelo na
-// GPU (Qwen3 0.6B = 28 camadas) + tok/s quando o runtime devolve usage.
-function gpuUtilMedido(camadas, totalCamadas = 28) {
-  const c = Math.max(0, Math.min(totalCamadas, Number(camadas) || 0));
-  return 'camadas-' + c + '/' + totalCamadas + ' (' + Math.round(100 * c / totalCamadas) + '%)';
+// Offload de camadas nao e utilizacao fisica da GPU.
+function gpuOffloadRotulo(camadas, totalCamadas = 28) {
+  const o = gpuOffloadInfo({ camadasGpuPedidas: camadasPedidasAtual,
+    camadasGpuEfetivas: camadas, camadasTotais: totalCamadas });
+  return o.rotulo + ' (' + Math.round(100 * o.fracaoCamadasGpu) +
+    '% das camadas)';
 }
 self.onmessage = async e => {
   const { id, tipo, pinos, mensagens, maxTokens, forcarBackend } = e.data || {};
@@ -173,8 +174,8 @@ self.onmessage = async e => {
           ' n_gpu_layers=' + camadas + ' motorUsaGpu=' + estadoGpu.motorUsaGpu +
           ' camadasGpuPedidas=' + estadoGpu.camadasGpuPedidas +
           ' camadasGpuEfetivas=' + estadoGpu.camadasGpuEfetivas +
-          ' gpu_util=' + gpuUtilMedido(camadas) + (fallback ? ' ' + fallback : '') });
-      post({ id, tipo: 'pronto', bytes, etag, runtime, gpu, device, cargaMs: cargaMsAtual, forcarBackend: forcarBackend || 'auto', fallbackMotivo: fallbackMotivoAtual || 'nenhum', gpuUtil: gpuUtilMedido(camadas),
+          ' gpu_offload_camadas=' + gpuOffloadRotulo(camadas) + ' gpu_hardware_util_pct=null' + (fallback ? ' ' + fallback : '') });
+      post({ id, tipo: 'pronto', bytes, etag, runtime, gpu, device, cargaMs: cargaMsAtual, forcarBackend: forcarBackend || 'auto', fallbackMotivo: fallbackMotivoAtual || 'nenhum', gpuUtil: null, gpuLayerOffload: estadoGpu.gpuLayerOffload, gpuHardwareUtilPct: null,
         motorUsaGpu: estadoGpu.motorUsaGpu, camadasGpuPedidas: estadoGpu.camadasGpuPedidas,
         camadasGpuEfetivas: estadoGpu.camadasGpuEfetivas,
         quemTrabalhou: [pinos.quemTrabalhou + '-' + runtime],
@@ -220,11 +221,15 @@ self.onmessage = async e => {
       const estadoGpuInf = estadoMotorGpuQwen({ runtime: runtimeAtual, inferiu: true,
         camadasGpuPedidas: camadasPedidasAtual, camadasGpuEfetivas: camadasAtual,
         fallbackMotivo: fallbackMotivoAtual || 'nenhum' });
+      post({ id, tipo: 'fase', fase: 'motor-ms', texto: pinosAtual.nome + ' motorMs=' + motorMs + ' prefillMs=null decodeMs=null tok_s_chamada_aproximado=' + (tokensSaida && motorMs > 0 ? (tokensSaida / (motorMs / 1000)).toFixed(1) : 'sem-usage') });
       post({ id, tipo: 'traducao', texto: out, motorMs, cargaMs: cargaMsAtual, runtime: runtimeAtual, nGpuLayers: camadasAtual, fallbackMotivo: fallbackMotivoAtual || 'nenhum',
         motorUsaGpu: estadoGpuInf.motorUsaGpu, camadasGpuPedidas: estadoGpuInf.camadasGpuPedidas,
         camadasGpuEfetivas: estadoGpuInf.camadasGpuEfetivas,
         tokensIn: r?.usage?.prompt_tokens ?? null, tokensOut: tokensSaida,
-        gpuUtil: gpuUtilMedido(camadasAtual) + (tokensSaida && motorMs > 0 ? ' tok_s=' + (tokensSaida / (motorMs / 1000)).toFixed(1) : ' tok_s=sem-usage'),
+        gpuUtil: null, gpuLayerOffload: estadoGpuInf.gpuLayerOffload,
+        gpuHardwareUtilPct: null, prefillMs: null, decodeMs: null,
+        tokSChamadaAproximado: tokensSaida && motorMs > 0
+          ? Math.round(tokensSaida / (motorMs / 1000) * 10) / 10 : null,
         quemTrabalhou: [pinosAtual.quemTrabalhou + '-' + runtimeAtual] });
       return;
     }

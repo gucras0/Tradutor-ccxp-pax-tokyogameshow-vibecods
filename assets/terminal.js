@@ -1,4 +1,4 @@
-import { stripSecrets } from './sanitizar.js?v=1.2.125';
+import { stripSecrets } from './sanitizar.js?v=1.2.126';
 export const termLang = lang =>
   String(lang || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
 // #176 espera no ticket: 1 linha/15s.
@@ -141,7 +141,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'run-header': return `${t} ▶ ${en ? 'run' : 'rodada'} v${sanitizeLogText(String(d.what || 'nao-informada')).slice(0, 12)}${d.cores ? ` · nucleos=${Math.round(d.cores)}` : ''}${d.memGB ? ` · memGB=${d.memGB}` : ''}${d.online != null ? ` · online=${d.online ? 1 : 0}` : ''}${d.heapMB != null ? ` · heapMB=${Math.round(d.heapMB)}` : ''}${d.vis ? ' · vis=' + cleanName(d.vis) : ''}${d.nucleo != null ? ' · nucleo=' + Math.round(d.nucleo) : ''}${d.logdiag != null ? ' · logdiag=' + Math.round(d.logdiag) : ''}${d.tokenbase != null ? ' · tokenbase=' + Math.round(d.tokenbase) : ''}${d.job ? ' job=' + cleanName(d.job) : ''}`; // LIC-263 fronteira do job
     case 'token-base': return `${t} 🪙 ${sanitizeLogText(String(d.what || 'token-base')).slice(0, 220)}`;
     case 'tokens-resumo': return `${t} \u{1FA99} tokens online=${d.tokensOnline ?? 'nao-medido'} (${Math.round(d.partesOnline || 0)} parte(s), usage do provedor) · tokens offline${d.tokensOfflineEstimado ? '~' : '='}${d.tokensOffline ?? 'nao-medido'}${d.tokensOfflineEstimado ? ' (estimativa chars/4, sem fichinha)' : ' (medido no aparelho, sem fichinha)'} (${Math.round(d.partesOffline || 0)} parte(s)) · usageUnknown=${Math.round(d.usageUnknown || 0)}`;
-    case 'quem-trabalhou': return `${t} \u{1F916} LLM quem trabalhou: ${sanitizeLogText((Array.isArray(d.quemTrabalhou) ? d.quemTrabalhou : [d.quemTrabalhou]).filter(Boolean).join(' + ') || 'ninguem-nomeado').slice(0, 200)} runtime=${cleanName(d.runtime) || 'nao-nomeado'} gpu=${cleanName(d.gpu) || 'nao-tentado'} threadsMotor=${d.threadsMotor ?? 'nao-medido'} nucleos=${Math.round(d.nucleos || 0)} n_gpu_layers=${d.nGpuLayers ?? 'nao-medido'} motorUsaGpu=${cleanName(d.motorUsaGpu) || 'nao-provado-motor-nao-carregado'} camadasGpuPedidas=${d.camadasGpuPedidas ?? 'nao-medido'} camadasGpuEfetivas=${d.camadasGpuEfetivas ?? 'nao-medido'} adapter=${cleanName(d.adapter) || 'nao-informado'} fallback=${cleanName(d.fallback) || 'nao-informado'} motivo=${cleanName(d.fallbackMotivo) || 'nao-informado'} motorMs=${d.motorMs ?? 'nao-medido'} gpu_util=${cleanName(d.gpuUtil) || 'nao-medido'}`;
+    case 'quem-trabalhou': return `${t} \u{1F916} LLM quem trabalhou: ${sanitizeLogText((Array.isArray(d.quemTrabalhou) ? d.quemTrabalhou : [d.quemTrabalhou]).filter(Boolean).join(' + ') || 'ninguem-nomeado').slice(0, 200)} runtime=${cleanName(d.runtime) || 'nao-nomeado'} gpu=${cleanName(d.gpu) || 'nao-tentado'} threadsMotor=${d.threadsMotor ?? 'nao-medido'} nucleos=${Math.round(d.nucleos || 0)} n_gpu_layers=${d.nGpuLayers ?? 'nao-medido'} motorUsaGpu=${cleanName(d.motorUsaGpu) || 'nao-provado-motor-nao-carregado'} camadasGpuPedidas=${d.camadasGpuPedidas ?? 'nao-medido'} camadasGpuEfetivas=${d.camadasGpuEfetivas ?? 'nao-medido'} adapter=${cleanName(d.adapter) || 'nao-informado'} fallback=${cleanName(d.fallback) || 'nao-informado'} motivo=${cleanName(d.fallbackMotivo) || 'nao-informado'} motorMs=${d.motorMs ?? 'nao-medido'} gpu_offload_camadas=${cleanName(d.gpuOffloadCamadas) || 'nao-medido'} gpu_hardware_util_pct=null`;
     case 'gpu-threads': return `${t} \u{1F9EA} ${linhaProvaGpuThreads(d)}`;
     case 'storage-persist': return `${t} 💾 storage-persist persist=${d.persisted == null ? 'nao-medido' : (d.persisted ? 1 : 0)}${d.persisted === 0 ? (en ? ' (browser may clear saved progress)' : ' (navegador pode limpar o guardado)') : ''}`;
     case 'stop-outcome': return `${t} ■ parar: ${cleanName(d.what) || 'solicitado'}${d.seconds != null ? ' em ' + Math.round(d.seconds) + 's' : ''} — ${en ? 'finished work stays saved' : 'pronto guardado, nada rodando parado'}`;
@@ -162,7 +162,7 @@ export function sanitizeLogText(text = '') {
 }
 export const UNIFIED_LOG_CAP = 300;
 export const LOG_SCHEMA_ABC = Object.freeze({
-  A: Object.freeze(['quemTrabalhou','runtime','gpu','device','adapter','fallback','fallbackMotivo','motorMs','gpuUtil','nGpuLayers','motorUsaGpu','camadasGpuPedidas','camadasGpuEfetivas','threadsMotor','nucleos','tokensOnline','tokensOffline','usageUnknown']),
+  A: Object.freeze(['quemTrabalhou','runtime','gpu','device','adapter','fallback','fallbackMotivo','motorMs','gpuUtil','gpuOffloadCamadas','nGpuLayers','motorUsaGpu','camadasGpuPedidas','camadasGpuEfetivas','threadsMotor','nucleos','tokensOnline','tokensOffline','usageUnknown']),
   B: Object.freeze(['allowlist','fallback','adapter','nGpuLayers','segredo-fora']),
   C: Object.freeze(['quem-trabalhou','gpu-threads','tokens-resumo']) });
 const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
@@ -173,7 +173,7 @@ export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
     d[f] = Number(data[f]);
-  for (const f of ['provider','model','code','step','vis','pdfPath','classificacao','origin','gpu','device','runtime','adapter','fallback','fallbackMotivo','gpuUtil'])
+  for (const f of ['provider','model','code','step','vis','pdfPath','classificacao','origin','gpu','device','runtime','adapter','fallback','fallbackMotivo','gpuUtil','gpuOffloadCamadas'])
     if (data[f]) d[f] = cleanName(data[f]);
   const MOTIVOS = ['qa_reduziu','saiu_de_copia','qa_aumentou','criticos_subiram','sem_melhoria','sem_chave_viva','sem_provedor','soberania','sem_entrada_viva','teto_reparo','orcamento','transitorio_esgotado','resposta_vazia','parado','sleep_abortado','network','auth','fatal','erro_nao_classificado','concluida','sem_correcao','abortado','ok'];
   if (['inicio','reconhecendo','lida','guardado','falha','segunda-chance'].includes(data.fase)) d.fase = data.fase;
