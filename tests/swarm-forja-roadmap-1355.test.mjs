@@ -7,9 +7,9 @@ const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   for (const pagina of ['swarm.html', 'forja.html']) {
     const html = read(pagina);
-    assert.match(html, /v1\.2\.116/, pagina + ' versao');
-    assert.match(html, /mesa-livre\.html\?v=1\.2\.116/, pagina + ' link Mesa Livre');
-    assert.match(html, /\.\/\?v=1\.2\.116/, pagina + ' link Tradutor');
+    assert.match(html, /v1\.2\.117/, pagina + ' versao');
+    assert.match(html, /mesa-livre\.html\?v=1\.2\.117/, pagina + ' link Mesa Livre');
+    assert.match(html, /\.\/\?v=1\.2\.117/, pagina + ' link Tradutor');
     assert.match(html, /docs\/ROADMAP\.md/, pagina + ' link roadmap');
     assert.match(html, /[Bb]alão não é onomatopeia/, pagina + ' instrucao central');
     assert.match(html, /NÃO PROVADO/, pagina + ' nao provado nomeado');
@@ -25,7 +25,7 @@ test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   for (const trecho of ['Upscale na chegada', 'G31 a G35', 'única mesa', 'Secundários pausados', 'Próxima atividade do usuário'])
     assert.ok(swarm.includes(trecho), 'swarm: ' + trecho);
   const forja = read('forja.html');
-  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.116', 'pagina', 'TRUNCADO', 'loop lock'])
+  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.117', 'pagina', 'TRUNCADO', 'loop lock'])
     assert.ok(forja.includes(trecho), 'forja: ' + trecho);
   // Pergunta única evolui: agora é como o LaTeX se relaciona, nunca repetir A/B/C/ZIP.
   assert.match(forja, /como o LaTeX se relaciona com o Tradutor inteiro/, 'forja pergunta LaTeX');
