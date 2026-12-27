@@ -2,8 +2,8 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as M from '../assets/modelo-local.js?v=1.2.134';
-import * as C from '../assets/nllb-qwen-cascata.js?v=1.2.134';
+import * as M from '../assets/modelo-local.js?v=1.2.135';
+import * as C from '../assets/nllb-qwen-cascata.js?v=1.2.135';
 
 const pedidos = [];
 class Falso {
