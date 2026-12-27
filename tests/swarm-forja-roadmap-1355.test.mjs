@@ -25,7 +25,7 @@ test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   for (const trecho of ['Upscale na chegada', 'G31 a G35', 'única mesa', 'Secundários pausados', 'Próxima atividade do usuário'])
     assert.ok(swarm.includes(trecho), 'swarm: ' + trecho);
   const forja = read('forja.html');
-  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.138', 'pagina', 'TRUNCADO', 'loop lock'])
+  for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.139', 'pagina', 'TRUNCADO', 'loop lock'])
     assert.ok(forja.includes(trecho), 'forja: ' + trecho);
   // Pergunta única evolui: motor local respondida e saiu; atual Mesa Livre.
   assert.match(forja, /RESPONDIDA \/ AGUARDANDO PROVA DE CAMPO/, 'forja pergunta1 respondida');
