@@ -1,11 +1,11 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.145';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.145';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.145';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.145';
-import { QWEN_G15_BENCHMARK, AMOSTRAS_QWEN_G15, residuoCjkTexto, resumirBackendQwenG15, decidirBenchmarkQwenG15, textoResumoQwenG15 } from './benchmark-qwen-g15.js?v=1.2.145';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.145';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.146';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.146';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.146';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.146';
+import { QWEN_G15_BENCHMARK, AMOSTRAS_QWEN_G15, residuoCjkTexto, resumirBackendQwenG15, decidirBenchmarkQwenG15, textoResumoQwenG15 } from './benchmark-qwen-g15.js?v=1.2.146';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.146';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1371,7 +1371,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.145');
+      await import('./manga-page-pipeline.js?v=1.2.146');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1431,7 +1431,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.145');
+    await import('./manga-page-pipeline.js?v=1.2.146');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,

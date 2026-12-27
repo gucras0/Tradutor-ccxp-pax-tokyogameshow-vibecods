@@ -46,7 +46,7 @@ export const CAPACIDADE_MESA = Object.freeze({ jogadores: 6,
   objetos: 512, estadoBytes: TETO_ESTADO_BYTES });
 export const TETO_MAKESTATE_BYTES = 32 * 1024;
 const TIPOS_MESA = ['carta', 'baralho', 'dado', 'ficha', 'peao',
-  'tabuleiro', 'imagem', 'grade', 'modelo', 'nevoa', 'desenho'];
+  'tabuleiro', 'imagem', 'fundo', 'miniatura', 'grade', 'modelo', 'nevoa', 'desenho'];
 const CAMPOS = new Set(['t', 'x', 'y', 'r', 'cor', 'nome', 'selvagem',
   'fer', 'fad', 'abalado', 'benes', 'cartas', 'v', 'aberta', 'lados',
   'd', 'src', 'w', 'h', 'pts', 'travado', 'carta']);
@@ -93,7 +93,7 @@ export function validarEstadoMesaRemoto(obj) {
         || o.cartas.length > 54
         || o.cartas.some(c => typeof c !== 'string' || c.length > 8)))
       return recusa('cartas-invalidas');
-    if (o.t === 'imagem' && (typeof o.src !== 'string'
+    if (['imagem','fundo','miniatura'].includes(o.t) && (typeof o.src !== 'string'
         || !/^data:image\/(png|jpeg|webp|gif);/.test(o.src)
         || !finito(o.w, 100000) || !finito(o.h, 100000)))
       return recusa('imagem-invalida');
