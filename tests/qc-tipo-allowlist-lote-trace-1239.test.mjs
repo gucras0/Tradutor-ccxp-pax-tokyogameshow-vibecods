@@ -7,7 +7,9 @@ const qc=m.qcPorTipo([
  {tipo:'titulo',destino:'nota'}]);
 assert.equal(qc.porTipo.fala.total,2);assert.equal(qc.porTipo.onomatopeia.nota,1);
 assert.equal(qc.pronto,false);assert(qc.motivos.includes('fala:nao-pintado'));assert(qc.motivos.includes('legenda:residuo'));
-assert.equal(m.qcPorTipo([{tipo:'fala',destino:'balao'},{tipo:'onomatopeia',destino:'nota'}]).pronto,true);
+// Swarm14e: onomatopeia em nota so e pronto com politica registrada
+assert.equal(m.qcPorTipo([{tipo:'fala',destino:'balao'},{tipo:'onomatopeia',destino:'nota',politicaSfx:'legenda'}]).pronto,true);
+assert.equal(m.qcPorTipo([{tipo:'fala',destino:'balao'},{tipo:'onomatopeia',destino:'nota'}]).pronto,false);
 // allowlist positiva: constroi so campos permitidos
 assert.deepEqual(m.filtrarAllowlistQwen({id_regiao:'r1',texto:'ola',bbox:{},pronto:true,kind:'dialogue'}),
  {id_regiao:'r1',texto:'ola',kind:'dialogue'});
