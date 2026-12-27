@@ -9,8 +9,8 @@
 // cache aceita final OU .part conferido, fases nomeadas na tela.
 import { conferirPinadoEMontarManifesto, conferirManifestoPedacos } from './hash-rapido-seguro.js';
 import { decidirHashHy, marcadorHyConferido, logOrigemTempoMarcador } from './estacao.js';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.138';
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.138';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.139';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.139';
 let motor = null;
 const post = m => self.postMessage(m);
 const NOME = 'hy-mt3-1.8b-q4_k_m.gguf';
