@@ -10,7 +10,7 @@
 // Lock nao e reentrante: capitulo por fora, path por dentro,
 // nunca o mesmo nome aninhado. Campo G15 NAO PROVADO.
 import { validarCaminhoOpfsSync, OPFS_SYNC_PREFIX }
-  from './opfs-sync-core.js?v=1.2.119';
+  from './opfs-sync-core.js?v=1.2.120';
 
 const erro = code => Object.assign(new Error(code), { code });
 

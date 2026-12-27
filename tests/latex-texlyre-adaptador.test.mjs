@@ -13,5 +13,5 @@ assert.equal(ok.ok, true); assert.equal(ok.pronto, false);
 assert.equal(pedido.shellEscape, false); assert.equal(pedido.additionalFiles.length, 1);
 sucesso = false;
 assert.equal((await compileLatexSandbox(base)).ok, false, 'falha do motor nao vira PDF');
-assert.throws(() => criarAdaptadorTexlyre({}), /texlyre-ausente/);
+assert.throws(() => criarAdaptadorTexlyre({}), /LATEX_ENGINE_UNAVAILABLE/);
 console.log('latex-texlyre-adaptador ok');
