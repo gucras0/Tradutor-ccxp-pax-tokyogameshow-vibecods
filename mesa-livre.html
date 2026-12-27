@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mesa Livre — mesa virtual leve</title>
+<meta name="description" content="Mesa virtual leve no celular: baralho, dados, fichas, peões, tabuleiro e regras em números. Sem conta, sem servidor.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#14161a;color:#eee;font:15px system-ui,sans-serif}
+nav{display:flex;gap:6px;padding:6px;overflow-x:auto;flex:none;background:#22252d}
+button{flex:none;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:#373d4a;color:#eee;font:inherit}
+button:disabled{opacity:.35}
+canvas{flex:1;min-height:0;width:100%;touch-action:none;display:block}
+#log{flex:none;padding:6px 10px;background:#22252d}
+input{display:none}
+</style>
+</head>
+<body>
+<nav>
+  <button id="bBaralho">+ Baralho</button><button id="bDado">+ Dado</button>
+  <button id="bFicha">+ Ficha</button><button id="bPeao">+ Peão</button>
+  <button id="bTab">+ Tabuleiro</button><button id="bImg">+ Imagem</button>
+  <button id="bSalvar">Salvar arquivo</button><button id="bAbrir">Abrir arquivo</button>
+  <button id="bNova">Nova mesa</button>
+</nav>
+<nav>
+  <button id="sTraco">Rolar traço</button><button id="sDano">Dano</button><button id="sIni">Iniciativa</button>
+  <button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Extra</button>
+  <button id="sFer">Ferimento +</button><button id="sCura">Ferimento −</button>
+  <button id="sFad">Fadiga</button><button id="sAbal">Abalado</button>
+  <button id="sBene">Bene +</button><button id="sGasta">Bene −</button>
+  <button id="sGrade">+ Grade</button><button id="sP">Explosão P</button><button id="sM">Explosão M</button>
+  <button id="sG">Explosão G</button><button id="sCone">Cone</button>
+</nav>
+<canvas id="c"></canvas>
+<div id="log" role="status">Arraste as peças. Dois dedos: zoom.</div>
+<nav>
+  <button id="aVirar">Virar</button><button id="aComprar">Comprar carta</button>
+  <button id="aMisturar">Embaralhar</button><button id="aRolar">Rolar</button>
+  <button id="aGirar">Girar</button><button id="aTravar">Travar/soltar</button>
+  <button id="aCopiar">Copiar</button><button id="aApagar">Apagar</button>
+</nav>
+<footer style="flex:none;padding:6px 10px;background:#22252d;font-size:13px">Mesa Livre v1.2.100 · material de fã gratuito, sem afiliação e sem texto de livro · <a href="vtt.html" style="color:#9ecbff">Mesa VTT</a> · <a href="index.html" style="color:#9ecbff">Tradutor</a> · <a href="agpl.html" style="color:#9ecbff">Licença AGPL</a></footer>
+<input type="file" id="fImg" accept="image/*"><input type="file" id="fMesa" accept=".json,application/json">
+<script>
+"use strict";
+const $=id=>document.getElementById(id), cv=$("c"), x=cv.getContext("2d");
+const CORES=["#c0392b","#2874a6","#1e8449","#7d3c98","#ca6f1e","#222831"];
+const TIPOS=["carta","baralho","dado","ficha","peao","tabuleiro","imagem","grade","modelo"];
+const CHAVE="mesa-livre";
+let obj=[], sel=null, cam=null, gesto=null;
+const dedos=new Map(), cache=new Map();
+const log=t=>$("log").textContent=t;
+const sorteio=n=>{const u=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do crypto.getRandomValues(u);while(u[0]>=lim);return u[0]%n};
+
+const TAM={carta:[70,100],baralho:[70,100],dado:[56,56],ficha:[46,46],peao:[44,62],tabuleiro:[480,480]};
+TAM.grade=[1200,900];
+const Q=50; /* 1 quadrado = 1" de mesa */
+const tam=o=>o.t==="imagem"?[o.w,o.h]:o.t==="modelo"?(o.d?[o.d*Q,o.d*Q]:[3*Q,9*Q]):TAM[o.t];
+
+function salvar(){
+  try{localStorage.setItem(CHAVE,JSON.stringify(obj))}
+  catch(e){log("Mesa grande demais para guardar no navegador. Use Salvar arquivo.")}
+}
+function imagem(src){
+  let i=cache.get(src);
+  if(!i){i=new Image();i.onload=desenhar;i.src=src;cache.set(src,i)}
+  return i;
+}
+function ret(a,b,w,h,r){
+  x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);
+  x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();
+}
+function circulo(a,b,r){x.beginPath();x.arc(a,b,r,0,7)}
+
+function pintar(o){
+  const [w,h]=tam(o), a=-w/2, b=-h/2;
+  x.save();x.translate(o.x,o.y);x.rotate((o.r||0)*Math.PI/180);
+  x.textAlign="center";x.textBaseline="middle";x.strokeStyle="#111";x.lineWidth=1.5;
+  if(o.t==="tabuleiro"){
+    for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?"#7a5236":"#e8d3b0";x.fillRect(a+i*60,b+j*60,60,60)}
+  }else if(o.t==="grade"){
+    x.strokeStyle="rgba(255,255,255,.3)";x.beginPath();
+    for(let i=0;i<=w;i+=Q){x.moveTo(a+i,b);x.lineTo(a+i,b+h)}
+    for(let j=0;j<=h;j+=Q){x.moveTo(a,b+j);x.lineTo(a+w,b+j)}
+    x.stroke();
+  }else if(o.t==="modelo"){
+    x.fillStyle="rgba(230,120,30,.35)";x.strokeStyle="#ffb454";
+    if(o.d)circulo(0,0,w/2);else{x.beginPath();x.moveTo(0,b);x.lineTo(w/2,h/2);x.lineTo(a,h/2);x.closePath()}
+    x.fill();x.stroke();
+  }else if(o.t==="imagem"){
+    const i=imagem(o.src);if(i.complete&&i.naturalWidth)x.drawImage(i,a,b,w,h);
+  }else if(o.t==="carta"||o.t==="baralho"){
+    const pilha=o.t==="baralho", frente=!pilha&&o.aberta;
+    if(pilha)for(let k=3;k>0;k--){ret(a+k*2,b+k*2,w,h,7);x.fillStyle="#ddd";x.fill();x.stroke()}
+    ret(a,b,w,h,7);x.fillStyle=frente?"#fafafa":"#2e4a7d";x.fill();x.stroke();
+    if(frente){
+      const naipe=o.v.slice(-1), num=o.v.slice(0,-1);
+      x.fillStyle="♥♦".includes(naipe)?"#c0392b":"#111";
+      x.font="bold 18px system-ui";x.fillText(num,a+15,b+15);x.font="38px system-ui";x.fillText(naipe,0,6);
+    }else{
+      ret(a+6,b+6,w-12,h-12,4);x.strokeStyle="#c9d6f0";x.stroke();
+      if(pilha){x.fillStyle="#fff";x.font="bold 20px system-ui";x.fillText(o.cartas.length,0,0)}
+    }
+  }else if(o.t==="dado"){
+    ret(a,b,w,h,10);x.fillStyle="#f4f1e8";x.fill();x.stroke();
+    x.fillStyle="#111";x.font="bold 26px system-ui";x.fillText(o.v,0,-4);x.font="11px system-ui";x.fillText("d"+o.lados,0,18);
+  }else if(o.t==="ficha"){
+    circulo(0,0,w/2);x.fillStyle=o.cor;x.fill();x.stroke();
+    circulo(0,0,w/2-7);x.strokeStyle="#fff";x.setLineDash([5,5]);x.lineWidth=3;x.stroke();x.setLineDash([]);
+  }else{
+    x.fillStyle=o.cor;
+    x.beginPath();x.moveTo(-w/2,h/2);x.lineTo(0,-h/6);x.lineTo(w/2,h/2);x.closePath();x.fill();x.stroke();
+    circulo(0,-h/4,w/3.2);x.fill();x.stroke();
+  }
+  if(o.nome){
+    const est=[o.fer?(o.fer>(o.selvagem?3:0)?"FORA":o.fer+" fer"):"",o.fad?o.fad+" fad":"",o.abalado?"abalado":"",o.selvagem?o.benes+" bene":""].filter(Boolean).join(" · ");
+    x.fillStyle="#fff";x.font="bold 13px system-ui";x.fillText(o.nome+(o.carta?" ["+o.carta+"]":""),0,h/2+12);
+    x.font="12px system-ui";x.fillText(est,0,h/2+27);
+  }
+  if(o===sel){x.strokeStyle="#ffd24a";x.lineWidth=3;x.strokeRect(a-4,b-4,w+8,h+8)}
+  x.restore();
+}
+function desenhar(){
+  const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(!w||!h)return;
+  if(!cam){const z=Math.min(1,w/520,h/520);cam={x:w/2,y:h/2,z}}
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+  x.setTransform(d,0,0,d,0,0);x.fillStyle="#1f5c45";x.fillRect(0,0,w,h);
+  x.translate(cam.x,cam.y);x.scale(cam.z,cam.z);
+  obj.forEach(pintar);
+  botoes();
+}
+function botoes(){
+  const t=sel&&sel.t;
+  $("aVirar").disabled=t!=="carta";
+  $("aComprar").disabled=$("aMisturar").disabled=t!=="baralho";
+  $("aRolar").disabled=t!=="dado";
+  ["sFer","sCura","sFad","sAbal","sBene","sGasta"].forEach(i=>$(i).disabled=!(sel&&sel.nome));
+  ["aGirar","aTravar","aCopiar","aApagar"].forEach(i=>$(i).disabled=!sel);
+}
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const mundo=p=>({x:(p.x-cam.x)/cam.z,y:(p.y-cam.y)/cam.z});
+function acerta(o,p){
+  const [w,h]=tam(o),a=-(o.r||0)*Math.PI/180,dx=p.x-o.x,dy=p.y-o.y;
+  return Math.abs(dx*Math.cos(a)-dy*Math.sin(a))<=w/2&&Math.abs(dx*Math.sin(a)+dy*Math.cos(a))<=h/2;
+}
+function zoom(f,cx,cy){
+  const z=Math.min(3,Math.max(.2,cam.z*f)),r=z/cam.z;
+  cam={x:cx-(cx-cam.x)*r,y:cy-(cy-cam.y)*r,z};
+}
+const par=()=>{const [a,b]=[...dedos.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+
+cv.onpointerdown=e=>{
+  cv.setPointerCapture(e.pointerId);
+  const p=pos(e);dedos.set(e.pointerId,p);
+  if(dedos.size===2){gesto={t:"zoom",u:par()};return}
+  if(dedos.size>2)return;
+  const m=mundo(p);
+  sel=[...obj].reverse().find(o=>acerta(o,m))||null;
+  if(sel&&!sel.travado){
+    if(sel.t!=="tabuleiro"&&sel.t!=="grade"){obj.splice(obj.indexOf(sel),1);obj.push(sel)}
+    gesto={t:"obj",dx:sel.x-m.x,dy:sel.y-m.y,x0:sel.x,y0:sel.y};
+  }else gesto={t:"mesa",u:p};
+  desenhar();
+};
+cv.onpointermove=e=>{
+  if(!dedos.has(e.pointerId))return;
+  const p=pos(e);dedos.set(e.pointerId,p);
+  if(!gesto)return;
+  if(gesto.t==="zoom"&&dedos.size>=2){
+    const n=par(),u=gesto.u;cam.x+=n.x-u.x;cam.y+=n.y-u.y;
+    if(u.d>0)zoom(n.d/u.d,n.x,n.y);gesto.u=n;
+  }else if(gesto.t==="mesa"){cam.x+=p.x-gesto.u.x;cam.y+=p.y-gesto.u.y;gesto.u=p}
+  else if(gesto.t==="obj"){const m=mundo(p);sel.x=m.x+gesto.dx;sel.y=m.y+gesto.dy;
+    if(sel.t==="peao")log("Movimento em linha reta: "+Math.round(Math.hypot(sel.x-gesto.x0,sel.y-gesto.y0)/Q)+" quadrados")}
+  desenhar();
+};
+cv.onpointerup=cv.onpointercancel=e=>{
+  dedos.delete(e.pointerId);
+  if(!dedos.size){gesto=null;salvar()}else if(gesto&&gesto.t==="zoom"&&dedos.size<2)gesto=null;
+};
+cv.onwheel=e=>{e.preventDefault();const p=pos(e);zoom(e.deltaY<0?1.1:1/1.1,p.x,p.y);desenhar()};
+
+const fim=()=>{desenhar();salvar()};
+function novo(o){
+  const c=mundo({x:cv.clientWidth/2,y:cv.clientHeight/2}), k=(obj.length%5)*14;
+  sel=Object.assign({x:c.x+k,y:c.y+k,r:0},o);
+  if(sel.t==="tabuleiro"||sel.t==="grade"){sel.travado=true;obj.unshift(sel)}else obj.push(sel);
+  fim();
+}
+function misturar(a){for(let i=a.length-1;i>0;i--){const j=sorteio(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+$("bBaralho").onclick=()=>{
+  const c=[];for(const n of "♠♥♦♣")for(const v of ["A",2,3,4,5,6,7,8,9,10,"J","Q","K"])c.push(v+n);
+  novo({t:"baralho",cartas:misturar(c)});
+};
+$("bDado").onclick=()=>{
+  const n=Number(prompt("Quantos lados? 4, 6, 8, 10, 12, 20 ou 100","6"));
+  if([4,6,8,10,12,20,100].includes(n))novo({t:"dado",lados:n,v:1+sorteio(n)});
+};
+$("bFicha").onclick=()=>novo({t:"ficha",cor:CORES[obj.filter(o=>o.t==="ficha").length%CORES.length]});
+$("bPeao").onclick=()=>novo({t:"peao",cor:CORES[obj.filter(o=>o.t==="peao").length%CORES.length]});
+$("bTab").onclick=()=>novo({t:"tabuleiro"});
+
+$("aVirar").onclick=()=>{sel.aberta=!sel.aberta;fim()};
+$("aComprar").onclick=()=>{
+  const b=sel, v=b.cartas.pop();
+  obj.push({t:"carta",v,aberta:false,x:b.x+85,y:b.y,r:0});
+  if(!b.cartas.length){obj.splice(obj.indexOf(b),1);sel=null}
+  fim();
+};
+$("aMisturar").onclick=()=>{misturar(sel.cartas);log("Baralho embaralhado.");fim()};
+$("aRolar").onclick=()=>{sel.v=1+sorteio(sel.lados);log("d"+sel.lados+" → "+sel.v);fim()};
+$("aGirar").onclick=()=>{sel.r=((sel.r||0)+45)%360;fim()};
+$("aTravar").onclick=()=>{sel.travado=!sel.travado;log(sel.travado?"Travado.":"Solto.");fim()};
+$("aCopiar").onclick=()=>{const c=JSON.parse(JSON.stringify(sel));c.x+=24;c.y+=24;c.travado=false;obj.push(c);sel=c;fim()};
+$("aApagar").onclick=()=>{obj.splice(obj.indexOf(sel),1);sel=null;fim()};
+$("bNova").onclick=()=>{if(confirm("Apagar a mesa atual?")){obj=[];sel=null;cam=null;fim()}};
+
+$("bImg").onclick=()=>$("fImg").click();
+$("fImg").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const url=URL.createObjectURL(f),i=new Image();
+  i.onerror=()=>{URL.revokeObjectURL(url);log("Não consegui abrir essa imagem.")};
+  i.onload=()=>{
+    const k=Math.min(1,1024/Math.max(i.width,i.height)),t=document.createElement("canvas");
+    t.width=Math.max(1,Math.round(i.width*k));t.height=Math.max(1,Math.round(i.height*k));
+    t.getContext("2d").drawImage(i,0,0,t.width,t.height);URL.revokeObjectURL(url);
+    const e2=Math.min(1,480/Math.max(t.width,t.height));
+    novo({t:"imagem",src:t.toDataURL("image/png"),w:t.width*e2,h:t.height*e2});
+  };
+  i.src=url;
+};
+/* Savage Worlds: dado que "explode" repete no valor máximo */
+function explode(l){let t=0,r;do{r=1+sorteio(l);t+=r}while(r===l);return t}
+let baralhoIni=[], curinga=false;
+function peao(selvagem){
+  const nome=(prompt("Nome:",selvagem?"Herói":"Capanga")||"").trim();
+  if(nome)novo({t:"peao",nome:nome.slice(0,16),selvagem,fer:0,fad:0,abalado:false,benes:selvagem?3:0,cor:selvagem?"#2874a6":"#c0392b"});
+}
+$("sHeroi").onclick=()=>peao(true);
+$("sExtra").onclick=()=>peao(false);
+$("sTraco").onclick=()=>{
+  const t=prompt("Dado e modificador (ex.: d8 ou d6-2)","d6");if(t===null)return;
+  const m=t.replace(/\s/g,"").match(/^d(4|6|8|10|12)([+-]\d{1,2})?$/i);
+  if(!m)return log("Use d4, d6, d8, d10 ou d12, com + ou − se precisar.");
+  const p=sel&&sel.nome?sel:null, selvagem=!p||p.selvagem;
+  const pen=p?Math.min(p.fer,3)+Math.min(p.fad,2):0, joker=p&&p.carta&&p.carta[0]==="★"?2:0;
+  const mod=Number(m[2]||0)-pen+joker;
+  const a=explode(Number(m[1])), w=selvagem?explode(6):0;
+  const det=(p?p.nome+": ":"")+"dado "+a+(selvagem?", selvagem "+w:"")+", mod "+mod;
+  if(a===1&&(!selvagem||w===1))return log(det+(selvagem?" → FALHA CRÍTICA":" → 1 natural, falha"));
+  const tot=Math.max(a,w)+mod, amp=Math.floor((tot-4)/4);
+  log(det+" → "+tot+(tot<4?" falha":" sucesso"+(amp?" + "+amp+" ampliação(ões)":"")));
+};
+$("sDano").onclick=()=>{
+  const t=prompt("Dano (ex.: 2d6+1 ou d8+d6)","2d6");if(t===null)return;
+  const e=t.replace(/\s/g,"").toLowerCase();
+  if(!/^(\d?d(4|6|8|10|12)|\d{1,2})([+-](\d?d(4|6|8|10|12)|\d{1,2}))*$/.test(e))return log("Não entendi o dano.");
+  let tot=0;const det=[];
+  for(const [,sinal,termo] of e.matchAll(/([+-]?)([^+-]+)/g)){
+    const [q,l]=termo.split("d");let v=0;
+    if(l===undefined)v=Number(q);else for(let i=0;i<Number(q||1);i++){const r=explode(Number(l));det.push(r);v+=r}
+    tot+=sinal==="-"?-v:v;
+  }
+  log("Dano "+e+" ["+det.join(", ")+"] → "+tot);
+};
+const ORDEM="♠♥♦♣", VAL=["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
+const forca=c=>c[0]==="★"?999:VAL.indexOf(c.slice(0,-1))*4+3-ORDEM.indexOf(c.slice(-1));
+$("sIni").onclick=()=>{
+  const lista=obj.filter(o=>o.nome&&o.fer<=(o.selvagem?3:0));
+  if(!lista.length)return log("Coloque personagens na mesa primeiro.");
+  if(curinga||baralhoIni.length<lista.length){
+    baralhoIni=["★1","★2"];for(const n of ORDEM)for(const v of VAL)baralhoIni.push(v+n);
+    misturar(baralhoIni);curinga=false;
+  }
+  obj.forEach(o=>delete o.carta);
+  for(const o of lista){o.carta=baralhoIni.pop()||"?";if(o.carta[0]==="★")curinga=true}
+  log("Ordem: "+[...lista].sort((a,b)=>forca(b.carta)-forca(a.carta)).map(o=>o.nome+" "+o.carta).join(" › "));
+  fim();
+};
+const muda=(id,f)=>$(id).onclick=()=>{f(sel);fim()};
+muda("sFer",o=>o.fer=Math.min(4,o.fer+1));
+muda("sCura",o=>o.fer=Math.max(0,o.fer-1));
+muda("sFad",o=>o.fad=(o.fad+1)%3);
+muda("sAbal",o=>o.abalado=!o.abalado);
+muda("sBene",o=>o.benes++);
+muda("sGasta",o=>o.benes=Math.max(0,o.benes-1));
+$("sGrade").onclick=()=>novo({t:"grade"});
+$("sP").onclick=()=>novo({t:"modelo",d:2});
+$("sM").onclick=()=>novo({t:"modelo",d:4});
+$("sG").onclick=()=>novo({t:"modelo",d:6});
+$("sCone").onclick=()=>novo({t:"modelo",d:0});
+function valida(a){
+  const n=Number.isFinite;
+  return Array.isArray(a)&&a.every(o=>o&&TIPOS.includes(o.t)&&n(o.x)&&n(o.y)
+    &&(o.t!=="baralho"||(Array.isArray(o.cartas)&&o.cartas.length&&o.cartas.every(c=>typeof c==="string")))
+    &&(o.t!=="carta"||typeof o.v==="string")
+    &&(o.nome===undefined||(typeof o.nome==="string"&&n(o.fer)&&n(o.fad)&&n(o.benes)))
+    &&(o.carta===undefined||typeof o.carta==="string")
+    &&(o.t!=="modelo"||[0,2,4,6].includes(o.d))
+    &&(o.t!=="dado"||(n(o.lados)&&n(o.v)))
+    &&(o.t!=="imagem"||(typeof o.src==="string"&&o.src.startsWith("data:image/")&&n(o.w)&&n(o.h))));
+}
+$("bSalvar").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:"application/json"}));
+  a.download="mesa.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$("bAbrir").onclick=()=>$("fMesa").click();
+$("fMesa").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!valida(d))throw 0;obj=d;sel=null;fim();log("Mesa aberta.")}
+  catch(_){log("Arquivo de mesa inválido.")}
+};
+try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){}
+new ResizeObserver(desenhar).observe(cv);
+</script>
+</body>
+</html>

@@ -149,7 +149,7 @@ dedo. Campo no Moto G15 frio segue NÃO PROVADO.
   sem instalador simples, Android pode matar processo em segundo plano.
   NÃO PROVADO no Moto G15. A mesa de um aparelho roda no celular.
 
-## v1.2.99 — código pronto copiado
+## v1.2.100 — código pronto copiado
 Baralho/embaralhar/ordem de twistymaze/swade-initiative-tracker
 (GPL-3.0) em assets/swade-initiative-tracker-cartas.js, ligado em
 criarBaralhoAcao/ordenarIniciativa; conta de Ampliações da macro
