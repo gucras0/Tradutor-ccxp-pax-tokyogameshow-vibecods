@@ -19,6 +19,8 @@ test('pergunta 1 Mesa respondida aguardando campo, sem repetir analise', () => {
   // A pergunta respondida nao volta como pergunta atual a analisar.
   assert.doesNotMatch(forja, /quem hospeda a sala sem servidor pago, qual produto pronto/);
   assert.doesNotMatch(forja, /1\. Mesa Livre multi-jogador: quem hospeda e qual produto pronto copiar\? \(atual\)/);
+  assert.match(forja, /2\. RoomState revision\/hash\/reconexao: IMPLEMENTADO/);
+  assert.match(forja, /3\. Perfil do jogador e rolagem na sala: IMPLEMENTADO/);
   const swarm = read('swarm.html');
   assert.match(swarm, /RESPONDIDA \/ AGUARDANDO PROVA DE CAMPO/);
   assert.doesNotMatch(swarm, /Sala multi-jogador precisa de servidor ou produto pronto: decisão do Gustavo/);
