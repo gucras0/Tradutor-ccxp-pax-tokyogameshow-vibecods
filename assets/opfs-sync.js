@@ -8,18 +8,20 @@
 // gravar/ler/apagar passam por navigator.locks entre abas quando
 // existe, retry so em arquivo-bloqueado com backoff curto. Reuso
 // de handle rejeitado: fechar de um fecharia o do outro.
-import { validarCaminhoOpfsSync, decisaoQuotaSync, OPFS_SYNC_PREFIX }
-  from './opfs-sync-core.js?v=1.2.113';
+import { validarCaminhoOpfsSync, decisaoQuotaSync }
+  from './opfs-sync-core.js?v=1.2.116';
+import { comLockOpfs, diagnosticoLocks }
+  from './web-locks.js?v=1.2.116';
 
 export function criarPonteOpfsSync({ workerFactory, timeoutMs = 30000,
-    locks = globalThis.navigator?.locks,
+    locks = globalThis.navigator?.locks, lockTimeoutMs = 30000,
     dormir = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
   let worker = null, seq = 0;
   const pending = new Map();
   function garantirWorker() {
     if (worker) return worker;
     worker = workerFactory ? workerFactory()
-      : new Worker(new URL('./opfs-sync-worker.js?v=1.2.113',
+      : new Worker(new URL('./opfs-sync-worker.js?v=1.2.116',
           import.meta.url), { type: 'module' });
     worker.onmessage = ev => {
       const { id, ...rest } = ev.data || {};
@@ -139,12 +141,19 @@ export function criarPonteOpfsSync({ workerFactory, timeoutMs = 30000,
     fila = run.catch(() => {});
     return run;
   };
-  const comLockArquivo = (path, fn) => {
+  // Espera de lock com teto: outra aba segurando nao trava a fila
+  // para sempre; estouro volta motivo nomeado, sem rodar a op.
+  const comLockArquivo = async (path, fn) => {
     validarCaminhoOpfsSync(path);
-    return locks?.request
-      ? locks.request(`opfs:${OPFS_SYNC_PREFIX}/${path}`,
-          { mode: 'exclusive' }, fn)
-      : fn();
+    const r = await comLockOpfs(path, fn,
+      { locks, timeoutMs: lockTimeoutMs });
+    if (r.ok) return r.valor;
+    // Snapshot so diagnostico da falha (query nao decide nada;
+    // o request ja decidiu). Nome exato, sem clientId no log.
+    const diag = await diagnosticoLocks({ locks,
+      interesses: [`opfs:tradutor-sync/${path}`] }).catch(() => null);
+    return { ok: false, motivo: r.code, erro: r.erro || null,
+      locks: diag };
   };
   const ponte = {
     ping: () => enfileirar(() => ops.ping()),
@@ -179,6 +188,7 @@ export function criarPonteOpfsSync({ workerFactory, timeoutMs = 30000,
       comLockArquivo(path, () => ops.gravarArquivo(path, data))),
     lerArquivo: (path, opts) => enfileirar(() =>
       comLockArquivo(path, () => ops.lerArquivo(path, opts))),
+    diagnosticoLocks: () => diagnosticoLocks({ locks }),
     terminarWorker: () => ops.terminarWorker(),
   };
   return ponte;
