@@ -122,3 +122,8 @@ the offline Space Station mode.
 - Maeter/savage-dashboard e lipefl/swade-tools: sem licenca visivel
   no repositorio em 26/12/2026 — nenhum codigo copiado.
   jdgwf/savaged-us-client: endereco antigo respondeu 404 — nada copiado.
+
+- Trystero (dmotz/trystero, https://github.com/dmotz/trystero), MIT:
+  nenhum codigo copiado; `assets/mesa-trystero.js` e adaptador
+  proprio que carrega a biblioteca da rede so por acao explicita
+  da pessoa na Mesa Livre multi-jogador M0.
