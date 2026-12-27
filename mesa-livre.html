@@ -78,7 +78,7 @@ input[type=file]{display:none}
 <h3>Histórico da mesa</h3><div id="historico"></div>
 <p>Código pronto copiado com crédito: Gravewright (cartas e desenho, GPL-3.0), swade-initiative-tracker (baralho, GPL-3.0), lipefl (Ampliações, MIT). Regras em nomes e números, sem texto de livro. Um aparelho só funciona sem internet; multi-jogador M0 pelo Trystero (MIT, crédito no adaptador), hospedado no aparelho do Mestre. GitHub Pages não roda o servidor Django do Gravewright (gravewright.com); hospedar no celular via Termux é experimental e NÃO PROVADO. Foundry VTT e Owlbear Rodeo são fechados, nenhum código deles aqui. Para virar aplicativo: menu do navegador, Adicionar à tela inicial. Sem texto do livro, sem transcrever livro.</p>
 </section>
-<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.146 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.147 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button><button data-p="regras">Regras</button></nav>
 <dialog id="dTraco"><h2>Rolagem de Característica</h2><p>Atributo ou Perícia: escolha o dado.</p><div class="linha" id="dados"></div>
 <div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
@@ -131,7 +131,7 @@ function pintar(o){
   if(o.t==="tabuleiro"){
     for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?"#7a5236":"#e8d3b0";x.fillRect(a+i*60,b+j*60,60,60)}
   }else if(o.t==="grade"){
-    x.strokeStyle="rgba(255,255,255,.3)";x.beginPath();
+    x.strokeStyle="rgba(0,0,0,.25)";x.beginPath();
     for(let i=0;i<=w;i+=Q){x.moveTo(a+i,b);x.lineTo(a+i,b+h)}
     for(let j=0;j<=h;j+=Q){x.moveTo(a,b+j);x.lineTo(a+w,b+j)}
     x.stroke();
@@ -143,8 +143,12 @@ function pintar(o){
     x.fillStyle="rgba(10,10,16,.92)";x.fillRect(a,b,w,h);x.strokeStyle="#555";x.strokeRect(a,b,w,h);
     x.fillStyle="#a89c8b";x.font="13px system-ui";x.fillText("névoa",0,0);
   }else if(o.t==="desenho"){
-    x.strokeStyle=o.cor||"#ffd24a";x.lineWidth=3;x.beginPath();
-    (o.pts||[]).forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
+    /* giz de cera: traco preto grosso, tremido, varias passadas */
+    x.strokeStyle="#111111";x.lineCap="round";x.lineJoin="round";
+    for(const [dx,dy,al,lw] of [[0,0,.9,5],[1.5,-1,.35,3],[-1.5,1,.35,3],[0,2,.2,7]]){
+      x.globalAlpha=al;x.lineWidth=lw;x.beginPath();
+      (o.pts||[]).forEach((q,i)=>i?x.lineTo(q[0]+dx,q[1]+dy):x.moveTo(q[0]+dx,q[1]+dy));x.stroke()}
+    x.globalAlpha=1;
   }else if(["imagem","fundo","miniatura"].includes(o.t)){
     const i=imagem(o.src);if(i.complete&&i.naturalWidth)x.drawImage(i,a,b,w,h);
     if(o.t==="miniatura"){ret(a,b,w,h,10);x.strokeStyle="#e2a93b";x.lineWidth=2;x.stroke()}
@@ -173,10 +177,10 @@ function pintar(o){
   }
   if(o.nome){
     const est=[o.fer?(o.fer>(o.selvagem?3:0)?"FORA":o.fer+" Ferimento"+(o.fer>1?"s":"")):"",o.fad?o.fad+" Fadiga":"",o.abalado?"Abalado":"",o.selvagem?o.benes+" Benes":""].filter(Boolean).join(" · ");
-    x.fillStyle="#fff";x.font="bold 13px system-ui";x.fillText(o.nome+(o.carta?" ["+o.carta+"]":""),0,h/2+12);
+    x.fillStyle="#111111";x.font="bold 13px system-ui";x.fillText(o.nome+(o.carta?" ["+o.carta+"]":""),0,h/2+12);
     x.font="12px system-ui";x.fillText(est,0,h/2+27);
   }
-  if(o===sel){x.strokeStyle="#ffd24a";x.lineWidth=3;x.strokeRect(a-4,b-4,w+8,h+8)}
+  if(o===sel){x.strokeStyle="#111111";x.lineWidth=3;x.strokeRect(a-4,b-4,w+8,h+8)}
   x.restore();
 }
 let quadroPendente=false;
@@ -186,8 +190,7 @@ function desenhar(){
   if(!w||!h)return;
   if(!cam){const z=Math.min(1,w/520,h/520);cam={x:w/2,y:h/2,z}}
   if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
-  x.setTransform(d,0,0,d,0,0);const fe=x.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.75);
-  fe.addColorStop(0,"#2a6a50");fe.addColorStop(1,"#12392b");x.fillStyle=fe;x.fillRect(0,0,w,h);
+  x.setTransform(d,0,0,d,0,0);x.fillStyle="#ffffff";x.fillRect(0,0,w,h); /* infinity branco */
   x.translate(cam.x,cam.y);x.scale(cam.z,cam.z);
   obj.forEach(pintar);
   botoes();
@@ -483,7 +486,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEvento=e})
 $("sInstalar").onclick=async()=>{if(instalarEvento){instalarEvento.prompt();instalarEvento=null}
   else log("Para virar aplicativo: menu do navegador, Adicionar à tela inicial.")};
 $("sMusica").onclick=async()=>{
-  try{const {createMusic}=await import("./assets/musica.js?v=1.2.146");
+  try{const {createMusic}=await import("./assets/musica.js?v=1.2.147");
     if(!window.__musicaMesa)window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
     window.__musicaMesa.setEnabled(true);log("Música da banda para ouvir. 🎵");
   }catch(e){log("Música não abriu agora; tente de novo com internet.")}
@@ -492,9 +495,9 @@ try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){
 new ResizeObserver(desenhar).observe(cv);
 </script>
 <script type="module">
-import * as V from "./assets/vtt-dados.js?v=1.2.146";
-import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.146";
-import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.146";
+import * as V from "./assets/vtt-dados.js?v=1.2.147";
+import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.147";
+import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.147";
 const $=id=>document.getElementById(id);
 const diz=t=>{const l=$("log");l.textContent=t;const h=$("historico");h.textContent=t+"\n"+h.textContent};
 // escudo
@@ -540,7 +543,7 @@ $("rFichas").onclick=()=>{const l=fichas();diz(l.length?"Fichas salvas: "+l.map(
 window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
 // Persistencia local-first: IndexedDB principal + espelho localStorage.
 (async()=>{try{
-  const P=await import("./assets/mesa-persistencia.js?v=1.2.146");
+  const P=await import("./assets/mesa-persistencia.js?v=1.2.147");
   const antes=JSON.stringify(window.__mesaEstado());
   const lido=await P.carregarMesaLocal();
   window.__mesaPersistir=o=>{P.guardarMesaLocal(o).catch(()=>{})};
@@ -549,7 +552,7 @@ window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
     diz("Mesa recuperada de "+lido.fonte+".");
   else if(lido.obj)window.__mesaPersistir(window.__mesaEstado());
 }catch(e){}})();
-import("./assets/musica.js?v=1.2.146").then(({createMusic})=>{
+import("./assets/musica.js?v=1.2.147").then(({createMusic})=>{
   window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
 }).catch(()=>{});
 </script>
@@ -558,7 +561,7 @@ const $m=id=>document.getElementById(id);
 let adaptador=null;
 async function ligar(papel){
   try{
-    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.146");
+    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.147");
     await adaptador?.sair();
     adaptador=await criarAdaptadorMesa({codigo:$m("mCodigo").value,papel,
       perfil:{nome:($m("mNome").value.trim()||(papel==="mestre"?"Mestre":"Jogador")).slice(0,40),pronto:true,papel},
