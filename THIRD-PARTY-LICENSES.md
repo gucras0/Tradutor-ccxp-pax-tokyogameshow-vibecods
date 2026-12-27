@@ -102,3 +102,18 @@ the offline Space Station mode.
   (commit e6bc40247a50d1ed90f0ec130bf04ade54ee12e1,
   https://github.com/Gravewright/gravewright), GPL-3.0-only com a permissão
   de módulo independente do projeto. Crédito no cabeçalho do arquivo.
+
+- twistymaze/swade-initiative-tracker `src/utils/cardIds.ts`,
+  `cardScoring.ts` e `shuffle.ts` — copiados para
+  `assets/swade-initiative-tracker-cartas.js` (commit
+  4f16f51387fd10d8c103e2f3c9383e220a84ae16,
+  https://github.com/twistymaze/swade-initiative-tracker), GPL-3.0.
+  Copyright (C) 2023 Owlbear Rodeo; Copyright (C) 2024 ervwalter.
+  Adaptacao: tipos TypeScript removidos, tres arquivos juntos.
+- lipefl/Macros-Swade-Foundry `macros/AmpliacaoCalc.js` — conta de
+  Ampliacoes copiada para `assets/lipefl-ampliacao-calc.js` (commit
+  e451558be65cece43a251419e265a321f60dd8bc,
+  https://github.com/lipefl/Macros-Swade-Foundry), MIT.
+- Maeter/savage-dashboard e lipefl/swade-tools: sem licenca visivel
+  no repositorio em 26/12/2026 — nenhum codigo copiado.
+  jdgwf/savaged-us-client: endereco antigo respondeu 404 — nada copiado.
