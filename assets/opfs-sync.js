@@ -9,9 +9,9 @@
 // existe, retry so em arquivo-bloqueado com backoff curto. Reuso
 // de handle rejeitado: fechar de um fecharia o do outro.
 import { validarCaminhoOpfsSync, decisaoQuotaSync }
-  from './opfs-sync-core.js?v=1.2.151';
+  from './opfs-sync-core.js?v=1.2.152';
 import { comLockOpfs, diagnosticoLocks }
-  from './web-locks.js?v=1.2.151';
+  from './web-locks.js?v=1.2.152';
 
 export function criarPonteOpfsSync({ workerFactory, timeoutMs = 30000,
     locks = globalThis.navigator?.locks, lockTimeoutMs = 30000,
@@ -21,7 +21,7 @@ export function criarPonteOpfsSync({ workerFactory, timeoutMs = 30000,
   function garantirWorker() {
     if (worker) return worker;
     worker = workerFactory ? workerFactory()
-      : new Worker(new URL('./opfs-sync-worker.js?v=1.2.151',
+      : new Worker(new URL('./opfs-sync-worker.js?v=1.2.152',
           import.meta.url), { type: 'module' });
     worker.onmessage = ev => {
       const { id, ...rest } = ev.data || {};
