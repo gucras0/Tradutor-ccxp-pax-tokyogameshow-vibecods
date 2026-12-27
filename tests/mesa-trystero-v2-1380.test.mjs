@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validarCodigoSala, validarEstadoMesaRemoto, criarAdaptadorMesa,
+import { validarCodigoSala, validarEstadoMesaRemoto, criarAdaptadorMesa, hashEstadoMesa,
   TRYSTERO_VERSAO, TRYSTERO_URL } from '../assets/mesa-trystero.js';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 // Trystero 0.27.0 MIT fixado: roles selfAsAdmin, makeState admin,
@@ -35,7 +35,7 @@ function salaFalsa(roomId) {
     makeState(nome, init, cfg) { sala.cfgEstado = cfg;
       return { set(v) { sala.valorEstado = v; },
         onChange(cb) { estadoCb = cb; return () => {}; } }; },
-    disparaEstado(v, meta) { estadoCb(v, meta); },
+    disparaEstado(v, meta) { return estadoCb(v, meta); },
     makeAction(nome, cfg) { const a = { cfg, enviados: [], cb: null,
       onMessage(cb) { a.cb = cb; return () => {}; },
       async send(d, alvo) { a.enviados.push([d, alvo]); } };
@@ -63,15 +63,15 @@ test('Mestre hospeda com roles e publica makeState admin', async () => {
   assert.equal(sala.cfgEstado.maxBytes, 65536);
   assert.equal(ad.codigoCompleto, 'mesa-abc123~9fX2kLm8pQr7vBn3wZy4xT');
   await ad.enviarEstado([{ t: 'peao', x: 1, y: 2 }]);
-  assert.deepEqual(sala.valorEstado, [{ t: 'peao', x: 1, y: 2 }]);
+  assert.deepEqual(sala.valorEstado.obj, [{ t: 'peao', x: 1, y: 2 }]); assert.equal(sala.valorEstado.revisao, 1);
   // proposta do jogador: Mestre valida, aplica e republica
-  await sala.acoes.proposta.cb({ tipo: 'proposta', obj: [{ t: 'peao', x: 9, y: 9 }] },
+  await sala.acoes.proposta.cb({ tipo: 'proposta', baseRevisao: 1, obj: [{ t: 'peao', x: 9, y: 9 }] },
     { userId: 'jogador1' });
   assert.deepEqual(recebido, [{ t: 'peao', x: 9, y: 9 }]);
-  assert.deepEqual(sala.valorEstado, [{ t: 'peao', x: 9, y: 9 }]);
+  assert.deepEqual(sala.valorEstado.obj, [{ t: 'peao', x: 9, y: 9 }]); assert.equal(sala.valorEstado.revisao, 2);
   // proposta invalida nao aplica nem republica
   recebido = null;
-  await sala.acoes.proposta.cb({ tipo: 'proposta', obj: [{ t: 'peao', x: NaN, y: 1 }] },
+  await sala.acoes.proposta.cb({ tipo: 'proposta', baseRevisao: 2, obj: [{ t: 'peao', x: NaN, y: 1 }] },
     { userId: 'jogador1' });
   assert.equal(recebido, null);
   await ad.sair(); assert.equal(sala.saiu, true);
@@ -87,9 +87,12 @@ test('jogador exige codigo completo e envia proposta', async () => {
     joinRoom: cfg => { cfgJoin = cfg; return sala; }, roles: rolesFake,
     aoReceberEstado: d => { recebido = d; return true; }, aoEvento: () => {} });
   assert.deepEqual(cfgJoin.use[0].rolesOpts, {});
-  sala.disparaEstado([{ t: 'ficha', x: 3, y: 4 }], { userId: 'mestre1' });
+  const envFicha = { schema: 1, revisao: 1,
+    hash: await hashEstadoMesa([{ t: 'ficha', x: 3, y: 4 }]),
+    obj: [{ t: 'ficha', x: 3, y: 4 }] };
+  await sala.disparaEstado(envFicha, { userId: 'mestre1' });
   assert.deepEqual(recebido, [{ t: 'ficha', x: 3, y: 4 }]);
-  sala.disparaEstado([{ t: 'peao', x: Infinity, y: 1 }], { userId: 'mestre1' });
+  await sala.disparaEstado({ schema: 1, revisao: 2, hash: 'x', obj: [{ t: 'peao', x: Infinity, y: 1 }] }, { userId: 'mestre1' });
   assert.deepEqual(recebido, [{ t: 'ficha', x: 3, y: 4 }]);
   await ad.enviarEstado([{ t: 'peao', x: 5, y: 6 }]);
   assert.equal(sala.acoes.proposta.enviados.length, 1);

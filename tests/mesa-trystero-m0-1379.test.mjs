@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validarCodigoSala, criarAdaptadorMesa, APP_ID_MESA }
+import { validarCodigoSala, criarAdaptadorMesa, APP_ID_MESA, hashEstadoMesa }
   from '../assets/mesa-trystero.js';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 // Trystero MIT (dmotz/trystero): joinRoom({appId}, sala),
@@ -39,12 +39,14 @@ test('adaptador hospeda, envia estado e recebe validado', async () => {
     aoReceberEstado: d => { recebido = d; return true; },
     aoEvento: t => { evento = t; } });
   await ad.enviarEstado([{ t: 'peao', x: 1, y: 2 }]);
-  assert.deepEqual(sala.valorEstado, [{ t: 'peao', x: 1, y: 2 }]);
-  sala.estadoCb([{ t: 'peao', x: 1, y: 2 }], { userId: 'p1' });
+  assert.deepEqual(sala.valorEstado.obj, [{ t: 'peao', x: 1, y: 2 }]); assert.equal(sala.valorEstado.revisao, 1);
+  await sala.estadoCb({ schema: 1, revisao: 2,
+    hash: await hashEstadoMesa([{ t: 'peao', x: 1, y: 2 }]),
+    obj: [{ t: 'peao', x: 1, y: 2 }] }, { userId: 'p1' });
   assert.deepEqual(recebido, [{ t: 'peao', x: 1, y: 2 }]);
-  sala.estadoCb('lixo', { userId: 'p1' });
+  await sala.estadoCb('lixo', { userId: 'p1' });
   assert.match(evento, /recusado/);
-  sala.joinCb({ userId: 'p2' }); assert.match(evento, /entrou/);
+  await sala.joinCb({ userId: 'p2' }); assert.match(evento, /entrou/);
   await ad.sair(); assert.equal(sala.saiu, true);
 });
 test('mesa-livre liga M0 sem quebrar um aparelho', () => {

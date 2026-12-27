@@ -15,6 +15,16 @@
 // makeState (teto nosso 32 KiB; biblioteca aceita 64 KiB) vai
 // por acao so-admin.
 // Todo estado recebido passa pelo firewall antes de aplicar.
+// RoomState: envelope {schema:1, revisao, hash, obj}; o Mestre e a
+// autoridade e cada publicacao sobe a revisao; hash SHA-256 do JSON
+// canonico prova divergencia zero entre aparelhos; revisao velha e
+// hash que nao confere sao recusados nomeados; proposta de jogador
+// carrega a revisao base e base velha recebe o snapshot atual de
+// volta (reconexao/conflito); quem entra depois recebe o snapshot.
+// Terra (MIT, app React inteiro) e NetplayJS (ISC, netcode de tick
+// com servidor de sinalizacao proprio) foram auditados em 26/12/2026
+// e nao substituem este transporte ja ligado: nenhum codigo deles
+// copiado, so o conceito host-autoritativo, que ja era o desenho.
 // Campo com dois aparelhos segue NAO PROVADO ate a prova 10/10.
 export const APP_ID_MESA = 'mesa-livre-rubiks-cube-human-rights';
 export const TRYSTERO_VERSAO = '0.27.0';
@@ -80,6 +90,33 @@ export function validarEstadoMesaRemoto(obj) {
   }
   return Object.freeze({ ok: true, motivo: 'ok', bytes });
 }
+function canonico(v) {
+  if (Array.isArray(v)) return '[' + v.map(canonico).join(',') + ']';
+  if (v && typeof v === 'object')
+    return '{' + Object.keys(v).sort()
+      .map(k => JSON.stringify(k) + ':' + canonico(v[k])).join(',') + '}';
+  return JSON.stringify(v);
+}
+export async function hashEstadoMesa(obj) {
+  const bytes = new TextEncoder().encode(canonico(obj));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)]
+    .map(b => b.toString(16).padStart(2, '0')).join('');
+}
+export async function validarEnvelopeMesa(env) {
+  const recusa = motivo => Object.freeze({ ok: false, motivo });
+  if (!env || typeof env !== 'object' || Array.isArray(env))
+    return recusa('envelope-invalido');
+  if (env.schema !== 1) return recusa('schema-desconhecido');
+  if (!Number.isInteger(env.revisao) || env.revisao < 0)
+    return recusa('revisao-invalida');
+  const f = validarEstadoMesaRemoto(env.obj);
+  if (!f.ok) return recusa(f.motivo);
+  if (typeof env.hash !== 'string'
+      || env.hash !== await hashEstadoMesa(env.obj))
+    return recusa('hash-nao-confere');
+  return Object.freeze({ ok: true, motivo: 'ok', bytes: f.bytes });
+}
 export async function carregarTrystero() {
   const mod = await import(TRYSTERO_URL);
   if (typeof mod.joinRoom !== 'function' || typeof mod.roles !== 'function')
@@ -104,14 +141,23 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
     use: [mestre ? roles({ selfAsAdmin: true }) : roles()] },
     mestre ? v.codigo : v.roomId);
   const pares = new Set();
-  const aplicar = (obj, quem) => {
-    const f = validarEstadoMesaRemoto(obj);
-    if (!f.ok) {
-      aoEvento('Estado recebido recusado pelo firewall: ' + f.motivo + '.');
+  let revisaoAtual = 0, hashAtual = null, envelopeAtual = null;
+  const aplicarEnvelope = async (env, quem) => {
+    const v = await validarEnvelopeMesa(env);
+    if (!v.ok) {
+      aoEvento('Estado recebido recusado: ' + v.motivo + '.');
       return false;
     }
-    if (aoReceberEstado(obj, quem)) {
-      aoEvento('Mesa recebida de outro aparelho e aplicada.');
+    if (env.revisao < revisaoAtual) {
+      aoEvento('Estado recebido recusado: revisao velha ' + env.revisao
+        + ' (atual ' + revisaoAtual + ').');
+      return false;
+    }
+    if (aoReceberEstado(env.obj, quem)) {
+      revisaoAtual = env.revisao; hashAtual = env.hash;
+      envelopeAtual = env;
+      aoEvento('Mesa recebida e aplicada: revisao ' + env.revisao
+        + ', hash ' + env.hash.slice(0, 12) + '.');
       return true;
     }
     aoEvento('Estado recebido recusado pela validacao da mesa.');
@@ -119,31 +165,53 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
   };
   const estado = sala.makeState('mesa', null, { roles: ['admin'],
     maxBytes: 65536,
-    validate: next => next === null
-      || (validarEstadoMesaRemoto(next).ok
-        && validarEstadoMesaRemoto(next).bytes <= TETO_MAKESTATE_BYTES) });
+    validate: next => next === null || (next.schema === 1
+      && Number.isInteger(next.revisao)
+      && validarEstadoMesaRemoto(next.obj).ok
+      && validarEstadoMesaRemoto(next.obj).bytes <= TETO_MAKESTATE_BYTES) });
   const grande = sala.makeAction('estado-grande', { roles: ['admin'] });
   const proposta = sala.makeAction('proposta');
+  const publicarEnvelope = async env => {
+    const f = validarEstadoMesaRemoto(env.obj);
+    if (f.bytes <= TETO_MAKESTATE_BYTES) await estado.set(env);
+    else await grande.send({ tipo: 'estado', envelope: env });
+  };
   const publicar = async obj => {
     const f = validarEstadoMesaRemoto(obj);
     if (!f.ok) throw new Error('estado da mesa recusado: ' + f.motivo);
-    if (f.bytes <= TETO_MAKESTATE_BYTES) await estado.set(obj);
-    else await grande.send({ tipo: 'estado', obj });
+    const env = { schema: 1, revisao: revisaoAtual + 1,
+      hash: await hashEstadoMesa(obj), obj };
+    revisaoAtual = env.revisao; hashAtual = env.hash; envelopeAtual = env;
+    await publicarEnvelope(env);
+    return env;
   };
   const assinaturas = [
-    estado.onChange((next, meta) => {
+    estado.onChange(async (next, meta) => {
       if (next === null || meta?.self) return;
-      aplicar(next, meta?.userId);
+      await aplicarEnvelope(next, meta?.userId);
     }, { replay: true }),
-    grande.onMessage((d, ctx) => {
-      if (d?.tipo === 'estado') aplicar(d.obj, ctx?.userId);
+    grande.onMessage(async (d, ctx) => {
+      if (d?.tipo === 'estado') await aplicarEnvelope(d.envelope, ctx?.userId);
     }),
     proposta.onMessage(async (d, ctx) => {
       if (!mestre || d?.tipo !== 'proposta') return;
-      if (aplicar(d.obj, ctx?.userId)) await publicar(d.obj);
+      if (d.baseRevisao !== revisaoAtual) {
+        aoEvento('Proposta recusada: base velha ' + d.baseRevisao
+          + ' (atual ' + revisaoAtual + '); snapshot reenviado.');
+        if (envelopeAtual) await publicarEnvelope(envelopeAtual);
+        return;
+      }
+      const f = validarEstadoMesaRemoto(d.obj);
+      if (!f.ok) {
+        aoEvento('Proposta recusada pelo firewall: ' + f.motivo + '.');
+        return;
+      }
+      if (aoReceberEstado(d.obj, ctx?.userId)) await publicar(d.obj);
+      else aoEvento('Proposta recusada pela validacao da mesa.');
     }),
-    sala.onUserJoin(({ userId }) => { pares.add(userId);
-      aoEvento('Um aparelho entrou na sala (' + pares.size + ' conectado(s)).'); }),
+    sala.onUserJoin(async ({ userId }) => { pares.add(userId);
+      aoEvento('Um aparelho entrou na sala (' + pares.size + ' conectado(s)).');
+      if (mestre && envelopeAtual) await publicarEnvelope(envelopeAtual); }),
     sala.onUserLeave(({ userId }) => { pares.delete(userId);
       aoEvento('Um aparelho saiu da sala (' + pares.size + ' conectado(s)).'); }),
     sala.onError(err => aoEvento('Sala: erro nomeado '
@@ -161,12 +229,17 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
     : 'Entrando na sala do Mestre...');
   return Object.freeze({ codigo: v.codigo, codigoCompleto, papel,
     pares: () => [...pares],
+    prova: () => ({ revisao: revisaoAtual, hash: hashAtual,
+      pares: pares.size }),
     async enviarEstado(obj) {
       const f = validarEstadoMesaRemoto(obj);
       if (!f.ok) throw new Error('estado da mesa recusado: ' + f.motivo);
-      if (mestre) { await publicar(obj); aoEvento('Mesa enviada para a sala.'); }
+      if (mestre) { const env = await publicar(obj);
+        aoEvento('Mesa enviada para a sala: revisao ' + env.revisao
+          + ', hash ' + env.hash.slice(0, 12) + '.'); }
       else {
-        await proposta.send({ tipo: 'proposta', obj });
+        await proposta.send({ tipo: 'proposta',
+          baseRevisao: revisaoAtual, obj });
         aoEvento('Proposta enviada ao Mestre para validar e republicar.');
       }
     },
