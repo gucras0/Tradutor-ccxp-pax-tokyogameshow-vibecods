@@ -7,10 +7,10 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.2.136';
-import { AI_PROVIDERS } from './providers.js?v=1.2.136';
-import { isMangaInvariant } from './manga-invariante.js?v=1.2.136';
-import { recordLlmFeedback } from './llm-feedback.js?v=1.2.136'; // feedback LLM local, fire-and-forget
+import { assertEgressUrl } from './qualidade.js?v=1.2.137';
+import { AI_PROVIDERS } from './providers.js?v=1.2.137';
+import { isMangaInvariant } from './manga-invariante.js?v=1.2.137';
+import { recordLlmFeedback } from './llm-feedback.js?v=1.2.137'; // feedback LLM local, fire-and-forget
 
 // Print 18:12: codificacao assincrona fatiada, sem travar toque.
 export async function canvasBase64Chunked(canvas,{quality=0.78,chunkBytes=32766,yieldFn=()=>new Promise(r=>setTimeout(r,0))}={}){
