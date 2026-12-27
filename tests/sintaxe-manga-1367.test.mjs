@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 // Urgente 26/12/2026: comentario // no meio da linha 8711 de
 // assets/manga.js engoliu qcFinalResiduo/detectorPosRemocao e o
-// fechamento da chamada: SyntaxError, manga quebrado na v1.2.126.
+// fechamento da chamada: SyntaxError, manga quebrado na v1.2.127.
 // Nenhum teste importava manga.js (modulo de navegador), por isso
 // a suite nao pegou. Este teste confere a sintaxe de verdade.
 execFileSync(process.execPath, ['--check', 'assets/manga.js'],
