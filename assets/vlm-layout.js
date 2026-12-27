@@ -7,10 +7,10 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.2.108';
-import { AI_PROVIDERS } from './providers.js?v=1.2.108';
-import { isMangaInvariant } from './manga-invariante.js?v=1.2.108';
-import { recordLlmFeedback } from './llm-feedback.js?v=1.2.108'; // feedback LLM local, fire-and-forget
+import { assertEgressUrl } from './qualidade.js?v=1.2.109';
+import { AI_PROVIDERS } from './providers.js?v=1.2.109';
+import { isMangaInvariant } from './manga-invariante.js?v=1.2.109';
+import { recordLlmFeedback } from './llm-feedback.js?v=1.2.109'; // feedback LLM local, fire-and-forget
 
 // Print 18:12: codificacao assincrona fatiada, sem travar toque.
 export async function canvasBase64Chunked(canvas,{quality=0.78,chunkBytes=32766,yieldFn=()=>new Promise(r=>setTimeout(r,0))}={}){
@@ -979,13 +979,20 @@ export function auditarTicketA1A10(t={}){
 // pagina JavaScript nao le temperatura do aparelho.
 export function diagAparelhoG15(d={}){
   const t=d.temposMs||{};
-  const temposMs={motor:t.motor??null,ocr:t.ocr??null,
-    desenho:t.desenho??null,pagina:t.pagina??null,balao:t.balao??null};
+  const msOk=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null;
+  const temposMs={motor:msOk(t.motor),ocr:msOk(t.ocr),
+    desenho:msOk(t.desenho),pagina:msOk(t.pagina),balao:msOk(t.balao)};
   const faltantes=[];
   if(!d.origem)faltantes.push('origem');
   for(const [etapa,valor] of Object.entries(temposMs))
-    if(valor==null||!(Number(valor)>=0))faltantes.push(`tempo-${etapa}`);
-  const calor=d.temperaturaC!=null?'medido':'nao-medido';
+    if(valor==null)faltantes.push(`tempo-${etapa}`);
+  // Navegador nao le temperatura: externa so vale com fonte nomeada
+  // (AIDA64/ADB/sensor); sem fonte, numero nao vira medicao.
+  const tempFonte=typeof d.temperaturaFonte==='string'&&d.temperaturaFonte.trim()
+    ?d.temperaturaFonte.trim():null;
+  const tempC=typeof d.temperaturaC==='number'&&Number.isFinite(d.temperaturaC)
+    &&tempFonte?d.temperaturaC:null;
+  const calor=tempC!=null?'medido-externo':'nao-medido';
   const pressao=d.pressao||'nao-medido';
   const throttle=d.throttle||'nao-medido';
   if(calor==='nao-medido')faltantes.push('calor');
@@ -995,7 +1002,7 @@ export function diagAparelhoG15(d={}){
     soc:'Helio G81 Extreme',gpu:'Mali-G52 MC2',ramGB:4,
     origem:d.origem||null,campoFrio:d.campoFrio??null,temposMs,
     bateriaPct:d.bateriaPct??null,longTasks:d.longTasks??null,
-    heapMB:d.heapMB??null,temperaturaC:d.temperaturaC??null,
+    heapMB:d.heapMB??null,temperaturaC:tempC,temperaturaFonte:tempC!=null?tempFonte:null,
     calor,pressao,throttle,inventouTemperatura:false,faltantes,
     estado:faltantes.length?'medir-faltantes':'diag-completo'};}
 

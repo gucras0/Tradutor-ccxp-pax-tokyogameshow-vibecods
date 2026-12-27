@@ -73,7 +73,7 @@ input[type=file]{display:none}
 <h3>Histórico da mesa</h3><div id="historico"></div>
 <p>Código pronto copiado com crédito: Gravewright (cartas e desenho, GPL-3.0), swade-initiative-tracker (baralho, GPL-3.0), lipefl (Ampliações, MIT). Regras em nomes e números, sem texto de livro. Um aparelho só: sem servidor, sem multiplayer online. GitHub Pages não roda o servidor Django do Gravewright (gravewright.com); hospedar no celular via Termux é experimental e NÃO PROVADO. Foundry VTT e Owlbear Rodeo são fechados, nenhum código deles aqui. Para virar aplicativo: menu do navegador, Adicionar à tela inicial. Sem texto do livro, sem transcrever livro.</p>
 </section>
-<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.108 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.109 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button><button data-p="regras">Regras</button></nav>
 <dialog id="dTraco"><h2>Rolagem de Característica</h2><p>Atributo ou Perícia: escolha o dado.</p><div class="linha" id="dados"></div>
 <div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
@@ -401,7 +401,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEvento=e})
 $("sInstalar").onclick=async()=>{if(instalarEvento){instalarEvento.prompt();instalarEvento=null}
   else log("Para virar aplicativo: menu do navegador, Adicionar à tela inicial.")};
 $("sMusica").onclick=async()=>{
-  try{const {createMusic}=await import("./assets/musica.js?v=1.2.108");
+  try{const {createMusic}=await import("./assets/musica.js?v=1.2.109");
     if(!window.__musicaMesa)window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
     window.__musicaMesa.setEnabled(true);log("Música da banda para ouvir. 🎵");
   }catch(e){log("Música não abriu agora; tente de novo com internet.")}
@@ -410,9 +410,9 @@ try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){
 new ResizeObserver(desenhar).observe(cv);
 </script>
 <script type="module">
-import * as V from "./assets/vtt-dados.js?v=1.2.108";
-import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.108";
-import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.108";
+import * as V from "./assets/vtt-dados.js?v=1.2.109";
+import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.109";
+import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.109";
 const $=id=>document.getElementById(id);
 const diz=t=>{const l=$("log");l.textContent=t;const h=$("historico");h.textContent=t+"\n"+h.textContent};
 // escudo
@@ -452,7 +452,7 @@ $("rImportar").onclick=()=>{const t=$("rTexto").value.trim();if(t)mostraFicha(V.
 $("rFichas").onclick=()=>{const l=fichas();diz(l.length?"Fichas salvas: "+l.map(f=>f.nome).join(", "):"Nenhuma ficha salva ainda.")};
 // névoa, desenho, régua usam a mesa (objetos guardados no mesmo salvar)
 window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
-import("./assets/musica.js?v=1.2.108").then(({createMusic})=>{
+import("./assets/musica.js?v=1.2.109").then(({createMusic})=>{
   window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
 }).catch(()=>{});
 </script>

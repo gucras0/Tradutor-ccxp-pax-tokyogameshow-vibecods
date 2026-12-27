@@ -344,7 +344,7 @@ export async function cascataNllbQwen({ fonte = '', origem = 'Japanese',
 export async function fillHybridLocally(project,{language,sourceLanguage='',onStage=()=>{},signal,glossary=[],onPartDone,progressBase=18,carregarModeloLocal,buildEvidence}={}){
  const missing=project.parts.filter(x=>!String(x.translation||'').trim());
  if(!missing.length)return 0;
- const nllb=await import('./local-ia.js?v=1.2.108');
+ const nllb=await import('./local-ia.js?v=1.2.109');
  const src=nllb.nllbCode(sourceLanguage), tgt=nllb.nllbCode(language);
  if(!src||!tgt)throw new Error('Cascata NLLB+Qwen: língua fora do NLLB ('+(sourceLanguage||'?')+' → '+language+') — nada inventado, nenhum modelo carregado, pronto guardado.');
  const confirmDownload=typeof confirm==='function'
@@ -359,7 +359,8 @@ export async function fillHybridLocally(project,{language,sourceLanguage='',onSt
  for(let i=0;i<missing.length;i++){
   if(signal?.aborted)throw new Error('Cascata NLLB+Qwen cancelada — pronto guardado.');
   const part=missing[i], out=[];
-  for(const chunk of nllb.splitNeuralChunks(part.source)){
+  const maxCharsNllb=nllb.maxCharsNllbArm(nllb.planoNllbArm({userAgent:globalThis.navigator?.userAgent,deviceMemoryGB:globalThis.navigator?.deviceMemory,cores:globalThis.navigator?.hardwareConcurrency}));
+  for(const chunk of nllb.splitNeuralChunks(part.source,maxCharsNllb)){
    if(!chunk.translate){out.push(chunk.text+chunk.sep);continue;}
    out.push(String(await pipe(chunk.text,{src,tgt})||'').trim()+chunk.sep); }
   rascunhos.set(part,out.join(''));
