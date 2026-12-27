@@ -27,8 +27,11 @@ test('swarm e forja acompanham o roadmap inteiro com estado honesto', () => {
   const forja = read('forja.html');
   for (const trecho of ['ROADMAP:', 'mesa-livre.html?v=1.2.118', 'pagina', 'TRUNCADO', 'loop lock'])
     assert.ok(forja.includes(trecho), 'forja: ' + trecho);
-  // Pergunta única evolui: agora é como o LaTeX se relaciona, nunca repetir A/B/C/ZIP.
-  assert.match(forja, /como o LaTeX se relaciona com o Tradutor inteiro/, 'forja pergunta LaTeX');
+  // Pergunta única evolui: a do LaTeX no Tradutor foi respondida e saiu; atual é o compilador no G15.
+  assert.match(forja, /compilador LaTeX real no Moto G15/, 'forja pergunta compilador G15');
+  for (const trecho of ['tamanho', 'memoria', 'tempo', 'licenca'])
+    assert.ok(forja.includes(trecho), 'forja compilador: ' + trecho);
+  assert.doesNotMatch(forja, /como o LaTeX se relaciona com o Tradutor inteiro/, 'forja sem pergunta respondida');
   assert.doesNotMatch(forja, /como evoluir A lettering C glossario B costura/, 'forja sem pergunta velha A B C');
   assert.doesNotMatch(forja, /usando o ZIP que ja existe/, 'forja sem ZIP repetido');
   assert.match(forja, /Perguntas evoluindo/, 'forja fila de perguntas');

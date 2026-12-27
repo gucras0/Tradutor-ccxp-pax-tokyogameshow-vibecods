@@ -17,9 +17,9 @@
 <p>Frentes atuais: upscale na chegada em seis páginas sem virar redução; LaTeX com gates G31 a G35; A lettering, B costura e QC com prova no pixel, C glossário com termo inteiro; Mesa Livre como única mesa, mobile, termos do livro em português, sem texto de livro. Secundários pausados: Sala de Agentes, carrodogolpe e Fix My Code só voltam quando o Gustavo mandar.</p>
 <p><span class="ok">Testado local:</span> A, B e C depois de três análises externas em catorze níveis auditadas no código real; ARM/RAM nomeado; termos da Mesa Livre conferidos.</p>
 <p><span class="no">NÃO PROVADO:</span> campo no Moto G15 frio, página limpa, japonês zero, upscale rápido, compilador LaTeX real no celular, velocidade e GPU útil do motor local, temperatura, sala multi-jogador e Gravewright hospedado no celular.</p>
-<p>Fazendo agora: Swarm e Forja acompanhando o roadmap inteiro<br>
-A fazer: uma página real provada e campo frio quando o Gustavo estiver bem<br>
-Bloqueado ou decisão sua: sala multi-jogador e quem hospeda<br>
+<p>Fazendo agora: Forja na pergunta do compilador LaTeX no G15 (a do LaTeX no Tradutor foi respondida e saiu da fila)<br>
+A fazer: medir tamanho, memória, tempo e licença; campo frio quando o Gustavo estiver bem<br>
+Bloqueado ou decisão sua: nada nesta rodada<br>
 <strong>Próxima atividade do usuário</strong>: conferir o rodapé v1.2.118</p></section>
 <section class="bolha"><strong>Diário retroativo — tudo que copiamos e colamos</strong>
 <p>Desde o começo, retroativamente, com explicação coerente de como cada rodada externa melhora o projeto: método de livro, auditorias, aulas Nemotron e do professor, Swarm e cápsulas, motor local Qwen/NLLB, página-cena com firewall, checklist completo e as cópias de 24/12 (videoaula código e prova, auditoria externa v1.2.48, cápsula registro de estado). Sugestão externa não é prova de campo; nenhum ticket fechado nesta rodada/pela IA; Gustavo decide.</p>
@@ -48,13 +48,12 @@ compilador LaTeX real no celular
 velocidade e GPU util do motor local, temperatura null sem instrumento
 Actions/Pages da versao atual no mesmo commit
 sala multi-jogador e Gravewright hospedado no celular</textarea></label>
-<label>Pergunta única que resolve isso<textarea id="pergunta" rows="3">analise externa completa em catorze niveis com sugestao de codigo: como o LaTeX se relaciona com o Tradutor inteiro — entrada e upscale na chegada, deteccao visao/OCR, pagePlan congelado, traducao NLLB/Qwen, mascara e reconstrucao, lettering, QC prova pixel, PDF final e campo no Moto G15 — o que ele compoe, o que ele nao le nem traduz, e qual e a proxima prova que decide isso?</textarea></label>
-<label>Perguntas evoluindo — fila, uma por vez, nunca a mesma<textarea id="proximas" rows="5">1. como o LaTeX se relaciona com o Tradutor inteiro e qual prova decide isso? (atual)
-2. compilador LaTeX real no Moto G15: tamanho, memoria, tempo e licenca medidos como?
-3. upscale na chegada em seis paginas sem travar nem esquentar: qual modulo e qual medida?
-4. japones zero dentro do balao numa pagina real: qual causa e qual prova no pixel?
-5. motor local Qwen/NLLB rapido no G15: GPU util, threads e temperatura medidos como?
-6. Mesa Livre multi-jogador: quem hospeda e qual produto pronto copiar?</textarea></label>
+<label>Pergunta única que resolve isso<textarea id="pergunta" rows="3">analise externa completa em catorze niveis com sugestao de codigo: compilador LaTeX real no Moto G15 — qual motor livre compila no navegador do celular, com tamanho de download e cache, memoria de pico, tempo frio e aquecido por pagina, licenca do codigo, dos pacotes e das fontes, funcionamento offline, um motor residente por vez sem esquentar, erro nomeado e fallback para o canvas ou para o tex ZIP compilado fora, e qual prova medida no aparelho decide se vale levar o LaTeX ao G15 ou nao?</textarea></label>
+<label>Perguntas evoluindo — fila, uma por vez, nunca a mesma<textarea id="proximas" rows="5">1. compilador LaTeX real no Moto G15: tamanho, memoria, tempo e licenca medidos como? (atual)
+2. upscale na chegada em seis paginas sem travar nem esquentar: qual modulo e qual medida?
+3. japones zero dentro do balao numa pagina real: qual causa e qual prova no pixel?
+4. motor local Qwen/NLLB rapido no G15: GPU util, threads e temperatura medidos como?
+5. Mesa Livre multi-jogador: quem hospeda e qual produto pronto copiar?</textarea></label>
 <button id="gerar" type="button">Forjar cápsula</button>
 <p id="gate" class="no" aria-live="polite"></p>
 <pre id="saida"></pre>
