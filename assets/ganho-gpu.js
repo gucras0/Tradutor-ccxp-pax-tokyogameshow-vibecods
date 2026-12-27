@@ -35,6 +35,10 @@ async function coletar({ rodar, prompt, modelHash, n, descarte }) {
         hashDivergente = true; break;
       }
       if (i < descarte) continue; // aquecimento, fora da conta
+      if (!Number.isFinite(c.motorMs) || !Number.isFinite(g.motorMs)
+          || c.motorMs <= 0 || g.motorMs <= 0) {
+        erros.push({ iteracao: i, erro: 'motorMs-invalido' }); continue;
+      }
       cpu.push(c.motorMs); gpu.push(g.motorMs); pares.push([c, g]);
     } catch (e) {
       // Erro registrado com nome, nunca removido da contagem calado.
@@ -65,7 +69,9 @@ export async function medirGanhoGpu({ rodar, prompt, modelHash = null,
     throw new Error('medirGanhoGpu sem adaptador rodar do worker real');
   const a = await coletar({ rodar, prompt, modelHash, n, descarte });
   let r;
-  if (a.hashDivergente)
+  if (a.erros.length)
+    r = { status: 'erro-amostra', ganhoGpu: false, ganhoPct: null };
+  else if (a.hashDivergente)
     r = { status: 'hash-divergente', ganhoGpu: false, ganhoPct: null };
   else if (!a.cpu.length)
     r = { status: 'sem-amostras', ganhoGpu: false, ganhoPct: null };
