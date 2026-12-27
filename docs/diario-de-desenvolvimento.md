@@ -6104,3 +6104,5 @@ Material externo não nomeado auditado no código real. Premissa do ZIP com font
 - 26/12/2026 noite: Mesa Livre v1.2.106 — botão "Rolar traço" corrigido para o termo do livro PT-BR "Rolagem de Característica" (Atributo ou Perícia), "+ Extra" para "+ Figurante", Batalha em Massa e Tarefa Dramática com maiúsculas do livro; auditoria de todos os botões. Campo no Moto G15 frio NÃO PROVADO.
 
 - 26/12/2026 noite: segundo Swarm externo 14 níveis auditado (v1.2.106). Rejeitados placeholder/bug (imageHeight indefinido, fusão vazia, NLLB com prompt, licença MIT inventada). Aplicado só provado A/B/C: altura de linha medida no lettering, QC reconhece vazio/resíduo/pixel-fora aninhado, termo travado latino inteiro. Teste swarm14b-abc-1352 vermelho→verde. Campo NÃO PROVADO.
+
+- 26/12/2026 noite: ARM/RAM desempenho atualizado nas medições do ticket (arquitetura arm64/arm/x86_64 ou nao-medida, classe por RAM, deviceMemory nomeado teto do navegador). Teste arm-ram-1353 vermelho→verde. Campo NÃO PROVADO.
