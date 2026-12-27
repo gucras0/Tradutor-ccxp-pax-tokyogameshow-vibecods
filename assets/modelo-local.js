@@ -1,11 +1,12 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.126';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.126';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.126';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.126';
-import { medirGanhoGpu } from './ganho-gpu.js?v=1.2.126';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.126';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.127';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.127';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.127';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.127';
+import { medirGanhoGpu } from './ganho-gpu.js?v=1.2.127';
+import { decidirMotorG15 } from './gpu-estado.js?v=1.2.127';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.127';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1310,12 +1311,22 @@ export async function medirGanhoGpuQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
     const resultado = await medirGanhoGpu({ rodar, prompt,
       modelHash: 'nao-fixado-nomeado', n, descarte,
       log: linha => onEstado(linha) });
+    // Benchmark de um prompt nao mede qualidade nem bateria de 15
+    // baloes: decisao manter/trocar sai NAO PROVADO nomeada.
+    const decisaoMotor = decidirMotorG15({ runtime: resultado.runtimeGpu,
+      camadasGpuEfetivas: resultado.camadasEfetivas,
+      fallbackMotivo: resultado.motivoQueda || 'nenhum',
+      cpuMedianaMs: resultado.medCpu ?? null,
+      gpuMedianaMs: resultado.medGpu ?? null,
+      vitorias: resultado.vitorias ?? null });
+    onEstado('Benchmark GPU decisaoMotor=' + decisaoMotor.decisao +
+      ' motivo=' + decisaoMotor.motivo + ' temperatura=null');
     onEstado('Benchmark GPU status=' + resultado.status +
       ' ganhoPct=' + (resultado.ganhoPct ?? 'null') +
       ' camadasEfetivas=' + resultado.camadasEfetivas +
       ' motivoQueda=' + (resultado.motivoQueda || 'nenhum') +
       ' — ganho so vale com campo bem e celular frio.');
-    return resultado;
+    return { ...resultado, decisaoMotor };
   } finally {
     await descarregarQwenGgufConfirmado().catch(() => {});
   }
@@ -1326,7 +1337,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.126');
+      await import('./manga-page-pipeline.js?v=1.2.127');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1386,7 +1397,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.126');
+    await import('./manga-page-pipeline.js?v=1.2.127');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,
