@@ -1,12 +1,12 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.127';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.127';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.127';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.127';
-import { medirGanhoGpu } from './ganho-gpu.js?v=1.2.127';
-import { decidirMotorG15 } from './gpu-estado.js?v=1.2.127';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.127';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.128';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.128';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.128';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.128';
+import { medirGanhoGpu } from './ganho-gpu.js?v=1.2.128';
+import { decidirMotorG15 } from './gpu-estado.js?v=1.2.128';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.128';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1285,6 +1285,16 @@ export async function carregarMotorQwenGguf(modeloId, opts = {}) {
 // maxTokens, intercalado com descarte. Ganho so pelo criterio
 // de ganho-gpu.js; sem campo bem e celular frio segue nao medido.
 // Hash do GGUF segue nao-fixado-nomeado ate decisao de fixar.
+// Gate do botao de benchmark Qwen: modelo vem da selecao da tela,
+// nunca do principal em silencio; sem confirmacao explicita com
+// tamanho, nada carrega nem baixa.
+export function gateBenchmarkQwenG15({ modeloId = '', confirmado = false } = {}) {
+  if (!modeloId) return Object.freeze({ ok:false, motivo:'modelo-nao-escolhido-na-tela' });
+  if (!QWEN_GGUF_PINOS[modeloId]) return Object.freeze({ ok:false, motivo:'modelo-desconhecido-' + modeloId });
+  if (confirmado !== true) return Object.freeze({ ok:false, motivo:'sem-confirmacao-explicita' });
+  return Object.freeze({ ok:true, motivo:'confirmado', modeloId,
+    downloadMB: QWEN_GGUF_PINOS[modeloId].downloadMB });
+}
 export async function medirGanhoGpuQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
     prompt = 'こんにちは、元気ですか？', n = 3, descarte = 1,
     onEstado = () => {}, ...opts } = {}) {
@@ -1337,7 +1347,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.127');
+      await import('./manga-page-pipeline.js?v=1.2.128');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1397,7 +1407,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.127');
+    await import('./manga-page-pipeline.js?v=1.2.128');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,
@@ -1867,6 +1877,7 @@ export function montarUiModeloLocal(ui) {
     '<details><summary>Modelos disponíveis (tamanho e estado)</summary><ul id="modelo-local-lista">' +
     listaModelosDisponiveis().map(l => '<li>' + l + '</li>').join('') + '</ul></details><p class=nota>Foco japonês-português e japonês-inglês; outras línguas continuam. Desligado por padrão: nada baixa sem confirmar tamanho, só carrega no toque. Depois traduz offline, sem chave/fichinha; qualidade abaixo de IA grande, confira nomes/números/glossário. Um modelo por vez; aparelho fraco pode esquentar ou fechar a aba (moto g15 sem prova).</p>' +
     '<button id="modelo-local-benchmark" type=button>Medir motor local (benchmark manual)</button>' +
+    '<button id="modelo-local-benchmark-qwen" type=button>Medir Qwen CPU x GPU (modelo escolhido acima)</button>' +
     '<button id="modelo-local-benchmark-parar" class=mini type=button hidden>Parar benchmark</button>' +
     '<details id="modelo-local-benchmark-detalhes" hidden><summary>Resultado do benchmark (JSON)</summary><pre id="modelo-local-benchmark-json" style="white-space:pre-wrap"></pre></details>' +
     '<button id="modelo-local-apagar" class=mini type=button>Apagar cache do modelo local</button>';
@@ -1991,6 +2002,32 @@ export function montarUiModeloLocal(ui) {
   ui.querySelector('#modelo-local-benchmark-parar')?.addEventListener('click', () => {
     benchmarkCtrl?.abort();
     if (est) est.textContent = 'Parando benchmark — cancelando o motor e descarregando, guardado intacto.';
+  });
+  ui.querySelector('#modelo-local-benchmark-qwen')?.addEventListener('click', async e => {
+    const btnQ = e.currentTarget;
+    if (btnQ.disabled) return;
+    const pinosQ = QWEN_GGUF_PINOS[sel?.value];
+    const confirmadoQ = pinosQ ? confirm('Medir ' + pinosQ.nome + ' CPU x GPU neste aparelho?\n\n' +
+      'Modelo escolhido na tela: ' + pinosQ.nome + ' (~' + pinosQ.downloadMB + ' MB se ainda nao baixou). ' +
+      'Um motor residente por vez, mesmo prompt, descarrega entre CPU e GPU. Pode esquentar. ' +
+      'Temperatura e utilizacao fisica da GPU saem null sem instrumento; decisao manter/trocar ' +
+      'so com qualidade e bateria de 15 baloes medidas.') : false;
+    const gateQ = gateBenchmarkQwenG15({ modeloId: sel?.value, confirmado: confirmadoQ });
+    if (!gateQ.ok) {
+      if (est) est.textContent = 'Benchmark Qwen nao rodou: ' + gateQ.motivo + ' — nada baixou, nenhum motor rodou.';
+      return;
+    }
+    btnQ.disabled = true;
+    try {
+      const rQ = await medirGanhoGpuQwenGguf({ modeloId: gateQ.modeloId,
+        onEstado: t => { if (est) est.textContent = t; } });
+      if (est) est.textContent = 'Benchmark Qwen ' + gateQ.modeloId + ': status=' + rQ.status +
+        ' ganhoPct=' + (rQ.ganhoPct ?? 'null') + ' decisaoMotor=' + rQ.decisaoMotor.decisao +
+        ' motivo=' + rQ.decisaoMotor.motivo + ' temperatura=null gpuHardwareUtilPct=null';
+    } catch (err) {
+      if (est) est.textContent = 'Benchmark Qwen nao terminou: ' +
+        String(err?.message || err).slice(0, 200) + ' — guardado intacto.';
+    } finally { btnQ.disabled = false; }
   });
   ui.querySelector('#modelo-local-benchmark')?.addEventListener('click', async e => {
     const btnBench = e.currentTarget;
