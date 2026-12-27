@@ -1714,3 +1714,19 @@ Problema: patch completo 1.1.317 do Copilot chegou depois da v1.1.318 publicada;
 - Paquistão (SWARM-CHATGPT-34/35/36, método do Gustavo: clone isolado primeiro): prova de leitura dela inflada/reconstruída em vários arquivos (contagens menores que o real; nomes que não existem em qualidade.js/local-ia/ocr-rota) — leitura parcial onde não bate; cada patch conferido/adaptado ao código real. Aceitos: scriptNeeds Arabic Extended-A/Presentation Forms + Gurmukhi com `hasScriptFontSupport=false` (sem SRI inventado); gate sem colisão pashto/panjabi/sindhi e BCP-47 preservado; catálogo +7 (skr/pnb/brh/hnd/khw/bft/scl, 597→604); dir=auto + unicode-bidi:isolate HTML/EPUB, DOCX bidi/rtl via exportDocument, MOBI ur/ps/sd/pa; printHtml RTL; .docx/.odt/.rtf/.tiff/.heic/.avif/.pages nomeados fora; createZip ArrayBuffer/TypedArray; OCR urd/pus/snd/pan; shaping árabe Presentation Forms-B + lam-alef no PDF; dígitos urdu/indo-arábicos e negação no validador real; NLLB urd_Arab/pbt_Arab/snd_Arab/pan_Guru/pnb_Arab/prs_Arab. Teste `tests/paquistao-circuito-393.test.mjs` vermelho→verde no clone. Nome do PR Agent do projeto dado pelo Gustavo: **Grupo de jornalistas paquistaneses**. Transporte: ZIP anexo não chega à ChatGPT; cápsula com links raw e trechos exatos. Campo com jornalistas NÃO PROVADO, nenhum teste pedido.
 
 Padrão essencial reforçado pelo Gustavo em 18/12/2026: **tradutor profissional, padrão profissional da neurotradução, não brincadeirinha** — terminologia com proveniência, QA determinístico, incerteza nomeada, revisão humana onde precisa, cliente não testa nem depura, prova antes de Pronto. Última porta multilíngue fechada: PDF único/ZIP de várias línguas carimba e confere antes de baixar; Obsidian/relatório visual são exportação de dados/relatório, não livro traduzido, sem carimbo de Pronto.
+
+## Mesa Livre 2D, escudos, Gravewright e streaming (27/12/2026, v1.2.152)
+
+Documentação profissional: `docs/mesa-livre-escudos-streaming.md`.
+Mesa 2D só, fundo verde, foto na hora com payload pequeno em JPEG
+(KB no log), três escudos do Mestre traduzidos em palavras próprias
+(SWADE todas as opções, Savage Pathfinder, gêneros), Gravewright
+GPL só no que roda no celular com crédito, Togetherness AGPL no
+fork com Pages desligado, streaming com espectador/Discord/arrasto
+coalescido. Campo Moto G15 frio, câmera real, dois aparelhos e
+Pages do fork NÃO PROVADOS; nenhum ticket fechado.
+
+Perguntas JavaScript atualizadas (Forja/Swarm, uma por vez):
+foto da câmera e payload em dois aparelhos; escudos completos sem
+texto de livro; espectador de streaming com rolagem grande;
+marcadores de estado na peça; Gravewright só no celular.
