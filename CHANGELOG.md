@@ -1,4 +1,4 @@
-## 1.2.101 — 2026-12-26 — Mesa VTT explicada e corrigida
+## 1.2.102 — 2026-12-26 — Mesa VTT explicada e corrigida
 - Secao "O que um Virtual Tabletop precisa para funcionar" na vtt.html: dados abertos, fichas, mapa/tokens, cartas/iniciativa, estado guardado; grupo vendo a mesma rolagem ao mesmo tempo precisa de servidor (parte que falta, nomeada); conteudo do livro fora, PDF da pessoa abre no aparelho.
 - Musica de verdade pelo player da banda (antes o botao so mudava o texto), sem botao de apoio como foco. Estado da mesa guardado no aparelho + salvar/carregar JSON. Nomes escapados, Benny zero nao ressuscita, token arrasta com o dedo. 404 conferido: pagina responde no ar.
 - Teste vtt-pwa-celular-1349 ampliado vermelho/verde. Campo G15 frio/Actions/Pages NAO PROVADOS. Nenhum ticket fechado.
