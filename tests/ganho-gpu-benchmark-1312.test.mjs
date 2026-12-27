@@ -53,5 +53,5 @@ assert.match(worker, /benchmark-cpu-forcado/);
 assert.match(worker, /cargaMs/);
 const modelo = readFileSync(new URL('../assets/modelo-local.js', import.meta.url), 'utf8');
 assert.match(modelo, /export async function medirGanhoGpuQwenGguf/);
-assert.match(modelo, /from '\.\/ganho-gpu\.js\?v=/);
+assert.match(modelo, /from '\.\/benchmark-qwen-g15\.js\?v=/); // protocolo G15 substituiu ganho-gpu nesta funcao
 console.log('ganho-gpu-benchmark-1312 ok');
