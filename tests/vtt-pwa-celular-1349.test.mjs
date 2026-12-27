@@ -61,14 +61,14 @@ const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
 const vtt = read('mesa-livre.html'); // só Mesa Livre é a mesa; vtt.html redireciona
 assert.match(vtt, /manifest\.webmanifest/);
-assert.match(vtt, /assets\/vtt-dados\.js\?v=1\.2\.103/);
+assert.match(vtt, /assets\/vtt-dados\.js\?v=1\.2\.107/);
 assert.match(vtt, /tela inicial/i);
 assert.match(vtt, /GitHub Pages/);
 assert.match(vtt, /Django/);
 assert.match(vtt, /gravewright\.com/);
 assert.match(read('assets/gravewright-hand.js'), /github\.com\/Gravewright\/gravewright/);
 assert.match(vtt, /sem texto do livro/i);
-assert.match(vtt, /v1\.2\.103/);
+assert.match(vtt, /v1\.2\.107/);
 assert.match(read('index.html'), /href="mesa-livre\.html"/);
 assert.doesNotMatch(read('index.html'), /href="vtt\.html"/);
 assert.match(read('vtt.html'), /url=mesa-livre\.html/);
@@ -135,7 +135,7 @@ console.log('vtt-pwa-celular-1349 ok');
 // escapados e 404 nao: pagina e links internos existem.
 assert.match(vtt, /a mesa do site/);
 assert.match(vtt, /createMusic/);
-assert.match(vtt, /assets\/musica\.js\?v=1\.2\.103/);
+assert.match(vtt, /assets\/musica\.js\?v=1\.2\.107/);
 assert.match(vtt, /id="bSalvar"/);
 assert.match(vtt, /id="bAbrir"/);
 assert.match(vtt, /pointermove/);
@@ -154,7 +154,7 @@ assert.equal(oraculoDestino({caos:5,chance:0}, () => 50).resposta, 'SIM');
 assert.equal(testarCena(5, () => 3).cena, 'alterada');
 assert.equal(penalidadePerseguicao(1,4), -6);
 assert.equal(importarFichaTexto('Ana\nAgilidade d8 Lutar d10').pericias[0].dado, 10);
-assert.match(read('mesa-livre.html'), /Oráculo solo e sub-sistemas/);
+assert.match(read('mesa-livre.html'), /Oráculo solo e subsistemas/);
 console.log('oraculo subsistemas ok');
 
 // Funcoes dos PDFs em nomes/numeros, sem transcricao de livro:

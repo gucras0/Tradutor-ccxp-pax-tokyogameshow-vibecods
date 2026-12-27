@@ -10,7 +10,17 @@
 <body>
 <h1>Forja de Cápsula</h1>
 <p>Tradutor v1.2.107 · uma cápsula, sete vozes, cole inteira — ou declare TRUNCADO. Nada publica sem ordem do dono. Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA.</p>
-<p><a href="index.html">Tradutor</a> · <a href="swarm.html">Swarm Mission Control</a></p>
+<p><a href="./?v=1.2.107">Tradutor v1.2.107</a> · <a href="mesa-livre.html?v=1.2.107">Mesa Livre</a> · <a href="swarm.html">Swarm Mission Control</a> · <a href="forja.html">Forja de Cápsula</a> · <a href="tux-math.html">Jogo</a> · <a href="docs/ROADMAP.md">Roadmap completo</a> · <a href="docs/diario-de-desenvolvimento.md">Diário</a></p>
+<section class="bolha"><strong>Roadmap inteiro, estado honesto</strong>
+<p>Escrito, testado local, publicado e provado no campo são quatro coisas diferentes. Instrução central: balão não é onomatopeia — balão apaga só os traços da letra sem tocar o contorno e recebe a tradução dentro; onomatopeia fica desenhada com legenda numerada no rodapé.</p>
+<p>Fases: 0 parar de negligenciar · 1 publicar só aprovado com Actions e Pages no mesmo commit ou NÃO PROVADOS · 2 uma página provada, sintética depois real, categoria com menos de cinco itens sai não-medido · 3 caixa, escala e detecção por categoria · 4 máscara só nos traços, pixel fora idêntico · 5 letra, QC e Pronto honesto · 6 motor local um residente por vez, NLLB rascunha e sai, Qwen revisa · 7 capítulo em lotes, Retomar sem refazer, link que funciona · 8 livros, todas as línguas, EPUB e MOBI, voz livre provada · 9 Planeta Mangá KISS depois do motor provado.</p>
+<p>Frentes atuais: upscale na chegada em seis páginas sem virar redução; LaTeX com gates G31 a G35; A lettering, B costura e QC com prova no pixel, C glossário com termo inteiro; Mesa Livre como única mesa, mobile, termos do livro em português, sem texto de livro. Secundários pausados: Sala de Agentes, carrodogolpe e Fix My Code só voltam quando o Gustavo mandar.</p>
+<p><span class="ok">Testado local:</span> A, B e C depois de três análises externas em catorze níveis auditadas no código real; ARM/RAM nomeado; termos da Mesa Livre conferidos.</p>
+<p><span class="no">NÃO PROVADO:</span> campo no Moto G15 frio, página limpa, japonês zero, upscale rápido, compilador LaTeX real no celular, velocidade e GPU útil do motor local, temperatura, sala multi-jogador e Gravewright hospedado no celular.</p>
+<p>Fazendo agora: Swarm e Forja acompanhando o roadmap inteiro<br>
+A fazer: uma página real provada e campo frio quando o Gustavo estiver bem<br>
+Bloqueado ou decisão sua: sala multi-jogador e quem hospeda<br>
+<strong>Próxima atividade do usuário</strong>: conferir o rodapé v1.2.107</p></section>
 <section class="bolha"><strong>Diário retroativo — tudo que copiamos e colamos</strong>
 <p>Desde o começo, retroativamente, com explicação coerente de como cada rodada externa melhora o projeto: método de livro, auditorias, aulas Nemotron e do professor, Swarm e cápsulas, motor local Qwen/NLLB, página-cena com firewall, checklist completo e as cópias de 24/12 (videoaula código e prova, auditoria externa v1.2.48, cápsula registro de estado). Sugestão externa não é prova de campo; nenhum ticket fechado nesta rodada/pela IA; Gustavo decide.</p>
 <p><a href="docs/diario-de-desenvolvimento.md">Ler o diário de desenvolvimento completo</a></p></section>
@@ -31,10 +41,13 @@
 <section class="bolha"><strong>Loop lock</strong>
 <p>TRUNCADO, duplicado, vazio ou repetição sem evidência nova não gastam vidente. Só rodada íntegra com evidência nova conta.</p></section>
 <section class="bolha"><strong>Montar cápsula</strong>
-<label>NAO PROVADO (um por linha)<textarea id="naoprov" rows="4">Actions/Pages da versao atual no mesmo commit
-tempo real Qwen prefill/decode (null nao medido)
-SHA do modelo fixado
-ticket #183 fechado</textarea></label>
+<label>NAO PROVADO (um por linha)<textarea id="naoprov" rows="6">campo Moto G15 frio e pagina limpa comecofim
+japones zero dentro do balao
+upscale rapido nas seis paginas
+compilador LaTeX real no celular
+velocidade e GPU util do motor local, temperatura null sem instrumento
+Actions/Pages da versao atual no mesmo commit
+sala multi-jogador e Gravewright hospedado no celular</textarea></label>
 <label>Pergunta única que resolve isso<textarea id="pergunta" rows="3">analise externa completa em catorze niveis com sugestao de codigo: como evoluir A lettering C glossario B costura QC tipo prova pixel usando o ZIP que ja existe?</textarea></label>
 <button id="gerar" type="button">Forjar cápsula</button>
 <p id="gate" class="no" aria-live="polite"></p>
@@ -51,12 +64,13 @@ function forjar(){
   'SETE VOZES: Guardiao, Trabalhadora, Revisora, Adversaria, Bibliotecaria, Observador, Integradora.',
   'DECISAO-GUSTAVO: vazia — só o dono preenche.','',
   'NAO PROVADO: '+np.join('; ')+'.','',
-  'ESTADO: pagina-cena V6 pagePlan, visao/OCR le, NLLB rascunha e sai, Qwen0.6 residente contexto512 fechado reparte lote, pool regioes 8-12 cede thread, lanes workers cap Android2, respiro termico 2-5s long tasks, checklist P0 mascara/destino/fonte/vazio/corte, trace null nao medido. Campo novo NAO PROVADO.',
+  'ESTADO: escrito, testado local, publicado e provado no campo sao quatro coisas diferentes. Instrucao central: balao nao e onomatopeia. Pagina-cena V6 pagePlan, visao/OCR le, NLLB rascunha e sai, Qwen0.6 residente contexto512 fechado reparte lote, upscale na chegada em seis paginas sem virar reducao, LaTeX gates G31-G35, A lettering B costura QC prova pixel C glossario termo inteiro testados local apos tres analises externas em catorze niveis auditadas, ARM/RAM nomeado, Mesa Livre unica mesa mobile com termos do livro em portugues e sem texto de livro. Campo novo NAO PROVADO.',
+  'ROADMAP: fase 0 parar de negligenciar; 1 publicar so aprovado, Actions/Pages mesmo commit ou NAO PROVADOS; 2 uma pagina provada sintetica depois real, categoria com menos de cinco itens sai nao-medido; 3 caixa escala deteccao por categoria; 4 mascara so nos tracos, pixel fora identico; 5 letra QC Pronto honesto; 6 motor local um residente por vez; 7 capitulo em lotes Retomar sem refazer link que funciona; 8 livros todas as linguas EPUB MOBI voz livre provada; 9 Planeta Manga KISS depois do motor provado. Secundarios pausados: Sala de Agentes, carrodogolpe, Fix My Code so voltam quando Gustavo mandar.',
   'CIRCUITO ASCII: pagina-cena -> entrada isolada/previa -> deteccao uniao visao+OCR vertical/lateral/placa/SFX/editorial -> pagePlan painel/spread RTL geometria congelada -> pool 8-12 cede thread -> NLLB rascunha e sai da residencia -> Qwen residente revisa original+rascunho+glossario -> firewall geometria nao muda regiao nunca some -> mascara so regiao -> reconstrucao screentone so dentro -> lettering destino fonte legivel -> QC tipo/pixel -> checkpoint glossario medidas diario',
   'DIARIO RETROATIVO: docs/diario-de-desenvolvimento.md — tudo que copiamos e colamos desde o comeco, explicacao coerente, sugestao nao e prova de campo.',
-  'ARVORE REAL CONFERIDA: index.html swarm.html forja.html tux-math.html docs/diario-de-desenvolvimento.md assets/manga-page-pipeline.js assets/modelo-local.js assets/nllb-qwen-cascata.js assets/manga.js assets/basico.js tests/diario-retroativo-1249.test.mjs',
+  'ARVORE REAL CONFERIDA: index.html mesa-livre.html swarm.html forja.html tux-math.html docs/ROADMAP.md docs/diario-de-desenvolvimento.md docs/vtt-celular.md assets/manga-page-pipeline.js assets/modelo-local.js assets/nllb-qwen-cascata.js assets/manga.js assets/basico.js tests/diario-retroativo-1249.test.mjs',
   'ANALISE EXTERNA COMPLETA EM CATORZE NIVEIS COM SUGESTAO DE CODIGO (completa, nivel por nivel, nao resumo tematico): 1 entrada isolada adaptador link/arquivo previa baixar-ou-nao; 2 deteccao uniao visao+OCR vertical/lateral/placa/SFX/editorial; 3 ordem painel/spread RTL; 4 pagePlan fonte unica mascara/reconstrucao/lettering/QC; 5 NLLB rascunha e sai da residencia, continua no produto; 6 Qwen residente revisa original+rascunho+glossario lote contexto fechado teto total; 7 firewall geometria congelada regiao nunca some incerteza needs_review; 8 teto sem renovar fase cancela nomeado morto uma vez capitulo continua; 9 mascara so regiao prova pixel fora igual; 10 reconstrucao screentone sem caixa branca; 11 lettering destino fonte legivel sem cortar; 12 QC tipo residuo/vazio/corte/fora/falso-negativo amostral barra; 13 medicao honesta frio/aquecido/pagina/lote/fila/memoria/long-tasks/calor-ou-ausencia/pior-pagina null nao medido; 14 licenca codigo/pesos/fontes matriz e campo Gustavo decide publicar/fechar/continuar.',
-  'LINKS: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.107 swarm.html forja.html',
+  'LINKS: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.107 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/mesa-livre.html?v=1.2.107 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/swarm.html https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/forja.html',
   'PERGUNTA UNICA: '+$('pergunta').value.trim(),
   'pagina'].join('\n');
   $('saida').textContent=txt;
@@ -71,6 +85,8 @@ $('gerar').onclick=forjar;
 $('copiar').onclick=async()=>{const txt=forjar();try{await navigator.clipboard.writeText(txt);$('gate').textContent+=' Copiada — cole inteira.';}catch(e){$('gate').textContent+=' Não copiei: selecione o texto manualmente.';}};
 forjar();
 </script>
+<p><a href="mesa-livre.html?v=1.2.107">Mesa Livre</a> · <a href="./?v=1.2.107">Tradutor v1.2.107</a> · <a href="swarm.html">Swarm</a></p>
+<footer>v1.2.107 estável · Forja de Cápsula · campo NÃO PROVADO</footer>
 <p><a href="tux-math.html">Tux, of Math Command</a></p>
 </body>
 </html>
