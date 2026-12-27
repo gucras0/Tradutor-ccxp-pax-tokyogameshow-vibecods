@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>Forja de Cápsula — Tradutor v1.2.135</title>
+<title>Forja de Cápsula — Tradutor v1.2.136</title>
 <style>body{font-family:monospace;background:#0b1020;color:#e8f5e9;max-width:720px;margin:auto;padding:12px}h1{color:#f4c542}.bolha{border:1px solid #2ea043;border-radius:10px;padding:10px;margin:8px 0;background:#111827}a{color:#8ecbff}button{min-height:52px;width:100%;border:0;border-radius:12px;background:#f4c542;font-weight:800;margin:6px 0}textarea,input{width:100%;box-sizing:border-box;background:#0d1526;color:#e8f5e9;border:1px solid #1f2b3f;border-radius:10px;padding:10px}pre{white-space:pre-wrap;word-break:break-word;background:#05080f;border:1px solid #2ea043;border-radius:10px;padding:10px}.ok{color:#7ee787}.no{color:#f4c542}</style>
 </head>
 <body>
 <h1>Forja de Cápsula</h1>
-<p>Tradutor v1.2.135 · uma cápsula, sete vozes, cole inteira — ou declare TRUNCADO. Nada publica sem ordem do dono. Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA.</p>
-<p><a href="./?v=1.2.135">Tradutor v1.2.135</a> · <a href="mesa-livre.html?v=1.2.135">Mesa Livre</a> · <a href="swarm.html?v=1.2.135">Swarm Mission Control</a> · <a href="forja.html?v=1.2.135">Forja de Cápsula</a> · <a href="tux-math.html?v=1.2.135">Jogo</a> · <a href="docs/ROADMAP.md">Roadmap completo</a> · <a href="docs/diario-de-desenvolvimento.md">Diário</a></p>
+<p>Tradutor v1.2.136 · uma cápsula, sete vozes, cole inteira — ou declare TRUNCADO. Nada publica sem ordem do dono. Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA.</p>
+<p><a href="./?v=1.2.136">Tradutor v1.2.136</a> · <a href="mesa-livre.html?v=1.2.136">Mesa Livre</a> · <a href="swarm.html?v=1.2.136">Swarm Mission Control</a> · <a href="forja.html?v=1.2.136">Forja de Cápsula</a> · <a href="tux-math.html?v=1.2.136">Jogo</a> · <a href="docs/ROADMAP.md">Roadmap completo</a> · <a href="docs/diario-de-desenvolvimento.md">Diário</a></p>
 <section class="bolha"><strong>Roadmap inteiro, estado honesto</strong>
 <p>Escrito, testado local, publicado e provado no campo são quatro coisas diferentes. Instrução central: balão não é onomatopeia — balão apaga só os traços da letra sem tocar o contorno e recebe a tradução dentro; onomatopeia fica desenhada com legenda numerada no rodapé.</p>
 <p>Fases: 0 parar de negligenciar · 1 publicar só aprovado com Actions e Pages no mesmo commit ou NÃO PROVADOS · 2 uma página provada, sintética depois real, categoria com menos de cinco itens sai não-medido · 3 caixa, escala e detecção por categoria · 4 máscara só nos traços, pixel fora idêntico · 5 letra, QC e Pronto honesto · 6 motor local um residente por vez, NLLB rascunha e sai, Qwen revisa · 7 capítulo em lotes, Retomar sem refazer, link que funciona · 8 livros, todas as línguas, EPUB e MOBI, voz livre provada · 9 Planeta Mangá KISS depois do motor provado.</p>
 <p>Frentes atuais: upscale na chegada em seis páginas sem virar redução; LaTeX com gates G31 a G35; A lettering, B costura e QC com prova no pixel, C glossário com termo inteiro; Mesa Livre como única mesa, mobile, termos do livro em português, sem texto de livro. Secundários pausados: Sala de Agentes, carrodogolpe e Fix My Code só voltam quando o Gustavo mandar.</p>
 <p><span class="ok">Testado local:</span> A, B e C depois de três análises externas em catorze níveis auditadas no código real; ARM/RAM nomeado; termos da Mesa Livre conferidos.</p>
 <p><span class="no">NÃO PROVADO:</span> campo no Moto G15 frio, página limpa, japonês zero, upscale rápido, compilador LaTeX real no celular, velocidade e GPU útil do motor local, temperatura, sala multi-jogador e Gravewright hospedado no celular.</p>
-<p>Fazendo agora: Forja na pergunta da Mesa Livre multi-jogador (motor local respondido em 14 níveis e auditado: offload de camadas não é utilização física, saiu da fila)<br>
-A fazer: quem hospeda e qual produto pronto copiar com licença; campo frio quando o Gustavo estiver bem<br>
+<p>Fazendo agora: pergunta 1 Mesa Livre multi-jogador RESPONDIDA / AGUARDANDO PROVA DE CAMPO — não repetir a mesma análise<br>
+A fazer: prova M0 em dois aparelhos físicos reais quando o Gustavo estiver bem e o celular frio; só depois a pergunta 1 sai da fila<br>
 Bloqueado ou decisão sua: nada nesta rodada<br>
-<strong>Próxima atividade do usuário</strong>: conferir o rodapé v1.2.135</p></section>
+<strong>Próxima atividade do usuário</strong>: conferir o rodapé v1.2.136</p></section>
 <section class="bolha"><strong>Diário retroativo — tudo que copiamos e colamos</strong>
 <p>Desde o começo, retroativamente, com explicação coerente de como cada rodada externa melhora o projeto: método de livro, auditorias, aulas Nemotron e do professor, Swarm e cápsulas, motor local Qwen/NLLB, página-cena com firewall, checklist completo e as cópias de 24/12 (videoaula código e prova, auditoria externa v1.2.48, cápsula registro de estado). Sugestão externa não é prova de campo; nenhum ticket fechado nesta rodada/pela IA; Gustavo decide.</p>
 <p><a href="docs/diario-de-desenvolvimento.md">Ler o diário de desenvolvimento completo</a></p></section>
@@ -48,8 +48,16 @@ compilador LaTeX real no celular
 velocidade e GPU util do motor local, temperatura null sem instrumento
 Actions/Pages da versao atual no mesmo commit
 sala multi-jogador e Gravewright hospedado no celular</textarea></label>
-<label>Pergunta única que resolve isso<textarea id="pergunta" rows="3">analise externa completa em catorze niveis com sugestao de codigo, 14 niveis completos, nao resumo: Mesa Livre multi-jogador, pergunta exata: quem hospeda a sala sem servidor pago, qual produto pronto em JavaScript copiar com licenca compativel e credito, como sincronizar fichas/mapa/dados no Moto G15, e qual prova decide?</textarea></label>
-<label>Perguntas evoluindo — fila, uma por vez, nunca a mesma<textarea id="proximas" rows="5">1. Mesa Livre multi-jogador: quem hospeda e qual produto pronto copiar? (atual)</textarea></label>
+<label>Pergunta 1 — estado, respondida e aguardando campo<textarea id="pergunta" rows="6">PERGUNTA 1 — MESA LIVRE MULTIJOGADOR
+STATUS: RESPONDIDA / AGUARDANDO PROVA DE CAMPO (nao repetir a mesma analise)
+Hospedagem: aparelho do Mestre -> Trystero/WebRTC -> demais aparelhos; servidor pago proprio NAO NECESSARIO no desenho M0
+Produto: Trystero MIT, credito obrigatorio. Terra MIT so referencia de arquitetura, nao copiar inteiro nem dependencia obrigatoria
+Estado: makeState mapa/objetos/turno; makeUserState ficha individual; makeAction dados/eventos/movimentos; IndexedDB persistencia local
+Moto G15: JSON pequeno, nunca canvas inteiro nem PNG a cada movimento
+PROVA DECISIVA: dois aparelhos fisicos reais; Mestre cria sala, jogador entra, peao A-B, movimento B-A, ficha A-B, dado B-A, salvar/reabrir, sair/entrar, estado consistente
+ANTES DISSO: CAMPO = NAO PROVADO. Codigo escrito nao fecha ticket.
+DECISAO-GUSTAVO: vazia</textarea></label>
+<label>Perguntas evoluindo — fila, uma por vez, nunca a mesma<textarea id="proximas" rows="5">1. Mesa Livre multi-jogador: RESPONDIDA / AGUARDANDO PROVA DE CAMPO — nao repetir analise; sai da fila so depois da prova M0 em dois aparelhos</textarea></label>
 <button id="gerar" type="button">Forjar cápsula</button>
 <p id="gate" class="no" aria-live="polite"></p>
 <pre id="saida"></pre>
@@ -60,7 +68,7 @@ sala multi-jogador e Gravewright hospedado no celular</textarea></label>
 const $=id=>document.getElementById(id);
 function forjar(){
   const np=$('naoprov').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
-  const txt=['SWARM TRADUTOR v1.2.135 — CAPSULA FORJADA',
+  const txt=['SWARM TRADUTOR v1.2.136 — CAPSULA FORJADA',
   'Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA. Campo NAO PROVADO.','',
   'SETE VOZES: Guardiao, Trabalhadora, Revisora, Adversaria, Bibliotecaria, Observador, Integradora.',
   'DECISAO-GUSTAVO: vazia — só o dono preenche.','',
@@ -71,7 +79,7 @@ function forjar(){
   'DIARIO RETROATIVO: docs/diario-de-desenvolvimento.md — tudo que copiamos e colamos desde o comeco, explicacao coerente, sugestao nao e prova de campo.',
   'ARVORE REAL CONFERIDA: index.html mesa-livre.html swarm.html forja.html tux-math.html docs/ROADMAP.md docs/diario-de-desenvolvimento.md docs/vtt-celular.md assets/manga-page-pipeline.js assets/modelo-local.js assets/nllb-qwen-cascata.js assets/manga.js assets/basico.js tests/diario-retroativo-1249.test.mjs',
   'ANALISE EXTERNA COMPLETA EM CATORZE NIVEIS COM SUGESTAO DE CODIGO (completa, nivel por nivel, nao resumo tematico): 1 entrada isolada adaptador link/arquivo previa baixar-ou-nao; 2 deteccao uniao visao+OCR vertical/lateral/placa/SFX/editorial; 3 ordem painel/spread RTL; 4 pagePlan fonte unica mascara/reconstrucao/lettering/QC; 5 NLLB rascunha e sai da residencia, continua no produto; 6 Qwen residente revisa original+rascunho+glossario lote contexto fechado teto total; 7 firewall geometria congelada regiao nunca some incerteza needs_review; 8 teto sem renovar fase cancela nomeado morto uma vez capitulo continua; 9 mascara so regiao prova pixel fora igual; 10 reconstrucao screentone sem caixa branca; 11 lettering destino fonte legivel sem cortar; 12 QC tipo residuo/vazio/corte/fora/falso-negativo amostral barra; 13 medicao honesta frio/aquecido/pagina/lote/fila/memoria/long-tasks/calor-ou-ausencia/pior-pagina null nao medido; 14 licenca codigo/pesos/fontes matriz e campo Gustavo decide publicar/fechar/continuar.',
-  'LINKS: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.135 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/mesa-livre.html?v=1.2.135 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/swarm.html?v=1.2.135 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/forja.html?v=1.2.135',
+  'LINKS: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.136 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/mesa-livre.html?v=1.2.136 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/swarm.html?v=1.2.136 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/forja.html?v=1.2.136',
   'PERGUNTA UNICA: '+$('pergunta').value.trim(),
   'PERGUNTAS EVOLUINDO (fila, uma por vez, respondida sai e a proxima entra, nunca repetir a mesma): '+$('proximas').value.split(/\n/).map(s=>s.trim()).filter(Boolean).join(' | '),
   'pagina'].join('\n');
@@ -87,8 +95,8 @@ $('gerar').onclick=forjar;
 $('copiar').onclick=async()=>{const txt=forjar();try{await navigator.clipboard.writeText(txt);$('gate').textContent+=' Copiada — cole inteira.';}catch(e){$('gate').textContent+=' Não copiei: selecione o texto manualmente.';}};
 forjar();
 </script>
-<p><a href="mesa-livre.html?v=1.2.135">Mesa Livre</a> · <a href="./?v=1.2.135">Tradutor v1.2.135</a> · <a href="swarm.html?v=1.2.135">Swarm</a></p>
-<footer>v1.2.135 estável · Forja de Cápsula · campo NÃO PROVADO</footer>
-<p><a href="tux-math.html?v=1.2.135">Tux, of Math Command</a></p>
+<p><a href="mesa-livre.html?v=1.2.136">Mesa Livre</a> · <a href="./?v=1.2.136">Tradutor v1.2.136</a> · <a href="swarm.html?v=1.2.136">Swarm</a></p>
+<footer>v1.2.136 estável · Forja de Cápsula · campo NÃO PROVADO</footer>
+<p><a href="tux-math.html?v=1.2.136">Tux, of Math Command</a></p>
 </body>
 </html>
