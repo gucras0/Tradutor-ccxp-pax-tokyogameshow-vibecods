@@ -213,6 +213,54 @@ export function fecharCena(caos, noControle) {
   const c = Math.max(1, Math.min(9, Number(caos) || 5));
   return Math.max(1, Math.min(9, c + (noControle ? -1 : 1)));
 }
+// Seed deterministica (mulberry32 sobre hash do texto): mesma seed e
+// mesmo passo dao a mesma jogada, para conferir e repetir a prova.
+export function aleatorioDeSeed(seed) {
+  const texto = String(seed ?? 'mesa-livre');
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < texto.length; i++) { h ^= texto.charCodeAt(i); h = Math.imul(h, 16777619); }
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// Jogada completa do oraculo: sim/nao + acao+tema + evento, so numeros
+// e palavras proprias, nenhum texto de livro, nenhuma imagem.
+export function jogadaOraculo({ seed = 'mesa-livre', passo = 0, caos = 5, chance = 0, pergunta = '' } = {}) {
+  const aleatorio = aleatorioDeSeed(`${seed}#${Math.max(0, Math.floor(Number(passo) || 0))}`);
+  const r = oraculoDestino({ caos, chance }, () => 1 + Math.floor(aleatorio() * 100));
+  return { tipo: 'sim-nao', seed: String(seed), passo: Math.max(0, Math.floor(Number(passo) || 0)),
+    pergunta: String(pergunta || '').slice(0, 200), caos: Math.max(1, Math.min(9, Number(caos) || 5)),
+    rolagem: r.rolagem, alvo: r.alvo, resposta: r.resposta, evento: r.evento,
+    significado: significadoOraculo(aleatorio) };
+}
+// Estado pequeno do oraculo guardado no aparelho: seed, caos, cena e
+// historico com teto. Campo de imagem/canvas nunca entra.
+export const TETO_HISTORICO_ORACULO = 50;
+export function normalizarEstadoOraculo(input) {
+  const e = input && typeof input === 'object' ? input : {};
+  return { schema: 1,
+    seed: typeof e.seed === 'string' && e.seed ? e.seed.slice(0, 64) : 'mesa-livre',
+    caos: Math.max(1, Math.min(9, Number(e.caos) || 5)),
+    cenaAberta: e.cenaAberta === true,
+    passo: Math.max(0, Math.floor(Number(e.passo) || 0)),
+    historico: Array.isArray(e.historico) ? e.historico.slice(-TETO_HISTORICO_ORACULO) : [] };
+}
+export function registrarJogadaOraculo(estado, jogada) {
+  const e = normalizarEstadoOraculo(estado);
+  const limpa = {};
+  for (const [k, v] of Object.entries(jogada && typeof jogada === 'object' ? jogada : {})) {
+    if (['src', 'imagem', 'canvas', 'dataUrl'].includes(k)) continue;
+    if (typeof v === 'string' && v.startsWith('data:image')) continue;
+    limpa[k] = typeof v === 'string' ? v.slice(0, 200) : v;
+  }
+  return { ...e, passo: e.passo + 1,
+    historico: [...e.historico, limpa].slice(-TETO_HISTORICO_ORACULO) };
+}
 // Sub-sistemas em um clique, resumos proprios:
 export function tarefaDramatica({ marcadores = 0, meta = 4, rodadas = 3, carta = null } = {}) {
   const complicacao = carta?.naipe === 'Paus';
