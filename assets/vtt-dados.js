@@ -354,3 +354,71 @@ export function batalhaEmMassa({ marcadoresA = 10, marcadoresB = 10, diferenca =
 }
 export const CAMPOS_VEICULO = ['Tamanho', 'Manobra', 'Velocidade máxima',
   'Resistência', 'Armadura', 'Tripulação', 'Carga', 'Armas'];
+
+// Escudo do Mestre completo: nomes, numeros e resumos proprios,
+// sem texto, arte ou tabela copiada de livro.
+export const ESCUDO_MESTRE = [
+  ['Rolagem', ['Alvo 4 na maioria dos testes', 'Cada 4 acima do alvo: 1 Ampliação',
+    'Dado no máximo explode: rola de novo e soma', 'Carta Selvagem rola também o Dado Selvagem d6 e fica com o maior',
+    'Falha Crítica: 1 no dado da Característica e 1 no Dado Selvagem', 'Figurante rola só o dado da Característica']],
+  ['Combate', ['Corpo a corpo acerta contra o Aparar', 'Distância acerta contra o Alvo 4 com modificadores',
+    'Dano igual ou maior que a Resistência: Abalado', 'Cada Ampliação sobre a Resistência: 1 Ferimento',
+    'Penetração de Armadura (PA) ignora pontos de armadura', 'Absorção: gastar 1 Bene e rolar Vigor; sucesso tira 1 Ferimento e o Abalado, cada Ampliação tira mais 1']],
+  ['Estados', ['Abalado: só se move; Espírito para recuperar', 'Distraído: -2 nos testes até o fim do próximo turno',
+    'Vulnerável: ataques contra ele ganham +2', 'Atordoado: sem ação e Caído; Vigor para recuperar',
+    'Fatigado -1, Exausto -2 nos testes', 'Ferimento: -1 por Ferimento até 3; depois Incapacitado']],
+  ['Iniciativa e Benes', ['Baralho de ação de 54 cartas, maior carta age primeiro',
+    'Curinga age quando quiser e ganha +2 nas rolagens da rodada', 'Benes servem para rerrolar, Absorção e sair do Abalado',
+    'Carta Selvagem começa com 3 Benes']],
+  ['Subsistemas', ['Perseguição: cartas marcam posição; diferença vira penalidade',
+    'Tarefa Dramática: juntar marcadores antes de acabarem as rodadas; Paus traz complicação',
+    'Interlúdio: o naipe da carta diz o tema da história', 'Batalha em Massa: diferença da rolagem decide baixas e moral',
+    'Conflito Social e Tarefa Dramática usam marcadores, não dano']],
+  ['Tabelas rápidas da mesa', ['Lesão 2d6, Medo d20 e Reação 2d6 nos botões abaixo',
+    'Explosões: Pequena, Média e Grande nas Peças', 'Modelo de Cone nas Peças', 'Névoa cobre e Revelar tira']],
+];
+
+// Tres escudos traduzidos em palavras proprias: SWADE, Savage
+// Pathfinder e generos. Todas as opcoes de mesa em nomes/numeros,
+// sem texto, arte, carta, mapa ou aventura de livro.
+export const ESCUDOS_MESTRE = {
+  swade: [...ESCUDO_MESTRE,
+    ['Opções de combate', ['Cobertura leve -2, média -4, pesada -6, quase total -8',
+      'Iluminação: penumbra -2, escuridão -4, escuridão total -6',
+      'Distância: alcance médio -2, longo -4, extremo -8',
+      'Ações múltiplas: duas ações -2, três ações -4 em tudo',
+      'Mirar um turno: +2 no próximo tiro', 'Defesa total: +4 no Aparar, sem atacar',
+      'Ataque localizado: membros -2, cabeça -4 e dano maior',
+      'Agrupamento: +1 por aliado junto, até +4']],
+    ['Apoio, Teste e Truque', ['Apoio: sucesso dá +1 a um aliado, Ampliação +2',
+      'Teste: vencer deixa o alvo Distraído ou Vulnerável, escolha de quem testou',
+      'Truque é um Teste com Astúcia ou Agilidade contra o mesmo atributo',
+      'Agarrado: preso até vencer o teste resistido', 'Caído: -2 para atacar; corpo a corpo contra ele +2',
+      'Atordoado: sem ação e Caído até recuperar no Vigor']],
+    ['Poderes e veículo', ['Poderes custam Pontos de Poder; modificador soma no custo',
+      'Falha Crítica conjurando pode voltar contra quem conjurou (regra da mesa)',
+      'Veículo: velocidade, resistência, armadura e tripulação na ficha dele',
+      'Perseguição de veículo usa a mesma carta de posição']],
+  ],
+  pathfinder: [
+    ['Savage Pathfinder na mesa', ['Mesmas rolagens do SWADE: Alvo 4, Ampliação a cada 4, Dado Selvagem',
+      'Grade, Explosão Média, Modelo de Cone, névoa e baralho com coringas no botão Savage Pathfinder',
+      'Foto do mapa da própria pessoa entra como fundo pelo 📷, payload pequeno',
+      'Nenhuma arte, carta, mapa ou aventura oficial no site público']],
+    ['Estados e dano', ['Abalado, Distraído e Vulnerável como marcadores na peça',
+      'Dano contra Resistência, PA ignora armadura, Absorção com Bene e Vigor',
+      'Ferimento -1 até 3, depois Incapacitado', 'Iniciativa por carta, Curinga +2']],
+    ['Aventura', ['Interlúdio pelo naipe da carta', 'Tarefa Dramática com marcadores e complicação de Paus',
+      'Perseguição por cartas de posição', 'Batalha em Massa pela diferença da rolagem',
+      'Conflito Social com marcadores, sem dano']],
+  ],
+  generos: [
+    ['Horror', ['Medo d20 na tabela rápida da mesa', 'Iluminação e cobertura pesam mais na cena',
+      'Estados Abalado e Atordoado marcam o susto', 'Névoa cobre o que ainda não foi visto']],
+    ['Ficção Científica', ['Veículo e perseguição com cartas de posição',
+      'Distância e cobertura nos modificadores de combate', 'Poderes viram tecnologia com Pontos de Poder da mesa']],
+    ['Super-Poderes', ['Poderes e Pontos de Poder no calculador abaixo',
+      'Explosões Pequena, Média e Grande nas Peças', 'Batalha em Massa para cena grande',
+      'Benes para rerrolar e Absorção seguram o herói de pé']],
+  ],
+};

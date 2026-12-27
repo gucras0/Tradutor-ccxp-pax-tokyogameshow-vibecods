@@ -6,11 +6,11 @@ function projetar(X,Y,W=400,H=700,d=900,graus=38){const t=graus*Math.PI/180,c=Ma
   const k=d/(d-Y*s);return{x:W/2+X*k,y:H/2+Y*c*k}}
 function desprojetar(px,py,W=400,H=700,d=900,graus=38){const t=graus*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
   const dx=px-W/2,dy=py-H/2,Y=dy*d/(c*d+dy*s);return{x:dx*(d-Y*s)/d,y:Y}}
-test('perspectiva de verdade na Mesa Livre, nao so achatar',()=>{
-  assert.match(mesa,/perspective:900px/);
-  assert.match(mesa,/rotateX\(38deg\)/);
-  assert.match(mesa,/desprojetar3d/);
-  assert.doesNotMatch(mesa,/x\.scale\(1,\.62\)/);
+test('2D so na Mesa Livre: perspectiva saiu por decisao de campo',()=>{
+  assert.doesNotMatch(mesa,/perspective:900px/);
+  assert.doesNotMatch(mesa,/rotateX\(38deg\)/);
+  assert.doesNotMatch(mesa,/desprojetar3d/);
+  assert.match(mesa,/fundo verde/);
 });
 test('toque certo: ida e volta da perspectiva fecha',()=>{
   for(const [X,Y] of [[0,0],[-150,-300],[150,-300],[-150,300],[120,200],[0,-350]]){
@@ -22,9 +22,9 @@ test('toque certo: ida e volta da perspectiva fecha',()=>{
   assert.ok(longe.x-200<perto.x-200);
 });
 test('versao nova',()=>{
-  assert.equal(readFileSync(new URL('../versao.txt',import.meta.url),'utf8').trim(),'1.2.151');
+  assert.equal(readFileSync(new URL('../versao.txt',import.meta.url),'utf8').trim(),'1.2.152');
 });
-test('depois do 3D: desenho, cartas e modo espectador',()=>{
+test('desenho, cartas e modo espectador seguem no 2D',()=>{
   assert.match(mesa,/giz de cera/); assert.match(mesa,/baralho/);
   assert.match(mesa,/espectador/); assert.match(mesa,/body\.espectador/);
 });

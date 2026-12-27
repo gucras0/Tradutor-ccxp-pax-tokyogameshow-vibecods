@@ -6304,3 +6304,23 @@ de estado do Savage Pathfinder ficam para depois, como combinado; nenhum
 conteudo dos PDFs entrou no site. Teste mesa-perspectiva-3d-1400 vermelho
 para verde, vizinhos verdes. Pages do fork, Moto G15 frio, fluidez/aquecimento
 e dois aparelhos NAO PROVADOS; nenhum ticket fechado.
+
+## v1.2.152 — Mesa 2D só, foto na hora, fundo verde (27/12/2026)
+Gustavo: o 3D nao esta dando certo no campo; vamos ver em 2D so, com o
+payload das fotos que a gente tira na hora, fundo verde. Mesa Livre sem
+botao 3D, sem perspectiva/rotateX, feltro verde de volta como fundo padrao.
+Botao flutuante 📷 e, em Pecas, 📷 Foto miniatura / 📷 Foto fundo abrem a
+camera na hora (capture=environment). payloadFoto reduz antes de viajar
+para os outros jogadores: jpeg, miniatura ate 512px/180KB de payload,
+fundo ate 1280px/360KB, imagem ate 1024px/260KB, KB nomeado no log;
+gerador IA tambem sai em jpeg pequeno. Teste mesa-2d-foto-1401 vermelho
+para verde. Camera/payload em dois aparelhos e Moto G15 frio NAO PROVADOS;
+nenhum ticket fechado.
+Escudos do Mestre na mesma v1.2.152, qualidade profissional: tres escudos
+traduzidos em palavras proprias (SWADE com todas as opcoes: cobertura,
+iluminacao, distancia, acoes multiplas, mirar, defesa total, ataque
+localizado, agrupamento, Apoio/Teste/Truque, Agarrado/Caido/Atordoado,
+poderes e veiculo; Savage Pathfinder; generos Horror, Ficcao Cientifica e
+Super-Poderes), botoes Escudo SWADE / Savage Pathfinder / Generos na aba
+Regras e atalho no painel Savage. Nomes e numeros apenas, sem texto, arte,
+carta, mapa ou aventura de livro. Vizinhos da Mesa 59/59 verdes.

@@ -5,7 +5,7 @@ const tog = readFileSync(new URL('../togetherness.html', import.meta.url), 'utf8
 test('ABRIR A MESA nao vai para o fork Pages 404', () => {
   assert.doesNotMatch(tog, /href="https:\/\/gucras0\.github\.io\/togetherness/);
   assert.match(tog, /ABRIR A MESA/);
-  assert.match(tog, /mesa-livre\.html\?v=1\.2\.151&3d=1/);
+  assert.match(tog, /mesa-livre\.html\?v=1\.2\.152"/); assert.doesNotMatch(tog, /&3d=1/);
   assert.match(tog, /sjbrown\.github\.io\/togetherness/);
   assert.match(tog, /404/);
 });
@@ -13,11 +13,9 @@ test('fundo verde de volta, sem infinity branco', () => {
   assert.match(mesa, /fundo verde/);
   assert.doesNotMatch(mesa, /infinity branco/);
 });
-test('3D de campo: botao flutuante ligado na abertura e efeito visivel', () => {
-  // handler do flutuante registrado fora do clique do b3d
-  assert.match(mesa, /\$\("f3d"\)\.onclick=\(\)=>alternar3d\(\)/);
-  assert.match(mesa, /function alternar3d/);
-  assert.match(mesa, /perspectiva3d/);
-  assert.match(mesa, /3d=1|get\("3d"\)/);
+test('2D de campo: foto flutuante ligada na abertura, sem 3D', () => {
+  assert.match(mesa, /\$\("fFoto"\)\.onclick/);
+  assert.match(mesa, /capture="environment"/);
+  assert.doesNotMatch(mesa, /alternar3d|perspective:900px/);
 });
 console.log('mesa 404 verde 3d ok');

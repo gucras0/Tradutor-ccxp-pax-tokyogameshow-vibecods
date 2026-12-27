@@ -2,9 +2,9 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validarEstadoMesaRemoto } from '../assets/mesa-trystero.js';
 const mesa = readFileSync(new URL('../mesa-livre.html', import.meta.url), 'utf8');
-test('botoes fundo miniatura 3d', () => {
+test('botoes fundo miniatura foto 2d', () => {
   assert.match(mesa, /Meu fundo/); assert.match(mesa, /Minha miniatura/);
-  assert.match(mesa, /id="b3d"/); assert.match(mesa, /mesa-livre-3d/);
+  assert.match(mesa, /Foto miniatura/); assert.doesNotMatch(mesa, /id="b3d"/);
 });
 test('tipos fundo e miniatura validos, svg recusado', () => {
   const img = 'data:image/png;base64,AAAA';
@@ -12,9 +12,9 @@ test('tipos fundo e miniatura validos, svg recusado', () => {
   assert.equal(validarEstadoMesaRemoto([{t:'miniatura',x:0,y:0,src:img,w:64,h:64}]).ok, true);
   assert.equal(validarEstadoMesaRemoto([{t:'miniatura',x:0,y:0,src:'data:image/svg+xml;base64,AAAA',w:64,h:64}]).ok, false);
 });
-test('3d leve sem biblioteca pesada', () => {
+test('2d leve sem biblioteca pesada', () => {
   assert.doesNotMatch(mesa, /three|babylon|webgl/i);
-  assert.match(mesa, /modo3d/);
+  assert.doesNotMatch(mesa, /modo3d/); assert.match(mesa, /payloadFoto/);
 });
 test('canvas infinito botoes flutuantes', () => {
   assert.match(mesa, /id="flutuantes"/); assert.match(mesa, /id="fMais"/);
