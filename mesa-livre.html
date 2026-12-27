@@ -6,42 +6,52 @@
 <title>Mesa Livre — mesa virtual leve</title>
 <meta name="description" content="Mesa virtual leve no celular: baralho, dados, fichas, peões, tabuleiro e regras em números. Sem conta, sem servidor.">
 <style>
-*{box-sizing:border-box}
-body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#14161a;color:#eee;font:15px system-ui,sans-serif}
-nav{display:flex;gap:6px;padding:6px;overflow-x:auto;flex:none;background:#22252d}
-button{flex:none;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:#373d4a;color:#eee;font:inherit}
-button:disabled{opacity:.35}
+:root{--f:#12100e;--p:#1d1a17;--b:#2b2621;--l:#40382f;--t:#f3ece0;--m:#a89c8b;--o:#e2a93b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--f);color:var(--t);font:14px system-ui,sans-serif}
+button,input,select{font:inherit;color:var(--t)}
+button{min-height:46px;padding:4px 6px;border:1px solid var(--l);border-radius:10px;background:var(--b)}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:2px solid var(--o)}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--l)}
+header b{font:700 18px Georgia,serif;color:var(--o);white-space:nowrap}
+#log{flex:1;min-height:36px;max-height:58px;overflow:auto;font-size:13px;line-height:1.35;display:flex;align-items:center}
 canvas{flex:1;min-height:0;width:100%;touch-action:none;display:block}
-#log{flex:none;padding:6px 10px;background:#22252d}
-input{display:none}
+#sel{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:var(--p);border-top:1px solid var(--l)}
+#sel button{flex:none;min-width:72px}
+#sel button:disabled{display:none}
+#sel:not(:has(button:enabled)){display:none}
+.painel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;background:var(--p)}
+.painel[hidden]{display:none}
+#abas{display:grid;grid-template-columns:repeat(3,1fr);background:var(--p);border-top:1px solid var(--l)}
+#abas button{border:0;border-radius:0;background:none;color:var(--m);border-top:3px solid transparent}
+#abas button.on{color:var(--o);border-top-color:var(--o);font-weight:700}
+.forte{background:var(--o);color:#1b1408;border-color:var(--o);font-weight:700}
+dialog{width:min(94vw,380px);padding:14px;border:1px solid var(--l);border-radius:16px;background:var(--p);color:var(--t)}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 10px;font:700 18px Georgia,serif;color:var(--o)}
+.linha{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.tres{grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:center}
+.linha button.on{background:var(--o);color:#1b1408;font-weight:700}
+dialog input[type=text]{width:100%;min-height:46px;padding:0 10px;margin-bottom:10px;background:var(--f);border:1px solid var(--l);border-radius:10px}
+input[type=file]{display:none}
+#p-sw{grid-template-columns:repeat(5,1fr);font-size:12px;line-height:1.15}
 </style>
 </head>
 <body>
-<nav>
-  <button id="bBaralho">+ Baralho</button><button id="bDado">+ Dado</button>
-  <button id="bFicha">+ Ficha</button><button id="bPeao">+ Peão</button>
-  <button id="bTab">+ Tabuleiro</button><button id="bImg">+ Imagem</button>
-  <button id="bSalvar">Salvar arquivo</button><button id="bAbrir">Abrir arquivo</button>
-  <button id="bNova">Nova mesa</button>
-</nav>
-<nav>
-  <button id="sTraco">Rolar traço</button><button id="sDano">Dano</button><button id="sIni">Iniciativa</button>
-  <button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Extra</button>
-  <button id="sFer">Ferimento +</button><button id="sCura">Ferimento −</button>
-  <button id="sFad">Fadiga</button><button id="sAbal">Abalado</button>
-  <button id="sBene">Bene +</button><button id="sGasta">Bene −</button>
-  <button id="sGrade">+ Grade</button><button id="sP">Explosão P</button><button id="sM">Explosão M</button>
-  <button id="sG">Explosão G</button><button id="sCone">Cone</button>
-</nav>
+<header><b>Mesa Livre</b><div id="log" role="status">Arraste as peças. Dois dedos: zoom.</div></header>
 <canvas id="c"></canvas>
-<div id="log" role="status">Arraste as peças. Dois dedos: zoom.</div>
-<nav>
-  <button id="aVirar">Virar</button><button id="aComprar">Comprar carta</button>
-  <button id="aMisturar">Embaralhar</button><button id="aRolar">Rolar</button>
-  <button id="aGirar">Girar</button><button id="aTravar">Travar/soltar</button>
-  <button id="aCopiar">Copiar</button><button id="aApagar">Apagar</button>
-</nav>
-<footer style="flex:none;padding:6px 10px;background:#22252d;font-size:13px">Mesa Livre v1.2.100 · material de fã gratuito, sem afiliação e sem texto de livro · <a href="vtt.html" style="color:#9ecbff">Mesa VTT</a> · <a href="index.html" style="color:#9ecbff">Tradutor</a> · <a href="agpl.html" style="color:#9ecbff">Licença AGPL</a></footer>
+<div id="sel"><button id="aVirar">Virar</button><button id="aComprar">Comprar</button><button id="aMisturar">Embaralhar</button><button id="aRolar">Rolar</button><button id="sFer">Ferir</button><button id="sCura">Curar</button><button id="sFad">Fadiga</button><button id="sAbal">Abalado</button><button id="sBene">Bene +</button><button id="sGasta">Bene −</button><button id="aGirar">Girar</button><button id="aTravar">Travar</button><button id="aCopiar">Copiar</button><button id="aApagar">Apagar</button></div>
+<div class="painel" id="p-sw"><button id="sTraco" class=forte>Rolar traço</button><button id="sDano" class=forte>Dano</button><button id="sIni" class=forte>Iniciativa</button><button id="sGrade">Grade</button><button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Extra</button><button id="sCone">Cone</button><button id="sP">Explosão P</button><button id="sM">Explosão M</button><button id="sG">Explosão G</button></div>
+<div class="painel" id="p-pecas" hidden><button id="bBaralho">Baralho</button><button id="bDado">Dado</button><button id="bFicha">Ficha</button><button id="bPeao">Peão</button><button id="bTab">Tabuleiro</button><button id="bImg">Imagem</button></div>
+<div class="painel" id="p-mesa" hidden><button id="bSalvar">Salvar</button><button id="bAbrir">Abrir</button><button id="bNova">Nova mesa</button></div>
+<nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button></nav>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.100 atualizada · material de fã gratuito, sem afiliação e sem texto de livro · <a href="vtt.html" style="color:#e2a93b">Mesa VTT</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
+<dialog id="dTraco"><h2>Rolar traço</h2><div class="linha" id="dados"></div>
+<div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
+<div class="linha tres"><button id="cancela">Fechar</button><span></span><button id="rola" class="forte">Rolar</button></div></dialog>
+<dialog id="dDano"><h2>Dano</h2><input type="text" id="tDano" value="2d6" aria-label="Dano, por exemplo 2d6+1" autocapitalize="off">
+<div class="linha tres"><button id="cancelaD">Fechar</button><span></span><button id="rolaD" class="forte">Rolar</button></div></dialog>
 <input type="file" id="fImg" accept="image/*"><input type="file" id="fMesa" accept=".json,application/json">
 <script>
 "use strict";
@@ -78,6 +88,7 @@ function pintar(o){
   const [w,h]=tam(o), a=-w/2, b=-h/2;
   x.save();x.translate(o.x,o.y);x.rotate((o.r||0)*Math.PI/180);
   x.textAlign="center";x.textBaseline="middle";x.strokeStyle="#111";x.lineWidth=1.5;
+  if(["carta","baralho","dado","ficha","peao"].includes(o.t)){x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=8;x.shadowOffsetY=4}
   if(o.t==="tabuleiro"){
     for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?"#7a5236":"#e8d3b0";x.fillRect(a+i*60,b+j*60,60,60)}
   }else if(o.t==="grade"){
@@ -127,7 +138,8 @@ function desenhar(){
   if(!w||!h)return;
   if(!cam){const z=Math.min(1,w/520,h/520);cam={x:w/2,y:h/2,z}}
   if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
-  x.setTransform(d,0,0,d,0,0);x.fillStyle="#1f5c45";x.fillRect(0,0,w,h);
+  x.setTransform(d,0,0,d,0,0);const fe=x.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.75);
+  fe.addColorStop(0,"#2a6a50");fe.addColorStop(1,"#12392b");x.fillStyle=fe;x.fillRect(0,0,w,h);
   x.translate(cam.x,cam.y);x.scale(cam.z,cam.z);
   obj.forEach(pintar);
   botoes();
@@ -241,21 +253,27 @@ function peao(selvagem){
 }
 $("sHeroi").onclick=()=>peao(true);
 $("sExtra").onclick=()=>peao(false);
-$("sTraco").onclick=()=>{
-  const t=prompt("Dado e modificador (ex.: d8 ou d6-2)","d6");if(t===null)return;
-  const m=t.replace(/\s/g,"").match(/^d(4|6|8|10|12)([+-]\d{1,2})?$/i);
-  if(!m)return log("Use d4, d6, d8, d10 ou d12, com + ou − se precisar.");
+let dado=6, ajuste=0;
+const marca=()=>{for(const b of $("dados").children)b.classList.toggle("on",+b.dataset.d===dado);$("mod").textContent=(ajuste<0?"":"+")+ajuste};
+for(const n of [4,6,8,10,12]){const b=document.createElement("button");b.textContent="d"+n;b.dataset.d=n;b.onclick=()=>{dado=n;marca()};$("dados").appendChild(b)}
+$("menos").onclick=()=>{ajuste--;marca()};$("mais").onclick=()=>{ajuste++;marca()};
+$("sTraco").onclick=()=>{marca();$("dTraco").showModal()};
+$("cancela").onclick=()=>$("dTraco").close();
+$("rola").onclick=()=>{
+  $("dTraco").close();
   const p=sel&&sel.nome?sel:null, selvagem=!p||p.selvagem;
   const pen=p?Math.min(p.fer,3)+Math.min(p.fad,2):0, joker=p&&p.carta&&p.carta[0]==="★"?2:0;
-  const mod=Number(m[2]||0)-pen+joker;
-  const a=explode(Number(m[1])), w=selvagem?explode(6):0;
+  const mod=ajuste-pen+joker;
+  const a=explode(dado), w=selvagem?explode(6):0;
   const det=(p?p.nome+": ":"")+"dado "+a+(selvagem?", selvagem "+w:"")+", mod "+mod;
   if(a===1&&(!selvagem||w===1))return log(det+(selvagem?" → FALHA CRÍTICA":" → 1 natural, falha"));
   const tot=Math.max(a,w)+mod, amp=Math.floor((tot-4)/4);
   log(det+" → "+tot+(tot<4?" falha":" sucesso"+(amp?" + "+amp+" ampliação(ões)":"")));
 };
-$("sDano").onclick=()=>{
-  const t=prompt("Dano (ex.: 2d6+1 ou d8+d6)","2d6");if(t===null)return;
+$("sDano").onclick=()=>$("dDano").showModal();
+$("cancelaD").onclick=()=>$("dDano").close();
+$("rolaD").onclick=()=>{
+  const t=$("tDano").value;$("dDano").close();
   const e=t.replace(/\s/g,"").toLowerCase();
   if(!/^(\d?d(4|6|8|10|12)|\d{1,2})([+-](\d?d(4|6|8|10|12)|\d{1,2}))*$/.test(e))return log("Não entendi o dano.");
   let tot=0;const det=[];
@@ -314,6 +332,9 @@ $("fMesa").onchange=async e=>{
   try{const d=JSON.parse(await f.text());if(!valida(d))throw 0;obj=d;sel=null;fim();log("Mesa aberta.")}
   catch(_){log("Arquivo de mesa inválido.")}
 };
+document.querySelectorAll("#abas button").forEach(b=>b.onclick=()=>{
+  for(const o of $("abas").children){o.classList.toggle("on",o===b);$("p-"+o.dataset.p).hidden=o!==b}
+});
 try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){}
 new ResizeObserver(desenhar).observe(cv);
 </script>
