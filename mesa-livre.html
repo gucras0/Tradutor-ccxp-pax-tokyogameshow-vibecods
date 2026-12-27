@@ -8,6 +8,20 @@
 <title>Mesa Livre — mesa virtual leve</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Mesa virtual leve no celular: baralho, dados, fichas, peões, tabuleiro e regras em números. Sem conta, sem servidor.">
+<script>
+/* Mesa se atualiza sozinha: cache velho (print v1.2.145 verde) nao segura a pagina. */
+(function(){var ATUAL='1.2.148';
+fetch('versao.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+var remota=t.trim();if(!/^\d+\.\d+\.\d+$/.test(remota))return;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v='+remota,{updateViaCache:'none'}).then(function(reg){
+var w=reg.waiting||reg.installing;if(w)w.postMessage({type:'skip-waiting'});
+reg.addEventListener('updatefound',function(){var i=reg.installing;if(i)i.addEventListener('statechange',function(){if(i.state==='installed'&&navigator.serviceWorker.controller)i.postMessage({type:'skip-waiting'})})});
+}).catch(function(){});}
+if(remota!==ATUAL&&sessionStorage.getItem('mesa-atualizou')!==remota){
+sessionStorage.setItem('mesa-atualizou',remota);
+location.replace('mesa-livre.html?v='+remota);}
+}).catch(function(){});})();
+</script>
 <style>
 :root{--f:#12100e;--p:#1d1a17;--b:#2b2621;--l:#40382f;--t:#f3ece0;--m:#a89c8b;--o:#e2a93b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -58,7 +72,7 @@ input[type=file]{display:none}
 <div class="painel" id="p-sw"><button id="sTraco" class=forte>Rolagem de Característica</button><button id="sDano" class=forte>Dano</button><button id="sIni" class=forte>Iniciativa</button><button id="sGrade">Grade</button><button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Figurante</button><button id="sCone">Modelo de Cone</button><button id="sP">Explosão Pequena</button><button id="sM">Explosão Média</button><button id="sG">Explosão Grande</button><button id="sNevoa">Névoa</button><button id="sRevelar">Revelar</button><button id="sMusica">🎵 Música da banda</button><button id="sPdf">Meu PDF</button><button id="sInstalar">Instalar app</button></div>
 <div class="painel" id="p-pecas" hidden><button id="bBaralho">Baralho</button><button id="bDado">Dado</button><button id="bFicha">Ficha</button><button id="bPeao">Peão</button><button id="bTab">Tabuleiro</button><button id="bImg">Imagem</button><button id="bFundo">Meu fundo</button><button id="bMini">Minha miniatura</button><button id="bGerarMini">Gerar miniatura IA</button><button id="b3d">3D: desligado</button><button id="bDesenhar">Desenhar</button><button id="bRegua">Régua</button></div>
 <div class="painel" id="p-mesa" hidden><button id="bSalvar">Salvar</button><button id="bAbrir">Abrir</button><button id="bNova">Nova mesa</button>
-<div class="grade"><input id="mNome" type="text" placeholder="Seu nome na sala" aria-label="Seu nome na sala" maxlength="40"><input id="mCodigo" type="text" placeholder="codigo-da-sala" aria-label="Código da sala" autocapitalize="off"><button id="mHospedar">Hospedar sala</button><button id="mEntrar">Entrar na sala</button><button id="mEnviar">Enviar mesa</button><button id="mSair">Sair da sala</button></div>
+<div class="grade"><input id="mNome" type="text" placeholder="Seu nome na sala" aria-label="Seu nome na sala" maxlength="40"><input id="mCodigo" type="text" placeholder="codigo-da-sala" aria-label="Código da sala" autocapitalize="off"><button id="mHospedar">Hospedar sala</button><button id="mEntrar">Entrar na sala</button><button id="mEnviar">Enviar mesa</button><button id="mSair">Sair da sala</button><button id="mDiscord">Discord: transmitir</button><button id="mYoutube">YouTube: actual play SWADE</button><button id="mGoogle">Google: actual play SWADE</button><button id="mTranscricao">Transcrições / legendas</button></div>
 <p>Multi-jogador: o aparelho do Mestre hospeda a sala pelo Trystero (MIT), sem servidor nosso; os outros entram com o código completo. Perfil de cada jogador e rolagem de dado vão como evento pequeno, nunca a tela inteira. Só carrega com internet e toque seu. Dois aparelhos de verdade: NÃO PROVADO ainda.</p></div>
 <section class="painel" id="p-regras" hidden>
 <h3>Fichas: gerador e importar</h3>
@@ -78,7 +92,7 @@ input[type=file]{display:none}
 <h3>Histórico da mesa</h3><div id="historico"></div>
 <p>Código pronto copiado com crédito: Gravewright (cartas e desenho, GPL-3.0), swade-initiative-tracker (baralho, GPL-3.0), lipefl (Ampliações, MIT). Regras em nomes e números, sem texto de livro. Um aparelho só funciona sem internet; multi-jogador M0 pelo Trystero (MIT, crédito no adaptador), hospedado no aparelho do Mestre. GitHub Pages não roda o servidor Django do Gravewright (gravewright.com); hospedar no celular via Termux é experimental e NÃO PROVADO. Foundry VTT e Owlbear Rodeo são fechados, nenhum código deles aqui. Para virar aplicativo: menu do navegador, Adicionar à tela inicial. Sem texto do livro, sem transcrever livro.</p>
 </section>
-<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.147 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.148 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button><button data-p="regras">Regras</button></nav>
 <dialog id="dTraco"><h2>Rolagem de Característica</h2><p>Atributo ou Perícia: escolha o dado.</p><div class="linha" id="dados"></div>
 <div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
@@ -247,7 +261,7 @@ cv.onpointermove=e=>{
     const n=par(),u=gesto.u;cam.x+=n.x-u.x;cam.y+=n.y-u.y;
     if(u.d>0)zoom(n.d/u.d,n.x,n.y);gesto.u=n;
   }else if(gesto.t==="mesa"){cam.x+=p.x-gesto.u.x;cam.y+=p.y-gesto.u.y;gesto.u=p}
-  else if(gesto.t==="obj"){const m=mundo(p);sel.x=m.x+gesto.dx;sel.y=m.y+gesto.dy;
+  else if(gesto.t==="obj"){const m=mundo(p);sel.x=m.x+gesto.dx;sel.y=m.y+gesto.dy;window.__mesaStreaming&&window.__mesaStreaming();
     if(sel.t==="peao"){const q=Math.round(Math.hypot(sel.x-gesto.x0,sel.y-gesto.y0)/Q);if(q!==gesto.q){gesto.q=q;log("Movimento em linha reta: "+q+" quadrados")}}}
   agendar();
 };
@@ -263,7 +277,7 @@ cv.addEventListener("pointerup",()=>{if(sel&&sel.nome){const agora=Date.now();if
 cv.oncontextmenu=e=>e.preventDefault();
 $("bTela").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();setTimeout(desenhar,120)}catch(e){log("Tela cheia: menu do navegador, Adicionar à tela inicial.")}};
 document.addEventListener("fullscreenchange",()=>setTimeout(desenhar,120));
-const fim=()=>{desenhar();salvar()};window.__selMesa=()=>sel;window.__fimMesa=fim;
+const fim=()=>{desenhar();salvar();window.__mesaStreaming&&window.__mesaStreaming(true)};window.__selMesa=()=>sel;window.__fimMesa=fim;
 window.__mesaEstado=()=>obj;
 window.__mesaAplicar=d=>{if(!valida(d))return false;obj=d;sel=null;fim();return true};
 function novo(o){
@@ -486,7 +500,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEvento=e})
 $("sInstalar").onclick=async()=>{if(instalarEvento){instalarEvento.prompt();instalarEvento=null}
   else log("Para virar aplicativo: menu do navegador, Adicionar à tela inicial.")};
 $("sMusica").onclick=async()=>{
-  try{const {createMusic}=await import("./assets/musica.js?v=1.2.147");
+  try{const {createMusic}=await import("./assets/musica.js?v=1.2.148");
     if(!window.__musicaMesa)window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
     window.__musicaMesa.setEnabled(true);log("Música da banda para ouvir. 🎵");
   }catch(e){log("Música não abriu agora; tente de novo com internet.")}
@@ -495,9 +509,9 @@ try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){
 new ResizeObserver(desenhar).observe(cv);
 </script>
 <script type="module">
-import * as V from "./assets/vtt-dados.js?v=1.2.147";
-import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.147";
-import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.147";
+import * as V from "./assets/vtt-dados.js?v=1.2.148";
+import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.148";
+import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.148";
 const $=id=>document.getElementById(id);
 const diz=t=>{const l=$("log");l.textContent=t;const h=$("historico");h.textContent=t+"\n"+h.textContent};
 // escudo
@@ -543,7 +557,7 @@ $("rFichas").onclick=()=>{const l=fichas();diz(l.length?"Fichas salvas: "+l.map(
 window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
 // Persistencia local-first: IndexedDB principal + espelho localStorage.
 (async()=>{try{
-  const P=await import("./assets/mesa-persistencia.js?v=1.2.147");
+  const P=await import("./assets/mesa-persistencia.js?v=1.2.148");
   const antes=JSON.stringify(window.__mesaEstado());
   const lido=await P.carregarMesaLocal();
   window.__mesaPersistir=o=>{P.guardarMesaLocal(o).catch(()=>{})};
@@ -552,7 +566,7 @@ window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
     diz("Mesa recuperada de "+lido.fonte+".");
   else if(lido.obj)window.__mesaPersistir(window.__mesaEstado());
 }catch(e){}})();
-import("./assets/musica.js?v=1.2.147").then(({createMusic})=>{
+import("./assets/musica.js?v=1.2.148").then(({createMusic})=>{
   window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
 }).catch(()=>{});
 </script>
@@ -561,7 +575,7 @@ const $m=id=>document.getElementById(id);
 let adaptador=null;
 async function ligar(papel){
   try{
-    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.147");
+    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.148");
     await adaptador?.sair();
     adaptador=await criarAdaptadorMesa({codigo:$m("mCodigo").value,papel,
       perfil:{nome:($m("mNome").value.trim()||(papel==="mestre"?"Mestre":"Jogador")).slice(0,40),pronto:true,papel},
@@ -578,7 +592,32 @@ $m("mEntrar").onclick=()=>ligar("jogador");
 $m("mEnviar").onclick=async()=>{try{if(adaptador)await adaptador.enviarEstado(window.__mesaEstado());
   else $m("log").textContent="Hospede ou entre numa sala primeiro."}
   catch(e){$m("log").textContent="Mesa nao enviada: "+String(e?.message||e)}};
-$m("mSair").onclick=async()=>{await adaptador?.sair();adaptador=null;window.__mesaRolagem=null};
+$m("mSair").onclick=async()=>{await adaptador?.sair();adaptador=null;window.__mesaRolagem=null;window.__mesaStreaming=null};
+/* Streaming da mesa: arrasto envia coalescido a cada 80ms (ultimo estado ganha),
+   fim do gesto envia na hora. Sem sala, nao faz nada. */
+let envioPendente=null,ultimoEnvio=0;
+function agendarEnvioMesa(final){
+  if(!adaptador)return;
+  const agora=Date.now(), espera=final?0:Math.max(0,80-(agora-ultimoEnvio));
+  clearTimeout(envioPendente);
+  envioPendente=setTimeout(()=>{ultimoEnvio=Date.now();
+    adaptador&&adaptador.enviarEstado(window.__mesaEstado()).catch(()=>{})},espera);
+}
+window.__mesaStreaming=final=>agendarEnvioMesa(!!final);
+/* Botao Discord streaming: copia o codigo da sala e abre o Discord
+   para transmitir a tela da mesa na chamada. */
+$m("mDiscord").onclick=async()=>{
+  const codigo=$m("mCodigo").value.trim();
+  try{if(codigo)await navigator.clipboard.writeText("Mesa Livre Savage Worlds — codigo da sala: "+codigo)}catch(e){}
+  $m("log").textContent=codigo?"Codigo copiado. No Discord, entre na chamada e toque em Transmitir tela.":"Abra o Discord e transmita a tela; hospede a sala para copiar o codigo.";
+  window.open("https://discord.com/app","_blank","noopener");
+};
+/* Streaming feedback na internet: actual play SWADE e transcricoes,
+   so abre busca no toque; nada carrega sozinho na mesa. */
+$m("mYoutube").onclick=()=>window.open("https://www.youtube.com/results?search_query="+encodeURIComponent("Savage Worlds Adventure Edition actual play"),"_blank","noopener");
+$m("mGoogle").onclick=()=>window.open("https://www.google.com/search?q="+encodeURIComponent("Savage Worlds SWADE actual play streaming"),"_blank","noopener");
+$m("mTranscricao").onclick=()=>{ $m("log").textContent="Transcricoes: no YouTube, abra o video, toque nos tres pontos e em Abrir transcricao; legendas no botao CC. Busca aberta.";
+  window.open("https://www.youtube.com/results?search_query="+encodeURIComponent("Savage Worlds actual play legendas transcricao"),"_blank","noopener"); };
 </script>
 </body>
 </html>

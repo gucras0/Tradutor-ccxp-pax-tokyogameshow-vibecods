@@ -6250,6 +6250,15 @@ Gustavo: muita explicacao, fork e pra funcionar logo, keep it simple. togetherne
 
 Gustavo pediu suporte a 3D para jogar Savage Worlds, com imagens de fundo proprias e carregamento das proprias miniaturas, so coisa que roda no celular. Aplicado leve, sem biblioteca 3D pesada: botao 3D nas Pecas (guardado no aparelho) inclina fundo/tabuleiro/grade/modelo e poe miniatura/peao/ficha em pe com base, sombra e tamanho pela profundidade; Meu fundo carrega imagem do aparelho (reduzida a 1600px, JPEG, travada atras de tudo, troca o fundo anterior); Minha miniatura carrega imagem do aparelho (reduzida a 512px, PNG com transparencia, peca de 72px arrastavel, copiavel e apagavel como as outras). Tipos fundo/miniatura entram na validacao da mesa e no firewall da sala (so data:image png/jpeg/webp/gif, svg recusado); imagens ficam no aparelho e no salvar da mesa, nada sobe para servidor nosso. Teste mesa-3d-fundo-miniatura-1396 vermelho para verde. Campo Moto G15 frio e dois aparelhos NAO PROVADOS; nenhum ticket fechado. Canvas infinito (arrastar sem borda, zoom 0.05-5) com botoes flutuantes leves + - centro 3D sobre a mesa. Gerador de miniatura IA leve: descreve o bonequinho, geradores externos Gemini/OpenAI todos com a chave da pessoa guardada so no aparelho, celular so recebe a imagem pronta; falha nomeada, campo NAO PROVADO.
 
-## 27/12/2026 noite — infinity branco, contorno preto, giz de cera (v1.2.147)
+## 27/12/2026 noite — infinity branco, contorno preto, giz de cera (v1.2.148)
 
 Gustavo mandou: infinity branco, contorno preto, giz de cera. Canvas infinito agora branco, grade e selecao em preto, nome das pecas em preto, desenho com traco de giz de cera (preto grosso tremido em varias passadas). Teste mesa-3d-fundo-miniatura-1396. Campo Moto G15 frio NAO PROVADO; nenhum ticket fechado.
+
+## v1.2.148 — Mesa fura cache velho, streaming e Discord (27/12/2026)
+Print do Gustavo mostrou Mesa v1.2.145 verde: a página não se atualizava sozinha.
+Agora mesa-livre.html confere versao.txt sem cache, registra o service worker novo
+(updateViaCache none, skip-waiting) e recarrega uma vez na versão nova.
+Streaming da mesa: arrasto envia estado coalescido a cada 80 ms, fim do gesto envia
+na hora. Botão "Discord: transmitir" copia o código da sala e abre o Discord para
+transmitir a tela. Teste mesa-cache-streaming-1397. Campo Moto G15 frio, dois
+aparelhos e Discord real: NÃO PROVADOS. Nenhum ticket fechado.
