@@ -1,4 +1,4 @@
-import { renderizarConteudoLatex, conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.112';
+import { renderizarConteudoLatex, conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.113';
 // LaTeX no projeto (analise Google/JBC auditada): .tex real, nao
 // promessa. Balao cobre com fill branco; onomatopeia JBC mantem arte
 // intacta, marcador/glosa com halo sem caixa e legenda numerada.
@@ -137,9 +137,9 @@ export function gerarMarkdownMarcas(paginas = []) {
   });
   return out.join('\n');
 }
-export { detectarLatex, validarLatexSeguro, renderizarConteudoLatex, normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.112';
-export { avaliarG31, avaliarG32, avaliarG33, avaliarG34, avaliarG35, avaliarPortaoProducao, criarLedgerGates } from './gates-g31-g33.js?v=1.2.112';
-export { decisoes, limiares } from './config-decisoes.js?v=1.2.112';
-export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA } from './latex-pr1-pr2.js?v=1.2.112';
+export { detectarLatex, validarLatexSeguro, renderizarConteudoLatex, normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.113';
+export { avaliarG31, avaliarG32, avaliarG33, avaliarG34, avaliarG35, avaliarPortaoProducao, criarLedgerGates } from './gates-g31-g33.js?v=1.2.113';
+export { decisoes, limiares } from './config-decisoes.js?v=1.2.113';
+export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA } from './latex-pr1-pr2.js?v=1.2.113';
 
-export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.112'; // tela: adaptador disponivel, motor real nao baixado nem provado
+export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.113'; // tela: adaptador disponivel, motor real nao baixado nem provado
