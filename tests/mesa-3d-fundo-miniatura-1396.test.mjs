@@ -24,7 +24,7 @@ test('canvas infinito botoes flutuantes', () => {
 test('gerador imagem leve celular', () => {
   assert.match(mesa, /Gerar miniatura IA/); assert.match(mesa, /gemini-2.5-flash-image/); assert.match(mesa, /api\.openai\.com/); assert.match(mesa, /mesa-ia-chave/); assert.doesNotMatch(mesa, /pollinations/);
 });
-test('infinity branco contorno preto giz de cera', () => {
-  assert.match(mesa, /#ffffff/); assert.match(mesa, /giz de cera/);
+test('fundo verde voltou, desenho giz de cera fica', () => {
+  assert.match(mesa, /fundo verde/); assert.match(mesa, /giz de cera/);
 });
 console.log('mesa 3d fundo miniatura ok');

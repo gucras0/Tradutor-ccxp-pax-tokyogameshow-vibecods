@@ -6290,3 +6290,17 @@ so registrava depois de clicar em Pecas > 3D; agora alternar3d() e registrado
 na abertura, perspectiva verde visivel mesmo com a mesa vazia, selo 3D ligado,
 botao dourado. Teste mesa-404-verde-3d-1399 vermelho para verde. Pages do fork,
 Moto G15 frio e dois aparelhos NAO PROVADOS; nenhum ticket fechado.
+
+## v1.2.151 — 3D com perspectiva primeiro, desenho/cartas/espectador depois (27/12/2026)
+Material externo apontou certo: o 3D so achatava a mesa na vertical, sem
+perspectiva e nada em pe. Trocado nas duas mesas: perspectiva do navegador
+(CSS perspective 900px + rotateX 38deg), fundo afunilando para longe, toque
+com conta inversa (desprojetar3d) em arrasto, zoom de pinca/roda, selecao e
+caixa; miniatura contra-inclina para ficar em pe. No fork Togetherness:
+src/canvas.js, src/index.html e MODS.md. Na Mesa Livre verde: mesmo 3D,
+desenho giz de cera e cartas como estavam, e modo Espectador novo (so a mesa,
+sem botoes, para streaming; ?espectador=1 ou botao na aba Mesa). Marcadores
+de estado do Savage Pathfinder ficam para depois, como combinado; nenhum
+conteudo dos PDFs entrou no site. Teste mesa-perspectiva-3d-1400 vermelho
+para verde, vizinhos verdes. Pages do fork, Moto G15 frio, fluidez/aquecimento
+e dois aparelhos NAO PROVADOS; nenhum ticket fechado.
