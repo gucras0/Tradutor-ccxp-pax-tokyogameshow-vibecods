@@ -26,12 +26,12 @@ assert.match(mesa, /id="dTraco"/);
 assert.match(mesa, /id="dDano"/);
 assert.doesNotMatch(mesa, /https?:\/\//);
 assert.doesNotMatch(mesa, /eval\(|innerHTML|fetch\(|WebSocket/);
-assert.match(read('index.html'), /href="mesa-livre\.html\?v=1.2.140"/);
+assert.match(read('index.html'), /href="mesa-livre\.html\?v=1.2.141"/);
 assert.match(read('vtt.html'), /mesa-livre\.html/);
 assert.doesNotMatch(read('index.html'), /href="vtt\.html"/);
 assert.doesNotMatch(mesa, /href="vtt\.html"/);
 for (const trecho of ['Escudo do Mestre','Oráculo solo','Gerar ficha','Importar texto','Névoa','Desenhar','Régua','Meu PDF','Música da banda','gravewright-drawing','vtt-dados','data-p="regras"'])
   assert.match(mesa, new RegExp(trecho.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
 assert.match(read('sw.js'), /'mesa-livre\.html'/);
-assert.equal(read('versao.txt').trim(), '1.2.140');
+assert.equal(read('versao.txt').trim(), '1.2.141');
 console.log('mesa-livre-1350 ok');
