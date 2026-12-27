@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.107';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.108';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -546,10 +546,12 @@ export function qcPorTipo(regioes = []) {
     // Swarm14 B: balao pintado vazio/cortado/fora nunca pronto
     const txtQc = r.translation ?? r.traducao ?? r.textoTraduzido ?? r.textoFinal;
     if (destino === 'balao' && ((txtQc != null && !String(txtQc).trim()) || r.qc?.vazio === true || (typeof r.qc?.vazio === 'number' && r.qc.vazio > 0))) motivos.add(tipo + ':vazio');
-    if (r.falsoNegativo === true || r.qc?.falsoNegativo === true) motivos.add(tipo + ':falso-negativo');
-    if (r.corte === true || r.qc?.corte === true) motivos.add(tipo + ':corte');
+    // Swarm14d B: contagem numerica >0 vale igual ao true aninhado.
+    const positivo = v => v === true || (typeof v === 'number' && v > 0);
+    if (positivo(r.falsoNegativo) || positivo(r.qc?.falsoNegativo)) motivos.add(tipo + ':falso-negativo');
+    if (positivo(r.corte) || positivo(r.qc?.corte)) motivos.add(tipo + ':corte');
     const foraPx = r.foraMascaraAlterados ?? r.qc?.foraMascaraAlterados ?? r.qc?.provaPixel?.foraMascaraAlterados;
-    if (r.fora === true || r.qc?.fora === true || (typeof foraPx === 'number' && foraPx > 0)) motivos.add(tipo + ':fora');
+    if (positivo(r.fora) || positivo(r.qc?.fora) || (typeof foraPx === 'number' && foraPx > 0)) motivos.add(tipo + ':fora');
   }
   return { porTipo, motivos: [...motivos], avisos: [...avisos], pronto: motivos.size === 0,
     total: (regioes || []).length };
@@ -585,7 +587,10 @@ export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).le
   const altura = Math.max(0, (bbox.y1 - bbox.y0) - padding * 2);
   if (!String(texto).trim()) return { linhas: [], cabe: false, needsReview: true, alinhamento, fontSize: null, motivo: 'vazio' };
   // Swarm14c A: metrica NaN/infinita e fonte nao medida; nunca cabe.
-  const medirSeguro = (t, fs) => { const v = medir(t, fs); return Number.isFinite(v) ? v : Infinity; };
+  // Swarm14d A: largura negativa e linhaAltura invalida idem.
+  if (!Number.isFinite(linhaAltura) || linhaAltura <= 0)
+    return { linhas: [], cabe: false, needsReview: true, alinhamento, fontSize: null, motivo: 'linha-altura-invalida' };
+  const medirSeguro = (t, fs) => { const v = medir(t, fs); return Number.isFinite(v) && v >= 0 ? v : Infinity; };
   const paragrafos = String(texto).split(/\r?\n/);
   const quebrar = fs => {
     const linhas = [];
@@ -675,7 +680,8 @@ export function redistribuirCostura(texto = '', partes = []) {
 }
 export function provaPixelPagina({ antes, depois, largura = 0, mascara = [], canais: canaisOpt = null } = {}) {
   // ZIP prova: fora da mascara pixel igual; dentro pode mudar.
-  if (!antes || !depois || antes.length !== depois.length || !largura)
+  // Swarm14d QC: largura negativa/fracionaria aprovaria sem comparar.
+  if (!antes || !depois || antes.length !== depois.length || !Number.isInteger(largura) || largura < 1)
     return { foraMascaraAlterados: null, ok: false, motivo: 'sem-pixel-comparavel' };
   const canais = canaisOpt || (antes.length % (largura) === 0 && antes.length / largura % 4 === 0 ? 4 : 1);
   // Swarm14c QC: rabo parcial ignorado aprovaria pixel nao comparado.
