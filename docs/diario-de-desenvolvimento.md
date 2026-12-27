@@ -6262,3 +6262,19 @@ Streaming da mesa: arrasto envia estado coalescido a cada 80 ms, fim do gesto en
 na hora. Botão "Discord: transmitir" copia o código da sala e abre o Discord para
 transmitir a tela. Teste mesa-cache-streaming-1397. Campo Moto G15 frio, dois
 aparelhos e Discord real: NÃO PROVADOS. Nenhum ticket fechado.
+
+## v1.2.149 — Togetherness 3D, texturas, explosões, névoa lisa, Savage Pathfinder (27/12/2026)
+Gustavo mandou procurar no GitHub e transformar o aplicativo no Togetherness já
+pronto, com 3D, texturas, explosões e configuração Savage Pathfinder. Licença
+conferida: pacote oficial Savage Pathfinder é pago (Foundry/Roll20, IP da Paizo
+licenciada à Pinnacle) e a Fan License exclui cenários/propriedades licenciadas;
+nenhuma arte/texto oficial copiado. Gravewright GPL-3.0-only com servidor: sem
+valor agregado para o celular, nada copiado. No fork gucras0/togetherness
+(AGPL-3.0, sjbrown): 3D leve inclinando a mesa com toque corrigido, peças
+Explosão Pequena/Média/Grande, Modelo de Cone e Névoa lisa com textura própria,
+MODS.md registrando os mods. Na Mesa Livre: explosões/cone com textura própria
+de fogo, névoa lisa sem círculos, botão Savage Pathfinder montando grade,
+Explosão Média, cone, névoa e baralho com coringas. togetherness.html abre a
+cópia do Gustavo, mesa do autor como reserva. Teste
+togetherness-3d-texturas-1398 vermelho para verde. Pages da cópia, Moto G15
+frio e dois aparelhos NAO PROVADOS; nenhum ticket fechado.
