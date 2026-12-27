@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.109';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.110';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -75,9 +75,18 @@ export function aplicarDecisaoContextualQwen(regioes = [], decisoes = []) {
 // termo ausente nao ajuda esta pagina e fica fora do prompt.
 export function filtrarGlossarioRelevante(textos = [], glossario = '') {
   const fonte = (textos || []).join('\n').toLowerCase();
+  // Swarm14e C: substring latina nao e ocorrencia (Kirukolandia nao
+  // chama Kiruko, heroes nao chama hero); CJK sem fronteira de
+  // palavra segue por sequencia, como no termo travado.
+  const ocorre = original => {
+    if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(original))
+      return fonte.includes(original);
+    const esc = original.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(?<![\\p{L}\\p{N}_])' + esc + '(?![\\p{L}\\p{N}_])', 'iu').test(fonte);
+  };
   return String(glossario || '').split(';').map(s => s.trim()).filter(Boolean)
     .filter(entrada => { const original = entrada.split('=')[0]?.trim().toLowerCase();
-      return original && fonte.includes(original); }).join('; ');
+      return original && ocorre(original); }).join('; ');
 }
 // Balao repetido (SFX/eco) nao chama o motor de novo: dedupe por
 // texto+tipo+fraqueza+continuidade, identidade da regiao preservada
@@ -256,7 +265,8 @@ export function planoTermicoQwen({ userAgent = '', deviceMemoryGB = null,
   const android = /android/i.test(String(userAgent || ''));
   const fraco = android || (deviceMemoryGB > 0 && deviceMemoryGB <= 4);
   const nivel = Number(battery?.level);
-  const bateriaNivel = Number.isFinite(nivel) ? nivel : null;
+  const bateriaNivel = Number.isFinite(nivel) && nivel >= 0 && nivel <= 1
+    ? nivel : null;
   const bateriaCarregando = typeof battery?.charging === 'boolean'
     ? battery.charging : null;
   const bateriaBaixa = bateriaNivel != null && bateriaNivel <= 0.15
@@ -305,6 +315,53 @@ export async function cederThreadPrincipal(nome = 'pool-regioes') {
       () => resolve({ nome, via: 'request-idle-callback' }), { timeout: 50 }));
   await new Promise(r => setTimeout(r, 0));
   return { nome, via: 'set-timeout-0' };
+}
+// Memoria JS (externa 26/12 auditada): heap da aba nao e RAM do
+// aparelho nem pesos WASM/OPFS. Invalido vira null, nunca numero;
+// temperatura/GPU util seguem sem API web, null nomeado.
+export function snapshotHeapJs(memory = globalThis.performance?.memory) {
+  const n = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null;
+  const used = n(memory?.usedJSHeapSize), total = n(memory?.totalJSHeapSize),
+    limit = n(memory?.jsHeapSizeLimit);
+  if (used == null || total == null || limit == null)
+    return Object.freeze({ disponivel: false, usedMB: null, totalMB: null,
+      limitMB: null, estado: 'heap-nao-medido', temperatura: null, gpuUtil: null });
+  const mb = v => Math.round(v / 104857.6) / 10;
+  return Object.freeze({ disponivel: true, usedMB: mb(used), totalMB: mb(total),
+    limitMB: mb(limit), estado: 'heap-js-medido-nao-ram-total',
+    temperatura: null, gpuUtil: null });
+}
+// Libera referencias visuais da pagina; conta so sucesso real.
+// Erro ao fechar nao vira "liberada", mas a referencia sai igual.
+export function liberarPaginaVisual(pagina = {}, { revokeObjectURL = null } = {}) {
+  const refs = []; let erros = 0;
+  for (const chave of ['originalBitmap', 'processadaBitmap', 'bitmap']) {
+    const bmp = pagina?.[chave]; if (!bmp) continue;
+    try { bmp.close?.(); refs.push(chave); } catch { erros++; }
+    pagina[chave] = null;
+  }
+  if (pagina?.canvas) {
+    try { pagina.canvas.width = 0; pagina.canvas.height = 0; refs.push('canvas'); }
+    catch { erros++; }
+    pagina.canvas = null;
+  }
+  if (pagina?.imageData) { pagina.imageData = null; refs.push('imageData'); }
+  if (Array.isArray(pagina?.objectUrls) && pagina.objectUrls.length) {
+    const revogar = revokeObjectURL || globalThis.URL?.revokeObjectURL?.bind(globalThis.URL);
+    for (const u of pagina.objectUrls) {
+      try { revogar?.(u); refs.push('objectUrl'); } catch { erros++; }
+    }
+    pagina.objectUrls = [];
+  }
+  return Object.freeze({ liberadas: refs.length, refs: Object.freeze(refs), erros,
+    memoriaLiberadaMB: null });
+}
+// Resumo leve de checkpoint: sem texto, bbox, mascara ou lineBoxes.
+export function resumoCheckpointMemoria(regioes = []) {
+  return (regioes || []).map(r => Object.freeze({
+    id: r?.id_regiao || r?.id || null, tipo: r?.tipo || r?.kind || null,
+    temTraducao: !!String(r?.translation || r?.traducao || '').trim(),
+    needsReview: !!r?.needsReview }));
 }
 export async function processarPoolRegioes(itens = [], fn,
   { tamanho = 8, nome = 'pool-regioes', ceder = null, signal = null,
@@ -538,8 +595,16 @@ export function qcPorTipo(regioes = []) {
     // Onomatopeia/capa preservada por decisao (SFX manter/anotar ou
     // legenda de rodape) e aviso, nunca falha: Pronto nao pode ser
     // impossivel em pagina com SFX. Sem decisao, barra igual.
-    const preservado = (tipo === 'onomatopeia' || tipo === 'capa' || tipo === 'titulo') &&
+    const preservado = (tipo === 'onomatopeia' || tipo === 'sfx' || tipo === 'capa' || tipo === 'titulo') &&
       (['manter','anotar'].includes(r.sfxPolicy) || r.legendaRodape === true || r.preservadoPorDecisao === true);
+    // Swarm14e B: onomatopeia sem politica registrada nao e Pronto
+    // (balao != onomatopeia; manter/legenda/substituir e decisao).
+    if (tipo === 'onomatopeia' || tipo === 'sfx') {
+      const politicas = ['manter','anotar','traduzir','legenda','substituir','desenhada-legenda-rodape','legenda-rodape'];
+      const decidida = politicas.includes(r.sfxPolicy) || politicas.includes(r.politicaSfx) ||
+        r.legendaRodape === true || r.preservadoPorDecisao === true;
+      if (!decidida) motivos.add(tipo + ':sfx-sem-politica');
+    }
     if (residuo && preservado) { t.residuo++; avisos.add(tipo + ':preservado-aviso'); }
     else if (residuo) { t.residuo++; motivos.add(tipo + ':residuo'); }
     if (r.needsReview || r.status === 'needs_review') { t.needsReview++; motivos.add(tipo + ':needs_review'); }
@@ -552,7 +617,14 @@ export function qcPorTipo(regioes = []) {
     if (positivo(r.corte) || positivo(r.qc?.corte)) motivos.add(tipo + ':corte');
     const foraPx = r.foraMascaraAlterados ?? r.qc?.foraMascaraAlterados ?? r.qc?.provaPixel?.foraMascaraAlterados;
     if (positivo(r.fora) || positivo(r.qc?.fora) || (typeof foraPx === 'number' && foraPx > 0)) motivos.add(tipo + ':fora');
+    // Swarm14e B: glifo cruzando o contorno barra, mesmo com texto.
+    if (positivo(r.glifoCruzaContorno) || positivo(r.qc?.glifoCruzaContorno) ||
+        positivo(r.letraForaContorno) || positivo(r.qc?.letraForaContorno))
+      motivos.add(tipo + ':letra-fora-contorno');
   }
+  // Swarm14e: categoria com menos de 5 itens e nao-medido na
+  // amostragem (honesto), sem virar aprovacao nem falha da pagina.
+  for (const t of Object.values(porTipo)) t.amostragem = t.total >= 5 ? 'medido' : 'nao-medido';
   return { porTipo, motivos: [...motivos], avisos: [...avisos], pronto: motivos.size === 0,
     total: (regioes || []).length };
 }
@@ -582,6 +654,12 @@ export function compararTraceV6(trace = {}) {
 export function letteringFit(texto = '', bbox, { medir = (t, fs) => String(t).length * fs * 0.5,
   piso = 10, teto = 24, padding = 4, tipo = 'fala', linhaAltura = 1.15 } = {}) {
   const alinhamento = tipo === 'fala' ? 'centro' : (tipo === 'titulo' || tipo === 'capa') ? 'centro' : 'esquerda';
+  // Swarm14e A: onomatopeia e parte do desenho, nao dialogo; o
+  // lettering dela e legenda numerada de rodape, nunca dentro do
+  // balao misturada com a fala (instrucao central balao != SFX).
+  if (tipo === 'onomatopeia' || tipo === 'sfx')
+    return { linhas: [], cabe: false, needsReview: false, alinhamento,
+      fontSize: null, modo: 'legenda-rodape', motivo: 'onomatopeia-legenda-rodape' };
   if (!bbox) return { linhas: [], cabe: false, needsReview: true, alinhamento, fontSize: null };
   const largura = Math.max(0, (bbox.x1 - bbox.x0) - padding * 2);
   const altura = Math.max(0, (bbox.y1 - bbox.y0) - padding * 2);
@@ -815,14 +893,20 @@ export function fonteMinimaLegivel({ tamanho = null, piso = 10 } = {}) {
 // v1.2.60 medidas aparelho real + prova pixel completa (diario):
 // objeto null honesto, nunca 0 inventado; calor sem sensor = null.
 export function medidasAparelhoReal(m = {}) {
-  const num = v => Number.isFinite(v) ? v : null;
+  // Ms/memoria negativos ou infinitos nao sao medicao; calor so
+  // com fonte externa nomeada (navegador nao le temperatura).
+  const num = v => Number.isFinite(v) && v >= 0 ? v : null;
+  const calorFonte = typeof m.calorFonte === 'string' && m.calorFonte.trim()
+    ? m.calorFonte.trim() : null;
   return { frioMs: num(m.frioMs), aquecidoMs: num(m.aquecidoMs),
     paginaMs: num(m.paginaMs), loteMs: num(m.loteMs), filaMs: num(m.filaMs),
     leituraMs: num(m.leituraMs), geracaoMs: num(m.geracaoMs),
     validacaoMs: num(m.validacaoMs), retryMs: num(m.retryMs),
     carregamentoModeloMs: num(m.carregamentoModeloMs),
     memoriaMB: num(m.memoriaMB), longTasks: num(m.longTasks),
-    calorC: num(m.calorC), piorPagina: m.piorPagina ?? null };
+    calorC: calorFonte && Number.isFinite(m.calorC) ? m.calorC : null,
+    calorFonte: calorFonte && Number.isFinite(m.calorC) ? calorFonte : null,
+    piorPagina: m.piorPagina ?? null };
 }
 export function provaPixelCompleta({ antes, depois, largura = 0, mascara = [], regioes = [] } = {}) {
   const motivos = [];
