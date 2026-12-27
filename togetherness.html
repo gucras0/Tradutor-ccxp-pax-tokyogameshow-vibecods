@@ -4,38 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12100e">
-<title>Togetherness Table — mesa virtual inteira</title>
-<meta name="description" content="Togetherness Table, mesa virtual livre de sjbrown (AGPL-3.0), aberta inteira dentro do site.">
+<title>Togetherness</title>
 <style>
-*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#12100e;color:#f3ece0;font:15px system-ui,sans-serif}
-header{padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#1d1a17;border-bottom:1px solid #40382f}
-header b{font:700 19px Georgia,serif;color:#e2a93b}
-header p{margin:6px 0;font-size:13px;line-height:1.45;color:#d8cdb8}
-.botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.botoes a{flex:1;min-width:150px;min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;border-radius:12px;border:1px solid #40382f;background:#2b2621;color:#f3ece0;text-decoration:none;font-weight:700}
-.botoes a.forte{background:#e2a93b;color:#1b1408;border-color:#e2a93b}
-footer{padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b;line-height:1.5}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:#12100e;color:#f3ece0;font:16px system-ui,sans-serif}
+h1{margin:0;font:700 26px Georgia,serif;color:#e2a93b;text-align:center}
+a.botao{display:flex;align-items:center;justify-content:center;min-height:84px;border-radius:16px;background:#2b2621;color:#f3ece0;text-decoration:none;font-weight:800;font-size:20px;text-align:center;padding:12px}
+a.forte{background:#e2a93b;color:#1b1408;font-size:24px}
+footer{margin-top:auto;text-align:center;font-size:12px;color:#a89c8b}
 footer a{color:#e2a93b}
 </style>
 </head>
 <body>
-<header>
-<b>Togetherness Table</b>
-<p>Esta é a mesa virtual inteira do <b>sjbrown</b>, livre, licença <b>AGPL-3.0</b>, agora na <b>cópia do Gustavo</b>: o fork inteiro, com imagens e fontes, está na conta dele. Ela guarda o documento no seu navegador e sincroniza entre aparelhos, sem conta.</p>
-<p><b>O que ela é, auditado no fork:</b> um documento SVG compartilhado onde várias pessoas mexem em peças ("toys"), desenham e editam formas juntas. Por dentro: Yjs (CRDT) com y-webrtc — a sinalização só faz o aperto de mão WebRTC e nunca vê o conteúdo do documento — e IndexedDB guardando tudo no seu navegador, sem conta e sem servidor guardando seus dados.</p>
-<p><b>O que ela não é:</b> Togetherness não é uma mecânica de jogo — nada de estatística de união do grupo inventada. É a mesa virtual inteira, como o autor fez, agora com uma bandeja nossa de Savage Worlds dentro dela.</p>
-<p><b>Novo: bandeja "Traço Savage Worlds" no master do fork.</b> O ramo savage-worlds foi juntado ao ramo principal (master) da cópia do Gustavo, merge e876c7e. Para usar: coloque a bandeja na mesa, arraste para dentro o dado da característica e um d6 (o Dado Selvagem) e escolha "Rolar Traço"; Figurante usa só um dado. Ela explode cada dado no máximo dele, marca falha crítica e ampliações (alvo 4), e tem botões de modificador, ferimento, fadiga e coringa manual (botão manual porque o baralho dela não tem coringa). Testada em navegador com rolagens forçadas; no Moto G15 e entre dois aparelhos: <b>NÃO PROVADO</b>.</p>
-<p><b>Limite honesto:</b> o deploy da cópia é o <b>deploy.yml</b> do próprio projeto (copia a pasta src/ para o Pages). O Pages só serve os arquivos; sincronizar entre dois aparelhos precisa de um servidor de sinalização (o da demo do autor, um no Cloudflare ou um próprio). Dois aparelhos de verdade e o Moto G15 frio: <b>NÃO PROVADO</b> ainda.</p>
-<p><b>Correção do print v1.2.141:</b> a mesa do sjbrown recusou a conexão dentro do quadro (iframe) desta página. Quadro removido: toque num botão abaixo e a mesa abre direto, em aba nova, sem quadro no meio.</p>
-<p><b>Baralho, dados e explosão, conferidos no fork:</b> o baralho de pôquer dela tem 52 cartas, sem coringa (registry.json: naipe 1–4, valor 1–13). Os arquivos dice_sw_* são dados de <b>Star Wars</b> (ability, boost, challenge, difficulty, force, proficiency, setback), não de Savage Worlds. A bandeja de explosão rola de novo num alvo ajustável, não no máximo de cada dado — misturar d6 e d8 sai errado para Savage Worlds. Dado selvagem no original: não encontrado — por isso a bandeja nova acima. Quem já tem Savage Worlds pronto é a nossa Mesa Livre: baralho de 54 cartas com 2 curingas, dado selvagem e ases por tipo de dado.</p>
-<p id="estado-copia">Estado honesto: fork em <b>github.com/gucras0/togetherness</b>, master com a bandeja Savage Worlds (merge e876c7e sobre o commit do autor 234c8d4). Na conferência de hoje o Pages da cópia ainda respondeu 404 — ainda não abriu; ligar Actions e Pages no fork e rodar o deploy é o passo que falta para a cópia abrir hospedada. A mesa do autor é a reserva, sem a bandeja nova. Sem fingir.</p>
-<div class="botoes">
-<a class="forte" href="https://gucras0.github.io/togetherness/index.html" target="_blank" rel="noopener">Abrir a cópia do Gustavo</a>
-<a href="https://github.com/gucras0/togetherness" target="_blank" rel="noopener">Código da cópia dele</a>
-<a href="https://sjbrown.github.io/togetherness/index.html" target="_blank" rel="noopener">Mesa do autor (reserva)</a>
-<a href="mesa-livre.html">Voltar à Mesa Livre</a>
-</div>
-</header>
-<footer>Togetherness Table v1.2.144 · código de sjbrown, AGPL-3.0, commit de referência 234c8d4 · cópia do Gustavo: <a href="https://github.com/gucras0/togetherness">github.com/gucras0/togetherness</a> · fonte original: <a href="https://github.com/sjbrown/togetherness">github.com/sjbrown/togetherness</a> · <a href="mesa-livre.html">Mesa Livre</a> · <a href="index.html">Tradutor</a> · <a href="agpl.html">Licença AGPL</a></footer>
+<h1>Togetherness</h1>
+<a class="botao forte" href="https://sjbrown.github.io/togetherness/index.html" target="_blank" rel="noopener">ABRIR A MESA</a>
+<a class="botao" href="mesa-livre.html?v=1.2.145">Mesa Livre — Savage Worlds</a>
+<a class="botao" href="https://github.com/gucras0/togetherness" target="_blank" rel="noopener">Cópia do Gustavo (fork)</a>
+<footer>v1.2.145 · sjbrown, AGPL-3.0 · <a href="index.html?v=1.2.145">Tradutor</a></footer>
 </body>
 </html>
