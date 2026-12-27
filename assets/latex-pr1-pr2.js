@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // PR1+PR2 LaTeX: fundacao e compositor deterministico, puros e
 // testaveis. Nao finge compilador WASM nem campo Moto G15.
-import { conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.145';
-import { caixaComGlifosDoBalao } from './manga-reconstrucao-textura.js?v=1.2.145';
+import { conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.146';
+import { caixaComGlifosDoBalao } from './manga-reconstrucao-textura.js?v=1.2.146';
 export const TIPOS_REGIAO_CONTRATO = Object.freeze(['fala','sfx','legenda','titulo','editorial','placa','margem-vertical','autor']);
 export const POLITICAS_SFX_CONTRATO = Object.freeze(['manter','legenda','substituir']);
 export const MOTIVOS_FECHADOS = Object.freeze(['arte-sobreposta-sfx','fundo-complexo-sem-inpainting','politica-manter-jbc','vertical-legenda-lateral','sem-texto-traduzivel','baixa-confianca-ocr','editorial-preservado','credito-autor-original','outro']);
@@ -13,7 +13,7 @@ export const ESTILOS_CLASSE_LATEX = Object.freeze({
  'margem-vertical':{fonte:'Patrick Hand',align:'center',rotate:90},autor:{fonte:'Noto Sans',align:'center',rotate:0}});
 export const FONTES_LATEX_CONTRATO = Object.freeze([...new Set(
  Object.values(ESTILOS_CLASSE_LATEX).map(e=>e.fonte))]);
-// Analise LaTeX v1.2.145: upscale e preparacao de leitura, fora do
+// Analise LaTeX v1.2.146: upscale e preparacao de leitura, fora do
 // LaTeX. Registro honesto: sem trat medido, leitura/escala null.
 export function registroEscalaPagina(plano={}){
  const origOk=Number.isInteger(plano.origW)&&plano.origW>0&&

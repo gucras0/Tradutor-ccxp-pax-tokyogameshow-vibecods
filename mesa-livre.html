@@ -19,7 +19,9 @@ button:focus-visible{outline:2px solid var(--o)}
 header{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:var(--p);border-bottom:1px solid var(--l)}
 header b{font:700 18px Georgia,serif;color:var(--o);white-space:nowrap}
 #log{flex:1;min-height:36px;max-height:58px;overflow:auto;font-size:13px;line-height:1.35;display:flex;align-items:center}
-canvas{flex:1;min-height:0;width:100%;touch-action:none;display:block}
+#palco{position:relative;flex:1;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#flutuantes{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
+#flutuantes button{width:56px;height:56px;min-height:56px;border-radius:50%;font-size:22px;background:rgba(29,26,23,.88);box-shadow:0 3px 10px rgba(0,0,0,.45)}
 #sel{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:var(--p);border-top:1px solid var(--l)}
 #sel button{flex:none;min-width:84px;min-height:54px}
 #sel button:disabled{display:none}
@@ -51,10 +53,10 @@ input[type=file]{display:none}
 </head>
 <body>
 <header><b>Mesa Livre</b><div id="log" role="status">Arraste as peças. Dois dedos: zoom. Toque duas vezes numa ficha para rolar.</div><button id="bTela" aria-label="Tela cheia" style="flex:none;min-height:48px">⛶ Tela cheia</button></header>
-<canvas id="c"></canvas>
+<div id="palco"><canvas id="c"></canvas><div id="flutuantes"><button id="fMais" aria-label="Aproximar">+</button><button id="fMenos" aria-label="Afastar">−</button><button id="fCentro" aria-label="Voltar ao centro">⌂</button><button id="f3d" aria-label="Ligar ou desligar 3D">3D</button></div></div>
 <div id="sel"><button id="aVirar">Virar</button><button id="aComprar">Comprar</button><button id="aMisturar">Embaralhar</button><button id="aRolar">Rolar</button><button id="sFer">Ferir</button><button id="sCura">Curar</button><button id="sFad">Fadiga</button><button id="sAbal">Abalado</button><button id="sBene">Benes +</button><button id="sGasta">Benes −</button><button id="aGirar">Girar</button><button id="aTravar">Travar</button><button id="aCopiar">Copiar</button><button id="aApagar">Apagar</button></div>
 <div class="painel" id="p-sw"><button id="sTraco" class=forte>Rolagem de Característica</button><button id="sDano" class=forte>Dano</button><button id="sIni" class=forte>Iniciativa</button><button id="sGrade">Grade</button><button id="sHeroi">+ Carta Selvagem</button><button id="sExtra">+ Figurante</button><button id="sCone">Modelo de Cone</button><button id="sP">Explosão Pequena</button><button id="sM">Explosão Média</button><button id="sG">Explosão Grande</button><button id="sNevoa">Névoa</button><button id="sRevelar">Revelar</button><button id="sMusica">🎵 Música da banda</button><button id="sPdf">Meu PDF</button><button id="sInstalar">Instalar app</button></div>
-<div class="painel" id="p-pecas" hidden><button id="bBaralho">Baralho</button><button id="bDado">Dado</button><button id="bFicha">Ficha</button><button id="bPeao">Peão</button><button id="bTab">Tabuleiro</button><button id="bImg">Imagem</button><button id="bDesenhar">Desenhar</button><button id="bRegua">Régua</button></div>
+<div class="painel" id="p-pecas" hidden><button id="bBaralho">Baralho</button><button id="bDado">Dado</button><button id="bFicha">Ficha</button><button id="bPeao">Peão</button><button id="bTab">Tabuleiro</button><button id="bImg">Imagem</button><button id="bFundo">Meu fundo</button><button id="bMini">Minha miniatura</button><button id="bGerarMini">Gerar miniatura IA</button><button id="b3d">3D: desligado</button><button id="bDesenhar">Desenhar</button><button id="bRegua">Régua</button></div>
 <div class="painel" id="p-mesa" hidden><button id="bSalvar">Salvar</button><button id="bAbrir">Abrir</button><button id="bNova">Nova mesa</button>
 <div class="grade"><input id="mNome" type="text" placeholder="Seu nome na sala" aria-label="Seu nome na sala" maxlength="40"><input id="mCodigo" type="text" placeholder="codigo-da-sala" aria-label="Código da sala" autocapitalize="off"><button id="mHospedar">Hospedar sala</button><button id="mEntrar">Entrar na sala</button><button id="mEnviar">Enviar mesa</button><button id="mSair">Sair da sala</button></div>
 <p>Multi-jogador: o aparelho do Mestre hospeda a sala pelo Trystero (MIT), sem servidor nosso; os outros entram com o código completo. Perfil de cada jogador e rolagem de dado vão como evento pequeno, nunca a tela inteira. Só carrega com internet e toque seu. Dois aparelhos de verdade: NÃO PROVADO ainda.</p></div>
@@ -76,7 +78,7 @@ input[type=file]{display:none}
 <h3>Histórico da mesa</h3><div id="historico"></div>
 <p>Código pronto copiado com crédito: Gravewright (cartas e desenho, GPL-3.0), swade-initiative-tracker (baralho, GPL-3.0), lipefl (Ampliações, MIT). Regras em nomes e números, sem texto de livro. Um aparelho só funciona sem internet; multi-jogador M0 pelo Trystero (MIT, crédito no adaptador), hospedado no aparelho do Mestre. GitHub Pages não roda o servidor Django do Gravewright (gravewright.com); hospedar no celular via Termux é experimental e NÃO PROVADO. Foundry VTT e Owlbear Rodeo são fechados, nenhum código deles aqui. Para virar aplicativo: menu do navegador, Adicionar à tela inicial. Sem texto do livro, sem transcrever livro.</p>
 </section>
-<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.145 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.146 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button><button data-p="regras">Regras</button></nav>
 <dialog id="dTraco"><h2>Rolagem de Característica</h2><p>Atributo ou Perícia: escolha o dado.</p><div class="linha" id="dados"></div>
 <div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
@@ -88,7 +90,8 @@ input[type=file]{display:none}
 "use strict";
 const $=id=>document.getElementById(id), cv=$("c"), x=cv.getContext("2d");
 const CORES=["#c0392b","#2874a6","#1e8449","#7d3c98","#ca6f1e","#222831"];
-const TIPOS=["carta","baralho","dado","ficha","peao","tabuleiro","imagem","grade","modelo","nevoa","desenho"];
+const TIPOS=["carta","baralho","dado","ficha","peao","tabuleiro","imagem","fundo","miniatura","grade","modelo","nevoa","desenho"];
+let modo3d=localStorage.getItem("mesa-livre-3d")==="1";
 const CHAVE="mesa-livre";
 let obj=[], sel=null, cam=null, gesto=null;
 const dedos=new Map(), cache=new Map();
@@ -98,7 +101,7 @@ const sorteio=n=>{const u=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do c
 const TAM={carta:[70,100],baralho:[70,100],dado:[56,56],ficha:[46,46],peao:[44,62],tabuleiro:[480,480]};
 TAM.grade=[1200,900];TAM.nevoa=[200,200];TAM.desenho=[10,10];
 const Q=50; /* 1 quadrado = 1" de mesa */
-const tam=o=>o.t==="imagem"?[o.w,o.h]:o.t==="modelo"?(o.d?[o.d*Q,o.d*Q]:[3*Q,9*Q]):TAM[o.t];
+const tam=o=>["imagem","fundo","miniatura"].includes(o.t)?[o.w,o.h]:o.t==="modelo"?(o.d?[o.d*Q,o.d*Q]:[3*Q,9*Q]):TAM[o.t];
 
 function salvar(){
   try{localStorage.setItem(CHAVE,JSON.stringify(obj));localStorage.setItem(CHAVE+"-salvo-em",String(Date.now()))}
@@ -119,6 +122,10 @@ function circulo(a,b,r){x.beginPath();x.arc(a,b,r,0,7)}
 function pintar(o){
   const [w,h]=tam(o), a=-w/2, b=-h/2;
   x.save();x.translate(o.x,o.y);x.rotate((o.r||0)*Math.PI/180);
+  if(modo3d&&["fundo","tabuleiro","grade","modelo"].includes(o.t))x.scale(1,.62);
+  if(modo3d&&["miniatura","peao","ficha"].includes(o.t)){const prof=Math.max(.75,Math.min(1.3,1+o.y/1600));x.scale(prof,prof);
+    x.fillStyle="rgba(0,0,0,.4)";x.beginPath();x.ellipse(0,h/2,w*.42,9,0,0,7);x.fill();
+    x.fillStyle="#3a2c1c";x.beginPath();x.ellipse(0,h/2-3,w*.4,8,0,0,7);x.fill();x.stroke()}
   x.textAlign="center";x.textBaseline="middle";x.strokeStyle="#111";x.lineWidth=1.5;
   if(["carta","baralho","dado","ficha","peao"].includes(o.t)){x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=8;x.shadowOffsetY=4}
   if(o.t==="tabuleiro"){
@@ -138,8 +145,9 @@ function pintar(o){
   }else if(o.t==="desenho"){
     x.strokeStyle=o.cor||"#ffd24a";x.lineWidth=3;x.beginPath();
     (o.pts||[]).forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
-  }else if(o.t==="imagem"){
+  }else if(["imagem","fundo","miniatura"].includes(o.t)){
     const i=imagem(o.src);if(i.complete&&i.naturalWidth)x.drawImage(i,a,b,w,h);
+    if(o.t==="miniatura"){ret(a,b,w,h,10);x.strokeStyle="#e2a93b";x.lineWidth=2;x.stroke()}
   }else if(o.t==="carta"||o.t==="baralho"){
     const pilha=o.t==="baralho", frente=!pilha&&o.aberta;
     if(pilha)for(let k=3;k>0;k--){ret(a+k*2,b+k*2,w,h,7);x.fillStyle="#ddd";x.fill();x.stroke()}
@@ -199,7 +207,7 @@ function acerta(o,p){
   const folga=16/(cam?cam.z:1);return Math.abs(dx*Math.cos(a)-dy*Math.sin(a))<=w/2+folga&&Math.abs(dx*Math.sin(a)+dy*Math.cos(a))<=h/2+folga;
 }
 function zoom(f,cx,cy){
-  const z=Math.min(3,Math.max(.2,cam.z*f)),r=z/cam.z;
+  const z=Math.min(5,Math.max(.05,cam.z*f)),r=z/cam.z;
   cam={x:cx-(cx-cam.x)*r,y:cy-(cy-cam.y)*r,z};
 }
 const par=()=>{const [a,b]=[...dedos.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
@@ -222,7 +230,7 @@ cv.onpointerdown=e=>{
   const m=mundo(p);
   sel=[...obj].reverse().find(o=>acerta(o,m))||null;
   if(sel&&!sel.travado){
-    if(sel.t!=="tabuleiro"&&sel.t!=="grade"){obj.splice(obj.indexOf(sel),1);obj.push(sel)}
+    if(!["tabuleiro","grade","fundo"].includes(sel.t)){obj.splice(obj.indexOf(sel),1);obj.push(sel)}
     gesto={t:"obj",dx:sel.x-m.x,dy:sel.y-m.y,x0:sel.x,y0:sel.y};
   }else gesto={t:"mesa",u:p};
   desenhar();
@@ -258,7 +266,7 @@ window.__mesaAplicar=d=>{if(!valida(d))return false;obj=d;sel=null;fim();return 
 function novo(o){
   const c=mundo({x:cv.clientWidth/2,y:cv.clientHeight/2}), k=(obj.length%5)*14;
   sel=Object.assign({x:c.x+k,y:c.y+k,r:0},o);
-  if(sel.t==="tabuleiro"||sel.t==="grade"){sel.travado=true;obj.unshift(sel)}else obj.push(sel);
+  if(["tabuleiro","grade","fundo"].includes(sel.t)){sel.travado=true;obj.unshift(sel)}else obj.push(sel);
   fim();
 }
 function misturar(a){for(let i=a.length-1;i>0;i--){const j=sorteio(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -289,17 +297,85 @@ $("aCopiar").onclick=()=>{const c=JSON.parse(JSON.stringify(sel));c.x+=24;c.y+=2
 $("aApagar").onclick=()=>{obj.splice(obj.indexOf(sel),1);sel=null;fim()};
 $("bNova").onclick=()=>{if(confirm("Apagar a mesa atual?")){obj=[];sel=null;cam=null;fim()}};
 
-$("bImg").onclick=()=>$("fImg").click();
+let destinoImg="imagem";
+const pedirImg=d=>{destinoImg=d;$("fImg").click()};
+$("bImg").onclick=()=>pedirImg("imagem");
+$("bFundo").onclick=()=>pedirImg("fundo");
+$("bMini").onclick=()=>pedirImg("miniatura");
+const rotulo3d=()=>$("b3d").textContent="3D: "+(modo3d?"ligado":"desligado");
+$("b3d").onclick=()=>{modo3d=!modo3d;try{localStorage.setItem("mesa-livre-3d",modo3d?"1":"0")}catch(e){}rotulo3d();
+$("bGerarMini").onclick=async()=>{
+  const texto=(prompt("Descreva o bonequinho:","herói de fantasia, corpo inteiro, fundo branco")||"").trim();
+  if(!texto)return;
+  let gerador=localStorage.getItem("mesa-ia-gerador")||"";
+  if(!["gemini","openai"].includes(gerador)){
+    gerador=(prompt("Gerador externo, com a sua chave: digite gemini ou openai","gemini")||"").trim().toLowerCase();
+    if(!["gemini","openai"].includes(gerador))return log("Gerador não reconhecido: gemini ou openai.");
+    try{localStorage.setItem("mesa-ia-gerador",gerador)}catch(e){}
+  }
+  let chave=localStorage.getItem("mesa-ia-chave-"+gerador)||"";
+  if(!chave){
+    chave=(prompt("Sua chave do "+gerador+" (fica só neste aparelho):")||"").trim();
+    if(!chave)return;
+    try{localStorage.setItem("mesa-ia-chave-"+gerador,chave)}catch(e){}
+  }
+  log("Gerando o bonequinho no "+gerador+", com a sua chave…");
+  try{
+    let src="";
+    const pedido=texto+", tabletop RPG miniature, full body, plain white background";
+    if(gerador==="gemini"){
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key="+encodeURIComponent(chave),
+        {method:"POST",headers:{"Content-Type":"application/json"},
+         body:JSON.stringify({contents:[{parts:[{text:pedido}]}],generationConfig:{responseModalities:["IMAGE"]}})});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      const j=await r.json(),parte=(j.candidates?.[0]?.content?.parts||[]).find(q=>q.inlineData);
+      if(!parte)throw new Error("sem imagem na resposta");
+      src="data:"+(parte.inlineData.mimeType||"image/png")+";base64,"+parte.inlineData.data;
+    }else{
+      const r=await fetch("https://api.openai.com/v1/images/generations",
+        {method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+chave},
+         body:JSON.stringify({model:"gpt-image-1",prompt:pedido,size:"1024x1024"})});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      const j=await r.json();
+      if(!j.data?.[0]?.b64_json)throw new Error("sem imagem na resposta");
+      src="data:image/png;base64,"+j.data[0].b64_json;
+    }
+    const i=new Image();
+    i.onload=()=>{const t=document.createElement("canvas");t.width=i.width;t.height=i.height;
+      t.getContext("2d").drawImage(i,0,0);const e2=72/Math.max(t.width,t.height);
+      novo({t:"miniatura",src:t.toDataURL("image/png"),w:t.width*e2,h:t.height*e2});
+      log("Bonequinho gerado na mesa. Arraste com o dedo.")};
+    i.onerror=()=>log("Gerou, mas a imagem não abriu.");
+    i.src=src;
+  }catch(e){log("Gerador não respondeu agora: "+String(e.message||e))}
+};
+$("fMais").onclick=()=>{zoom(1.25,cv.clientWidth/2,cv.clientHeight/2);desenhar()};
+$("fMenos").onclick=()=>{zoom(1/1.25,cv.clientWidth/2,cv.clientHeight/2);desenhar()};
+$("fCentro").onclick=()=>{cam=null;desenhar();log("Centro da mesa infinita.")};
+$("f3d").onclick=()=>$("b3d").click();desenhar();log(modo3d?"3D ligado: fundo inclinado, miniaturas em pé com base.":"3D desligado.")};
+rotulo3d();
 $("fImg").onchange=e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   const url=URL.createObjectURL(f),i=new Image();
   i.onerror=()=>{URL.revokeObjectURL(url);log("Não consegui abrir essa imagem.")};
   i.onload=()=>{
-    const k=Math.min(1,1024/Math.max(i.width,i.height)),t=document.createElement("canvas");
+    const teto=destinoImg==="fundo"?1600:destinoImg==="miniatura"?512:1024;
+    const k=Math.min(1,teto/Math.max(i.width,i.height)),t=document.createElement("canvas");
     t.width=Math.max(1,Math.round(i.width*k));t.height=Math.max(1,Math.round(i.height*k));
     t.getContext("2d").drawImage(i,0,0,t.width,t.height);URL.revokeObjectURL(url);
-    const e2=Math.min(1,480/Math.max(t.width,t.height));
-    novo({t:"imagem",src:t.toDataURL("image/png"),w:t.width*e2,h:t.height*e2});
+    if(destinoImg==="fundo"){
+      obj=obj.filter(o=>o.t!=="fundo");
+      const e2=1200/Math.max(t.width,t.height);
+      novo({t:"fundo",src:t.toDataURL("image/jpeg",.82),w:t.width*e2,h:t.height*e2,x:0,y:0});
+      log("Seu fundo na mesa. Ligue o 3D nas Peças para inclinar.");
+    }else if(destinoImg==="miniatura"){
+      const e2=72/Math.max(t.width,t.height);
+      novo({t:"miniatura",src:t.toDataURL("image/png"),w:t.width*e2,h:t.height*e2});
+      log("Sua miniatura na mesa. Arraste com o dedo.");
+    }else{
+      const e2=Math.min(1,480/Math.max(t.width,t.height));
+      novo({t:"imagem",src:t.toDataURL("image/png"),w:t.width*e2,h:t.height*e2});
+    }
   };
   i.src=url;
 };
@@ -378,7 +454,7 @@ function valida(a){
     &&(o.carta===undefined||typeof o.carta==="string")
     &&(o.t!=="modelo"||[0,2,4,6].includes(o.d))
     &&(o.t!=="dado"||(n(o.lados)&&n(o.v)))
-    &&(o.t!=="imagem"||(typeof o.src==="string"&&o.src.startsWith("data:image/")&&n(o.w)&&n(o.h))));
+    &&(!["imagem","fundo","miniatura"].includes(o.t)||(typeof o.src==="string"&&/^data:image\/(png|jpeg|webp|gif);/.test(o.src)&&n(o.w)&&n(o.h))));
 }
 $("bSalvar").onclick=()=>{
   const a=document.createElement("a");
@@ -407,7 +483,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEvento=e})
 $("sInstalar").onclick=async()=>{if(instalarEvento){instalarEvento.prompt();instalarEvento=null}
   else log("Para virar aplicativo: menu do navegador, Adicionar à tela inicial.")};
 $("sMusica").onclick=async()=>{
-  try{const {createMusic}=await import("./assets/musica.js?v=1.2.145");
+  try{const {createMusic}=await import("./assets/musica.js?v=1.2.146");
     if(!window.__musicaMesa)window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
     window.__musicaMesa.setEnabled(true);log("Música da banda para ouvir. 🎵");
   }catch(e){log("Música não abriu agora; tente de novo com internet.")}
@@ -416,9 +492,9 @@ try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){
 new ResizeObserver(desenhar).observe(cv);
 </script>
 <script type="module">
-import * as V from "./assets/vtt-dados.js?v=1.2.145";
-import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.145";
-import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.145";
+import * as V from "./assets/vtt-dados.js?v=1.2.146";
+import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.146";
+import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.146";
 const $=id=>document.getElementById(id);
 const diz=t=>{const l=$("log");l.textContent=t;const h=$("historico");h.textContent=t+"\n"+h.textContent};
 // escudo
@@ -464,7 +540,7 @@ $("rFichas").onclick=()=>{const l=fichas();diz(l.length?"Fichas salvas: "+l.map(
 window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
 // Persistencia local-first: IndexedDB principal + espelho localStorage.
 (async()=>{try{
-  const P=await import("./assets/mesa-persistencia.js?v=1.2.145");
+  const P=await import("./assets/mesa-persistencia.js?v=1.2.146");
   const antes=JSON.stringify(window.__mesaEstado());
   const lido=await P.carregarMesaLocal();
   window.__mesaPersistir=o=>{P.guardarMesaLocal(o).catch(()=>{})};
@@ -473,7 +549,7 @@ window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
     diz("Mesa recuperada de "+lido.fonte+".");
   else if(lido.obj)window.__mesaPersistir(window.__mesaEstado());
 }catch(e){}})();
-import("./assets/musica.js?v=1.2.145").then(({createMusic})=>{
+import("./assets/musica.js?v=1.2.146").then(({createMusic})=>{
   window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
 }).catch(()=>{});
 </script>
@@ -482,7 +558,7 @@ const $m=id=>document.getElementById(id);
 let adaptador=null;
 async function ligar(papel){
   try{
-    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.145");
+    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.146");
     await adaptador?.sair();
     adaptador=await criarAdaptadorMesa({codigo:$m("mCodigo").value,papel,
       perfil:{nome:($m("mNome").value.trim()||(papel==="mestre"?"Mestre":"Jogador")).slice(0,40),pronto:true,papel},
