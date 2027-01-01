@@ -197,3 +197,15 @@ export function gateNotaBalao(bubble = {}, pixel = {}) {
   return { permitido: false, motivo: 'nota-fala-sem-prova-pixel',
     japonesAvaliado: pixel.japonesAvaliado === true };
 }
+
+export function decisaoResiduoFail(o={}) {
+  const fail=(o.residuoJapones||0)>0||o.ocrFalhou||o.gate==='FAIL';
+  return { estado: fail?'needs_review':'pass',
+    acoes: fail?['reler','retraduzir','redesenhar']:[],
+    preservarNotaArte:false, japonesNaoConfirmadoTraduzir:true };
+}
+export function cadeiaTraducaoHonesta(t={}) {
+  const lotes=Number(t.translate_batches ?? t.lotes)||0;
+  return { lotes, estado:lotes>0?'cadeia-com-lote':'cadeia-falsa-sem-lote',
+    qwenContexto:lotes>0 };
+}

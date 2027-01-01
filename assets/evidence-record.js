@@ -31,9 +31,9 @@ export function provaNegativaPixel(qc = {}) {
   const medidos = Object.entries(campos).filter(([,v]) => v != null);
   return { ...campos, regioesAvaliadas: avaliadas,
     metodo: qc.metodo || 'pixel-fora-mascara+contorno+residuo',
-    ok: avaliadas > 0 && medidos.length >= 3 &&
+    ok: avaliadas > 0 && medidos.length === 5 &&
       medidos.every(([,v]) => v === 0),
-    estado: avaliadas > 0 && medidos.length >= 3
+    estado: avaliadas > 0 && medidos.length === 5
       ? (medidos.every(([,v]) => v === 0) ? 'zero-medido' : 'defeito-medido')
       : 'NAO_MEDIDO' };
 }
@@ -94,7 +94,8 @@ export function fecharEvidenceRecord(rec, o = {}) {
       type: r.type || r.tipo || null, bbox: r.bbox || null,
       status: r.status || null })) : rec.regions,
     qc: o.qc ? { ...o.qc, provaNegativa: provaNegativaPixel(o.qc) } : null,
-    proofStatus: o.proofStatus || rec.proofStatus };
+    proofStatus: (o.qc && provaNegativaPixel(o.qc).ok && o.ok &&
+      rec.origemEvidencia === 'produzida') ? 'PROVADO_LOCAL' : 'NAO_PROVADO_CAMPO' };
   return out;
 }
 
