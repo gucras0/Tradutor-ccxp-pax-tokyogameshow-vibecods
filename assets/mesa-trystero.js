@@ -194,6 +194,13 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
   // esta amarrada a identidade do codigo); mesa local continua.
   let mestreUserId = mestre ? null : v.mestreId;
   let mestrePresente = mestre;
+  // Trinco da saida: so arma quando aquele Mestre sai; antes disso
+  // perfil/rolagem seguem como antes. Mesmo id voltando ou envelope
+  // dele desarma (presenca do mesmo Mestre, nao eleicao).
+  let mestreSaiu = false;
+  const erroMestreAusente = () => new Error('mestre-ausente: proposta '
+    + 'nao enviada; mesa local continua guardada; revisao que ficou: '
+    + revisaoAtual);
   const aplicarEnvelope = async (env, quem) => {
     const v = await validarEnvelopeMesa(env);
     if (!v.ok) {
@@ -205,7 +212,8 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
         + ' (atual ' + revisaoAtual + ').');
       return false;
     }
-    if (!mestre && quem) { mestreUserId = quem; mestrePresente = true; }
+    if (!mestre && quem) { if (quem === mestreUserId) mestreSaiu = false;
+      mestreUserId = quem; mestrePresente = true; }
     if (aoReceberEstado(env.obj, quem)) {
       revisaoAtual = env.revisao; hashAtual = env.hash;
       envelopeAtual = env;
@@ -274,15 +282,16 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
       else aoEvento('Proposta recusada pela validacao da mesa.');
     }),
     sala.onUserJoin(async ({ userId }) => { pares.add(userId);
-      if (!mestre && userId === mestreUserId) mestrePresente = true;
+      if (!mestre && userId === mestreUserId) { mestrePresente = true; mestreSaiu = false; }
       aoEvento('Um aparelho entrou na sala (' + pares.size + ' conectado(s)).');
       if (mestre && envelopeAtual) await publicarEnvelope(envelopeAtual); }),
     sala.onUserLeave(({ userId }) => { pares.delete(userId);
       if (!mestre && userId === mestreUserId) {
-        mestrePresente = false;
+        mestrePresente = false; mestreSaiu = true;
         aoEvento('Mestre saiu da sala: eleicao de novo Mestre NAO '
           + 'SUPORTADA nesta versao; a mesa deste aparelho continua '
-          + 'guardada. Hospede uma sala nova para seguir jogando.');
+          + 'guardada. Hospede uma sala nova para seguir jogando. '
+          + 'Revisao que ficou: ' + revisaoAtual + '. Hash nao subiu.');
         return;
       }
       aoEvento('Um aparelho saiu da sala (' + pares.size + ' conectado(s)).'); }),
@@ -329,6 +338,7 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
       capacidade: CAPACIDADE_MESA }),
     perfis: () => [...perfis.values()],
     async enviarRolagem(r) {
+      if (!mestre && mestreSaiu) throw erroMestreAusente();
       const f = validarRolagemMesa(r);
       if (!f.ok) throw new Error('rolagem recusada: ' + f.motivo);
       await rolagem.send(r);
@@ -336,6 +346,7 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
         + ' -> ' + r.resultado + '.');
     },
     async enviarPerfil(p) {
+      if (!mestre && mestreSaiu) throw erroMestreAusente();
       const f = validarPerfilJogador(p);
       if (!f.ok) throw new Error('perfil recusado: ' + f.motivo);
       if (!perfilSala)
@@ -349,9 +360,7 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
         aoEvento('Mesa enviada para a sala: revisao ' + env.revisao
           + ', hash ' + env.hash.slice(0, 12) + '.'); }
       else {
-        if (!mestrePresente)
-          throw new Error('mestre-ausente: proposta nao enviada; '
-            + 'mesa local continua guardada');
+        if (!mestrePresente) throw erroMestreAusente();
         await proposta.send({ tipo: 'proposta',
           baseRevisao: revisaoAtual, obj });
         aoEvento('Proposta enviada ao Mestre para validar e republicar.');
