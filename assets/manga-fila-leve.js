@@ -5,6 +5,7 @@
 // concluidas/total monotonico via onProgresso, id duplicado sem
 // colisao e checkpoint seguro (falha de checkpoint nao derruba a
 // fila, fica nomeada). Puro, sem DOM.
+import { criarEvidenceRecord, fecharEvidenceRecord } from './evidence-record.js?v=1.2.159';
 export function criarFilaLeve(opts = {}) {
   const timeoutMs = opts.timeoutMs ?? 120000;
   const maxRede = opts.maxRede ?? 6;
@@ -221,6 +222,14 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
   }
   async function processar(item) {
     const t0 = Date.now();
+    const evBase = opts.evidence ? criarEvidenceRecord({
+      ...opts.evidence, page: { id: item?.id || null,
+        number: item?.number ?? item?.pagina ?? null, hash: item?.hash || null },
+      regions: item?.regioes || item?.regions || [],
+      input: { bytes: item?.bytes ?? item?.size ?? null, hash: item?.hash || null,
+        pages: total },
+      denominator: { total, processadas, sucessos, falhas, needsReview, retomadas },
+    }) : null;
     if (item?.id && concluidasIds.has(item.id)) {
       retomadas++; processadas++; avisar(item);
       try { await liberar?.(item, { retomada: true }); } catch {}
@@ -260,6 +269,17 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
         else falhas++;
         if (opts.reterResultados) resultados.push({ id: item?.id, ok,
           needsReview: revisar, resultado: ok || revisar ? valor : null, erro });
+        if (evBase && opts.onEvidence) { try { await opts.onEvidence(
+          fecharEvidenceRecord(evBase, { ok, needsReview: revisar,
+            error: erro, durationMs: Date.now() - t0,
+            checkpoint: { beforeHeavy: true, state: ok ? 'confirmado'
+              : revisar ? 'needs-review' : 'falhou-nomeado' },
+            denominator: { total, processadas, sucessos, falhas,
+              needsReview, retomadas },
+            regions: valor?.regioes || valor?.regions || item?.regioes || [],
+            qc: valor?.qc || null,
+            output: { bytes: valor?.bytes ?? valor?.data?.length ?? null,
+              hash: valor?.hash || null } })); } catch {} }
         if (checkpoint) { try { await checkpoint({ id: item?.id, ok,
             needsReview: revisar, erro, total, processadas, sucessos,
             concluidas: sucessos, falhas, needsReview, retomadas,

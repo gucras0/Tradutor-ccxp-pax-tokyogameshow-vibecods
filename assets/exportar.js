@@ -1,10 +1,10 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.2.158';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.2.158';
-import { assertProjectExportAllowed } from './gate.js?v=1.2.158';
-import { gerarLatexDocumento } from './latex-export.js?v=1.2.158';
+import { createZip, escreverZipProgressivo } from './zip.js?v=1.2.159';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.2.159';
+import { assertProjectExportAllowed } from './gate.js?v=1.2.159';
+import { gerarLatexDocumento } from './latex-export.js?v=1.2.159';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -827,4 +827,99 @@ export function exportDocument(doc, format, options = {}) {
     : null;
   if (!data) throw new Error(`Formato ${format} não sai daqui: PDF é renderizado pelo api.js (exportPdfBook/exportBookFormats), com diagramação página por página.`);
   return { name: `${base}.${meta.ext}`, data, mime: meta.mime };
+}
+
+
+// Exportacao progressiva 600 paginas: pagina entra, escreve no
+// sink (OPFS quando houver), pagina solta. CBZ e ZIP store; PDF e
+// objetos por pagina com xref no fim, sem montar livro na memoria.
+// Sink sem OPFS: quem chama passa writable/coletor; sem sink, erro
+// nomeado (nunca cai silencioso para montar tudo na RAM).
+export async function abrirSinkOpfs(nome, { dir = null } = {}) {
+  const root = dir || await globalThis.navigator?.storage?.getDirectory?.()
+    .catch(() => null);
+  if (!root?.getFileHandle)
+    throw Object.assign(new Error('OPFS indisponivel neste navegador para exportacao progressiva; use baixar por lotes.'),
+      { code: 'opfs-indisponivel' });
+  const handle = await root.getFileHandle(nome, { create: true });
+  const writable = await handle.createWritable();
+  return { handle, write: chunk => writable.write(chunk),
+    close: () => writable.close(), abort: () => writable.abort?.() };
+}
+async function* comComicInfo(fonte, opts) {
+  let paginas = 0;
+  const iterador = fonte?.[Symbol.asyncIterator] ? fonte[Symbol.asyncIterator]()
+    : (async function* () { for (const f of fonte || []) yield f; })();
+  for (;;) { const p = await iterador.next(); if (p.done) break;
+    paginas++; yield p.value; }
+  yield { name: 'ComicInfo.xml', data: new TextEncoder().encode(
+    `<?xml version="1.0" encoding="utf-8"?><ComicInfo><Title>${escapeXml(cleanBookTitle(opts.title || 'Livro traduzido'))}</Title><PageCount>${paginas}</PageCount><LanguageISO>${escapeXml(opts.language || 'pt-BR')}</LanguageISO></ComicInfo>`) };
+  return paginas;
+}
+export async function exportarCbzProgressivo(fonte, opts = {}) {
+  if (!opts.sink?.write) throw new Error('CBZ progressivo sem sink');
+  let paginas = 0;
+  async function* contar() {
+    for await (const f of comComicInfo(fonte, opts)) {
+      if (f.name !== 'ComicInfo.xml') paginas++;
+      yield f;
+    }
+  }
+  const r = await escreverZipProgressivo(contar(), opts.sink,
+    { signal: opts.signal, onProgress: opts.onProgress });
+  return { paginas, files: r.files, bytes: r.bytes, formato: 'cbz' };
+}
+// PDF progressivo: JPEG DCTDecode direto (pagina de manga ja e
+// JPEG); largura/altura da pagina quando vierem, senao A4 nomeado
+// no retorno. Objetos: 1 catalogo, 2 paginas, depois 3 por pagina.
+export async function exportarPdfProgressivo(fonte, opts = {}) {
+  if (!opts.sink?.write) throw new Error('PDF progressivo sem sink');
+  const enc = new TextEncoder();
+  const offsets = []; let pos = 0, paginas = 0;
+  const escrever = async chunk => {
+    const data = typeof chunk === 'string' ? enc.encode(chunk) : chunk;
+    await opts.sink.write(data); pos += data.length; };
+  const objeto = async (n, corpo) => { offsets[n] = pos;
+    await escrever(`${n} 0 obj\n`); await escrever(corpo);
+    await escrever('\nendobj\n'); };
+  await escrever('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const total = Math.max(0, Number(opts.total) || 0);
+  // Sem total conhecido nao da para fechar /Kids sem reter: exige
+  // denominador (600 sabe o total antes de exportar).
+  if (!total) throw new Error('PDF progressivo exige total de paginas (denominador)');
+  const kids = Array.from({ length: total }, (_, i) => `${3 + i * 3} 0 R`).join(' ');
+  await objeto(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  await objeto(2, `<< /Type /Pages /Kids [${kids}] /Count ${total} >>`);
+  const iterador = fonte?.[Symbol.asyncIterator] ? fonte[Symbol.asyncIterator]()
+    : (async function* () { for (const f of fonte || []) yield f; })();
+  for (;;) {
+    if (opts.signal?.aborted)
+      throw Object.assign(new Error('Exportacao PDF cancelada.'), { code: 'aborted' });
+    const proximo = await iterador.next(); if (proximo.done) break;
+    const pagina = proximo.value; paginas++;
+    if (paginas > total) throw new Error('PDF progressivo: paginas alem do denominador');
+    const data = pagina.data instanceof Uint8Array ? pagina.data
+      : new Uint8Array(pagina.data || []);
+    const w = Math.max(1, Math.round(pagina.width || 595));
+    const h = Math.max(1, Math.round(pagina.height || 842));
+    const base = 3 + (paginas - 1) * 3;
+    await objeto(base, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 ${base + 1} 0 R >> >> /Contents ${base + 2} 0 R >>`);
+    offsets[base + 1] = pos;
+    await escrever(`${base + 1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${data.length} >>\nstream\n`);
+    for (let i = 0; i < data.length; i += 262144)
+      await escrever(data.subarray(i, i + 262144));
+    await escrever('\nendstream\nendobj\n');
+    const conteudo = `q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;
+    await objeto(base + 2, `<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`);
+    try { opts.onProgress?.({ paginas, total, bytes: pos }); } catch {}
+    try { await pagina.liberar?.(); } catch {}
+  }
+  if (paginas !== total)
+    throw new Error(`PDF progressivo incompleto: ${paginas}/${total} paginas`);
+  const xref = pos, nObj = 3 + total * 3;
+  await escrever(`xref\n0 ${nObj}\n0000000000 65535 f \n`);
+  for (let i = 1; i < nObj; i++)
+    await escrever(`${String(offsets[i] || 0).padStart(10, '0')} 00000 n \n`);
+  await escrever(`trailer\n<< /Size ${nObj} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return { paginas, bytes: pos, formato: 'pdf' };
 }

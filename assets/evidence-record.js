@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// EvidenceRecord unico (pergunta 23): execucao -> pagina -> regiao.
+// Sem texto do livro, sem chave, sem nome de arquivo pessoal: ids,
+// hashes quando medidos, contagens e null honesto. Null nunca vira
+// zero; campo continua NAO_PROVADO ate prova fisica nomeada.
+const num = v => Number.isFinite(Number(v)) && v != null && v !== ''
+  ? Number(v) : null;
+const inteiro = v => { const n = num(v); return n == null ? null : Math.trunc(n); };
+let seq = 0;
+export function denominadorFecha(d = {}) {
+  const total = inteiro(d.total) ?? 0;
+  const processadas = inteiro(d.processadas) ?? 0;
+  const sucessos = inteiro(d.sucessos) ?? 0;
+  const falhas = inteiro(d.falhas) ?? 0;
+  const needsReview = inteiro(d.needsReview) ?? 0;
+  const retomadas = inteiro(d.retomadas) ?? 0;
+  const sucessosNovos = Math.max(0, sucessos - retomadas);
+  const pendentes = Math.max(0, total - processadas);
+  return { total, processadas, sucessos, sucessosNovos, falhas,
+    needsReview, retomadas, pendentes,
+    fecha: total >= processadas &&
+      processadas === sucessosNovos + falhas + needsReview + retomadas };
+}
+export function provaNegativaPixel(qc = {}) {
+  const avaliadas = inteiro(qc.regioesAvaliadas) ?? 0;
+  const campos = { foraMascaraAlterados: inteiro(qc.foraMascaraAlterados),
+    contornoAlterado: inteiro(qc.contornoAlterado),
+    residuoJapones: inteiro(qc.residuoJapones),
+    regioesPerdidas: inteiro(qc.regioesPerdidas),
+    baloesVazios: inteiro(qc.baloesVazios) };
+  const medidos = Object.entries(campos).filter(([,v]) => v != null);
+  return { ...campos, regioesAvaliadas: avaliadas,
+    metodo: qc.metodo || 'pixel-fora-mascara+contorno+residuo',
+    ok: avaliadas > 0 && medidos.length >= 3 &&
+      medidos.every(([,v]) => v === 0),
+    estado: avaliadas > 0 && medidos.length >= 3
+      ? (medidos.every(([,v]) => v === 0) ? 'zero-medido' : 'defeito-medido')
+      : 'NAO_MEDIDO' };
+}
+export function criarEvidenceRecord(o = {}) {
+  const agora = o.startedAt || new Date().toISOString();
+  return {
+    schema: 'evidence-record/1',
+    evidenceId: o.evidenceId || `ev-${Date.now().toString(36)}-${++seq}`,
+    version: o.version || null, commit: o.commit || null,
+    runId: o.runId || null, startedAt: agora, endedAt: null,
+    durationMs: null, temperature: null,
+    device: o.device || null, system: o.system || null,
+    input: { bytes: inteiro(o.input?.bytes), hash: o.input?.hash || null,
+      format: o.input?.format || null, pages: inteiro(o.input?.pages),
+      width: inteiro(o.input?.width), height: inteiro(o.input?.height) },
+    page: { id: o.page?.id || null, number: inteiro(o.page?.number),
+      hash: o.page?.hash || null },
+    regions: (o.regions || []).map(r => ({ id: r.id || null,
+      type: r.type || r.tipo || null, bbox: r.bbox || null,
+      status: r.status || null })),
+    runtime: { name: o.runtime?.name || null,
+      version: o.runtime?.version || null },
+    model: { id: o.model?.id || null, version: o.model?.version || null,
+      bytes: inteiro(o.model?.bytes), sha256: o.model?.sha256 || null,
+      license: o.model?.license || null },
+    backend: { requested: o.backend?.requested || null,
+      tried: o.backend?.tried || null, executed: o.backend?.executed || null },
+    checkpoint: { beforeHeavy: !!o.checkpoint?.beforeHeavy,
+      after: o.checkpoint?.after || null, state: o.checkpoint?.state || null },
+    denominator: denominadorFecha(o.denominator || {}),
+    retries: inteiro(o.retries) ?? 0, error: null, result: 'running',
+    output: { bytes: null, hash: null, width: null, height: null },
+    qc: null, proofStatus: o.proofStatus || 'NAO_PROVADO_CAMPO',
+  };
+}
+export function fecharEvidenceRecord(rec, o = {}) {
+  const out = { ...rec, endedAt: o.endedAt || new Date().toISOString(),
+    durationMs: inteiro(o.durationMs),
+    result: o.needsReview ? 'needs_review' : o.ok ? 'ok' : 'failed',
+    error: o.error || null, retries: inteiro(o.retries) ?? rec.retries,
+    backend: { ...rec.backend, ...(o.backend || {}) },
+    checkpoint: { ...rec.checkpoint, ...(o.checkpoint || {}) },
+    denominator: o.denominator ? denominadorFecha(o.denominator)
+      : rec.denominator,
+    output: { bytes: inteiro(o.output?.bytes), hash: o.output?.hash || null,
+      width: inteiro(o.output?.width), height: inteiro(o.output?.height) },
+    regions: o.regions ? o.regions.map(r => ({ id: r.id || null,
+      type: r.type || r.tipo || null, bbox: r.bbox || null,
+      status: r.status || null })) : rec.regions,
+    qc: o.qc ? { ...o.qc, provaNegativa: provaNegativaPixel(o.qc) } : null,
+    proofStatus: o.proofStatus || rec.proofStatus };
+  return out;
+}
