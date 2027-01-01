@@ -14,9 +14,9 @@
 // (../, absoluto, unidade) nunca viram arquivo da fila: ficam nomeados
 // em `ignored`. Senha e volume partido (.part2.rar/.r00) não são
 // suportados nesta rota e o erro diz isso, sem gastar fichinha.
-import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.2.158';
-import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.2.158';
-import { createZip } from './zip.js?v=1.2.158';
+import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.2.159';
+import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.2.159';
+import { createZip } from './zip.js?v=1.2.159';
 
 export const ARCHIVE_RE = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst|epub)$/i;
 export const isArchiveName = (name = '') => ARCHIVE_RE.test(String(name || ''));
@@ -549,4 +549,39 @@ export async function expandArchiveFile(file, options = {}) {
   await expandInto(file, 1, '', budget, options, out);
   return { ...out, format: out.archives[0]?.format || null,
     expanded: out.files.length !== 1 || out.files[0] !== file || out.ignored.length > 0 };
+}
+
+
+// Entrada 600 em fluxo OPFS: escreve uma entrada por vez e devolve
+// so manifesto (nome/bytes/hash quando dado), sem reter blobs de
+// origem na memoria. Sem OPFS, erro nomeado; quem chama decide a
+// rota antiga sabendo o limite, sem fingir fluxo.
+export async function gravarFluxoOpfs(fonte, { dir = null, prefixo = 'entrada' } = {}) {
+  const root = dir || await globalThis.navigator?.storage?.getDirectory?.()
+    .catch(() => null);
+  if (!root?.getDirectoryHandle)
+    throw Object.assign(new Error('OPFS indisponivel para entrada em fluxo neste navegador.'),
+      { code: 'opfs-indisponivel' });
+  const pasta = await root.getDirectoryHandle(prefixo, { create: true });
+  const manifesto = [];
+  const iterador = fonte?.[Symbol.asyncIterator] ? fonte[Symbol.asyncIterator]()
+    : (async function* () { for (const f of fonte || []) yield f; })();
+  for (;;) {
+    const proximo = await iterador.next(); if (proximo.done) break;
+    const item = proximo.value;
+    const nome = flatName(item.name || item.path || `pagina-${manifesto.length + 1}`);
+    const handle = await pasta.getFileHandle(nome, { create: true });
+    const writable = await handle.createWritable();
+    const blob = item.blob || item.file || null;
+    const data = item.data || (blob ? new Uint8Array(await blob.arrayBuffer()) : null);
+    if (!data) { await writable.abort?.();
+      throw new Error('entrada em fluxo sem bytes: ' + nome); }
+    for (let i = 0; i < data.length; i += 262144)
+      await writable.write(data.subarray ? data.subarray(i, i + 262144) : data.slice(i, i + 262144));
+    await writable.close();
+    manifesto.push({ nome, bytes: data.length, hash: item.hash || null });
+    try { await item.liberar?.(); } catch {}
+  }
+  return { total: manifesto.length,
+    bytes: manifesto.reduce((n, x) => n + x.bytes, 0), manifesto };
 }
