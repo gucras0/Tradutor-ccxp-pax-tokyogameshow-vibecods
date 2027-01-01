@@ -1,3 +1,13 @@
+## 01/01/2027 — v1.2.161 CBZ real checkpoint so PASS, sem aviso oficial novo
+Externa CBZ real auditada: suspeita releitura, japones nao
+confirmado traduzir nao preservar nota arte, OCR falhar
+needs_review, residuo FAIL reler/retraduzir/redesenhar, upscale
+fallback original com evidence, translate_batches=0 cadeia falsa
+nomeada, QC barreira checkpoint so PASS, regressao local sem
+publicar material. Teste cbz-real-12161 vermelho para verde.
+Rollback v1.2.160 142cf5b. Campo NAO PROVADO; nenhum ticket
+fechado; aviso oficial nenhum.
+
 ## 01/01/2027 — v1.2.160 campo ZIP v158 reaproveitado sem reler, sem aviso oficial novo
 Campo ZIP v158: 55/55 reaproveitado visao/desenho, chamadas novas
 0, Qwen nao usado, japones 45 paginas/236 regioes, rede releitura
