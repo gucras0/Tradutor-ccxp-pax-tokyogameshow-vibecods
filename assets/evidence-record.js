@@ -117,3 +117,26 @@ export function matrizAfirmacaoProva(linhas = []) {
     discordanciaSwarm: l.discordancia || null,
     log: `afirmacao=${l.afirmacao} prova=${l.prova} estado=${l.estado}` }));
 }
+
+// Q23 teste orfao: genealogia e navegavel por runId +
+// parentEvidenceId. Ligacao quebrada bloqueia a prova, preserva a
+// evidencia e nunca promove saida nem apaga guardado.
+export function validarGenealogiaEvidence(registros = []) {
+  const lista = Array.isArray(registros) ? registros : [];
+  const ids = new Set(lista.map(r => r?.evidenceId).filter(Boolean));
+  const runIds = new Set(lista.map(r => r?.runId).filter(Boolean));
+  const quebradas = [];
+  for (const r of lista) {
+    if (!r?.evidenceId) quebradas.push({ evidenceId: null, motivo: 'sem-evidenceId' });
+    if (!r?.runId) quebradas.push({ evidenceId: r?.evidenceId || null, motivo: 'sem-runId' });
+    if (r?.parentEvidenceId && !ids.has(r.parentEvidenceId))
+      quebradas.push({ evidenceId: r.evidenceId, parentEvidenceId: r.parentEvidenceId,
+        motivo: 'pai-inexistente' });
+  }
+  if (runIds.size > 1) quebradas.push({ evidenceId: null, motivo: 'runId-divergente' });
+  const ok = lista.length > 0 && quebradas.length === 0;
+  return Object.freeze({ ok, gate: ok ? 'PASS' : 'BLOCKED',
+    proofStatus: ok ? 'PROVADO_LOCAL' : 'NAO_PROVADO_CAMPO',
+    quebradas: Object.freeze(quebradas), total: lista.length,
+    evidenciaPreservada: true, saidaPromovida: false, limparDados: false });
+}

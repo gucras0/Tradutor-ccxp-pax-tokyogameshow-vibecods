@@ -58,7 +58,7 @@ export function normalizeBook(project = {}) {
       sourceCharacters: clean(unit.source).length, blocks };
   });
   return { type: 'book', version: 1,
-    metadata: { title: project.pdfName || 'Livro traduzido',
+    metadata: { title: 'Livro traduzido',
       language: project.targetLanguage || '' },
     chapters };
 }
