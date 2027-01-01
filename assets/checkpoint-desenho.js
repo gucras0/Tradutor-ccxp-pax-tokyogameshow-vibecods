@@ -6,6 +6,11 @@
 // página compartilhado entre capítulos pintava texto de outra imagem.
 // A identidade mora DENTRO do valor; legado sem identidade continua
 // valendo para Retomar não regastar o guardado antigo.
+export const DESENHO_PIPELINE_VERSAO = 'desenho-v160-releitura-mascara-contador';
+// engineRev por etapa: stale em qualquer etapa recalcula a pagina
+// sem apagar guardado/dados; chave de reaproveitamento inclui tudo.
+export const ENGINE_REV = Object.freeze({ visao: 160, releitura: 160,
+  mascara: 160, desenho: 160, qc: 160, contador: 160 });
 export function mangaPageCacheIdentity(page = {}, scope = '') {
   return { name: String(page?.name || ''),
     size: Number(page?.blob?.size ?? page?.size ?? 0) || 0,
@@ -23,7 +28,7 @@ export function mangaPageCacheIdentity(page = {}, scope = '') {
 export function mangaDrawnPageIdentity(page = {}, bubbles = [], options = {}) {
   const base = JSON.stringify({
     page: mangaPageCacheIdentity(page, options.cacheScope),
-    versao: String(options.appVersion || ''),
+    versao: String(options.appVersion || ''), pipeline: DESENHO_PIPELINE_VERSAO, engineRev: ENGINE_REV,
     destino: String(options.targetLanguage || ''),
     origem: String(options.sourceLanguage || ''),
     fonte: String(options.font || ''),
@@ -38,12 +43,18 @@ export function mangaDrawnPageIdentity(page = {}, bubbles = [], options = {}) {
   for (let i = 0; i < base.length; i++) {
     h ^= base.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0;
   }
-  return { hash: h.toString(16).padStart(8, '0'),
+  return { hash: h.toString(16).padStart(8, '0'), pipelineVersion: DESENHO_PIPELINE_VERSAO, engineRev: ENGINE_REV,
     page: mangaPageCacheIdentity(page, options.cacheScope) };
 }
 export function mangaDrawnCheckpointValido(hit = null, identity = null,
     bubblesTotal = null) {
-  if (!hit || hit.schema !== 1 || !identity?.hash) return false;
+  if (!hit || hit.schema !== 2 || !identity?.hash) return false;
+  if (hit.identity?.pipelineVersion !== DESENHO_PIPELINE_VERSAO) return false;
+  if (hit.qc?.residuoJapones !== 0) return false;
+  if (hit.qc?.redeBalaoReleitura !== 'ligada') return false;
+  if (hit.qc?.japonesAvaliado !== true) return false;
+  for (const k of Object.keys(ENGINE_REV))
+    if (hit.identity?.engineRev?.[k] !== ENGINE_REV[k]) return false;
   if (hit.identity?.hash !== identity.hash) return false;
   const bytes = hit.data?.byteLength ?? hit.data?.length ?? 0;
   if (!bytes || !(hit.width > 0) || !(hit.height > 0)) return false;
