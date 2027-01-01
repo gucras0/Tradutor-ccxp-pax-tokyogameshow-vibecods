@@ -5,7 +5,7 @@
 // concluidas/total monotonico via onProgresso, id duplicado sem
 // colisao e checkpoint seguro (falha de checkpoint nao derruba a
 // fila, fica nomeada). Puro, sem DOM.
-import { criarEvidenceRecord, fecharEvidenceRecord } from './evidence-record.js?v=1.2.159';
+import { criarEvidenceRecord, fecharEvidenceRecord } from './evidence-record.js?v=1.2.160';
 export function criarFilaLeve(opts = {}) {
   const timeoutMs = opts.timeoutMs ?? 120000;
   const maxRede = opts.maxRede ?? 6;

@@ -41,6 +41,16 @@ export function criarEvidenceRecord(o = {}) {
   const agora = o.startedAt || new Date().toISOString();
   return {
     schema: 'evidence-record/1',
+    origemEvidencia: o.origemEvidencia || 'produzida',
+    versaoProduzida: o.versaoProduzida || o.version || null,
+    rastreabilidade: { capsulaVersaoUnificada: true,
+      historicoPreservado: true,
+      herdadaNaoViraAtual: (o.origemEvidencia || 'produzida') === 'herdada' },
+    camposPontaPonta: ['evidenceId','version','versaoProduzida',
+      'origemEvidencia','commit','runId','device','input.hash',
+      'page.number','regions','runtime','model.sha256','backend',
+      'checkpoint','denominator','retries','error','output.hash',
+      'qc.provaNegativa','proofStatus'],
     evidenceId: o.evidenceId || `ev-${Date.now().toString(36)}-${++seq}`,
     version: o.version || null, commit: o.commit || null,
     runId: o.runId || null, startedAt: agora, endedAt: null,
@@ -86,4 +96,23 @@ export function fecharEvidenceRecord(rec, o = {}) {
     qc: o.qc ? { ...o.qc, provaNegativa: provaNegativaPixel(o.qc) } : null,
     proofStatus: o.proofStatus || rec.proofStatus };
   return out;
+}
+
+export function pageContract(o = {}) {
+  const etapas = o.etapas || ['visao','releitura','mascara','desenho','qc'];
+  const qcEstado = o.qc?.estado || o.qcEstado || null;
+  return { pagina: o.pagina ?? o.page ?? null,
+    identidade: o.identidade || o.id || null, etapas,
+    idempotente: true, naoPintarDuplicado: true,
+    naoTraduzirDuplicado: true,
+    gate: qcEstado === 'FAIL' ? 'needs_review'
+      : qcEstado === 'PASS' ? 'pass' : 'needs_review',
+    qcEstado, japonesAvaliado: o.japonesAvaliado === true };
+}
+export function matrizAfirmacaoProva(linhas = []) {
+  return linhas.map(l => ({ afirmacao: l.afirmacao, prova: l.prova,
+    estado: l.estado,
+    contradicao: l.estado === 'PROVADO_CAMPO' && l.prova !== 'campo',
+    discordanciaSwarm: l.discordancia || null,
+    log: `afirmacao=${l.afirmacao} prova=${l.prova} estado=${l.estado}` }));
 }
