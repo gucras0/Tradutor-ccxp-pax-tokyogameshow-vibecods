@@ -276,7 +276,8 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
         // Anti-trava (ticket #188: tile 12-19s, pagina nunca acaba):
         // primeiro tile lento demais aborta nomeado; leitura segue
         // no original com Pronto barrado, sem travar o update.
-        if (k === 0 && msTile > 25000) { entradaCanvas.width = entradaCanvas.height = 0; out.width = out.height = 0; throw new Error(`upscale-lento-tile backend=${epUsado} ms=${msTile} teto=25000 sem-culpar-aparelho`); }
+        if (k === 0 && msTile > 25000 && msTile * tiles.length > 180000) { entradaCanvas.width = entradaCanvas.height = 0; out.width = out.height = 0; throw new Error(`upscale-lento-tile backend=${epUsado} ms=${msTile} teto=25000 projecaoMs=${msTile * tiles.length} sem-culpar-aparelho`); }
+        if (k === 0 && msTile > 25000) prog(`upscale-lento-tile-continuando backend=${epUsado} ms=${msTile} teto=25000 projecaoMs=${msTile * tiles.length} tiles=${tiles.length}`);
         // Anti-trava real (log 23:39: tile ~10s x 15 = ~3min/pagina
         // cozinhando o aparelho): projecao apos o 2o tile acima de
         // 120s/pagina aborta nomeado; leitura segue no original.
