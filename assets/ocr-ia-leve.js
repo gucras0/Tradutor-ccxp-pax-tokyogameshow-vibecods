@@ -169,9 +169,9 @@ export async function createOcrIaLeveSession({ onProgress = () => {}, fetchFn = 
   const tPrep = Date.now(); let cacheHit = 0, cacheMiss = 0;
   onProgress('preparando OCR IA leve livre (~21,5 MB uma vez; cache guardado nao baixa de novo)');
   const ort = await import(/* @vite-ignore */
-    'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.mjs');
+    'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.25.1/dist/ort.min.mjs');
   ort.env.wasm.numThreads = 1; // aparelho fraco: nao esquentar
-  ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+  ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.25.1/dist/';
   const baixar = async nome => {
     const url = OCR_IA_LEVE.base + nome;
     try {

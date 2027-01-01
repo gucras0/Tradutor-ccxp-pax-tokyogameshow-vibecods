@@ -8,12 +8,14 @@ import { estadoContadorFila } from '../assets/manga-fila-leve.js';
 
 let chamadas = 0;
 const regioes = [{ bbox: { x0: 0, y0: 0, x1: 10, y1: 10 } }, { bbox: { x0: 20, y0: 0, x1: 30, y1: 10 } }];
-const r = aplicarRedeBalaoPagina(regioes, { data: new Uint8ClampedArray(4), width: 1, height: 1 },
-  () => { chamadas++; return [{ x: 40, y: 0, w: 5, h: 5, classe: 'balao_recuperado' }]; });
+const r = await aplicarRedeBalaoPagina(regioes, { data: new Uint8ClampedArray(4), width: 1, height: 1 },
+  () => { chamadas++; return [{ tipo: 'balao_recuperado', x: 40, y: 0, width: 5, height: 5,
+    bbox: { x: 40, y: 0, width: 5, height: 5 } }]; },
+  async () => ({ text: 'oi', origem: 'teste', escalaUsada: 2 }));
 assert.equal(chamadas, 1, 'rede chamada uma vez por pagina');
 assert.ok(regioes.every(b => b.redeBalaoAplicada === true), 'flag por regiao');
-assert.equal(r.detectados, 2); assert.equal(r.aplicados, 2); assert.equal(r.recuperados, 1);
-assert.throws(() => aplicarRedeBalaoPagina([], null, null), /ERR_REDE_BALAO_NAO_CHAMADA/);
+assert.equal(r.detectados, 2); assert.equal(r.aplicados, 3); assert.equal(r.recuperados, 1);
+await assert.rejects(aplicarRedeBalaoPagina([], null, null), /ERR_REDE_BALAO_NAO_CHAMADA/);
 const estado = { concluidas: 0, total: 0, etapa: '' };
 const mesmo = estadoContadorFila(estado, { concluidas: 3, total: 50, etapa: 'upscale-chegada' });
 assert.equal(mesmo, estado, 'mesmo objeto de estado');

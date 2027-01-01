@@ -10,8 +10,13 @@ export function criarFilaLeve(opts = {}) {
   const maxRede = opts.maxRede ?? 6;
   const onProgresso = opts.onProgresso || null;
   const checkpoint = opts.checkpoint || null;
-  let total = 0, concluidas = 0, seq = 0;
-  const ids = new Set();
+  const ini = opts.estadoInicial || {};
+  let total = Math.max(0, Number(ini.total) || 0);
+  let concluidas = Math.max(0, Math.min(total, Number(ini.concluidas) || 0));
+  let seq = Number(ini.seq) || 0;
+  const concluidasIds = new Set(ini.concluidasIds || []);
+  const registrados = new Set(concluidasIds);
+  const ids = new Set(concluidasIds);
   let pesadaRodando = false;
   const esperaPesada = [];
   let redeRodando = 0;
@@ -31,10 +36,14 @@ export function criarFilaLeve(opts = {}) {
     finally { clearTimeout(t); } };
 
   async function rodar(tarefa) {
+    if (tarefa.id && concluidasIds.has(tarefa.id))
+      return { id: tarefa.id, ok: true, retomada: true, resultado: null };
     const id = tarefa.id && !ids.has(tarefa.id)
       ? tarefa.id : (tarefa.id || 't') + '#' + (++seq);
     ids.add(id);
-    total++; avisar();
+    if (registrados.size >= total) total++;
+    registrados.add(id);
+    avisar();
     const estado = { id, etapa: tarefa.etapa || 'pagina', ok: false };
     try {
       const resultado = await comTimeout(tarefa.executar, estado.etapa);
@@ -44,8 +53,16 @@ export function criarFilaLeve(opts = {}) {
       estado.erro = String(e?.message || e);
       return { id, ok: false, erro: estado.erro };
     } finally {
-      concluidas++; avisar();
-      await guardar(estado);
+      concluidas++;
+      if (estado.ok) concluidasIds.add(id);
+      avisar();
+      const idsOrdenados = [...concluidasIds].sort();
+      let h = 7; for (const c of idsOrdenados.join('|'))
+        h = ((h * 31) + c.charCodeAt(0)) >>> 0;
+      await guardar({ ...estado, concluidas, total, seq,
+        concluidasIds: idsOrdenados,
+        hashConcluidas: h.toString(16).padStart(8, '0'),
+        estadoTransacional: estado.ok ? 'confirmado' : 'falhou-nomeado' });
     }
   }
 

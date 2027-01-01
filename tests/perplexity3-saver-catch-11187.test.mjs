@@ -56,6 +56,7 @@ const INVENTARIO = [
   ['modelo-local.js', "setItem?.('tradutor-hy-mt3-carregando'", 'marcador carga Hy: falha so nao reduz apos queda'],
   ['modelo-local.js', "removeItem?.('tradutor-hy-mt3-carregando')", 'limpeza marcador Hy: falha reduz proxima carga, guardado intacto'],
   ['link-manga.js', "localStorage.setItem('tradutor-link-manga-v1'", 'metadado link Retomar: falha perde so o atalho, paginas na sessao e guardado intactos'],
+  ['basico.js', "localStorage.setItem('tradutor-ticket-completo'", 'relato ticket completo: falha perde so copia local, download .md segue'],
   ['diagramacao-ml.js', 'storage?.setItem(ML_STORE_KEY', 'cache-treino-ml: falha só perde exemplos medidos, padrão manda'],
 ];
 const PERSIST = /localStorage|setItem|idbOp|store\.(put|delete|clear)|saveAll|resumeStore\.save|library\.save|queueStore|graphStore|sessionStore/;

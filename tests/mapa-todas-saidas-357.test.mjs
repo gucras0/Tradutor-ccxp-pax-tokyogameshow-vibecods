@@ -70,6 +70,7 @@ const categorias = [
   /a\.download = (n|name);/,                   // trigger do basico
   /link-manga|out\.bytes/,
   /\$\('livro'\)\?\.click\(\)/, // #192 abre seletor de arquivo, nao e saida
+  /baixarTicketCompleto|ticketCompletoMarkdown|download-indisponivel|text\/markdown|-completo\.md/, // diagnostico ticket completo local, sem texto de livro
   /onmessage=e=>postMessage/,                 // prova threads: blob ping worker, nao e saida                    // CBZ original de link autorizado, verificado, não é entrega traduzida
 ];
 for (const [nome, src] of [['app.js', app], ['basico.js', basico]]) {

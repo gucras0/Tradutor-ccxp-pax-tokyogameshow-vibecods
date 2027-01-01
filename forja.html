@@ -4,23 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>Forja de Cápsula — Tradutor v1.2.155</title>
+<title>Forja de Cápsula — Tradutor v1.2.156</title>
 <style>body{font-family:monospace;background:#0b1020;color:#e8f5e9;max-width:720px;margin:auto;padding:12px}h1{color:#f4c542}.bolha{border:1px solid #2ea043;border-radius:10px;padding:10px;margin:8px 0;background:#111827}a{color:#8ecbff}button{min-height:52px;width:100%;border:0;border-radius:12px;background:#f4c542;font-weight:800;margin:6px 0}textarea,input{width:100%;box-sizing:border-box;background:#0d1526;color:#e8f5e9;border:1px solid #1f2b3f;border-radius:10px;padding:10px}pre{white-space:pre-wrap;word-break:break-word;background:#05080f;border:1px solid #2ea043;border-radius:10px;padding:10px}.ok{color:#7ee787}.no{color:#f4c542}</style>
 </head>
 <body>
 <h1>Forja de Cápsula</h1>
-<p>Tradutor v1.2.155 · uma cápsula, sete vozes, cole inteira — ou declare TRUNCADO. Nada publica sem ordem do dono. Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA.</p>
-<p><a href="./?v=1.2.155">Tradutor v1.2.155</a> · <a href="mesa-livre.html?v=1.2.155">Mesa Livre</a> · <a href="swarm.html?v=1.2.155">Swarm Mission Control</a> · <a href="forja.html?v=1.2.155">Forja de Cápsula</a> · <a href="tux-math.html?v=1.2.155">Jogo</a> · <a href="docs/ROADMAP.md">Roadmap completo</a> · <a href="docs/diario-de-desenvolvimento.md">Diário</a></p>
+<p>Tradutor v1.2.156 · uma cápsula, sete vozes, cole inteira — ou declare TRUNCADO. Nada publica sem ordem do dono. Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA.</p>
+<p><a href="./?v=1.2.156">Tradutor v1.2.156</a> · <a href="mesa-livre.html?v=1.2.156">Mesa Livre</a> · <a href="swarm.html?v=1.2.156">Swarm Mission Control</a> · <a href="forja.html?v=1.2.156">Forja de Cápsula</a> · <a href="tux-math.html?v=1.2.156">Jogo</a> · <a href="docs/ROADMAP.md">Roadmap completo</a> · <a href="docs/diario-de-desenvolvimento.md">Diário</a></p>
 <section class="bolha"><strong>Roadmap inteiro, estado honesto</strong>
 <p>Escrito, testado local, publicado e provado no campo são quatro coisas diferentes. Instrução central: balão não é onomatopeia — balão apaga só os traços da letra sem tocar o contorno e recebe a tradução dentro; onomatopeia fica desenhada com legenda numerada no rodapé.</p>
 <p>Fases: 0 parar de negligenciar · 1 publicar só aprovado com Actions e Pages no mesmo commit ou NÃO PROVADOS · 2 uma página provada, sintética depois real, categoria com menos de cinco itens sai não-medido · 3 caixa, escala e detecção por categoria · 4 máscara só nos traços, pixel fora idêntico · 5 letra, QC e Pronto honesto · 6 motor local um residente por vez, NLLB rascunha e sai, Qwen revisa · 7 capítulo em lotes, Retomar sem refazer, link que funciona · 8 livros, todas as línguas, EPUB e MOBI, voz livre provada · 9 Planeta Mangá KISS depois do motor provado.</p>
 <p>Frentes atuais: upscale na chegada em seis páginas sem virar redução; LaTeX com gates G31 a G35; A lettering, B costura e QC com prova no pixel, C glossário com termo inteiro; Mesa Livre como única mesa, mobile, termos do livro em português, sem texto de livro; oráculo de RPG solo na Mesa (sim ou não, ação + tema, testar/fechar cena, caos) já na página, no roadmap da Mesa para provar no celular frio. Secundários pausados: Sala de Agentes, carrodogolpe e Fix My Code só voltam quando o Gustavo mandar.</p>
 <p><span class="ok">Testado local:</span> A, B e C depois de três análises externas em catorze níveis auditadas no código real; ARM/RAM nomeado; termos da Mesa Livre conferidos.</p>
+<p>Estado v1.2.156: ticket ID curto + completo .md local; ONNX Runtime Web 1.25.1 único (PR27634) upscale WebGPU/WASM e OCR PP-OCRv5, prova local create-run-release-create; balão esquecido relido crop 2x; fila retoma checkpoint; campo Moto G15 NÃO PROVADO; nenhum ticket fechado; contagem conferir no GitHub.</p>
 <p><span class="no">NÃO PROVADO:</span> campo no Moto G15 frio, página limpa, japonês zero, upscale rápido, compilador LaTeX real no celular, velocidade e GPU útil do motor local, temperatura, sala multi-jogador e Gravewright hospedado no celular.</p>
 <p>Fazendo agora: Pergunta 2 RoomState IMPLEMENTADO e TESTADO LOCAL, CAMPO NÃO PROVADO — proxima da fila: Pergunta 3 perfil do jogador e rolagem IMPLEMENTADO (v1.2.134), CAMPO NÃO PROVADO; pergunta 1 não volta<br>
 A fazer: prova M1 em dois aparelhos físicos reais quando o Gustavo estiver bem e o celular frio: perfil A e B sem sobrescrever, rolagem A e B nos dois, fechar/reabrir sem duplicação, estado consistente; oráculo de RPG solo da Mesa no roadmap para provar junto<br>
 Bloqueado ou decisão sua: nada nesta rodada<br>
-<strong>Próxima atividade do usuário</strong>: conferir o rodapé v1.2.155</p></section>
+<strong>Próxima atividade do usuário</strong>: conferir o rodapé v1.2.156</p></section>
 <section class="bolha"><strong>Diário retroativo — tudo que copiamos e colamos</strong>
 <p>Desde o começo, retroativamente, com explicação coerente de como cada rodada externa melhora o projeto: método de livro, auditorias, aulas Nemotron e do professor, Swarm e cápsulas, motor local Qwen/NLLB, página-cena com firewall, checklist completo e as cópias de 24/12 (videoaula código e prova, auditoria externa v1.2.48, cápsula registro de estado). Sugestão externa não é prova de campo; nenhum ticket fechado nesta rodada/pela IA; Gustavo decide.</p>
 <p><a href="docs/diario-de-desenvolvimento.md">Ler o diário de desenvolvimento completo</a></p></section>
@@ -64,7 +65,7 @@ DECISAO-GUSTAVO: vazia</textarea></label>
 2. RoomState revision/hash/reconexao: IMPLEMENTADO (v1.2.132), TESTADO LOCAL, CAMPO NAO PROVADO — auditoria no GitHub confirmou envelope schema/revisao/hash/obj, hash SHA-256 canonico, hash adulterado/schema errado/revisao velha/proposta com base velha recusados, reconexao recebe snapshot atual do Mestre; prova fisica em dois aparelhos fisicos reais (Mestre cria, jogador entra, estado chega, alteracao gera revisao seguinte, hash corresponde, desconecta, Mestre altera, retorna e recebe a revisao mais nova sem voltar para tras); proxima da fila: Pergunta 3 perfil do jogador e rolagem na sala
 3. Perfil do jogador e rolagem na sala: IMPLEMENTADO (v1.2.134), CAMPO NAO PROVADO — PROVA M1 dois aparelhos fisicos: makeUserState perfil proprio sem sobrescrever o outro, makeAction("rolagem") evento pequeno nunca canvas/PNG, rolagem A e B nos dois aparelhos, fechar/reabrir sem duplicacao, estado consistente; qualquer falha = M1 NAO PROVADO
 4. Oráculo de RPG solo na Mesa: INTEGRADO (sim ou nao, acao + tema, testar/fechar cena, caos, evento, seed deterministica repetivel, estado pequeno guardado no aparelho com historico com teto, tabelas proprias sem texto de livro nem dependencia do rentry /srpgg/); prova minima no Moto G15 frio (abrir, cena, pergunta, SIM/NAO, acao+tema, evento, testar/fechar cena, reabrir, estado preservado, temperatura NAO MEDIDA sem instrumento), CAMPO NAO PROVADO; recursos auditados: rentry /srpgg/ e indice da comunidade sem licenca declarada (so referencia de nomes, nao copiar texto/tabelas) e infinityweavers Solo Roleplaying Toolkit e re-up sem licenca que avisa nao substituir a compra dos livros (tabelas de livros pagos nao entram; so ideia geral com tabelas proprias)
-PERGUNTAS JAVASCRIPT NOVAS (27/12 noite, mesa 2D v1.2.155, uma por vez): a) foto da camera na hora (capture=environment) virando miniatura/fundo com payload JPEG pequeno e KB no log: como provar em dois aparelhos que a foto chega do outro lado sem travar o Moto G15, e qual teto de bytes decide? b) tres escudos do Mestre traduzidos em palavras proprias (SWADE todas as opcoes, Savage Pathfinder, generos): o que falta de opcao de mesa sem copiar texto/arte de livro? c) streaming: espectador so a mesa com rolagem e iniciativa grandes, camera seguindo a peca da vez, Discord transmitindo a tela: qual o menor JavaScript leve para isso? d) marcadores de estado na peca (Abalado, Distraido, Vulneravel) com desenho proprio sincronizados pelo estado pequeno. e) Gravewright GPL: o que mais roda so no celular, sem servidor, copiando com licenca e credito? Campo NAO PROVADO em todas.</textarea></label>
+PERGUNTAS JAVASCRIPT NOVAS (27/12 noite, mesa 2D v1.2.156, uma por vez): a) foto da camera na hora (capture=environment) virando miniatura/fundo com payload JPEG pequeno e KB no log: como provar em dois aparelhos que a foto chega do outro lado sem travar o Moto G15, e qual teto de bytes decide? b) tres escudos do Mestre traduzidos em palavras proprias (SWADE todas as opcoes, Savage Pathfinder, generos): o que falta de opcao de mesa sem copiar texto/arte de livro? c) streaming: espectador so a mesa com rolagem e iniciativa grandes, camera seguindo a peca da vez, Discord transmitindo a tela: qual o menor JavaScript leve para isso? d) marcadores de estado na peca (Abalado, Distraido, Vulneravel) com desenho proprio sincronizados pelo estado pequeno. e) Gravewright GPL: o que mais roda so no celular, sem servidor, copiando com licenca e credito? Campo NAO PROVADO em todas.</textarea></label>
 <button id="gerar" type="button">Forjar cápsula</button>
 <p id="gate" class="no" aria-live="polite"></p>
 <pre id="saida"></pre>
@@ -75,8 +76,9 @@ PERGUNTAS JAVASCRIPT NOVAS (27/12 noite, mesa 2D v1.2.155, uma por vez): a) foto
 const $=id=>document.getElementById(id);
 function forjar(){
   const np=$('naoprov').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
-  const txt=['SWARM TRADUTOR v1.2.155 — CAPSULA FORJADA',
-  'Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA. Campo NAO PROVADO.','',
+  const txt=['SWARM TRADUTOR v1.2.156 — CAPSULA FORJADA',
+  'Tickets: conferir no GitHub (contagem não chumbada aqui); nenhum fechado nesta rodada/pela IA. Campo NAO PROVADO.',
+  'ESTADO v1.2.156: ticket ID curto+completo .md; ORT 1.25.1 unico PR27634 upscale+PP-OCRv5 prova local create-run-release-create; balao crop2x relido; fila retoma checkpoint.','',
   'SETE VOZES: Guardiao, Trabalhadora, Revisora, Adversaria, Bibliotecaria, Observador, Integradora.',
   'DECISAO-GUSTAVO: vazia — só o dono preenche.','',
   'NAO PROVADO: '+np.join('; ')+'.','',
@@ -86,7 +88,7 @@ function forjar(){
   'DIARIO RETROATIVO: docs/diario-de-desenvolvimento.md — tudo que copiamos e colamos desde o comeco, explicacao coerente, sugestao nao e prova de campo.',
   'ARVORE REAL CONFERIDA: index.html mesa-livre.html swarm.html forja.html tux-math.html docs/ROADMAP.md docs/diario-de-desenvolvimento.md docs/vtt-celular.md assets/manga-page-pipeline.js assets/modelo-local.js assets/nllb-qwen-cascata.js assets/manga.js assets/basico.js tests/diario-retroativo-1249.test.mjs',
   'ANALISE EXTERNA COMPLETA EM CATORZE NIVEIS COM SUGESTAO DE CODIGO (completa, nivel por nivel, nao resumo tematico): 1 entrada isolada adaptador link/arquivo previa baixar-ou-nao; 2 deteccao uniao visao+OCR vertical/lateral/placa/SFX/editorial; 3 ordem painel/spread RTL; 4 pagePlan fonte unica mascara/reconstrucao/lettering/QC; 5 NLLB rascunha e sai da residencia, continua no produto; 6 Qwen residente revisa original+rascunho+glossario lote contexto fechado teto total; 7 firewall geometria congelada regiao nunca some incerteza needs_review; 8 teto sem renovar fase cancela nomeado morto uma vez capitulo continua; 9 mascara so regiao prova pixel fora igual; 10 reconstrucao screentone sem caixa branca; 11 lettering destino fonte legivel sem cortar; 12 QC tipo residuo/vazio/corte/fora/falso-negativo amostral barra; 13 medicao honesta frio/aquecido/pagina/lote/fila/memoria/long-tasks/calor-ou-ausencia/pior-pagina null nao medido; 14 licenca codigo/pesos/fontes matriz e campo Gustavo decide publicar/fechar/continuar.',
-  'LINKS: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.155 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/mesa-livre.html?v=1.2.155 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/swarm.html?v=1.2.155 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/forja.html?v=1.2.155',
+  'LINKS: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?v=1.2.156 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/mesa-livre.html?v=1.2.156 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/swarm.html?v=1.2.156 https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/forja.html?v=1.2.156',
   'PERGUNTA UNICA: '+$('pergunta').value.trim(),
   'PERGUNTAS EVOLUINDO (fila, uma por vez, respondida sai e a proxima entra, nunca repetir a mesma): '+$('proximas').value.split(/\n/).map(s=>s.trim()).filter(Boolean).join(' | '),
   'pagina'].join('\n');
@@ -102,8 +104,8 @@ $('gerar').onclick=forjar;
 $('copiar').onclick=async()=>{const txt=forjar();try{await navigator.clipboard.writeText(txt);$('gate').textContent+=' Copiada — cole inteira.';}catch(e){$('gate').textContent+=' Não copiei: selecione o texto manualmente.';}};
 forjar();
 </script>
-<p><a href="mesa-livre.html?v=1.2.155">Mesa Livre</a> · <a href="./?v=1.2.155">Tradutor v1.2.155</a> · <a href="swarm.html?v=1.2.155">Swarm</a></p>
-<footer>v1.2.155 estável · Forja de Cápsula · campo NÃO PROVADO</footer>
-<p><a href="tux-math.html?v=1.2.155">Tux, of Math Command</a></p>
+<p><a href="mesa-livre.html?v=1.2.156">Mesa Livre</a> · <a href="./?v=1.2.156">Tradutor v1.2.156</a> · <a href="swarm.html?v=1.2.156">Swarm</a></p>
+<footer>v1.2.156 estável · Forja de Cápsula · campo NÃO PROVADO</footer>
+<p><a href="tux-math.html?v=1.2.156">Tux, of Math Command</a></p>
 </body>
 </html>

@@ -1,3 +1,26 @@
+## 01/01/2027 — v1.2.156 quatro patches, ORT e OCR, sem aviso oficial novo
+Auditoria externa conferida no codigo real v1.2.155: ticket ainda
+cortava corpo para caber na URL; agora ID curto TKT- estavel,
+GitHub recebe resumo ligado ao completo local TKT-...-completo.md
+baixavel, sem mentira de corte. ONNX Runtime Web 1.22.0 era
+anterior a correcao PR27634 (merge 24/03/2026, device destruido no
+release quebrava recriar sessao); atualizado para 1.25.1 MIT,
+primeira estavel apos a correcao, nos dois usos (upscale WebGPU/WASM
+e OCR PP-OCRv5 WASM), wasmPaths junto. Prova local Node/WASM:
+Real-ESRGAN create-release-create saida 1x3x256x256 duas vezes e
+PP-OCRv5 det+rec rodando no ORT novo; campo G15 NAO PROVADO.
+GPU upscale: tentativa=1 webgpu, tentativa=2 wasm-fallback uma vez,
+sessao antiga liberada, peakWasmBytes null nunca zero. Balao
+esquecido: detectar sem reler barra ERR_REDE_BALAO_RELEITURA_NAO_LIGADA;
+na segunda leitura OCR volta crop 2x, PP-OCRv5 mobile primario
+local sem cota, Tesseract jpn vertical reserva, origem nomeada,
+regiao volta aos baloes. manga-ocr q8 ~117 MB segue opcional
+reserva dificil, nao residente nem padrao. Fila leve retoma
+estadoInicial concluidasIds: 3/6 para 6/6 sem reexecutar nem
+recontar, checkpoint guarda concluidas/total/ids. Teste
+quatro-patches-ort-ocr-12156 vermelho para verde. Rollback
+v1.2.155 df8d883. Campo Moto G15 NAO PROVADO; nenhum ticket fechado.
+
 ## 01/01/2027 — v1.2.155 ticket URL curta, sem aviso oficial novo
 Gustavo tocou "Não funcionou? Clique aqui" e o GitHub recusou com
 "Whoa there! Your request URL is too long": ticket nao saiu. Causa:

@@ -64,15 +64,41 @@ export function detectarBaloesEsquecidos(img, cobertos = [], opts = {}) {
   return achados;
 }
 
-// Fiacao Maia: chamada 1x por pagina, flag em cada regiao,
-// contagem visivel; sem detector e erro nomeado, nunca silencio.
-export function aplicarRedeBalaoPagina(regioes = [], img = null, detectar = detectarBaloesEsquecidos) {
+// Fiacao: chamada 1x por pagina, flag em cada regiao, contagem
+// visivel; achado sem reler e erro nomeado, nunca silencio nem
+// "recuperado" sem leitura. Reler recebe crop 2x (escala=2) e a
+// regiao relida volta para regioes com origem nomeada.
+export async function aplicarRedeBalaoPagina(regioes = [], img = null,
+    detectar = detectarBaloesEsquecidos, reler = null) {
   if (typeof detectar !== 'function' || !img)
     throw new Error('ERR_REDE_BALAO_NAO_CHAMADA: detector ou imagem ausente');
   const cobertos = regioes.filter(b => b?.bbox).map(b => ({
-    x: b.bbox.x0, y: b.bbox.y0, w: b.bbox.x1 - b.bbox.x0, h: b.bbox.y1 - b.bbox.y0 }));
+    x: b.bbox.x0 ?? b.bbox.x, y: b.bbox.y0 ?? b.bbox.y,
+    w: (b.bbox.x1 ?? (b.bbox.x + b.bbox.width)) - (b.bbox.x0 ?? b.bbox.x),
+    h: (b.bbox.y1 ?? (b.bbox.y + b.bbox.height)) - (b.bbox.y0 ?? b.bbox.y) }));
   const achados = detectar(img, cobertos) || [];
+  if (achados.length && typeof reler !== 'function')
+    throw new Error('ERR_REDE_BALAO_RELEITURA_NAO_LIGADA: '
+      + achados.length + ' balao(oes) esquecido(s) sem reler');
+  const detectados = regioes.length;
+  const relidos = [];
+  for (const achado of achados) {
+    const r = await reler(achado, img, 2);
+    const x0 = achado.bbox?.x ?? achado.x ?? 0;
+    const y0 = achado.bbox?.y ?? achado.y ?? 0;
+    const w = achado.bbox?.width ?? achado.width ?? 0;
+    const h = achado.bbox?.height ?? achado.height ?? 0;
+    relidos.push({ ...achado, type: 'fala',
+      text: r?.text || '', confidence: r?.confidence ?? null,
+      needs_review: !(r?.text || '').trim(),
+      estadoLeitura: (r?.text || '').trim() ? 'relido' : 'needs_review',
+      origemLeitura: r?.origem || 'releitura-sem-origem',
+      escalaUsada: r?.escalaUsada ?? 2,
+      precisaReleitura: false, redeBalaoAplicada: true,
+      bbox: { x0, y0, x1: x0 + w, y1: y0 + h } });
+  }
+  regioes.push(...relidos);
   regioes.forEach(b => { b.redeBalaoAplicada = true; });
-  return { detectados: regioes.length, aplicados: regioes.length,
-    recuperados: achados.length, achados };
+  return { detectados, aplicados: regioes.length,
+    recuperados: relidos.length, achados: relidos };
 }
