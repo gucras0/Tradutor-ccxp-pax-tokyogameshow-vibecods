@@ -1,11 +1,11 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.158';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.158';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.158';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.158';
-import { QWEN_G15_BENCHMARK, AMOSTRAS_QWEN_G15, residuoCjkTexto, resumirBackendQwenG15, decidirBenchmarkQwenG15, textoResumoQwenG15 } from './benchmark-qwen-g15.js?v=1.2.158';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.158';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.159';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.159';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.159';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.159';
+import { QWEN_G15_BENCHMARK, AMOSTRAS_QWEN_G15, residuoCjkTexto, resumirBackendQwenG15, decidirBenchmarkQwenG15, textoResumoQwenG15 } from './benchmark-qwen-g15.js?v=1.2.159';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.159';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -1378,7 +1378,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.158');
+      await import('./manga-page-pipeline.js?v=1.2.159');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1438,7 +1438,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.158');
+    await import('./manga-page-pipeline.js?v=1.2.159');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,
@@ -2454,3 +2454,17 @@ export async function traduzirParteLocalHyMt3(part, opts = {}) {
 // v434 estacao: um modelo residente por vez, aba/pagina nao
 // descarrega, SHA uma vez com marcador (assets/estacao.js).
 export { decidirHashHy, decidirModeloResidente, orcamentoEstacaoMB, criarMutexModelo, escolherModeloEstacao, erroNomeadoUiViva } from './estacao.js';
+
+
+// Inventario Qwen (roadmap licencas/hash): nome, repo, arquivo,
+// bytes aproximados declarados, licenca e SHA. SHA so entra fixado
+// com fonte oficial conferida do arquivo exato; busca externa sem
+// conferencia oficial nao fixa numero. Hoje: nao-fixado-nomeado.
+export const INVENTARIO_QWEN = Object.freeze(Object.values(QWEN_GGUF_PINOS)
+  .map(m => Object.freeze({ id: m.id, nome: m.nome, repo: m.repo,
+    arquivo: m.arquivo, url: m.url, licenca: m.licenca,
+    bytesAprox: m.bytesAprox, sha256: m.sha256,
+    shaEstado: m.sha256 === 'nao-fixado-nomeado'
+      ? 'NAO_FIXADO_SEM_FONTE_OFICIAL_CONFERIDA' : 'fixado',
+    runtime: 'wllama ' + m.wllamaVersao + ' ' + m.wllamaLicenca })));
+export const inventarioModelosQwen = () => INVENTARIO_QWEN;

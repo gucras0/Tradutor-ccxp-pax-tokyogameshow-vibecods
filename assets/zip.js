@@ -268,3 +268,67 @@ export function verifyZipEntries(zipBytes, expectedNames = []) {
     throw new Error(`ZIP barrado: conjunto reaberto diverge do esperado (esperado ${expected.join(', ')}; reaberto ${got.join(', ')}).`);
   return names;
 }
+
+// ZIP progressivo (600 paginas): le uma entrada por vez de array,
+// iteravel ou async iteravel e escreve local+nome+dados no sink
+// (OPFS writable, arquivo, coletor de teste). So metadados do
+// diretorio central ficam na memoria; pagina nao e retida.
+export async function escreverZipProgressivo(fonte, sink, opts = {}) {
+  if (!sink?.write) throw new Error('ZIP progressivo sem sink.write');
+  const encoder = new TextEncoder();
+  const central = [], seen = new Set();
+  let offset = 0, count = 0, bytes = 0;
+  const escrever = async chunk => { await sink.write(chunk);
+    offset += chunk.length; bytes += chunk.length; };
+  const iterador = fonte?.[Symbol.asyncIterator]
+    ? fonte[Symbol.asyncIterator]()
+    : (async function* () { for (const f of fonte || []) yield f; })();
+  for (;;) {
+    if (opts.signal?.aborted) throw zipAbortedError();
+    const proximo = await iterador.next();
+    if (proximo.done) break;
+    const file = proximo.value;
+    const n = String(file?.name || '');
+    if (!n || n.startsWith('/') || n.includes('\\') || n.split('/').includes('..'))
+      throw new Error('ZIP barrado: nome inseguro: ' + n);
+    if (seen.has(n)) throw new Error('ZIP barrado: nome duplicado: ' + n);
+    seen.add(n); count++;
+    if (count > 65535) throw new Error('ZIP barrado: arquivos demais p/ ZIP clássico (sem ZIP64); divida em lotes.');
+    const data = typeof file.data === 'string' ? encoder.encode(file.data)
+      : file.data instanceof ArrayBuffer ? new Uint8Array(file.data)
+      : ArrayBuffer.isView(file.data)
+        ? new Uint8Array(file.data.buffer, file.data.byteOffset, file.data.byteLength)
+        : file.data;
+    if (!data || data.length > 0xffffffff)
+      throw new Error('ZIP barrado: arquivo grande demais p/ ZIP clássico (sem ZIP64): ' + n);
+    const name = encoder.encode(n), crc = crc32(data), at = offset;
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true); local.setUint32(14, crc, true);
+    local.setUint32(18, data.length, true); local.setUint32(22, data.length, true);
+    local.setUint16(26, name.length, true);
+    await escrever(new Uint8Array(local.buffer));
+    await escrever(name);
+    // Dados em fatias: sink OPFS nao recebe pagina gigante de uma vez.
+    for (let i = 0; i < data.length; i += 262144)
+      await escrever(data.subarray(i, i + 262144));
+    const header = new DataView(new ArrayBuffer(46));
+    header.setUint32(0, 0x02014b50, true); header.setUint16(4, 20, true);
+    header.setUint16(6, 20, true); header.setUint16(8, 0x0800, true);
+    header.setUint32(16, crc, true); header.setUint32(20, data.length, true);
+    header.setUint32(24, data.length, true); header.setUint16(28, name.length, true);
+    header.setUint32(42, at, true);
+    central.push({ header: new Uint8Array(header.buffer), name });
+    try { opts.onProgress?.({ files: count, bytes, name: n }); } catch {}
+    try { await file.liberar?.(); } catch {}
+  }
+  const centralStart = offset;
+  for (const c of central) { await escrever(c.header); await escrever(c.name); }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, count, true); end.setUint16(10, count, true);
+  end.setUint32(12, offset - centralStart, true);
+  end.setUint32(16, centralStart, true);
+  await escrever(new Uint8Array(end.buffer));
+  return { files: count, bytes };
+}
