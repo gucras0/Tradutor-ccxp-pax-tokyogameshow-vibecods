@@ -1,3 +1,20 @@
+## 01/01/2027 — v1.2.157 Forja e Swarm com todas as perguntas do roadmap, sem aviso oficial novo
+Gustavo corrigiu: Muse nao estava colocando todas as perguntas do roadmap
+na Forja, ate terminar o projeto, e disse que vai ter que atualizar tudo
+isso. Tirado da mao dele: Forja e Swarm ganham secao visivel e texto
+copiavel com as 24 perguntas do roadmap ate terminar — limite 300 MB,
+ticket, GPU pagina 3 de 50, rede de balao reler, fila retoma, pagina
+limpa, OCR visao, contexto glossario, Qwen NLLB, placa de video da
+pessoa, LaTeX, EPUB MOBI PDF CBZ, Mesa dois aparelhos, checkpoint, cache
+versao, privacidade GPC, licencas, classificador, seis paginas, campo
+frio, publicacao mesmo commit, tickets so Gustavo fecha, espinha de
+evidencia, arqueogenealogia breakthrough JavaScript hardware software
+programa — cada item com estado honesto feito local ou falta campo,
+capsula da Forja carregando o texto inteiro e terminando pagina. Teste
+forja-swarm-roadmap-tudo-12157 vermelho para verde. Rollback v1.2.156
+cea3f2ce. Campo Moto G15 NAO PROVADO; nenhum ticket fechado; aviso
+oficial nenhum; nao limpar dados.
+
 ## 01/01/2027 — v1.2.156 quatro patches, ORT e OCR, sem aviso oficial novo
 Auditoria externa conferida no codigo real v1.2.155: ticket ainda
 cortava corpo para caber na URL; agora ID curto TKT- estavel,
