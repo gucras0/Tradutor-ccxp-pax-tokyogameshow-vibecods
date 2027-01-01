@@ -5,7 +5,7 @@
 // concluidas/total monotonico via onProgresso, id duplicado sem
 // colisao e checkpoint seguro (falha de checkpoint nao derruba a
 // fila, fica nomeada). Puro, sem DOM.
-import { criarEvidenceRecord, fecharEvidenceRecord } from './evidence-record.js?v=1.2.161';
+import { criarEvidenceRecord, fecharEvidenceRecord } from './evidence-record.js?v=1.2.162';
 export function criarFilaLeve(opts = {}) {
   const timeoutMs = opts.timeoutMs ?? 120000;
   const maxRede = opts.maxRede ?? 6;
@@ -231,7 +231,16 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
       denominator: { total, processadas, sucessos, falhas, needsReview, retomadas },
     }) : null;
     if (item?.id && concluidasIds.has(item.id)) {
-      retomadas++; processadas++; avisar(item);
+      retomadas++; processadas++;
+      if (evBase && opts.onEvidence) { try { await opts.onEvidence(
+        fecharEvidenceRecord(evBase, { ok: true, retomada: true,
+          durationMs: Date.now() - t0,
+          checkpoint: { beforeHeavy: false, state: 'retomada' },
+          denominator: { total, processadas, sucessos, falhas,
+            needsReview, retomadas } })); }
+        catch (e) { try { onProgresso?.({ erroEvidence:
+          String(e?.message || e) }); } catch {} } }
+      avisar(item);
       try { await liberar?.(item, { retomada: true }); } catch {}
       return;
     }
@@ -272,14 +281,16 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
         if (evBase && opts.onEvidence) { try { await opts.onEvidence(
           fecharEvidenceRecord(evBase, { ok, needsReview: revisar,
             error: erro, durationMs: Date.now() - t0,
-            checkpoint: { beforeHeavy: true, state: ok ? 'confirmado'
+            checkpoint: { beforeHeavy: !!(opts.checkpointAntesPesada || checkpoint), state: ok ? 'confirmado'
               : revisar ? 'needs-review' : 'falhou-nomeado' },
             denominator: { total, processadas, sucessos, falhas,
               needsReview, retomadas },
             regions: valor?.regioes || valor?.regions || item?.regioes || [],
             qc: valor?.qc || null,
             output: { bytes: valor?.bytes ?? valor?.data?.length ?? null,
-              hash: valor?.hash || null } })); } catch {} }
+              hash: valor?.hash || null } })); }
+          catch (e) { try { onProgresso?.({ erroEvidence:
+            String(e?.message || e) }); } catch {} } }
         if (checkpoint) { try { await checkpoint({ id: item?.id, ok,
             needsReview: revisar, erro, total, processadas, sucessos,
             concluidas: sucessos, falhas, needsReview, retomadas,
@@ -292,6 +303,15 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
               erroCheckpoint: String(e?.message || e) }); } catch {} } }
         avisar(item);
       }
+      if (abortado && evBase && opts.onEvidence) { try {
+        await opts.onEvidence(fecharEvidenceRecord(evBase,
+          { ok: false, error: 'abortado', durationMs: Date.now() - t0,
+            checkpoint: { beforeHeavy: !!(opts.checkpointAntesPesada || checkpoint),
+              state: 'abortado' },
+            denominator: { total, processadas, sucessos, falhas,
+              needsReview, retomadas } })); }
+        catch (e) { try { onProgresso?.({ erroEvidence:
+          String(e?.message || e) }); } catch {} } }
       try { await liberar?.(item, { ok, needsReview: revisar, erro, abortado }); } catch {}
       const pausa = Number(opts.pausaEntrePaginasMs) || 0;
       if (!abortado && pausa > 0 && processadas % janela === 0)

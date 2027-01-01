@@ -78,11 +78,11 @@ export function detectarLatex(texto = '') {
 
 function scanDelimited(text) {
   const out = [];
-  const re = /\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]|\\\(([\s\S]*?)\\\)|\$([^$\n]+)\$/g;
+  const re = /\\begin\{(equation\*?|align\*?|gather\*?|multline\*?)\}([\s\S]*?)\\end\{\1\}|\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]|\\\(([\s\S]*?)\\\)|\$([^$\n]+)\$/g;
   let m, last = 0;
   while ((m = re.exec(text))) {
-    const isDollar = m[4] !== undefined;
-    if (isDollar && !candidatoDollar(m[4])) continue; // preco fica texto
+    const isDollar = m[6] !== undefined;
+    if (isDollar && !candidatoDollar(m[6])) continue; // preco fica texto
     if (m.index > last) out.push({ kind: 'text', value: text.slice(last, m.index) });
     out.push({ kind: 'math', value: m[0] });
     last = m.index + m[0].length;
@@ -158,8 +158,10 @@ export function renderizarConteudoLatex(texto = '') {
   return particionarTextoLatex(texto).map(part => {
     if (part.kind === 'text') return escapeTextoLatex(part.value);
     const content = stripOuterMath(part.value);
+    const display = /^\\begin\{|^\$\$|^\\\[/.test(part.value.trim());
     return validarLatexSeguro(content).ok
-      ? `\\(${content}\\)` : escapeTextoLatex(part.value);
+      ? (display ? `\\[${content}\\]` : `\\(${content}\\)`)
+      : escapeTextoLatex(part.value);
   }).join('');
 }
 

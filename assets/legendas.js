@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=1.2.161';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=1.2.161';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=1.2.162';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=1.2.162';
 export {visibleLength};
 
-import { isSubtitleFile } from './tipos.js?v=1.2.161';
+import { isSubtitleFile } from './tipos.js?v=1.2.162';
 export { isSubtitleFile };
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
@@ -131,8 +131,26 @@ export async function makeSubtitles(files, options = {}) {
       const prompt = `Traduza estas falas de legenda de ${options.sourceLanguage || 'língua original'} para ${options.targetLanguage || 'português brasileiro'}. Fala curta de legenda: no máximo ~42 caracteres por linha, até 2 linhas por fala, natural e fácil de ler no tempo da cena. Se o destino for hebraico/RTL, escreva em ordem lógica, sem marcas de direção. ${options.sworn ? 'MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; número/data/nome conferidos; erro do original mantido com [sic]; termo do glossário obrigatório. ' : ''}Mantenha nomes consistentes${glossaryText ? `. Glossário: ${glossaryText}` : ''}. NÃO traduza nem remova tags como <i>, </i>, {\\an8}; mantenha-as no mesmo lugar. Se houver nome de falante no início, mantenha. Contexto das falas anteriores (não traduza, só contexto): ${JSON.stringify(context)}. Responda SÓ um JSON array de strings com exatamente ${slice.length} itens, mesma ordem.\n${JSON.stringify(slice.map(c => c.text))}`;
       let translated = null;
       try {
+        if (options.nllbLocal) {
+          const [localIa, botao] = await Promise.all([
+            import('./local-ia.js?v=1.2.162'), import('./botao-unico.js?v=1.2.162')]);
+          if (!options._nllbPipe) {
+            const confirmDownload = typeof options.confirmFn === 'function'
+              ? options.confirmFn('Baixar o NLLB-200 local (~600 MB, uma vez, licença CC-BY-NC-4.0)? Cancelar não baixa nada e o guardado fica.') : false;
+            options._nllbPipe = await localIa.loadNllb({ signal: options.signal,
+              checkStorage: true, confirmDownload });
+            options._nllb = localIa; options._detectar = botao.detectarLinguaOrigem;
+          }
+          translated = [];
+          for (const cue of slice) {
+            const origem = options.sourceLanguage || options._detectar(cue.text).lingua;
+            const src = options._nllb.nllbCode(origem);
+            const tgt = options._nllb.nllbCode(options.targetLanguage || 'português brasileiro');
+            translated.push(src && tgt ? await options._nllbPipe(cue.text, { src, tgt }) : '');
+          }
+        } else {
         const raw = await translateWithProvider({...options, prompt, part: batch + 1, total: totalBatches});
-        translated = parseTranslationBatch(raw, slice.length);
+        translated = parseTranslationBatch(raw, slice.length); }
       } catch (e) { if (e?.code === 'aborted' || options.signal?.aborted) throw e; translated = null; }
       slice.forEach((cue, i) => {
         if (translated && translated[i].trim()) cue.text = translated[i].trim();

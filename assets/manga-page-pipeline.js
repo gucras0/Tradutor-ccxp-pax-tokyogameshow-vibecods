@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.161';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.162';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -81,7 +81,9 @@ export function aplicarDecisaoContextualQwen(regioes = [], decisoes = []) {
       maskRects: (b.maskRects||b.mascara||[]).map(m=>({...m})) };
     const contratoRuim = validarContratoQwen(d, [b]).needsReview;
     const classificacaoRuim = d.kind !== undefined && d.kind !== null && !TIPOS_CONTEXTO_QWEN.includes(d.kind);
-    const incerto = contratoRuim || d.status === 'uncertain' || d.uncertain === true || classificacaoRuim ||
+    const latexRuim = (d.latex || d.mathKind) &&
+      !normalizarPropostaLatexIA(d, { original: b.text || b.sourceText || '' }).valid;
+    const incerto = contratoRuim || latexRuim || d.status === 'uncertain' || d.uncertain === true || classificacaoRuim ||
       (d.confidence !== undefined && d.confidence !== null && d.confidence < 0.5);
     const kind = TIPOS_CONTEXTO_QWEN.includes(d.kind) ? d.kind : (b.contextoQwen?.kind || null);
     if (incerto) needsReview++;

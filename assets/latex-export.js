@@ -1,4 +1,4 @@
-import { renderizarConteudoLatex, conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.161';
+import { renderizarConteudoLatex, conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.162';
 // LaTeX no projeto (analise Google/JBC auditada): .tex real, nao
 // promessa. Balao cobre com fill branco; onomatopeia JBC mantem arte
 // intacta, marcador/glosa com halo sem caixa e legenda numerada.
@@ -46,7 +46,7 @@ export function gerarLatexDocumento(doc = {}, { language = 'pt-BR' } = {}) {
     : /^fr/i.test(language) ? 'french' : /^de/i.test(language) ? 'ngerman' : 'english';
   const out = ['\\documentclass[11pt]{article}',
     '\\usepackage{fontspec}', `\\usepackage[${babel}]{babel}`,
-    '\\usepackage{graphicx,tikz,geometry,longtable,booktabs}',
+    '\\usepackage{amsmath,amssymb,graphicx,tikz,geometry,longtable,booktabs}',
     '\\geometry{margin=18mm}', '\\setmainfont{DejaVu Serif}',
     `\\title{${escapeLatex(doc.title || 'Livro traduzido')}}`,
     '\\author{Rubik\\textquotesingle s Cube Human Rights}',
@@ -77,7 +77,7 @@ export function gerarLatexDocumento(doc = {}, { language = 'pt-BR' } = {}) {
 }
 export function gerarLatexManga(paginas = [], { politicaSfx = 'legenda-rodape' } = {}) {
   const out = ['\\documentclass{article}', '\\usepackage{fontspec}',
-    '\\usepackage[brazilian]{babel}', '\\usepackage{graphicx,tikz}',
+    '\\usepackage[brazilian]{babel}', '\\usepackage{amsmath,amssymb,graphicx,tikz}',
     '\\usepackage[paperwidth=170mm,paperheight=240mm,margin=0mm]{geometry}',
     '\\setmainfont{DejaVu Sans}', '\\pagestyle{empty}',
     // Sem topskip e com baseline no topo, a pagina 170x240 cabe na
@@ -152,9 +152,9 @@ export function gerarMarkdownMarcas(paginas = []) {
   });
   return out.join('\n');
 }
-export { detectarLatex, validarLatexSeguro, renderizarConteudoLatex, normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.161';
-export { avaliarG31, avaliarG32, avaliarG33, avaliarG34, avaliarG35, avaliarPortaoProducao, criarLedgerGates } from './gates-g31-g33.js?v=1.2.161';
-export { decisoes, limiares } from './config-decisoes.js?v=1.2.161';
-export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA, registroEscalaPagina, FONTES_LATEX_CONTRATO } from './latex-pr1-pr2.js?v=1.2.161';
+export { detectarLatex, validarLatexSeguro, renderizarConteudoLatex, normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.162';
+export { avaliarG31, avaliarG32, avaliarG33, avaliarG34, avaliarG35, avaliarPortaoProducao, criarLedgerGates } from './gates-g31-g33.js?v=1.2.162';
+export { decisoes, limiares } from './config-decisoes.js?v=1.2.162';
+export { gerarTexDeterministico, validarOrdemCamadasTex, criarMapaCoordenadas, validarPlanoLatexPagina, mascaraLetraRGBA, registroEscalaPagina, FONTES_LATEX_CONTRATO } from './latex-pr1-pr2.js?v=1.2.162';
 
-export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.161'; // tela: adaptador disponivel, motor real nao baixado nem provado
+export { criarAdaptadorTexlyre } from './latex-texlyre.js?v=1.2.162'; // tela: adaptador disponivel, motor real nao baixado nem provado

@@ -11,6 +11,29 @@ export const LOCAL_AI_OPTIONS=[
  {id:'kokoro',label:'Voz local do audiolivro (Kokoro, MP3 sem chave)',peso:'~80–330 MB de modelo',aviso:'Gera a voz no seu aparelho, sem chave e sem custo por uso. Pode demorar por capítulo.'},
 ];
 const CDN={transformers:'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2',kokoro:'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1',webllm:'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79'};
+// Travamento 01/01/2027: promessa local sem prazo prendia a pagina
+// em "processando". Prazo nomeado + batimento de progresso: download
+// vivo renova, espera morta sai ERR_LOCAL_TIMEOUT e o chamador poe o
+// motor contaminado em quarentena (resultado tardio nunca e usado).
+export function comPrazoLocal(fn,{ms=120000,nome='motor-local',signal=null,onTimeout=null}={}){
+ return new Promise((resolve,reject)=>{
+  let fim=false,timer=null;
+  const encerrar=(cb,v)=>{if(fim)return;fim=true;clearTimeout(timer);
+   signal?.removeEventListener?.('abort',aoAbortar);cb(v);};
+  const armar=()=>{clearTimeout(timer);timer=setTimeout(()=>{
+   try{onTimeout?.();}catch{}
+   encerrar(reject,Object.assign(new Error(
+    `ERR_LOCAL_TIMEOUT: ${nome} sem progresso por ${Math.round(ms/1000)}s; etapa nomeada, guardado intacto, motor em quarentena`),
+    {code:'ERR_LOCAL_TIMEOUT',etapa:nome}));},Math.max(1,ms));};
+  const aoAbortar=()=>encerrar(reject,Object.assign(
+   new Error('Neurotradução cancelada pelo usuário'),{name:'AbortError',code:'aborted'}));
+  if(signal?.aborted)return aoAbortar();
+  signal?.addEventListener?.('abort',aoAbortar,{once:true});
+  armar();
+  Promise.resolve().then(()=>fn(armar)).then(
+   v=>encerrar(resolve,v),e=>encerrar(reject,e));
+ });
+}
 export async function loadLocalText({onProgress}={}){
  onProgress?.('Baixando o modelo local (só desta vez)…');
  const {pipeline}=await import(/* @vite-ignore */CDN.transformers);
@@ -222,7 +245,8 @@ export async function checkLocalAiStorage(nav=globalThis.navigator,
  }catch{return {ok:null,freeBytes:null,neededBytes,persisted:null}}
 }
 export async function loadNllb({onProgress,nav=globalThis.navigator,
- signal,checkStorage=false,confirmDownload=false,model=NLLB_MODEL}={}){
+ signal,checkStorage=false,confirmDownload=false,model=NLLB_MODEL,
+ semProgressoMs=120000,timeoutInferMs=120000}={}){
  if(signal?.aborted)throw abortErr();
  // Já carregado nesta sessão: sem novo download, sem reconfirmar.
  if(loadedNllb&&loadedNllbName===model)return loadedNllb;
@@ -241,16 +265,23 @@ export async function loadNllb({onProgress,nav=globalThis.navigator,
  if(signal?.aborted)throw abortErr();
  if(env){env.useBrowserCache=true; // pesos no cache do navegador
   try{env.backends.onnx.wasm.numThreads=cfg.threads;}catch{}}
- const downloadFiles=new Map(); let lastProgressAt=0;
- const pipe=await pipeline('translation',model,
+ const downloadFiles=new Map(); let lastProgressAt=0,carregamentoMorto=false,batimentoCarregamento=null;
+ const criacao=pipeline('translation',model,
   {dtype:cfg.dtype,device:cfg.device,
    progress_callback:r=>{
+    batimentoCarregamento?.();
     if(r?.file&&(r.loaded!=null||r.total!=null))
      downloadFiles.set(r.file,{loaded:r.loaded||0,total:r.total||0});
     const now=Date.now();
     if(now-lastProgressAt<500&&r?.status!=='done')return;
     lastProgressAt=now;
     onProgress?.(nllbDownloadProgressText(downloadFiles)); }});
+ // Se o prazo estourar, pipeline tardio e descartado, nunca cacheado.
+ criacao.then(p=>{if(carregamentoMorto)p?.dispose?.().catch?.(()=>{});},()=>{});
+ const pipe=await comPrazoLocal(batimento=>{
+   batimentoCarregamento=batimento;return criacao;},
+  {ms:semProgressoMs,nome:'nllb-carregamento',signal,
+   onTimeout:()=>{carregamentoMorto=true;}});
  if(signal?.aborted)throw abortErr();
  // Persistencia best-effort: pedir nao prova que o navegador
  // guardou; resultado nomeado, falha nao bloqueia nem apaga nada.
@@ -260,10 +291,13 @@ export async function loadNllb({onProgress,nav=globalThis.navigator,
  // inferencia extra de warm-up esquentando o aparelho.
  const medicao={chamadas:0,primeiroMs:null,segundoMs:null,
   temperatura:null,gpuUtil:null,campo:'nao-provado',persistido,plano:cfg};
- const fn=async (text,{src='eng_Latn',tgt='por_Latn'}={})=>{
+ const fn=async (text,{src='eng_Latn',tgt='por_Latn',timeoutMs=null}={})=>{
   if(signal?.aborted)throw abortErr();
   const t0=performance.now();
-  const out=await pipe(text,{src_lang:src,tgt_lang:tgt});
+  const out=await comPrazoLocal(()=>pipe(text,{src_lang:src,tgt_lang:tgt}),
+   {ms:timeoutMs||timeoutInferMs,nome:'nllb-inferencia',signal,
+    onTimeout:()=>{clearLocalAiCache();
+     try{pipe?.dispose?.().catch?.(()=>{});}catch{}}});
   const ms=Math.round(performance.now()-t0); medicao.chamadas++;
   if(medicao.chamadas===1)medicao.primeiroMs=ms;
   if(medicao.chamadas===2)medicao.segundoMs=ms;
