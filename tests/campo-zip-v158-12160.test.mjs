@@ -6,7 +6,7 @@ import { mascaraTracoInterno, contadorUnicoPaginas, esquecidasUnicas, gateNotaBa
 
 const page={name:'p001.jpg',blob:{size:123}};
 const bubbles=[{text:'JP',translation:'PT',type:'fala',bbox:{x0:10,y0:10,x1:90,y1:90}}];
-const id=mangaDrawnPageIdentity(page,bubbles,{appVersion:'1.2.161'});
+const id=mangaDrawnPageIdentity(page,bubbles,{appVersion:'1.2.162'});
 assert.equal(id.pipelineVersion,DESENHO_PIPELINE_VERSAO);
 const hit={schema:2,identity:id,data:new Uint8Array([1]),width:100,height:100,
   bubbles:[{}],reportPage:[],qc:{residuoJapones:0,redeBalaoReleitura:'ligada',japonesAvaliado:true,gate:'PASS'}};

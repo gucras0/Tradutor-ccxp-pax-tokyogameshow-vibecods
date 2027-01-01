@@ -16,7 +16,9 @@ const project = {
 const ir = normalizeBook(project);
 assert.equal(ir.type, 'book');
 assert.equal(ir.version, 1);
-assert.equal(ir.metadata.title, 'canario.pdf');
+assert.equal(ir.metadata.title, 'Livro traduzido');
+assert.ok(!JSON.stringify(ir.metadata).includes('canario.pdf'),
+  'nome de arquivo da pessoa nao vira titulo/metadado');
 assert.equal(ir.chapters.length, 2, 'um capítulo por parte');
 assert.equal(ir.chapters[0].id, 'chapter-001');
 assert.equal(ir.chapters[1].id, 'chapter-002');

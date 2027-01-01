@@ -27,5 +27,5 @@ test('diario entrada bibliotecaria e versao 1.2.96', () => {
   const d = readFileSync(new URL('../docs/diario-de-desenvolvimento.md', import.meta.url), 'utf8');
   assert.ok(d.includes('Bibliotecária níveis 12–14'));
   assert.ok(d.includes('src/leitor'));
-  assert.equal(readFileSync(new URL('../versao.txt', import.meta.url), 'utf8').trim(), '1.2.161');
+  assert.equal(readFileSync(new URL('../versao.txt', import.meta.url), 'utf8').trim(), '1.2.162');
 });

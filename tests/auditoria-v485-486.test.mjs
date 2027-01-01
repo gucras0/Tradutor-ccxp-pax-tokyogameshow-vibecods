@@ -44,7 +44,7 @@ test('checkpoint: hit reaproveita, mismatch de tradução invalida', () => {
   const page = { name: 'p4.jpg', size: 10 };
   const bubbles = [{ text: 'a', translation: 'b', bbox: { x: 1 } }];
   const id = mangaDrawnPageIdentity(page, bubbles, { appVersion: '1.1.486' });
-  const hit = { schema: 1, identity: id, data: new Uint8Array([1]),
+  const hit = { schema: 2, qc: { residuoJapones: 0, redeBalaoReleitura: 'ligada', japonesAvaliado: true, gate: 'PASS' }, identity: id, data: new Uint8Array([1]),
     width: 10, height: 10, bubbles: [{}], reportPage: [] };
   assert.equal(mangaDrawnCheckpointValido(hit, id, 1), true);
   const idOutra = mangaDrawnPageIdentity(page,

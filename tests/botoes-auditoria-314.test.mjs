@@ -279,7 +279,7 @@ for (const b of botoes)
     'botão morto sem handler: ' + (b.id || b.textContent.trim().slice(0, 40)));
 
 // LIC-289 defeito 1: origem automática, não português brasileiro
-assert.equal($('lingua-origem').value, 'japonês', 'padrao Gustavo 24/12: origem japones'); assert.equal($('metodo-traducao').value, 'hybrid', 'padrao NLLB+Qwen3');
+assert.equal($('lingua-origem').value, '', 'padrao Gustavo: origem detectar'); assert.equal($('metodo-traducao').value, 'neural', 'padrao so NLLB');
 // pedido Gustavo: rótulo novo, mesmo id, aria-label claro
 assert.match($('traduzir').textContent, /Traduzir - estou com sorte/);
 assert.match($('traduzir').getAttribute('aria-label') || '', /Traduzir - estou com sorte: começar a traduzir/);
