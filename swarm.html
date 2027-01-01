@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>Swarm Mission Control — Tradutor v1.2.156</title>
+<title>Swarm Mission Control — Tradutor v1.2.157</title>
 <style>body{font-family:monospace;background:#0b1020;color:#e8f5e9;max-width:720px;margin:auto;padding:12px;line-height:1.45}h1{color:#7ee787}h2{color:#f4c542;font-size:1.05rem}.bolha{border:1px solid #2ea043;border-radius:10px;padding:10px;margin:8px 0;background:#111827}a{color:#8ecbff}button{min-height:52px;width:100%;border:0;border-radius:12px;background:#f4c542;font-weight:800}pre{white-space:pre-wrap;word-break:break-word}.ok{color:#7ee787}.no{color:#f4c542}li{margin:4px 0}</style>
 </head>
 <body>
 <h1>Swarm Mission Control</h1>
-<p>Tradutor v1.2.156 · sete vozes · decisão da pessoa · nenhum ticket fechado por IA. Esta página acompanha o roadmap inteiro: escrito, testado local, publicado e provado no campo são quatro coisas diferentes. Só a última autoriza dizer pronto.</p>
+<p>Tradutor v1.2.157 · sete vozes · decisão da pessoa · nenhum ticket fechado por IA. Esta página acompanha o roadmap inteiro: escrito, testado local, publicado e provado no campo são quatro coisas diferentes. Só a última autoriza dizer pronto.</p>
 <nav class="bolha"><strong>Links diretos</strong><p>
-<a href="./?v=1.2.156">Tradutor v1.2.156</a> ·
-<a href="mesa-livre.html?v=1.2.156">Mesa Livre</a> ·
-<a href="swarm.html?v=1.2.156">Swarm</a> ·
-<a href="forja.html?v=1.2.156">Forja de Cápsula</a> ·
-<a href="tux-math.html?v=1.2.156">Jogo</a> ·
+<a href="./?v=1.2.157">Tradutor v1.2.157</a> ·
+<a href="mesa-livre.html?v=1.2.157">Mesa Livre</a> ·
+<a href="swarm.html?v=1.2.157">Swarm</a> ·
+<a href="forja.html?v=1.2.157">Forja de Cápsula</a> ·
+<a href="tux-math.html?v=1.2.157">Jogo</a> ·
 <a href="docs/ROADMAP.md">Roadmap completo</a> ·
 <a href="docs/diario-de-desenvolvimento.md">Diário de desenvolvimento</a> ·
 <a href="docs/vtt-celular.md">Plano da mesa no celular</a>
@@ -24,7 +24,7 @@
 <section class="bolha"><h2>Estado agora</h2>
 <p><span class="ok">Publicado:</span> Tradutor e Mesa Livre no site, com link direto em cada publicação. A Mesa Livre é a única mesa: fichas, Rolagem de Característica, Dado Selvagem, Ampliação, Benes, Figurante, mapa, névoa, desenho, régua, PDF local da pessoa e música da banda para ouvir, com os termos do livro em português e sem texto de livro.</p>
 <p><span class="ok">Testado local:</span> lettering, QC e glossário (A, B e C) corrigidos depois de três análises externas em catorze níveis auditadas no código real; medição ARM/RAM nomeada; termos da Mesa Livre conferidos. Teste local verde não é campo.</p>
-<p>Estado v1.2.156: ticket ID curto + completo .md local; ONNX Runtime Web 1.25.1 único (PR27634) upscale WebGPU/WASM e OCR PP-OCRv5, prova local create-run-release-create; balão esquecido relido crop 2x; fila retoma checkpoint; campo Moto G15 NÃO PROVADO; nenhum ticket fechado; contagem conferir no GitHub.</p>
+<p>Estado v1.2.157: Forja e Swarm com TODAS as perguntas do roadmap até terminar o projeto, visíveis e copiáveis; base v1.2.156 ticket ID curto + completo .md local; ONNX Runtime Web 1.25.1 único (PR27634) upscale WebGPU/WASM e OCR PP-OCRv5, prova local create-run-release-create; balão esquecido relido crop 2x; fila retoma checkpoint; campo Moto G15 NÃO PROVADO; nenhum ticket fechado; contagem conferir no GitHub.</p>
 <p><span class="no">NÃO PROVADO:</span> campo no Moto G15 frio, página limpa começo-fim, japonês zero dentro do balão, upscale rápido nas seis páginas, compilador LaTeX real no celular, velocidade e GPU útil do motor local, temperatura, sala com vários jogadores ao mesmo tempo e Gravewright hospedado no celular. Actions e Pages do commit atual só contam provados quando lidos no mesmo commit.</p>
 <p>Tickets: conferir a contagem no GitHub, sem número chumbado aqui. Nenhum ticket fechado nesta rodada nem pela IA. Ticket fecha com correção, prova e palavra do Gustavo.</p>
 </section>
@@ -60,7 +60,7 @@
 <li><strong>Upscale na chegada:</strong> seis páginas ao mesmo tempo de verdade, escala nunca vira redução, tratar uma vez só em tamanho grande. Rápido em campo segue NÃO PROVADO.</li>
 <li><strong>LaTeX:</strong> base de composição com gates G31 a G35 e evidência carimbada. Compilador real no Moto G15 segue NÃO PROVADO; LaTeX compõe, quem lê e traduz é outra peça.</li>
 <li><strong>A, B e C:</strong> lettering sem cortar, costura e QC com prova no pixel, glossário com termo inteiro. Sugestão externa auditada no código; placeholder e premissa falsa rejeitados.</li>
-<li><strong>Mesa Livre:</strong> única mesa do site, mobile para o Moto G15, código pronto copiado com licença e crédito onde a licença permite. Pergunta 1 multi-jogador RESPONDIDA / AGUARDANDO PROVA DE CAMPO: aparelho do Mestre hospeda, Trystero MIT/WebRTC, makeState/makeUserState/makeAction, IndexedDB local; nao repetir a mesma analise. Pergunta 2 RoomState revisao/hash/reconexao IMPLEMENTADO v1.2.132, TESTADO LOCAL, CAMPO NAO PROVADO (auditoria no GitHub: envelope schema/revisao/hash/obj, hash canonico, adulterado/velho recusados, reconexao recebe snapshot atual; prova fisica em dois aparelhos com a revisao mais nova sem voltar para tras); proxima da fila: Pergunta 3, item 3 perfil do jogador e rolagem IMPLEMENTADO v1.2.134, CAMPO NAO PROVADO: proximo gate e a prova M1 em dois aparelhos fisicos (perfil A/B sem sobrescrever, rolagem A/B, fechar/reabrir sem duplicacao). Oraculo de RPG solo na Mesa INTEGRADO: sim ou nao, acao + tema, testar/fechar cena, caos, evento, seed deterministica e estado pequeno guardado com historico com teto, tabelas proprias sem texto de livro; prova no Moto G15 frio pendente, CAMPO NAO PROVADO. Mesa 2D so v1.2.156 (decisao do Gustavo 27/12 a noite, 3D nao deu certo no campo): fundo verde, foto tirada na hora vira miniatura ou fundo com payload pequeno em jpeg (KB no log) para viajar aos outros jogadores; fork Togetherness com mods no GitHub, Pages da copia desligado (404 no campo), botao ABRIR A MESA abre a Mesa Livre 2D verde. Mesa 2D v1.2.156: fundo verde, foto na hora com payload JPEG pequeno (KB no log), tres escudos do Mestre em palavras proprias (SWADE todas as opcoes, Savage Pathfinder, generos), streaming espectador/Discord; documentacao em docs/mesa-livre-escudos-streaming.md; perguntas JavaScript novas na Forja (foto/payload dois aparelhos, escudos sem texto de livro, espectador com rolagem grande, marcadores de estado, Gravewright so no celular), campo NAO PROVADO. Recursos solo auditados: rentry /srpgg/ (indice da comunidade, sem licenca declarada, so referencia) e infinityweavers toolkit (re-up sem licenca, avisa nao substituir a compra dos livros; tabela de livro pago nao entra).</li>
+<li><strong>Mesa Livre:</strong> única mesa do site, mobile para o Moto G15, código pronto copiado com licença e crédito onde a licença permite. Pergunta 1 multi-jogador RESPONDIDA / AGUARDANDO PROVA DE CAMPO: aparelho do Mestre hospeda, Trystero MIT/WebRTC, makeState/makeUserState/makeAction, IndexedDB local; nao repetir a mesma analise. Pergunta 2 RoomState revisao/hash/reconexao IMPLEMENTADO v1.2.132, TESTADO LOCAL, CAMPO NAO PROVADO (auditoria no GitHub: envelope schema/revisao/hash/obj, hash canonico, adulterado/velho recusados, reconexao recebe snapshot atual; prova fisica em dois aparelhos com a revisao mais nova sem voltar para tras); proxima da fila: Pergunta 3, item 3 perfil do jogador e rolagem IMPLEMENTADO v1.2.134, CAMPO NAO PROVADO: proximo gate e a prova M1 em dois aparelhos fisicos (perfil A/B sem sobrescrever, rolagem A/B, fechar/reabrir sem duplicacao). Oraculo de RPG solo na Mesa INTEGRADO: sim ou nao, acao + tema, testar/fechar cena, caos, evento, seed deterministica e estado pequeno guardado com historico com teto, tabelas proprias sem texto de livro; prova no Moto G15 frio pendente, CAMPO NAO PROVADO. Mesa 2D so v1.2.157 (decisao do Gustavo 27/12 a noite, 3D nao deu certo no campo): fundo verde, foto tirada na hora vira miniatura ou fundo com payload pequeno em jpeg (KB no log) para viajar aos outros jogadores; fork Togetherness com mods no GitHub, Pages da copia desligado (404 no campo), botao ABRIR A MESA abre a Mesa Livre 2D verde. Mesa 2D v1.2.157: fundo verde, foto na hora com payload JPEG pequeno (KB no log), tres escudos do Mestre em palavras proprias (SWADE todas as opcoes, Savage Pathfinder, generos), streaming espectador/Discord; documentacao em docs/mesa-livre-escudos-streaming.md; perguntas JavaScript novas na Forja (foto/payload dois aparelhos, escudos sem texto de livro, espectador com rolagem grande, marcadores de estado, Gravewright so no celular), campo NAO PROVADO. Recursos solo auditados: rentry /srpgg/ (indice da comunidade, sem licenca declarada, so referencia) e infinityweavers toolkit (re-up sem licenca, avisa nao substituir a compra dos livros; tabela de livro pago nao entra).</li>
 <li><strong>Secundários pausados:</strong> Sala de Agentes, carrodogolpe e Fix My Code só voltam quando o Gustavo mandar. Patreon fica como está, sem tier.</li>
 </ul>
 </section>
@@ -76,16 +76,114 @@
 <p>DECISAO-GUSTAVO: vazia — só o dono preenche.</p>
 </section>
 
+<section class="bolha" id="roadmap-todas-perguntas"><h2>TODAS AS PERGUNTAS DO ROADMAP ATÉ TERMINAR O PROJETO</h2>
+<p>Atualizado na v1.2.157 a pedido do Gustavo: nenhuma pergunta do roadmap fica fora da Forja e do Swarm. Estado honesto: feito local/publicado onde provado, campo NÃO PROVADO, nenhum ticket fechado, aviso oficial nenhum, limite 300 MB, não limpar dados. Em todas: melhorar arquitetura de hardware, de software e desse programa, alternativas livres, licença, crédito e árvore ASCII.</p>
+<ol>
+<li><strong>1. limite 300 MB — tirar 100 MB de entrada, guardar, teste e documento:</strong> feito local/publicado na entrada 300 MB; falta campo e fechar expansão 300 MB ponta a ponta, persistência, teste e documento.</li>
+<li><strong>2. ticket curto completo baixar copiar — ID curto, resumo no GitHub, completo .md local:</strong> feito local/publicado v1.2.157; falta campo abrir e baixar.</li>
+<li><strong>3. GPU upscale liberar recuperar WASM pico contador página 3 de 50:</strong> feito local tentativa WebGPU e volta WASM pico null; falta campo página 3 de 50, pico medido e GPU útil sustentada NÃO PROVADA.</li>
+<li><strong>4. rede de balão fiar uma vez reler crop região volta:</strong> feito local/publicado crop 2x PP-OCRv5 região volta needs_review; falta campo.</li>
+<li><strong>5. fila retoma 3 de 6 até 6 de 6 total contador sem recontar:</strong> feito local/publicado checkpoint ids; falta campo morte real e retomada.</li>
+<li><strong>6. página limpa contorno zero japonês zero balão diferente onomatopeia legenda rodapé:</strong> falta campo página difícil limpa começo-fim.</li>
+<li><strong>7. OCR visão cota reserva origem confiança vertical furigana manga-ocr:</strong> feito local PP-OCRv5 origem nomeada; falta campo qualidade, cota e reserva difícil.</li>
+<li><strong>8. contexto e glossário falas anteriores capítulo nome igual:</strong> existe no código; falta campo nome igual entre páginas.</li>
+<li><strong>9. Qwen e NLLB um residente pico tempo descarregar quem trabalhou:</strong> existe no código; falta campo pico, tempo e log quem trabalhou.</li>
+<li><strong>10. placa de vídeo da pessoa automático ligado desligado shader memória formato volta CPU:</strong> opção visível feito local; falta campo prova quem trabalhou e volta CPU nomeada.</li>
+<li><strong>11. LaTeX só compõe compilador celular peso:</strong> gates feitos local; compilador LaTeX real código/prova faltando no Moto G15.</li>
+<li><strong>12. EPUB MOBI PDF CBZ válido abre:</strong> saídas existem; falta campo arquivo válido abre, prova MOBI faltando, Kindle incluído.</li>
+<li><strong>13. Mesa dois aparelhos diferença dano 10d6 sala sem eco salvar leve foto música oráculo Mestre ausente operadoras:</strong> feito local/publicado delta dano sem eco; falta campo dois aparelhos e operadoras diferentes.</li>
+<li><strong>14. checkpoint retomar ultimaPaginaCompleta morre volta:</strong> feito local ids hash estado; falta campo morte real sem recomeçar.</li>
+<li><strong>15. cache e versão atualizar sem apagar guardado chave modelo:</strong> cache versionado existe; falta campo atualizar preservando guardado, chave e modelo.</li>
+<li><strong>16. privacidade GPC YouTube zero terceiro antes toque:</strong> GPC existe; falta confirmar zero terceiro antes do toque em auditoria e campo.</li>
+<li><strong>17. licenças inventário peso hash crédito código modelo pesos conversão runtime CDN:</strong> matriz existe; falta inventário completo conferido item a item, hash GGUF completo falta conferir.</li>
+<li><strong>18. classificador ticket verdade causa raiz agrupar nenhum fechar:</strong> classificador existe; falta verdade por causa raiz sem fechar nenhum.</li>
+<li><strong>19. seis páginas verdadeiras hash licença modos falha denominador:</strong> falta campo seis páginas com denominador completo.</li>
+<li><strong>20. campo frio uma página Moto G15 palavra do Gustavo:</strong> falta campo frio, só com Gustavo bem e celular frio, sem limpar dados.</li>
+<li><strong>21. publicação mesmo commit CI Pages link direto versão aparelho:</strong> feito v1.2.157 mesmo commit; repetir nesta versão e conferir rodapé no aparelho.</li>
+<li><strong>22. tickets só Gustavo fecha prova lote aprovação:</strong> nenhum ticket fechado; só Gustavo fecha com correção, prova e palavra dele.</li>
+<li><strong>23. espinha de evidência identidade commit runtime artefato modelo hash backend página região duração erro saída QC checkpoint:</strong> parcial feito local; falta objeto único obrigatório ligando tudo.</li>
+<li><strong>24. arqueogenealogia breakthrough JavaScript hardware software programa fóssil dívida:</strong> documento feito; falta aplicar espinha, manifesto de runtime e orçamento de hardware sem reescrever.</li>
+</ol>
+<p>Para cada item: tutorial o que é, entra, sai, erro nomeado, teste vermelho verde, medição, provado local, falta campo, arquivo real, quem chama quem, onde guarda e trava. Sete vozes completas, fato, hipótese, invenção, NÃO LIDO, NÃO MEDIDO e NÃO PROVADO separados.</p>
+<h3>Cards de estado e ordem barata</h3>
+<p><strong>Card Tradutor:</strong> v1.2.157, ORT 1.25.1 provado local, campo NÃO PROVADO. <strong>Card Forja:</strong> cápsula com roadmap 24 copiável, termina pagina. <strong>Card Swarm:</strong> sete vozes, auditoria e estado. <strong>Card Mesa:</strong> 2D verde, dano 10d6 local, dois aparelhos falta campo.</p>
+<p><strong>Ordem barata:</strong> espinha de evidência identidade → limite 300 MB → checkpoint fila cache → OCR origem e reserva → Qwen contexto sem pixels → página limpa região nunca apaga → GPU página 3 de 50 → LaTeX → formatos EPUB MOBI PDF CBZ → seis páginas → campo frio → Mesa dois aparelhos → arqueogenealogia breakthrough.</p>
+<h3>Arquitetura completa para cutucar a IA</h3>
+<p><strong>JavaScript:</strong> JavaScript módulos planos em assets, import dinâmico, worker para pesado sem travar tela, service worker cache por versão sem apagar guardado, IndexedDB checkpoint e progresso, OPFS bytes grandes e modelo, ORT WASM WebGPU com wasmPaths da mesma versão, canvas tiles um pesado por vez liberando memória, fila rede leve até seis e pesado um.</p>
+<p><strong>Hardware:</strong> Moto G15 CPU GPU RAM calor bateria rede; GPU detectada não é GPU útil, temperatura null sem instrumento, pico null sem medição, celular frio para campo, respiro entre páginas.</p>
+<p><strong>Software:</strong> página → região → plano congelado → OCR → tradução → limpeza só máscara → reconstrução → lettering → QC → checkpoint → evidência. Qwen sem pixels, geometria determinística, região nunca apaga, balão diferente onomatopeia.</p>
+<p><strong>Programa:</strong> Tradutor traduz, Mesa Livre joga, Forja forja cápsula, Swarm audita com sete vozes. Gustavo decide, Muse implementa mede relata, IA externa sugere audita ensina, nenhum ticket fechado pela IA.</p>
+<pre>árvore ASCII
+Tradutor/
+├── index.html mesa-livre.html swarm.html forja.html sw.js versao.txt
+├── assets/ basico.js boot.js manga.js manga-page-pipeline.js
+│   ├── manga-balao-rede.js manga-fila-leve.js upscale-ia.js ocr-ia-leve.js
+│   ├── modelo-local.js idb-checkpoint.js sensores-ticket.js mesa-trystero.js
+├── tests/ docs/ campo/
+circuito
+arquivo → página → upscale → regiões → OCR → plano congelado → tradução
+→ limpeza → reconstrução → lettering → QC → checkpoint → evidência → campo
+contratos
+entrada conhecida + execução observável + saída válida + erro nomeado
++ medição ou null + evidência = passagem; faltou = BLOCKED</pre>
+<p><strong>Alternativas livres:</strong> ORT Web MIT, PP-OCRv5 Apache-2.0, Tesseract reserva, Real-ESRGAN licença registrada, Trystero MIT, IndexedDB OPFS Worker WebGPU APIs do navegador; cada alternativa com licença, tamanho, hash, crédito e prova no Moto G15 antes de entrar.</p>
+<p><strong>Arqueogenealogia e tutorial:</strong> cada camada nasceu de uma falha, fóssil vira contrato teste evidência; para cada peça dizer o que é, entra, sai, erro nomeado, teste vermelho verde, provado local e falta campo.</p>
+<p><strong>Perguntas disparadoras:</strong> leia o repositório inteiro e declare NÃO LIDO; onde a prova encadeada quebra; que fóssil ainda manda; que alternativa livre melhora hardware software programa sem reescrever; que teste falha se a ligação sumir; que medição falta; o que Muse negligencia; qual próximo patch mínimo fecha evidência sem fechar ticket.</p>
+<p><strong>Prova local barata:</strong> limite 300, ticket completo, checkpoint fila cache, OCR fallback origem, licenças inventário, privacidade antes do toque, formatos abrir, espinha de evidência e CI inteiro são provados local onde o teste alcança; campo físico continua nomeado, sem fingir.</p>
+<h3>Evidência que falta, Gate0 e falha sem limpar</h3>
+<table><tr><th>item</th><th>estado</th><th>evidência que falta</th><th>gate</th></tr>
+<tr><td>limite 300</td><td>local</td><td>expansão ponta a ponta e campo</td><td>Gate0</td></tr>
+<tr><td>GPU</td><td>fallback local</td><td>página 3 de 50, pico, útil sustentada</td><td>Gate0</td></tr>
+<tr><td>LaTeX</td><td>compõe local</td><td>compilador real e PDF raster</td><td>Gate0</td></tr>
+<tr><td>MOBI</td><td>estrutura local</td><td>abre válido Kindle</td><td>Gate0</td></tr>
+<tr><td>privacidade</td><td>GPC local</td><td>zero terceiro antes do toque</td><td>Gate0</td></tr>
+<tr><td>licenças</td><td>matriz local</td><td>inventário e hash GGUF completo</td><td>Gate0</td></tr>
+<tr><td>Mesa câmera</td><td>payload local</td><td>foto entre dois aparelhos, KB e hash</td><td>câmera payload gate</td></tr></table>
+<p><strong>Gate0 pré-campo:</strong> versão commit CI Pages rodapé iguais, teste vermelho verde, evidência ID com versão commit runtime modelo hash backend página região duração erro saída QC checkpoint e proof status ESCRITO TESTADO_LOCAL PUBLICADO PROVADO_CAMPO. Falha preserva evidência, nunca limpar dados guardado chave cache modelo para esconder.</p>
+<p><strong>Fila skip continue wait:</strong> concluída pula sem recontar, falha nomeada continua nas outras, espera nomeada com motivo e retomada, total denominador nunca some.</p>
+<p><strong>Revisão teórica:</strong> docs/ROADMAP.md existe literal; SHA GGUF Qwen ainda não fixado nomeado no inventário; Transformers.js 4 WebGPU é candidato auditar, nenhum modelo novo cego; governança híbrida Gustavo decide Muse mede IA sugere; denominador hash negativo e falha nomeada em toda prova.</p><label>Texto copiável inteiro<textarea id="roadmap-copiavel" rows="18" readonly>FORJA — TODAS AS PERGUNTAS DO ROADMAP ATÉ TERMINAR O PROJETO — 01/01/2027
+Quem manda: Gustavo. Nunca perguntas de duas mil caracteres. Em todas, melhorar arquitetura de hardware, de software e desse programa, alternativas e árvore ASCII. Termine em página.
+Estado v1.2.157: Forja e Swarm atualizadas com todas as perguntas; base v1.2.157 commit cea3f2ce, ORT 1.25.1 provado local, CI Actions Pages mesmo commit na v1.2.157, aviso oficial nenhum, limite 300 MB, nenhum ticket fechado, campo Moto G15 NÃO PROVADO, não limpar dados.
+Responder todas as perguntas do roadmap sem pular nenhuma até terminar o projeto, marcando cada uma feito local, falta campo ou falta código:
+1. limite 300 MB — tirar 100 MB de entrada, guardar, teste e documento — feito local/publicado na entrada 300 MB; falta campo e fechar expansão 300 MB ponta a ponta, persistência, teste e documento.
+2. ticket curto completo baixar copiar — ID curto, resumo no GitHub, completo .md local — feito local/publicado v1.2.157; falta campo abrir e baixar.
+3. GPU upscale liberar recuperar WASM pico contador página 3 de 50 — feito local tentativa WebGPU e volta WASM pico null; falta campo página 3 de 50, pico medido e GPU útil sustentada NÃO PROVADA.
+4. rede de balão fiar uma vez reler crop região volta — feito local/publicado crop 2x PP-OCRv5 região volta needs_review; falta campo.
+5. fila retoma 3 de 6 até 6 de 6 total contador sem recontar — feito local/publicado checkpoint ids; falta campo morte real e retomada.
+6. página limpa contorno zero japonês zero balão diferente onomatopeia legenda rodapé — falta campo página difícil limpa começo-fim.
+7. OCR visão cota reserva origem confiança vertical furigana manga-ocr — feito local PP-OCRv5 origem nomeada; falta campo qualidade, cota e reserva difícil.
+8. contexto e glossário falas anteriores capítulo nome igual — existe no código; falta campo nome igual entre páginas.
+9. Qwen e NLLB um residente pico tempo descarregar quem trabalhou — existe no código; falta campo pico, tempo e log quem trabalhou.
+10. placa de vídeo da pessoa automático ligado desligado shader memória formato volta CPU — opção visível feito local; falta campo prova quem trabalhou e volta CPU nomeada.
+11. LaTeX só compõe compilador celular peso — gates feitos local; compilador LaTeX real código/prova faltando no Moto G15.
+12. EPUB MOBI PDF CBZ válido abre — saídas existem; falta campo arquivo válido abre, prova MOBI faltando, Kindle incluído.
+13. Mesa dois aparelhos diferença dano 10d6 sala sem eco salvar leve foto música oráculo Mestre ausente operadoras — feito local/publicado delta dano sem eco; falta campo dois aparelhos e operadoras diferentes.
+14. checkpoint retomar ultimaPaginaCompleta morre volta — feito local ids hash estado; falta campo morte real sem recomeçar.
+15. cache e versão atualizar sem apagar guardado chave modelo — cache versionado existe; falta campo atualizar preservando guardado, chave e modelo.
+16. privacidade GPC YouTube zero terceiro antes toque — GPC existe; falta confirmar zero terceiro antes do toque em auditoria e campo.
+17. licenças inventário peso hash crédito código modelo pesos conversão runtime CDN — matriz existe; falta inventário completo conferido item a item, hash GGUF completo falta conferir.
+18. classificador ticket verdade causa raiz agrupar nenhum fechar — classificador existe; falta verdade por causa raiz sem fechar nenhum.
+19. seis páginas verdadeiras hash licença modos falha denominador — falta campo seis páginas com denominador completo.
+20. campo frio uma página Moto G15 palavra do Gustavo — falta campo frio, só com Gustavo bem e celular frio, sem limpar dados.
+21. publicação mesmo commit CI Pages link direto versão aparelho — feito v1.2.157 mesmo commit; repetir nesta versão e conferir rodapé no aparelho.
+22. tickets só Gustavo fecha prova lote aprovação — nenhum ticket fechado; só Gustavo fecha com correção, prova e palavra dele.
+23. espinha de evidência identidade commit runtime artefato modelo hash backend página região duração erro saída QC checkpoint — parcial feito local; falta objeto único obrigatório ligando tudo.
+24. arqueogenealogia breakthrough JavaScript hardware software programa fóssil dívida — documento feito; falta aplicar espinha, manifesto de runtime e orçamento de hardware sem reescrever.
+Para cada item: tutorial o que é, entra, sai, erro nomeado, teste vermelho verde, medição, provado local, falta campo, ordem barata, arquivo real, quem chama quem, onde guarda e trava, alternativa livre, licença e crédito. Sete vozes completas: guardiã, trabalhadora, revisora, adversária, bibliotecária, observador e integradora. Fato, hipótese, invenção, NÃO LIDO, NÃO MEDIDO e NÃO PROVADO separados. Cápsula atualizada automática. Nenhum ticket fechado. Termine em página.
+Ordem barata: espinha evidência identidade, limite 300, checkpoint fila cache, OCR, Qwen sem pixels, página limpa região nunca apaga, GPU, LaTeX, formatos, seis páginas, campo frio, Mesa, arqueogenealogia. Cards de estado Tradutor Forja Swarm Mesa. Arquitetura JavaScript módulos worker service worker cache IndexedDB OPFS ORT WASM WebGPU canvas tiles fila; Moto G15 CPU GPU RAM calor bateria rede temperatura null; software página região plano OCR tradução limpeza reconstrução lettering QC checkpoint; programa Mesa Forja Swarm; alternativas licença crédito; árvore ASCII circuito contratos tutorial evidência perguntas disparadoras cápsula. Gustavo decide, nenhum ticket fechado pela IA. Evidência que falta por item, Gate0 pré-campo, falha preserva evidência sem limpar, evidência ID campos proof status, fila skip continue wait, câmera payload gate dois aparelhos.  docs/ROADMAP.md literal existe, SHA GGUF nao fixado nomeado, Transformers.js 4 WebGPU candidato sem modelo cego, governanca hibrida, denominador hash negativo falha nomeada. 
+pagina</textarea></label>
+<button id="copiar-roadmap" type="button">Copiar todas as perguntas do roadmap</button>
+<p id="roadmap-copiado" aria-live="polite"></p></section>
 <section class="bolha"><h2>Quadro</h2>
 <p>Fazendo agora: Pergunta 2 RoomState IMPLEMENTADO/TESTADO LOCAL, CAMPO NÃO PROVADO; proxima da fila: Pergunta 3 perfil e rolagem IMPLEMENTADO, CAMPO NÃO PROVADO<br>
 A fazer: prova M1 em dois aparelhos físicos reais, celular frio; oráculo de RPG solo da Mesa provar junto; uma página real provada<br>
 Bloqueado ou decisão sua: nada nesta rodada; DECISAO-GUSTAVO vazia<br>
-<strong>Próxima atividade do usuário</strong>: conferir o rodapé v1.2.156</p>
+<strong>Próxima atividade do usuário</strong>: conferir o rodapé v1.2.157 e copiar todas as perguntas do roadmap na Forja ou no Swarm</p>
 </section>
 
 <button id="musica" type="button">🎵 Música sempre</button>
-<p><a href="mesa-livre.html?v=1.2.156">Mesa Livre</a> · <a href="./?v=1.2.156">Voltar ao Tradutor v1.2.156</a> · <a href="forja.html?v=1.2.156">Forja de Cápsula</a></p>
-<footer>v1.2.156 estável · Swarm Mission Control · campo NÃO PROVADO</footer>
+<p><a href="mesa-livre.html?v=1.2.157">Mesa Livre</a> · <a href="./?v=1.2.157">Voltar ao Tradutor v1.2.157</a> · <a href="forja.html?v=1.2.157">Forja de Cápsula</a></p>
+<footer>v1.2.157 estável · Swarm Mission Control · campo NÃO PROVADO</footer>
 <script>
 // Música sempre: tenta tocar ao abrir; só o botão desliga.
 let tocando = false;
@@ -97,7 +195,8 @@ function alternarMusica() {
 }
 btn.addEventListener('click', alternarMusica);
 alternarMusica();
+document.getElementById('copiar-roadmap').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('roadmap-copiavel').value);document.getElementById('roadmap-copiado').textContent='Copiado inteiro.';}catch(e){document.getElementById('roadmap-copiado').textContent='Selecione o texto e copie manualmente.';}});
 </script>
-<p><a href="tux-math.html?v=1.2.156">Tux, of Math Command</a></p>
+<p><a href="tux-math.html?v=1.2.157">Tux, of Math Command</a></p>
 </body>
 </html>
