@@ -10,11 +10,20 @@ export const DESENHO_PIPELINE_VERSAO = 'desenho-v160-releitura-mascara-contador'
 // engineRev por etapa: stale em qualquer etapa recalcula a pagina
 // sem apagar guardado/dados; chave de reaproveitamento inclui tudo.
 export const ENGINE_REV = Object.freeze({ visao: 160, releitura: 160,
-  mascara: 160, desenho: 160, qc: 160, contador: 160 });
+  mascara: 160, desenho: 161, qc: 161, contador: 160 });
+export const JP_RECOVERY_REV = 'jp-recovery-v2';
+export function cacheLeituraValido(hit=null, identity=null) {
+  if (!hit || !Array.isArray(hit.bubbles)) return false;
+  const saved=hit.pageIdentity;
+  if (!saved || saved.jpRecoveryRev !== JP_RECOVERY_REV) return false;
+  if (identity && (saved.name!==identity.name || saved.size!==identity.size ||
+      saved.scope!==identity.scope)) return false;
+  return true;
+}
 export function mangaPageCacheIdentity(page = {}, scope = '') {
   return { name: String(page?.name || ''),
     size: Number(page?.blob?.size ?? page?.size ?? 0) || 0,
-    scope: String(scope || '') };
+    scope: String(scope || ''), jpRecoveryRev: JP_RECOVERY_REV };
 }
 // Ticket 167 (22/12 noite, v484): morte subita desenhando a
 // pagina 4 de 15, duas vezes, visao guardada rapida. Pagina ja
@@ -53,6 +62,7 @@ export function mangaDrawnCheckpointValido(hit = null, identity = null,
   if (hit.qc?.residuoJapones !== 0) return false;
   if (hit.qc?.redeBalaoReleitura !== 'ligada') return false;
   if (hit.qc?.japonesAvaliado !== true) return false;
+  if (hit.qc?.gate !== 'PASS') return false;
   for (const k of Object.keys(ENGINE_REV))
     if (hit.identity?.engineRev?.[k] !== ENGINE_REV[k]) return false;
   if (hit.identity?.hash !== identity.hash) return false;
