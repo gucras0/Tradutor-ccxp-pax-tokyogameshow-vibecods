@@ -1,3 +1,20 @@
+## 01/01/2027 — v1.2.159 EvidenceRecord e exportacao progressiva 600, sem aviso oficial novo
+Gustavo: primeiro terminar o Tradutor, consumir roadmap 24 ordem
+barata sem pergunta nova. Entrou EvidenceRecord unico ligado a
+janela de paginas (execucao/pagina/regiao, denominador fechado,
+checkpoint antes do pesado, null nunca zero, prova negativa pixel
+com denominador), ZIP/CBZ progressivo por sink OPFS sem reter
+paginas, PDF progressivo por objetos com denominador, entrada em
+fluxo OPFS com manifesto sem reter blobs quando OPFS existe,
+inventario Qwen nome/repo/arquivo/licenca/SHA nao-fixado sem fonte
+oficial conferida do arquivo exato. Teste
+evidence-exportacao-progressiva-12159 vermelho para verde, 600
+sinteticas CBZ/PDF em pedacos. Rollback v1.2.158 67ebfc8. Campo
+Moto G15, 600 reais e formatos em leitor real NAO PROVADOS;
+nenhum ticket fechado; aviso oficial nenhum; nao limpar dados.
+Swarm ciclo ticket-causa-patch-vermelho-verde-CI-publicacao-
+evidencia-campo nomeado-Gustavo decide segue na Forja/Swarm.
+
 ## 01/01/2027 — v1.2.158 pagina 3, seis simultaneas e 600 paginas, sem aviso oficial novo
 Gustavo prioridade: primeiro parar de travar na terceira pagina,
 segundo funcionar com 600 paginas, terceiro muito rapido seis
