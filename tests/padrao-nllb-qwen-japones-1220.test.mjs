@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 const neuro = readFileSync(new URL('../assets/neuro-ui.js', import.meta.url), 'utf8');
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-test('padrao: NLLB+Qwen3 escolhido, origem japones', () => {
-  assert.match(neuro, /metodo\.value = 'hybrid'/);
-  assert.match(neuro, /origem\.value = 'japonês'/);
-  assert.match(basico, /translationEngine: \['neural','hybrid'\]\.includes\(form\.translationEngine\) \? form\.translationEngine : 'hybrid'/);
-  assert.match(basico, /sourceLanguage: String\(form\.sourceLanguage \|\| 'japonês'\)/);
+test('padrao: NLLB escolhido, origem detectar', () => {
+  assert.match(neuro, /metodo\.value = 'neural'/);
+  assert.match(neuro, /origem\.value = ''/);
+  assert.match(basico, /translationEngine: \['neural','hybrid','llm'\]\.includes\(form\.translationEngine\) \? form\.translationEngine : 'neural'/);
+  assert.match(basico, /sourceLanguage: String\(form\.sourceLanguage \|\| ''\)/);
   assert.match(manga, /: 1200/);
 });

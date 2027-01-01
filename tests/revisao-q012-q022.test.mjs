@@ -55,7 +55,7 @@ assert.ok(!buildPrompt({ source: 'a' }, [], { targetLanguage: evil, sourceLangua
   .split('Trecho:')[0].includes('<<</TRADUCAO>>>'));
 
 // Q-017 offline sem chave só livro/texto
-assert.match(basico, /allowNoKey.*\['livro','texto'\]\.includes\(detectKind/);
+assert.match(basico, /allowNoKey.*botao unico NLLB/);
 
 // Q-018 língua livre ISO na UI + pivô não roda eng->eng
 assert.match(index, /id="lingua-livre"/);

@@ -4,14 +4,14 @@ import { criarEvidenceRecord, fecharEvidenceRecord, pageContract,
 import { executarJanelaPaginas } from '../assets/manga-fila-leve.js';
 
 // Evidencia herdada v156 nao vira produzida na versao atual.
-const herdada=criarEvidenceRecord({version:'1.2.161',
+const herdada=criarEvidenceRecord({version:'1.2.162',
   origemEvidencia:'herdada',versaoProduzida:'1.2.156',page:{number:3}});
 assert.equal(herdada.origemEvidencia,'herdada');
 assert.equal(herdada.versaoProduzida,'1.2.156');
 assert.equal(herdada.rastreabilidade.capsulaVersaoUnificada,true);
 assert.equal(herdada.rastreabilidade.historicoPreservado,true);
-const atual=fecharEvidenceRecord(criarEvidenceRecord({version:'1.2.161',
-  origemEvidencia:'produzida',versaoProduzida:'1.2.161',page:{number:3}}),
+const atual=fecharEvidenceRecord(criarEvidenceRecord({version:'1.2.162',
+  origemEvidencia:'produzida',versaoProduzida:'1.2.162',page:{number:3}}),
   {ok:true,qc:{regioesAvaliadas:2,foraMascaraAlterados:0,contornoAlterado:0,residuoJapones:0,regioesPerdidas:0,baloesVazios:0}});
 assert.equal(atual.qc.provaNegativa.ok,true);
 assert.ok(atual.camposPontaPonta.includes('page.number'));
