@@ -6477,3 +6477,11 @@ poderes e veiculo; Savage Pathfinder; generos Horror, Ficcao Cientifica e
 Super-Poderes), botoes Escudo SWADE / Savage Pathfinder / Generos na aba
 Regras e atalho no painel Savage. Nomes e numeros apenas, sem texto, arte,
 carta, mapa ou aventura de livro. Vizinhos da Mesa 59/59 verdes.
+
+## 2027-01-01 — v1.2.162 botão único NLLB
+
+Gustavo pediu fazer tudo que faltava mantendo KISS: inserir, traduzir e conversar com o prompt num botão só, site simples, milagre só NLLB neurotradução, detectar línguas, padrão local legal, tirar japonês e escrever português. Padrão virou neural NLLB local; origem detectada; mangá sem chave usa OCR local + NLLB; prompt opcional entra no mesmo botão; Qwen/Hy/chave seguem opções avançadas. Q23 ganhou validador de genealogia órfã BLOCKED preservando evidência. LaTeX fica camada matemática medida, geometria determinística. Documento/contexto autorizado seleciona página relevante sem vazar segredo. Campo NÃO PROVADO, nenhum ticket fechado, aviso oficial nenhum, não limpar dados.
+
+Procedimento travamento na mesma v1.2.162: mock local com motor que nunca resolve reproduziu espera sem saída. Último estágio nomeado: tradução NLLB, carregamento/inferência. Causa no código: lote passava prazo de 75s e a rota NLLB ignorava; carregamento e inferência não tinham prazo; modelo de ~600 MB carregava antes de saber se algum balão precisava traduzir. Correção: NLLB só carrega no primeiro balão que precisa; download renova prazo com progresso e sai ERR_LOCAL_TIMEOUT sem progresso; inferência/lote respeitam prazo, resultado tardio descartado e motor contaminado em quarentena. Teste travamento-nllb-12162 vermelho→verde. Campo Moto G15 frio continua NÃO PROVADO; nenhum ticket fechado.
+
+- v1.2.162 espinha fiada: EvidenceRecord nasce nos dois chamadores de produção (upscale seis e redução seis), retomada/abortado emitem, beforeHeavy honesto, erro de evidência nomeado; LaTeX inválido vira needs_review, preâmbulo amsmath/amssymb, equation preservada; contexto restrito propagado ao projeto, título genérico no IR. Campo NÃO PROVADO, nenhum ticket fechado, aviso oficial nenhum, não limpar dados.
