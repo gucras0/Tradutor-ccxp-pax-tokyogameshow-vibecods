@@ -6,7 +6,7 @@ import { escreverZipProgressivo, verifyZipEntries } from '../assets/zip.js';
 import { exportarCbzProgressivo, exportarPdfProgressivo } from '../assets/exportar.js';
 
 // EvidenceRecord: null nunca vira zero; denominador fecha.
-const rec = criarEvidenceRecord({ version:'1.2.159', commit:'abc', runId:'r1',
+const rec = criarEvidenceRecord({ version:'1.2.160', commit:'abc', runId:'r1',
   page:{ id:'p3', number:3 }, regions:[{id:'b1',type:'balloon'}],
   input:{ bytes:10, hash:null }, runtime:{ name:'ort', version:'1.25.1' },
   model:{ id:'qwen', sha256:null }, backend:{ requested:'webgpu' },
@@ -28,7 +28,7 @@ assert.equal(provaNegativaPixel({ foraMascaraAlterados:null,
 const evidencias=[]; const ordem=[];
 const r=await executarJanelaPaginas(
   [{id:'p1',regioes:[{id:'b1'}]},{id:'p2'},{id:'p3'}],{
-    total:600, evidence:{version:'1.2.159',commit:'abc',runId:'r1'},
+    total:600, evidence:{version:'1.2.160',commit:'abc',runId:'r1'},
     onEvidence:e=>evidencias.push(e),
     checkpoint:async c=>ordem.push(c.fase||c.estadoTransacional),
     preparar:async i=>i, pesada:async i=>i.id==='p3'?{needsReview:true}:i });

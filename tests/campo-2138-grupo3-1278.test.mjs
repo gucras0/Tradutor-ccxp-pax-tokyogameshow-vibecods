@@ -5,8 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { agruparLotesPagina, sfxNotaForaDaLinguaDestino }
-  from '../assets/manga-page-pipeline.js?v=1.2.159';
-import { criarSequenciaMotores } from '../assets/motor-sequencia.js?v=1.2.159';
+  from '../assets/manga-page-pipeline.js?v=1.2.160';
+import { criarSequenciaMotores } from '../assets/motor-sequencia.js?v=1.2.160';
 
 test('lote local agrupa no maximo 3 falas por pagina', () => {
   const bs = Array.from({ length: 7 }, (_, i) =>

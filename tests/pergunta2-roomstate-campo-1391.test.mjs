@@ -12,7 +12,7 @@ test('pergunta2: RoomState implementado testado local, campo nao provado, proxim
     assert.match(h, /RoomState/, pagina);
     assert.match(h, /IMPLEMENTADO/, pagina);
     assert.match(h, /CAMPO NAO PROVADO|CAMPO NÃO PROVADO/, pagina);
-    assert.match(h, /v1\.2\.159/, pagina);
+    assert.match(h, /v1\.2\.160/, pagina);
   }
   const forja = ler('forja.html');
   assert.match(forja, /2\. RoomState revision\/hash\/reconexao: IMPLEMENTADO \(v1\.2\.132\), TESTADO LOCAL, CAMPO NAO PROVADO/);

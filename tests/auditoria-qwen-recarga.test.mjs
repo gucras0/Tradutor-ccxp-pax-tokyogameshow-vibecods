@@ -1,7 +1,7 @@
 // O Qwen carrega uma vez e fica residente; não recarrega a cada fala.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import * as M from '../assets/modelo-local.js?v=1.2.159';
+import * as M from '../assets/modelo-local.js?v=1.2.160';
 
 const tipos = [];
 class Falso {
