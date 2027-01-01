@@ -21,7 +21,7 @@
 
 **Translates RPG books (PDF), manga, comics and subtitles in your browser. PDF goes in, a translated book comes out ready to print.**
 
-**AGPL-3.0-only · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.2.156**
+**AGPL-3.0-only · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.2.157**
 
 # [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -40,17 +40,17 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | left out: it has no network |
 
-Published version 1.2.156 (rollback v1.2.153 commit `f38b0325fce3ea9425bcec9a1eb303aa8c0d49bd`): CI fixed, balloon net and light queue as tested modules, pipeline wiring named as missing. History: v1.1.385: Grok-07 audit (circuit part 7 of 8) checked against the code. Output without a project (manga CBZ, subtitles, loose EPUB) no longer inherits Ready without a generation stamp: subtitles and manga stamp the bytes that download and swapped bytes fail at the last gate. A ZIP with no unit already named what was left out since v1.1.380 and does not enter the queue pretending to be a chapter — rechecked with an unsafe path. The 7-of-8 counter does not close the Translator: field measurements remain (pilot, large CBZ, magazine batches, EPUB/MOBI outside, outside person, Guarani speaker). Also in this tree: Grok-04 audit of client input checked against the code. A pure image CBZ/ZIP over ~95 MB no longer goes whole into the queue (hard limit is 100 MB/file): it is extracted and split into parts; a small pure chapter still follows the original file, unpacked. An image-EPUB spine page with no file in the package is named instead of vanishing silently, and an EPUB with no spine page at all is a named incomplete error, not "text EPUB". A package with no translatable unit no longer returns to the queue pretending to be a chapter: the warning names what was left out. A .txt note beside an image chapter still enters when there is no PDF — changing that is Gustavo's decision, not applied. Grok-06 (circuit part 6 of 8): every output is stamped at generation and swapped bytes do not inherit Ready, English residue fails also from Japanese, Markdown delivers the promised ZIP and the Tupi label is no longer the Guarani phrase. Moto G15 cold field, real large EPUB/CBZ and heat NOT PROVEN; no ticket closed. Main button: "Traduzir - estou com sorte".
+Published version 1.2.157 (rollback v1.2.156 commit `cea3f2ce4655f50d1e098fcaa4983b129225a77d`): Forge and Swarm carry every roadmap question until the project is finished, visible and copyable, honest state item by item. Base v1.2.156: short ticket ID plus complete local .md, ONNX Runtime Web 1.25.1, balloon reread, queue resume. History: v1.1.385: Grok-07 audit (circuit part 7 of 8) checked against the code. Output without a project (manga CBZ, subtitles, loose EPUB) no longer inherits Ready without a generation stamp: subtitles and manga stamp the bytes that download and swapped bytes fail at the last gate. A ZIP with no unit already named what was left out since v1.1.380 and does not enter the queue pretending to be a chapter — rechecked with an unsafe path. The 7-of-8 counter does not close the Translator: field measurements remain (pilot, large CBZ, magazine batches, EPUB/MOBI outside, outside person, Guarani speaker). Also in this tree: Grok-04 audit of client input checked against the code. A pure image CBZ/ZIP over ~95 MB no longer goes whole into the queue (hard limit is 100 MB/file): it is extracted and split into parts; a small pure chapter still follows the original file, unpacked. An image-EPUB spine page with no file in the package is named instead of vanishing silently, and an EPUB with no spine page at all is a named incomplete error, not "text EPUB". A package with no translatable unit no longer returns to the queue pretending to be a chapter: the warning names what was left out. A .txt note beside an image chapter still enters when there is no PDF — changing that is Gustavo's decision, not applied. Grok-06 (circuit part 6 of 8): every output is stamped at generation and swapped bytes do not inherit Ready, English residue fails also from Japanese, Markdown delivers the promised ZIP and the Tupi label is no longer the Guarani phrase. Moto G15 cold field, real large EPUB/CBZ and heat NOT PROVEN; no ticket closed. Main button: "Traduzir - estou com sorte".
 
 State: **novelty frozen** — only proven basic-path defects (upload → translate → download a good PDF) until it passes on a real Android; open tickets are checked before any new version. Android/real book not yet validated. Ticket #76 remains open; cold-phone field proof, a downloaded and checked PDF, an outside person using it without help, MOBI on a real device, and token savings are not yet proven.
 
 ## Choose your version
 
-The published site is at **version 1.2.156**. Two options, no pretending:
+The published site is at **version 1.2.157**. Two options, no pretending:
 
 | Option | Where | Who it is for |
 |---|---|---|
-| **1.2.156 published** | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
+| **1.2.157 published** | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
 
 Series/chapter links work through Tradutor automatic intermediary — example: Rawkuma https://rawkuma.net/manga/tengoku-daimakyou/ and MangaDex; paste, Detect, Translate now.
 | **1.1.253** | publicada 14/12/2026 | fundamento C1 + DocumentIR/validador/canário; campo frio/G0 pendentes |
@@ -100,7 +100,7 @@ Optional agent school, off by default: on the first page, turn the school on and
 
 ---
 
-Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; version 1.2.156 published, 37 interface languages. The intention is to free people.
+Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; version 1.2.157 published, 37 interface languages. The intention is to free people.
 
 > Made by guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI and DeepSeek.
 > Use your AI to translate RPGs, not to run corruption schemes.
@@ -203,7 +203,7 @@ If the page goes down, the project is republished from a repository backup: unzi
 
 ## Versions and changes
 
-The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the product is at version 1.2.156 published: interface in the 37 languages, this round's new texts in Portuguese and English only, full translation of the new material at product closing; diary in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the product is at version 1.2.157 published: interface in the 37 languages, this round's new texts in Portuguese and English only, full translation of the new material at product closing; diary in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 
