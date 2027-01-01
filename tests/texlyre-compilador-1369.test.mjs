@@ -22,6 +22,6 @@ const candidato = CANDIDATOS_MOTOR_LATEX.find(c => c.id === 'texlyre-busytex');
 assert.deepEqual(candidato.motores, ['pdflatex','xelatex','lualatex']);
 assert.match(candidato.observacao, /licenca.*pacote.*fonte/i);
 const forja = readFileSync(new URL('../forja.html', import.meta.url), 'utf8');
-assert.match(forja, /japones zero dentro do balao numa pagina real/);
+assert.match(forja, /Mesa Livre multi-jogador: RESPONDIDA/);
 assert.doesNotMatch(forja, /compilador LaTeX real no Moto G15 — qual motor livre/);
 console.log('texlyre-compilador-1369 ok');

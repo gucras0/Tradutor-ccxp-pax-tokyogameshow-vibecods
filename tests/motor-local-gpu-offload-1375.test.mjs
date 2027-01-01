@@ -40,7 +40,7 @@ test('benchmark guarda pico de memoria amostrado ou null', async () => {
 });
 test('forja avanca para Mesa Livre multi-jogador', () => {
   const f = read('forja.html');
-  assert.match(f, /Mesa Livre multi-jogador: quem hospeda/);
+  assert.match(f, /Mesa Livre multi-jogador: RESPONDIDA \/ AGUARDANDO PROVA DE CAMPO/);
   assert.doesNotMatch(f, /1\. motor local Qwen\/NLLB rapido no G15.*\(atual\)/);
 });
 console.log('motor local gpu offload ok');

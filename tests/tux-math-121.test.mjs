@@ -9,7 +9,7 @@ assert.match(page, /Tux, of Math Command/);
 assert.match(page, /GPL-3\.0/);
 assert.match(page, /tux4kids\/tuxmath/);
 assert.match(page, /Música sempre/);
-assert.match(index, /href="tux-math\.html\?v=1.2.142"/);
+assert.match(index, /href="tux-math\.html\?v=1.2.154"/);
 const footer = index.slice(index.lastIndexOf('<footer>'));
 assert.ok(footer.indexOf('tux-math.html') > footer.indexOf('Patreon'), 'link do jogo nos ultimos itens do menu');
 const { novaConta, conferir } = await import('../assets/tux-math.js');

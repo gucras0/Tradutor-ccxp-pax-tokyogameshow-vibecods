@@ -27,11 +27,11 @@
 
 **Carro-chefe: leitor/detector de japonês para mangá — nenhum texto japonês sem detectar/traduzir, tudo dentro do balãozinho, QC de resíduo antes do Pronto. AGPL sem venda, decisão do Gustavo; apoio à comunidade sem preço.**
 
-**AGPL-3.0-only · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.2.153**
+**AGPL-3.0-only · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.2.154**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
-1. Envie o livro (PDF, mangá ou legenda; até 100 MB por arquivo) e, se tiver, glossário/referências.
+1. Envie o livro (PDF, mangá ou legenda; até 300 MB por arquivo) e, se tiver, glossário/referências.
 2. Cole sua chave de IA — fica salva neste aparelho pra você não colar de novo (dá pra desligar e apagar; quem abrir este navegador pode usar) — e escolha a língua.
 3. Aperte Traduzir e baixe o livro traduzido.
 
@@ -46,17 +46,17 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1.385 nesta publicação (rollback v1.1.381 commit `fb6dbb1351ba02d54ece00929863519de82d5a40`): auditoria Grok-08 (circuito parte 8 de 8) conferida no código: aviso de pacote sem unidade sai uma vez só nomeando o que ficou fora, configuração obrigatória do OCR não é mais engolida (falha nomeada, segunda passada sem PSM aplicado é pulada) e reexportar passa pela última porta antes de baixar. O contador 8 de 8 fecha o circuito de código, não o Tradutor — campo continua faltando. Grok-07 (parte 7 de 8) também nesta árvore. Saída sem projeto (mangá CBZ, legenda, EPUB solto) não herda mais Pronto sem carimbo da geração: legenda e mangá carimbam os bytes que baixam e byte trocado reprova na última porta. ZIP sem nenhuma unidade já nomeava o que ficou fora desde a v1.1.380 e não entra na fila fingindo capítulo — conferido de novo com caminho inseguro. O contador 7 de 8 não fecha o Tradutor: faltam as medições de campo (piloto, CBZ grande, revista em lotes, EPUB/MOBI fora, pessoa de fora, falante guarani). Também nesta árvore: auditoria Grok-04 da entrada do cliente conferida no código. CBZ/ZIP puro de imagens acima de ~95 MB não segue mais inteiro para a fila (o limite duro é 100 MB/arquivo): extrai e fatia em partes; capítulo puro pequeno continua seguindo o arquivo original, sem reempacotar. Página do spine de EPUB de imagens sem arquivo no pacote fica nomeada em vez de sumir em silêncio, e EPUB sem nenhuma página do spine é erro nomeado de incompleto, não "EPUB de texto". Pacote sem nenhuma unidade traduzível não volta para a fila fingindo capítulo: o aviso nomeia o que ficou fora. Nota .txt junto de capítulo de imagem continua entrando sem PDF — mudar isso é decisão do Gustavo, não aplicada. Grok-05 conferida: arquivo de mais de 100 MB dentro do pacote não derruba mais o pacote inteiro; fica fora nomeado e o resto resolve. Grok-06 (circuito parte 6 de 8): toda saída nasce carimbada e byte trocado não herda Pronto, resíduo inglês reprova também vindo do japonês, Markdown entrega o ZIP prometido e o rótulo tupi não é mais a frase do guarani. Campo frio no Moto G15, EPUB/CBZ grandes reais e calor NÃO PROVADOS; nenhum ticket fechado. Botão principal: "Traduzir - estou com sorte".
+Versão 1.2.154 nesta publicação (rollback v1.2.153 commit `f38b0325fce3ea9425bcec9a1eb303aa8c0d49bd`): CI corrigido, rede de balão e fila leve como módulos testados, fiação no pipeline nomeada como faltando. Histórico: v1.1.385: auditoria Grok-08 (circuito parte 8 de 8) conferida no código: aviso de pacote sem unidade sai uma vez só nomeando o que ficou fora, configuração obrigatória do OCR não é mais engolida (falha nomeada, segunda passada sem PSM aplicado é pulada) e reexportar passa pela última porta antes de baixar. O contador 8 de 8 fecha o circuito de código, não o Tradutor — campo continua faltando. Grok-07 (parte 7 de 8) também nesta árvore. Saída sem projeto (mangá CBZ, legenda, EPUB solto) não herda mais Pronto sem carimbo da geração: legenda e mangá carimbam os bytes que baixam e byte trocado reprova na última porta. ZIP sem nenhuma unidade já nomeava o que ficou fora desde a v1.1.380 e não entra na fila fingindo capítulo — conferido de novo com caminho inseguro. O contador 7 de 8 não fecha o Tradutor: faltam as medições de campo (piloto, CBZ grande, revista em lotes, EPUB/MOBI fora, pessoa de fora, falante guarani). Também nesta árvore: auditoria Grok-04 da entrada do cliente conferida no código. CBZ/ZIP puro de imagens acima de ~95 MB não segue mais inteiro para a fila (o limite duro é 100 MB/arquivo): extrai e fatia em partes; capítulo puro pequeno continua seguindo o arquivo original, sem reempacotar. Página do spine de EPUB de imagens sem arquivo no pacote fica nomeada em vez de sumir em silêncio, e EPUB sem nenhuma página do spine é erro nomeado de incompleto, não "EPUB de texto". Pacote sem nenhuma unidade traduzível não volta para a fila fingindo capítulo: o aviso nomeia o que ficou fora. Nota .txt junto de capítulo de imagem continua entrando sem PDF — mudar isso é decisão do Gustavo, não aplicada. Grok-05 conferida: arquivo de mais de 100 MB dentro do pacote não derruba mais o pacote inteiro; fica fora nomeado e o resto resolve. Grok-06 (circuito parte 6 de 8): toda saída nasce carimbada e byte trocado não herda Pronto, resíduo inglês reprova também vindo do japonês, Markdown entrega o ZIP prometido e o rótulo tupi não é mais a frase do guarani. Campo frio no Moto G15, EPUB/CBZ grandes reais e calor NÃO PROVADOS; nenhum ticket fechado. Botão principal: "Traduzir - estou com sorte".
 
 Estado: **novidade congelada** — só defeito provado do básico (subir → traduzir → baixar PDF bom) até passar no Android real; tickets abertos vistos antes de versão nova. Android/livro real ainda não validados. Ticket #76 segue aberto; campo frio, PDF baixado e conferido, pessoa de fora, MOBI em aparelho real e economia de token ainda não provados.
 
 ## Escolha sua versão
 
-A versão desta publicação é a **1.2.153** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
+A versão desta publicação é a **1.2.154** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.2.153** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.2.154** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 
 Link de série/capítulo funciona com intermédio automático do Tradutor — exemplo: Rawkuma https://rawkuma.net/manga/tengoku-daimakyou/ e MangaDex; cole, Detectar, Traduzir agora.
 | **1.1.253** | publicada 14/12/2026 | fundamento C1 + DocumentIR/validador/canário; campo frio/G0 pendentes |
@@ -245,7 +245,7 @@ Se a página cair, o projeto se republica a partir de um backup do repositório:
 
 ## Versões e alterações
 
-O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.2.153 publicada: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.2.154 publicada: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 

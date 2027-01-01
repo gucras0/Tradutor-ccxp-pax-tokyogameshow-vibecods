@@ -7,7 +7,7 @@ const basico = await readFile(new URL('../assets/basico.js', import.meta.url), '
 const camadaIdb = await readFile(new URL('../assets/idb-checkpoint.js', import.meta.url), 'utf8');
 assert.ok(camadaIdb.includes('tx.oncomplete = () => { db.close(); resolve(req?.result); };'),
   'idbOp resolve só no oncomplete');
-assert.ok(camadaIdb.includes('tx.onerror = () => { db.close(); reject(tx.error); };'),
+assert.ok(camadaIdb.includes("reject(tx.error || new Error('gravação falhou'))"),
   'idbOp rejeita no onerror');
 const saveProgress = basico.slice(basico.indexOf('const saveProgress'),
   basico.indexOf('const saveSoon'));

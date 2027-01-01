@@ -19,7 +19,7 @@ const falhasCi = [];
 // CI GitHub 1.2.5 falhou 2m37 e a anotacao so dizia exit code 1:
 // cada falha vira ::error nomeada + resumo diagnostico, sem esconder.
 const anotarFalha = (label, e) => {
-  const msg = String(e?.message || e).slice(0, 4000);
+  const msg = String(e?.message || e).slice(0, 30000);
   falhasCi.push(label + ': ' + msg);
   console.error('FALHOU: ' + label + ' — ' + msg);
   if (process.env.GITHUB_ACTIONS)

@@ -61,6 +61,6 @@ test('ganho nao passa com erro de amostra nem ms invalido', async () => {
   assert.equal(r2.ganhoGpu, false);
 });
 test('forja segue na Mesa Livre multi-jogador', () => {
-  assert.match(read('forja.html'), /Mesa Livre multi-jogador: quem hospeda/);
+  assert.match(read('forja.html'), /Mesa Livre multi-jogador: RESPONDIDA \/ AGUARDANDO PROVA DE CAMPO/);
 });
 console.log('motor gpu decisao ok');

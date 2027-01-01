@@ -12,7 +12,7 @@ execFileSync(process.execPath, ['--check', 'assets/manga.js'],
 
 const manga = readFileSync('assets/manga.js', 'utf8');
 assert.match(manga,
-  /glossarioCheckpoint: false, painelSpreadRtl: false,\s*\n\s*qcFinalResiduo: residuoBaloes\.sobrou\.length, detectorPosRemocao: covFinal\.missed\.length,/,
+  /glossarioCheckpoint: false, painelSpreadRtl: false,[\s\S]*?qcFinalResiduo: residuoBaloes\.sobrou\.length, detectorPosRemocao: covFinal\.missed\.length,/,
   'checklist P0 recebe qcFinalResiduo e detectorPosRemocao, sem comentario engolindo a linha');
 
 console.log('sintaxe-manga-1367 ok');

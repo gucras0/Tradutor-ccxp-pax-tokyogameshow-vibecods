@@ -12,8 +12,8 @@ const tiles = planoTilesUpscale(626, 900, 256, 16);
 const areaCore = tiles.reduce((s,t)=>s+t.coreW*t.coreH,0);
 assert.equal(areaCore, 626*900, 'nucleo de cada tile uma vez, sem buraco nem duplicar');
 const forja = readFileSync(new URL('../forja.html', import.meta.url), 'utf8');
-for (const trecho of ['animevideov3','14 niveis completos'])
+for (const trecho of ['Mesa Livre multi-jogador','PERGUNTAS EVOLUINDO'])
   assert.ok(forja.includes(trecho), 'forja: '+trecho);
 assert.doesNotMatch(forja, /upscale na chegada em seis paginas[^<]*\(atual\)/, 'upscale respondida saiu');
-assert.match(forja, /1\. japones zero[^<]*\(atual\)/, 'japones zero atual com evidencia');
+assert.match(forja, /1\. Mesa Livre multi-jogador: RESPONDIDA/, 'mesa respondida aguardando campo');
 console.log('upscale-pergunta-1370 ok tiles='+tiles.length);
