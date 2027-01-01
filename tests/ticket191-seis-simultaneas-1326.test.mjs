@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 const mg = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
 const up = readFileSync(new URL('../assets/upscale-ia.js', import.meta.url), 'utf8');
 // Ticket #191: seis simultaneas de verdade, sem redundancia
-assert.match(mg, /await Promise\.all\(bloco\.map/, 'bloco seis lancado simultaneo');
-assert.match(mg, /simultaneas=\$\{bloco\.length\} sem-redundancia=single-flight/, 'log nomeia simultaneas');
+assert.match(mg, /executarJanelaPaginas/, 'janela seis lancada simultanea na preparacao');
+assert.match(mg, /simultaneasPreparacao=\$\{m\.maxPreparando\} pesadaSimultanea=\$\{m\.maxPesada\}/, 'log nomeia simultaneas reais sem fingir seis pesados');
 assert.match(mg, /page\._upscalePromise/, 'single-flight por pagina');
 assert.match(mg, /_upscaleIaSessionPromise/, 'single-flight sessao');
 assert.match(mg, /antesDeRodar/, 'fila aborta lento sem repetir tile');

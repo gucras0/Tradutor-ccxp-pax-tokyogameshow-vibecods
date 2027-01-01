@@ -11,7 +11,8 @@ test('contador concluidas/total monotonico via onProgresso', async () => {
     fila.rede({ id: 'r' + n, executar: async () => n })));
   for (let i = 1; i < vistos.length; i++)
     assert.ok(vistos[i].concluidas >= vistos[i - 1].concluidas);
-  assert.deepEqual(fila.progresso(), { concluidas: 3, total: 3 });
+  assert.deepEqual(fila.progresso(), { total: 3, processadas: 3, sucessos: 3,
+    concluidas: 3, falhas: 0, needsReview: 0, retomadas: 0 });
 });
 
 test('timeout em toda etapa vira erro nomeado, fila continua', async () => {

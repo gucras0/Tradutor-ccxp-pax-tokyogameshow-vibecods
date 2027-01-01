@@ -70,7 +70,8 @@ assert.match(manga, /ppocrv5-mobile-onnx-cpu/);
 const executados = [];
 const fila = criarFilaLeve({ estadoInicial: { total: 6, concluidas: 3,
   concluidasIds: ['p1', 'p2', 'p3'] } });
-assert.deepEqual(fila.progresso(), { concluidas: 3, total: 6 });
+assert.deepEqual(fila.progresso(), { total: 6, processadas: 0, sucessos: 3,
+  concluidas: 3, falhas: 0, needsReview: 0, retomadas: 0 });
 for (const n of [1, 2, 3, 4, 5, 6]) {
   const r = await fila.paginaPesada({ id: 'p' + n,
     executar: async () => { executados.push(n); return n; } });
@@ -78,7 +79,8 @@ for (const n of [1, 2, 3, 4, 5, 6]) {
   if (n <= 3) assert.equal(r.retomada, true, 'p' + n + ' retomada');
 }
 assert.deepEqual(executados, [4, 5, 6], 'sem reexecutar concluidas');
-assert.deepEqual(fila.progresso(), { concluidas: 6, total: 6 });
+assert.deepEqual(fila.progresso(), { total: 6, processadas: 6, sucessos: 6,
+  concluidas: 6, falhas: 0, needsReview: 0, retomadas: 3 });
 const rrVazio = await aplicarRedeBalaoPagina([], img, detector,
   async () => ({ text: '', origem: 'ppocrv5-mobile-onnx-cpu', escalaUsada: 2 }));
 assert.equal(rrVazio.achados[0].needs_review, true, 'regiao vazia nao some');

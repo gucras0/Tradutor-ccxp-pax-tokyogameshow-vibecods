@@ -12,7 +12,14 @@ export function criarFilaLeve(opts = {}) {
   const checkpoint = opts.checkpoint || null;
   const ini = opts.estadoInicial || {};
   let total = Math.max(0, Number(ini.total) || 0);
-  let concluidas = Math.max(0, Math.min(total, Number(ini.concluidas) || 0));
+  // Contador honesto (raiz externa 01/01/2027): concluidas e so
+  // sucesso; falha/needsReview/retomada nao inflam concluidas.
+  let sucessos = Math.max(0, Math.min(total,
+    Number(ini.sucessos ?? ini.concluidas) || 0));
+  let processadas = Math.max(0, Number(ini.processadas) || 0);
+  let falhas = Math.max(0, Number(ini.falhas) || 0);
+  let needsReview = Math.max(0, Number(ini.needsReview) || 0);
+  let retomadas = Math.max(0, Number(ini.retomadas) || 0);
   let seq = Number(ini.seq) || 0;
   const concluidasIds = new Set(ini.concluidasIds || []);
   const registrados = new Set(concluidasIds);
@@ -22,7 +29,8 @@ export function criarFilaLeve(opts = {}) {
   let redeRodando = 0;
   const esperaRede = [];
 
-  const avisar = () => { try { onProgresso?.({ concluidas, total }); } catch {} };
+  const avisar = () => { try { onProgresso?.({ total, processadas, sucessos,
+    concluidas: sucessos, falhas, needsReview, retomadas }); } catch {} };
   const guardar = async estado => {
     if (!checkpoint) return;
     try { await checkpoint(estado); }
@@ -36,8 +44,9 @@ export function criarFilaLeve(opts = {}) {
     finally { clearTimeout(t); } };
 
   async function rodar(tarefa) {
-    if (tarefa.id && concluidasIds.has(tarefa.id))
-      return { id: tarefa.id, ok: true, retomada: true, resultado: null };
+    if (tarefa.id && concluidasIds.has(tarefa.id)) {
+      retomadas++; processadas++; avisar();
+      return { id: tarefa.id, ok: true, retomada: true, resultado: null }; }
     const id = tarefa.id && !ids.has(tarefa.id)
       ? tarefa.id : (tarefa.id || 't') + '#' + (++seq);
     ids.add(id);
@@ -46,23 +55,35 @@ export function criarFilaLeve(opts = {}) {
     avisar();
     const estado = { id, etapa: tarefa.etapa || 'pagina', ok: false };
     try {
+      // Checkpoint ANTES do pesado: se o aparelho morrer no tile,
+      // a retomada sabe qual pagina estava em voo.
+      if (tarefa.pesada && checkpoint) await checkpoint({ id,
+        etapa: estado.etapa, fase: 'antes-pesada', total, processadas,
+        sucessos, concluidas: sucessos, falhas, needsReview, retomadas,
+        estadoTransacional: 'antes-pesada' });
       const resultado = await comTimeout(tarefa.executar, estado.etapa);
-      estado.ok = true; estado.resultado = resultado;
-      return { id, ok: true, resultado };
+      estado.needsReview = !!(resultado?.needsReview ||
+        resultado?.status === 'needs_review');
+      estado.ok = !estado.needsReview; estado.resultado = resultado;
+      return { id, ok: estado.ok, needsReview: estado.needsReview, resultado };
     } catch (e) {
       estado.erro = String(e?.message || e);
       return { id, ok: false, erro: estado.erro };
     } finally {
-      concluidas++;
-      if (estado.ok) concluidasIds.add(id);
+      processadas++;
+      if (estado.ok) { sucessos++; concluidasIds.add(id); }
+      else if (estado.needsReview) needsReview++;
+      else falhas++;
       avisar();
       const idsOrdenados = [...concluidasIds].sort();
       let h = 7; for (const c of idsOrdenados.join('|'))
         h = ((h * 31) + c.charCodeAt(0)) >>> 0;
-      await guardar({ ...estado, concluidas, total, seq,
+      await guardar({ ...estado, total, processadas, sucessos,
+        concluidas: sucessos, falhas, needsReview, retomadas, seq,
         concluidasIds: idsOrdenados,
         hashConcluidas: h.toString(16).padStart(8, '0'),
-        estadoTransacional: estado.ok ? 'confirmado' : 'falhou-nomeado' });
+        estadoTransacional: estado.ok ? 'confirmado'
+          : estado.needsReview ? 'needs-review' : 'falhou-nomeado' });
     }
   }
 
@@ -71,7 +92,7 @@ export function criarFilaLeve(opts = {}) {
     async paginaPesada(tarefa) {
       if (pesadaRodando) await new Promise(r => esperaPesada.push(r));
       pesadaRodando = true;
-      try { return await rodar(tarefa); }
+      try { return await rodar({ ...tarefa, pesada: true }); }
       finally {
         pesadaRodando = false;
         esperaPesada.shift()?.();
@@ -87,14 +108,201 @@ export function criarFilaLeve(opts = {}) {
         esperaRede.shift()?.();
       }
     },
-    progresso: () => ({ concluidas, total }),
+    progresso: () => ({ total, processadas, sucessos, concluidas: sucessos,
+      falhas, needsReview, retomadas }),
   };
 }
 
 // Contador da tela: mesmo objeto de estado, concluidas/total/etapa.
 export function estadoContadorFila(estado, ev = {}) {
-  estado.concluidas = ev.concluidas ?? estado.concluidas ?? 0;
+  estado.sucessos = ev.sucessos ?? ev.concluidas ?? estado.sucessos ?? 0;
+  estado.concluidas = estado.sucessos;
   estado.total = ev.total ?? estado.total ?? 0;
+  estado.processadas = ev.processadas ?? estado.processadas ?? 0;
+  estado.falhas = ev.falhas ?? estado.falhas ?? 0;
+  estado.needsReview = ev.needsReview ?? estado.needsReview ?? 0;
+  estado.retomadas = ev.retomadas ?? estado.retomadas ?? 0;
   estado.etapa = ev.etapa ?? estado.etapa ?? '';
   return estado;
+}
+
+// Escala 600 / seis de verdade (Gustavo 01/01/2027): janela
+// streaming admite no maximo `janela` paginas vivas. Preparacao
+// leve das seis roda simultanea de verdade; etapa pesada (ORT,
+// canvas grande, motor local) continua uma por vez por seguranca
+// de sessao/memoria; rede ate seis. Nao finge seis pesados: as
+// metricas nomeiam maxPreparando, maxPesada e maxRede medidos.
+// Fonte pode ser array, iteravel ou async iteravel: com async
+// iteravel so a janela e puxada da fonte, resultado nao e retido
+// (salvo reterResultados), checkpoint por pagina e retomada por
+// id sem reexecutar nem recontar. Falha de uma pagina e isolada.
+export async function executarJanelaPaginas(fonte, opts = {}) {
+  const janela = Math.max(1, Math.min(6, Number(opts.janela) || 6));
+  const maxRede = Math.max(1, Math.min(6, Number(opts.maxRede) || 6));
+  const total = Math.max(0, Number(opts.total) ||
+    (Array.isArray(fonte) ? fonte.length : 0));
+  const concluidasIds = new Set(opts.concluidasIds || []);
+  const preparar = opts.preparar || (async item => item);
+  const pesada = opts.pesada || (async item => item);
+  const rede = opts.rede || null;
+  const checkpoint = opts.checkpoint || null;
+  const liberar = opts.liberar || null;
+  const onProgresso = opts.onProgresso || null;
+  const timeouts = { preparar: opts.timeoutPrepararMs ?? opts.timeoutMs ?? 120000,
+    pesada: opts.timeoutPesadaMs ?? opts.timeoutMs ?? 180000,
+    rede: opts.timeoutRedeMs ?? opts.timeoutMs ?? 180000 };
+  const tLote = Date.now();
+  let processadas = 0, sucessos = concluidasIds.size, falhas = 0;
+  let needsReview = 0, retomadas = 0, somaMsPagina = 0, novas = 0, hash = 7;
+  for (const id of concluidasIds)
+    for (const c of String(id)) hash = ((hash * 31) + c.charCodeAt(0)) >>> 0;
+  const resultados = [];
+  const metricas = { maxPreparando: 0, maxPesada: 0, maxRede: 0,
+    preparando: 0, pesadaAtiva: 0, redeAtiva: 0, msLote: 0,
+    msPorPagina: 0, janela, maxRedeLimite: maxRede,
+    heavyConcurrency: 0, heavyConcurrencyAtual: 0,
+    sobreposicaoPreparacaoPesadaMs: 0, sobreposicaoRedePesadaMs: 0 };
+  let marcaOverlap = null;
+  const medirOverlap = () => {
+    const agora = Date.now();
+    if (marcaOverlap != null) {
+      const dt = agora - marcaOverlap;
+      if (metricas.preparando > 0 && metricas.pesadaAtiva > 0)
+        metricas.sobreposicaoPreparacaoPesadaMs += dt;
+      if (metricas.redeAtiva > 0 && metricas.pesadaAtiva > 0)
+        metricas.sobreposicaoRedePesadaMs += dt;
+    }
+    marcaOverlap = agora;
+    metricas.heavyConcurrencyAtual = metricas.pesadaAtiva;
+    metricas.heavyConcurrency = metricas.maxPesada;
+  };
+  const semaforo = limite => {
+    let ativos = 0; const espera = [];
+    return {
+      async adquirir() {
+        if (ativos >= limite) await new Promise(r => espera.push(r));
+        else ativos++;
+        let solto = false;
+        return () => { if (solto) return; solto = true;
+          const proximo = espera.shift();
+          if (proximo) proximo(); else ativos--; };
+      } };
+  };
+  const semPrep = semaforo(janela), semPesada = semaforo(1),
+    semRede = semaforo(maxRede);
+  const avisar = item => { try { onProgresso?.({ total, processadas,
+    sucessos, concluidas: sucessos, falhas, needsReview, retomadas,
+    id: item?.id, heavyConcurrency: metricas.heavyConcurrency,
+    simultaneasPreparacao: metricas.preparando,
+    pesadaAtiva: metricas.pesadaAtiva, redeAtiva: metricas.redeAtiva,
+    maxPreparando: metricas.maxPreparando, maxPesada: metricas.maxPesada,
+    maxRede: metricas.maxRede,
+    msPorPagina: novas ? Math.round(somaMsPagina / novas) : 0 }); } catch {} };
+  async function etapaOk(nome, fn, item, sem, campo, campoMax) {
+    const soltar = await sem.adquirir();
+    medirOverlap();
+    metricas[campo]++; metricas[campoMax] =
+      Math.max(metricas[campoMax], metricas[campo]);
+    medirOverlap();
+    const ctrl = new AbortController();
+    const tarefa = Promise.resolve().then(() => fn(item, ctrl.signal));
+    let timer, estourou = false;
+    try {
+      return await Promise.race([tarefa, new Promise((_, rej) => {
+        timer = setTimeout(() => { estourou = true; ctrl.abort();
+          rej(new Error('ERR_JANELA_TIMEOUT:' + nome + ':' + (item?.id || ''))); },
+          Math.max(1, timeouts[nome])); timer.unref?.(); })]);
+    } finally {
+      clearTimeout(timer);
+      if (estourou) tarefa.catch(() => {}).finally(() => {
+        medirOverlap(); metricas[campo]--; medirOverlap(); soltar(); });
+      else { medirOverlap(); metricas[campo]--; medirOverlap(); soltar(); }
+    }
+  }
+  async function processar(item) {
+    const t0 = Date.now();
+    if (item?.id && concluidasIds.has(item.id)) {
+      retomadas++; processadas++; avisar(item);
+      try { await liberar?.(item, { retomada: true }); } catch {}
+      return;
+    }
+    let ok = false, revisar = false, erro = null, valor = item;
+    let abortado = false;
+    try {
+      if (opts.signal?.aborted)
+        throw Object.assign(new Error('cancelado'), { code: 'aborted' });
+      valor = await etapaOk('preparar', preparar, item, semPrep,
+        'preparando', 'maxPreparando');
+      // Checkpoint ANTES do pesado (morte no tile retoma sabendo
+      // a pagina em voo); falha aqui isola a pagina nomeada.
+      const antes = opts.checkpointAntesPesada || checkpoint;
+      if (antes) { try { await antes({ id: item?.id, fase: 'antes-pesada',
+          total, processadas, sucessos, concluidas: sucessos, falhas,
+          needsReview, retomadas,
+          estadoTransacional: 'antes-pesada' }); }
+        catch (e) { throw new Error('ERR_CHECKPOINT_ANTES_PESADA ' +
+          String(e?.message || e)); } }
+      valor = await etapaOk('pesada', pesada, valor ?? item, semPesada,
+        'pesadaAtiva', 'maxPesada');
+      if (rede) valor = await etapaOk('rede', rede, valor ?? item,
+        semRede, 'redeAtiva', 'maxRede');
+      revisar = !!(valor?.needsReview || valor?.status === 'needs_review');
+      ok = !revisar;
+    } catch (e) {
+      if (e?.code === 'aborted' || opts.signal?.aborted) abortado = true;
+      else erro = String(e?.message || e);
+    } finally {
+      if (!abortado) {
+        processadas++; novas++; somaMsPagina += Date.now() - t0;
+        if (ok) { sucessos++; if (item?.id) { concluidasIds.add(item.id);
+          for (const c of String(item.id)) hash = ((hash * 31) + c.charCodeAt(0)) >>> 0; } }
+        else if (revisar) needsReview++;
+        else falhas++;
+        if (opts.reterResultados) resultados.push({ id: item?.id, ok,
+          needsReview: revisar, resultado: ok || revisar ? valor : null, erro });
+        if (checkpoint) { try { await checkpoint({ id: item?.id, ok,
+            needsReview: revisar, erro, total, processadas, sucessos,
+            concluidas: sucessos, falhas, needsReview, retomadas,
+            hashConcluidas: hash.toString(16).padStart(8, '0'),
+            estadoTransacional: ok ? 'confirmado'
+              : revisar ? 'needs-review' : 'falhou-nomeado' }); }
+          catch (e) { /* checkpoint falho nomeado, nao derruba */
+            try { onProgresso?.({ total, processadas, sucessos,
+              concluidas: sucessos, falhas, needsReview, retomadas,
+              erroCheckpoint: String(e?.message || e) }); } catch {} } }
+        avisar(item);
+      }
+      try { await liberar?.(item, { ok, needsReview: revisar, erro, abortado }); } catch {}
+      const pausa = Number(opts.pausaEntrePaginasMs) || 0;
+      if (!abortado && pausa > 0 && processadas % janela === 0)
+        await new Promise(r => setTimeout(r, pausa));
+    }
+    if (abortado)
+      throw Object.assign(new Error('cancelado'), { code: 'aborted' });
+  }
+  const iterador = fonte?.[Symbol.asyncIterator]
+    ? fonte[Symbol.asyncIterator]()
+    : (async function* () { for (const item of fonte || []) yield item; })();
+  const ativos = new Set();
+  let fonteFim = false;
+  while (!fonteFim || ativos.size) {
+    while (!fonteFim && ativos.size < janela) {
+      if (opts.signal?.aborted)
+        throw Object.assign(new Error('cancelado'), { code: 'aborted' });
+      const proximo = await iterador.next();
+      if (proximo.done) { fonteFim = true; break; }
+      const tarefa = processar(proximo.value)
+        .finally(() => ativos.delete(tarefa));
+      ativos.add(tarefa);
+    }
+    if (ativos.size) await Promise.race(ativos);
+  }
+  medirOverlap();
+  metricas.msLote = Date.now() - tLote;
+  metricas.msPorPagina = novas ? Math.round(somaMsPagina / novas) : 0;
+  metricas.msPorPaginaLote = processadas
+    ? Math.round(metricas.msLote / Math.max(1, novas || processadas)) : 0;
+  return { total, processadas, sucessos, concluidas: sucessos, falhas,
+    needsReview, retomadas,
+    concluidasIds: [...concluidasIds], resultados, metricas };
 }

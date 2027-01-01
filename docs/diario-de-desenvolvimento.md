@@ -1,3 +1,34 @@
+## 01/01/2027 — v1.2.158 pagina 3, seis simultaneas e 600 paginas, sem aviso oficial novo
+Gustavo prioridade: primeiro parar de travar na terceira pagina,
+segundo funcionar com 600 paginas, terceiro muito rapido seis
+paginas ao mesmo tempo nao estava acontecendo. Causa conferida:
+seis decodificacoes vivas enquanto tiles ORT seriais, Promise.race
+nao cancelava sessao.run pendurado, criacao/aquecimento sem prazo,
+sessao podia ser liberada sob run vivo, upscale antecipado de
+todas as paginas guardava blobs ampliados. Correcao: prazo nomeado
+import/fetch/criacao/aquecimento/tile/pagina, quarentena com
+descarte tardio e dispose de tensor, fallback WASM mesmo tile,
+janela streaming seis com preparacao leve simultanea medida,
+pesado seguro um por vez, rede ate seis, msLote/msPorPagina no
+log, sem fingir seis pesados; 600 paginas janela limitada,
+checkpoint por pagina, retomada por id sem recontar, falha
+isolada, blob ampliado liberado apos desenhar. Teste
+pagina3-600-seis-12158 vermelho para verde, sintetico 600.
+Rollback v1.2.157 c85697b. Campo Moto G15 e 600 reais NAO
+PROVADOS; nenhum ticket fechado; aviso oficial nenhum; nao
+limpar dados. Raiz externa auditada: filaTiles serializa ORT e
+pesada serializa, seis rede nao seis pesadas; contador honesto
+total/processadas/sucessos/falhas/needsReview/retomadas,
+checkpoint antes do pesado, sessao contaminada isolada fallback
+WASM sem release sob run vivo, device lost nomeado, morte de
+tile repete mesmo tile, heavyConcurrency e overlap medidos,
+upscale so baixaDefinicao medido, sem mudar layout/qualidade.
+Auditoria externa v1.2.157 incorporada: sem votacao, capsula
+descreve nao e motor, autonomia execucao nao autoridade, vozes
+fato/hipotese/nao-medido/risco/evidencia/acao, consumir 24 sem
+pergunta nova, prioridade EvidenceRecord pergunta 23,
+denominador 600 com equacao fechada, propriedade QC balao/SFX.
+
 ## 01/01/2027 — v1.2.157 Forja e Swarm com todas as perguntas do roadmap, sem aviso oficial novo
 Gustavo corrigiu: Muse nao estava colocando todas as perguntas do roadmap
 na Forja, ate terminar o projeto, e disse que vai ter que atualizar tudo
