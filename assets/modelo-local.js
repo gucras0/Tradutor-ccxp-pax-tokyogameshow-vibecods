@@ -1,11 +1,11 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.154';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.154';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.154';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.154';
-import { QWEN_G15_BENCHMARK, AMOSTRAS_QWEN_G15, residuoCjkTexto, resumirBackendQwenG15, decidirBenchmarkQwenG15, textoResumoQwenG15 } from './benchmark-qwen-g15.js?v=1.2.154';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.154';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.155';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.155';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.155';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.155';
+import { QWEN_G15_BENCHMARK, AMOSTRAS_QWEN_G15, residuoCjkTexto, resumirBackendQwenG15, decidirBenchmarkQwenG15, textoResumoQwenG15 } from './benchmark-qwen-g15.js?v=1.2.155';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.155';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -779,7 +779,14 @@ export async function estadoCacheHyMt3({ root = null, nav = globalThis.navigator
 // repo oficial); comunitario menor nao entra sem pinos/hash.
 // Marcador de carga: se a aba cair, proxima abertura sabe e
 // reduz n_ctx para 512 em vez de repetir o crash.
-export function barreiraMemoriaHyMt3({ deviceMemory = null, caiuAntes = false } = {}) {
+// Opcao da pessoa: usar a propria GPU no LLM local.
+export function opcaoGpuLocal(valor = 'auto') {
+  const modo = ['ligada', 'desligada'].includes(valor) ? valor : 'auto';
+  return { modo, usarGpu: modo === 'ligada' ? true : modo === 'desligada' ? false : null,
+    fallback: 'cpu-wasm-nomeado', promessa: 'gpu-util-nao-medida' };
+}
+export function barreiraMemoriaHyMt3({ deviceMemory = null, caiuAntes = false, gpuLocal = 'auto' } = {}) {
+  const gpu = opcaoGpuLocal(gpuLocal);
   const mem = Number(deviceMemory) || null;
   const fraco = !mem || mem <= 4;
   const nCtx = (caiuAntes || (mem && mem <= 2)) ? 512 : (fraco ? 1024 : 8192);
@@ -789,7 +796,7 @@ export function barreiraMemoriaHyMt3({ deviceMemory = null, caiuAntes = false } 
     warmup: false, nParallel: 1, contBatching: false,
     // Fraco/mobile: GPU layers 0 (CPU wllama) evita crash Adreno/
     // device-lost; forte: null = padrao do wllama, sem inventar 20.
-    nGpuLayers: (fraco || caiuAntes) ? 0 : null,
+    nGpuLayers: gpu.modo === 'desligada' ? 0 : gpu.modo === 'ligada' ? null : (fraco || caiuAntes) ? 0 : null,
     texto: 'Perfil de memoria Hy-MT3 sem barreira: n_ctx ' + nCtx + ', batch ' + (fraco || caiuAntes ? 64 : 512) +
       ', KV ' + (fraco || caiuAntes ? 'q8_0' : 'f16') + ', n_gpu_layers ' +
       ((fraco || caiuAntes) ? 0 : 'padrao-wllama') +
@@ -833,7 +840,7 @@ export async function acionarHyMt3(pinta, versao = '', deps = {}) {
       if (espaco.ok === false) throw new Error('sem espaço/cota para 1,348 GB do Hy-MT3 — nada baixado, guardado intacto');
     }
     const caiuAntes = !!marcadorCargaHyMt3(deps.store || globalThis.localStorage);
-    const barreira = barreiraMemoriaHyMt3({ deviceMemory: deps.deviceMemory ?? globalThis.navigator?.deviceMemory, caiuAntes });
+    const barreira = barreiraMemoriaHyMt3({ deviceMemory: deps.deviceMemory ?? globalThis.navigator?.deviceMemory, caiuAntes, gpuLocal: (() => { try { return globalThis.localStorage?.getItem('tradutor-gpu-local') || 'auto'; } catch { return 'auto'; } })() });
     if (!barreira.ok) throw new Error(barreira.texto);
     pinta(barreira.texto, barreira.estado);
     try { (deps.store || globalThis.localStorage)?.setItem?.('tradutor-hy-mt3-carregando', JSON.stringify({ versao, nCtx: barreira.nCtx })); } catch {}
@@ -1371,7 +1378,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.154');
+      await import('./manga-page-pipeline.js?v=1.2.155');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1431,7 +1438,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.154');
+    await import('./manga-page-pipeline.js?v=1.2.155');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,

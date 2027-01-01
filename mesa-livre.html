@@ -10,7 +10,7 @@
 <meta name="description" content="Mesa virtual leve no celular: baralho, dados, fichas, peões, tabuleiro e regras em números. Sem conta, sem servidor.">
 <script>
 /* Mesa se atualiza sozinha: cache velho (print v1.2.145 verde) nao segura a pagina. */
-(function(){var ATUAL='1.2.154';
+(function(){var ATUAL='1.2.155';
 fetch('versao.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
 var remota=t.trim();if(!/^\d+\.\d+\.\d+$/.test(remota))return;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v='+remota,{updateViaCache:'none'}).then(function(reg){
@@ -95,7 +95,7 @@ input[type=file]{display:none}
 <h3>Histórico da mesa</h3><div id="historico"></div>
 <p>Código pronto copiado com crédito: Gravewright (cartas e desenho, GPL-3.0), swade-initiative-tracker (baralho, GPL-3.0), lipefl (Ampliações, MIT). Regras em nomes e números, sem texto de livro. Um aparelho só funciona sem internet; multi-jogador M0 pelo Trystero (MIT, crédito no adaptador), hospedado no aparelho do Mestre. GitHub Pages não roda o servidor Django do Gravewright (gravewright.com); hospedar no celular via Termux é experimental e NÃO PROVADO. Foundry VTT e Owlbear Rodeo são fechados, nenhum código deles aqui. Para virar aplicativo: menu do navegador, Adicionar à tela inicial. Sem texto do livro, sem transcrever livro.</p>
 </section>
-<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.154 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
+<footer style="flex:none;padding:5px 10px;background:#1d1a17;border-top:1px solid #40382f;font-size:12px;color:#a89c8b">Mesa Livre v1.2.155 · a mesa do site · material de fã gratuito, sem afiliação e sem texto de livro · <a href="togetherness.html" style="color:#e2a93b">Togetherness inteira</a> · <a href="index.html" style="color:#e2a93b">Tradutor</a> · <a href="agpl.html" style="color:#e2a93b">Licença AGPL</a></footer>
 <nav id="abas"><button data-p="sw" class="on">Savage</button><button data-p="pecas">Peças</button><button data-p="mesa">Mesa</button><button data-p="regras">Regras</button></nav>
 <dialog id="dTraco"><h2>Rolagem de Característica</h2><p>Atributo ou Perícia: escolha o dado.</p><div class="linha" id="dados"></div>
 <div class="linha tres"><button id="menos" aria-label="Diminuir modificador">−</button><output id="mod">+0</output><button id="mais" aria-label="Aumentar modificador">+</button></div>
@@ -120,10 +120,15 @@ TAM.grade=[1200,900];TAM.nevoa=[200,200];TAM.desenho=[10,10];
 const Q=50; /* 1 quadrado = 1" de mesa */
 const tam=o=>["imagem","fundo","miniatura"].includes(o.t)?[o.w,o.h]:o.t==="modelo"?(o.d?[o.d*Q,o.d*Q]:[3*Q,9*Q]):TAM[o.t];
 
+let salvarPendente=null;
 function salvar(){
-  try{localStorage.setItem(CHAVE,JSON.stringify(obj));localStorage.setItem(CHAVE+"-salvo-em",String(Date.now()))}
-  catch(e){/* espelho cheio: IndexedDB abaixo e a copia principal */}
-  if(window.__mesaPersistir)window.__mesaPersistir(obj);
+  clearTimeout(salvarPendente);
+  salvarPendente=setTimeout(()=>{
+    try{const txt=JSON.stringify(obj);
+      if(txt.length<200000){localStorage.setItem(CHAVE,txt);localStorage.setItem(CHAVE+"-salvo-em",String(Date.now()))}}
+    catch(e){/* espelho cheio: IndexedDB abaixo e a copia principal */}
+    if(window.__mesaPersistir)window.__mesaPersistir(obj);
+  },300);
 }
 function imagem(src){
   let i=cache.get(src);
@@ -295,7 +300,11 @@ $("bTela").onclick=async()=>{try{if(document.fullscreenElement)await document.ex
 document.addEventListener("fullscreenchange",()=>setTimeout(desenhar,120));
 const fim=()=>{desenhar();salvar();window.__mesaStreaming&&window.__mesaStreaming(true)};window.__selMesa=()=>sel;window.__fimMesa=fim;
 window.__mesaEstado=()=>obj;
-window.__mesaAplicar=d=>{if(!valida(d))return false;obj=d;sel=null;fim();return true};
+/* Delta leve do arrasto: foto base64 nao viaja a cada 80ms;
+   peca marcada semSrc mescla com a foto ja conhecida ao receber.
+   Fim do gesto envia estado completo. */
+window.__mesaEstadoLeve=()=>obj.map(o=>{if(typeof o.src==="string"&&o.src.startsWith("data:")){const c={...o,semSrc:1};delete c.src;return c}return o});
+window.__mesaAplicar=d=>{if(!valida(d))return false;d.forEach((o,i)=>{if(o.semSrc&&obj[i]&&obj[i].t===o.t&&obj[i].src){o.src=obj[i].src;delete o.semSrc}});obj=d;sel=null;desenhar();salvar();return true};
 function novo(o){
   const c=mundo({x:cv.clientWidth/2,y:cv.clientHeight/2}), k=(obj.length%5)*14;
   sel=Object.assign({x:c.x+k,y:c.y+k,r:0},o);
@@ -461,14 +470,14 @@ $("cancelaD").onclick=()=>$("dDano").close();
 $("rolaD").onclick=()=>{
   const t=$("tDano").value;$("dDano").close();
   const e=t.replace(/\s/g,"").toLowerCase();
-  if(!/^(\d?d(4|6|8|10|12)|\d{1,2})([+-](\d?d(4|6|8|10|12)|\d{1,2}))*$/.test(e))return log("Não entendi o dano.");
-  let tot=0;const det=[];
+  if(!/^(\d{1,2}d(4|6|8|10|12)|\d{1,3})([+-](\d{1,2}d(4|6|8|10|12)|\d{1,3}))*$/.test(e))return log("Não entendi o dano.");
+  let tot=0,qtdDano=0;const det=[];
   for(const [,sinal,termo] of e.matchAll(/([+-]?)([^+-]+)/g)){
     const [q,l]=termo.split("d");let v=0;
-    if(l===undefined)v=Number(q);else for(let i=0;i<Number(q||1);i++){const r=explode(Number(l));det.push(r);v+=r}
-    tot+=sinal==="-"?-v:v;
+    if(l===undefined)v=Number(q);else{qtdDano+=Number(q||1);if(qtdDano>50)return log("Dano grande demais: teto 50 dados.");for(let i=0;i<Number(q||1);i++){const r=explode(Number(l));det.push(r);v+=r}
+    tot+=sinal==="-"?-v:v}
   }
-  log("Dano "+e+" ["+det.join(", ")+"] → "+tot);
+  log("Dano "+e+" ["+det.join(", ")+"] → "+tot);window.__mesaRolagem&&window.__mesaRolagem({lados:6,resultado:tot,rotulo:"Dano "+e});
 };
 const ORDEM="♠♥♦♣", VAL=["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
 const forca=c=>c[0]==="★"?999:VAL.indexOf(c.slice(0,-1))*4+3-ORDEM.indexOf(c.slice(-1));
@@ -546,7 +555,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEvento=e})
 $("sInstalar").onclick=async()=>{if(instalarEvento){instalarEvento.prompt();instalarEvento=null}
   else log("Para virar aplicativo: menu do navegador, Adicionar à tela inicial.")};
 $("sMusica").onclick=async()=>{
-  try{const {createMusic}=await import("./assets/musica.js?v=1.2.154");
+  try{const {createMusic}=await import("./assets/musica.js?v=1.2.155");
     if(!window.__musicaMesa)window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
     window.__musicaMesa.setEnabled(true);log("Música da banda para ouvir. 🎵");
   }catch(e){log("Música não abriu agora; tente de novo com internet.")}
@@ -555,9 +564,9 @@ try{const d=JSON.parse(localStorage.getItem(CHAVE));if(valida(d))obj=d}catch(e){
 new ResizeObserver(desenhar).observe(cv);
 </script>
 <script type="module">
-import * as V from "./assets/vtt-dados.js?v=1.2.154";
-import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.154";
-import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.154";
+import * as V from "./assets/vtt-dados.js?v=1.2.155";
+import { fanLayout } from "./assets/gravewright-hand.js?v=1.2.155";
+import { bounds, hit, path as desenhoPath } from "./assets/gravewright-drawing.js?v=1.2.155";
 const $=id=>document.getElementById(id);
 const diz=t=>{const l=$("log");l.textContent=t;const h=$("historico");h.textContent=t+"\n"+h.textContent};
 // escudo
@@ -609,7 +618,7 @@ $("rFichas").onclick=()=>{const l=fichas();diz(l.length?"Fichas salvas: "+l.map(
 window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
 // Persistencia local-first: IndexedDB principal + espelho localStorage.
 (async()=>{try{
-  const P=await import("./assets/mesa-persistencia.js?v=1.2.154");
+  const P=await import("./assets/mesa-persistencia.js?v=1.2.155");
   const antes=JSON.stringify(window.__mesaEstado());
   const lido=await P.carregarMesaLocal();
   window.__mesaPersistir=o=>{P.guardarMesaLocal(o).catch(()=>{})};
@@ -618,16 +627,13 @@ window.__mesaLivre={V,fanLayout,bounds,hit,desenhoPath};
     diz("Mesa recuperada de "+lido.fonte+".");
   else if(lido.obj)window.__mesaPersistir(window.__mesaEstado());
 }catch(e){}})();
-import("./assets/musica.js?v=1.2.154").then(({createMusic})=>{
-  window.__musicaMesa=createMusic({bgMount:document.querySelector("footer")});
-}).catch(()=>{});
 </script>
 <script type="module">
 const $m=id=>document.getElementById(id);
 let adaptador=null;
 async function ligar(papel){
   try{
-    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.154");
+    const {criarAdaptadorMesa}=await import("./assets/mesa-trystero.js?v=1.2.155");
     await adaptador?.sair();
     adaptador=await criarAdaptadorMesa({codigo:$m("mCodigo").value,papel,
       perfil:{nome:($m("mNome").value.trim()||(papel==="mestre"?"Mestre":"Jogador")).slice(0,40),pronto:true,papel},
@@ -653,7 +659,7 @@ function agendarEnvioMesa(final){
   const agora=Date.now(), espera=final?0:Math.max(0,80-(agora-ultimoEnvio));
   clearTimeout(envioPendente);
   envioPendente=setTimeout(()=>{ultimoEnvio=Date.now();
-    adaptador&&adaptador.enviarEstado(window.__mesaEstado()).catch(e=>{if(String(e?.message||e).includes("mestre-ausente"))window.__mesaRegistrar(String(e.message))})},espera);
+    adaptador&&adaptador.enviarEstado(final?window.__mesaEstado():window.__mesaEstadoLeve()).catch(e=>{if(String(e?.message||e).includes("mestre-ausente"))window.__mesaRegistrar(String(e.message))})},espera);
 }
 window.__mesaStreaming=final=>agendarEnvioMesa(!!final);
 /* Botao Discord streaming: copia o codigo da sala e abre o Discord

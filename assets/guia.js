@@ -155,8 +155,8 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
     const ex = document.createElement('p'); ex.className = 'nota'; ex.textContent = DEAD_SEA[lang];
     const cap = document.createElement('p'); cap.className = 'nota';
     cap.textContent = lang === 'en'
-      ? 'Folder totals can pass 100 MB: images/archives stream in batches up to 300 MB per file; PDF up to 100 MB per file. Reference/training load is optional.'
-      : 'O total da pasta pode passar de 100 MB: imagem/compactado anda em lotes até 300 MB por arquivo; PDF até 100 MB por arquivo. Referência/carga é opcional.';
+      ? 'Folder totals can pass 100 MB: images/archives stream in batches up to 300 MB per file; PDF up to 300 MB per file. Reference/training load is optional.'
+      : 'O total da pasta pode passar de 100 MB: imagem/compactado anda em lotes até 300 MB por arquivo; PDF até 300 MB por arquivo. Referência/carga é opcional.';
     guideBody.append(ul, ex, cap); });
   help.append(guide);
   for (const t of TUTORIALS) {

@@ -63,3 +63,16 @@ export function detectarBaloesEsquecidos(img, cobertos = [], opts = {}) {
   }
   return achados;
 }
+
+// Fiacao Maia: chamada 1x por pagina, flag em cada regiao,
+// contagem visivel; sem detector e erro nomeado, nunca silencio.
+export function aplicarRedeBalaoPagina(regioes = [], img = null, detectar = detectarBaloesEsquecidos) {
+  if (typeof detectar !== 'function' || !img)
+    throw new Error('ERR_REDE_BALAO_NAO_CHAMADA: detector ou imagem ausente');
+  const cobertos = regioes.filter(b => b?.bbox).map(b => ({
+    x: b.bbox.x0, y: b.bbox.y0, w: b.bbox.x1 - b.bbox.x0, h: b.bbox.y1 - b.bbox.y0 }));
+  const achados = detectar(img, cobertos) || [];
+  regioes.forEach(b => { b.redeBalaoAplicada = true; });
+  return { detectados: regioes.length, aplicados: regioes.length,
+    recuperados: achados.length, achados };
+}

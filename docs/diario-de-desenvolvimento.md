@@ -1,3 +1,33 @@
+## 01/01/2027 — v1.2.155 ticket URL curta, sem aviso oficial novo
+Gustavo tocou "Não funcionou? Clique aqui" e o GitHub recusou com
+"Whoa there! Your request URL is too long": ticket nao saiu. Causa:
+corpo de 6000 caracteres vira URL codificada de quase 12000 com
+acentos, espacos e quebras. Correcao: ticketIssueUrl impoe teto de
+3800 na URL codificada, corte nomeado preservando cabeca DIAG, linhas
+de prova/Versao e cauda, hash do corpo completo na nota, log completo
+guardado neste aparelho (tradutor-ticket-completo) no clique direto e
+no painel. Campo v1.2.154 pagina 3/50: WebGPU aquecimento 8468ms,
+saida 3840x5615, mapAsync GPUBuffer instance no longer exists e
+travou preparando sem chamar IA; correcao ERR_GPU_INSTANCE_LOST com
+fallback WASM repetindo o tile e teto ERR_UPSCALE_TILE_TIMEOUT 30s
+por tile, contador de tile avanca no log. Teste
+upscale-gpu-morta-12155 vermelho para verde. Device interno do ONNX
+Runtime nao e acessivel para registrar device.lost nem recriar
+recursos; reason/message vem do erro capturado, fallback WASM mesmo
+tile, pico P5 NAO_MEDIDO nunca zero, ?forcarFallback=1 forca WASM.
+Fiacao Maia: rede de balao chamada 1x/pagina no QC final, flag
+redeBalaoAplicada por regiao, ERR_REDE_BALAO_NAO_CHAMADA nomeado,
+contagem visivel no relatorio; contador fila mesmo objeto
+concluidas/total/etapa; botao Copiar relatorio no rodape. Mesa
+(aprovado por Gustavo, contratos reais, sem copiar nomes inventados
+de patch externo): delta leve sem foto base64 no arrasto mesclando
+semSrc ao receber, fim do gesto completo, dano 10d6 aceito e enviado
+para a sala, salvar com debounce 300ms e espelho local so leve.
+Opcao GPU local auto/ligada/desligada visivel para LLM local,
+fallback CPU/WASM nomeado, GPU util nao medida. Teste ticket-url-curta-12155 vermelho (11896) para verde
+(3611). Rollback v1.2.154. Campo Moto G15 NAO PROVADO; nenhum ticket
+fechado.
+
 ## 01/01/2027 — v1.2.154 CI corrigido, sem aviso oficial novo
 
 Gustavo mandou corrigir o CI e depois corrigiu: aviso oficial nenhum. Nada de aviso novo entrou. O CI estava vermelho com 42 arquivos de teste falhando: pinos de versao presos na 1.2.142, index.html 53 bytes acima do teto de 12500, carga inicial acima do teto, modulos benchmark-qwen-g15, mesa-persistencia e mesa-trystero fora do pre-cache do service worker e da tabela de licencas, testes da fila da Forja esperando pergunta ja respondida, README.en preso na 1.2.112 e STATUS sem a versao atual. Correcao por causa, sem subir teto: index enxugado tirando aria-label redundante, basico enxugado tirando comentario historico ja registrado neste diario, modulos entraram no SW e na tabela, pinos atualizados e resumo do CI sem truncar a lista de falhas. Vermelho antes: 42 arquivos; verde depois na suite inteira local. Campo frio no Moto G15 e dois aparelhos seguem NAO PROVADOS; nenhum ticket fechado. Rede de balao aprovada por Gustavo entrou como modulo assets/manga-balao-rede.js com teste sintetico (balao esquecido vira balao_recuperado precisando releitura, onomatopeia sobre arte nao vira balao); fiacao no pipeline real ainda NAO feita, nomeada como faltando, sem fingir integracao. Fila leve aprovada por Gustavo entrou como modulo assets/manga-fila-leve.js com teste (timeout nomeado em toda etapa, contador concluidas/total monotonico, id duplicado sem colisao, checkpoint seguro, uma pagina pesada e ate seis de rede); fiacao do onProgresso no contador da tela ainda NAO feita, nomeada como faltando.

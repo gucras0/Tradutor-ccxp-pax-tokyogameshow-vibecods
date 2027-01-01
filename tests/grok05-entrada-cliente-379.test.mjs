@@ -25,18 +25,18 @@ const fakeJsZip = files => ({ loadAsync: async () => ({ files }) });
 
 // ZIP: livro grande demais + página traduzível no mesmo pacote.
 const mixed = zipFile({
-  'livro-enorme.pdf': entry(101 * MB),
+  'livro-enorme.pdf': entry(301 * MB),
   '001.jpg': entry(4, 'fake'),
 });
 const found = await expandArchiveFile(mixed,
   { loadJsZip: async () => fakeJsZip(mixed._files) });
 assert.ok(found.files.length >= 1,
   'o resto do pacote tinha de resolver, não derrubar tudo');
-assert.ok(found.ignored.some(n => n.includes('livro-enorme.pdf') && /100 MB/.test(n)),
-  `arquivo >100 MB tinha de ficar nomeado fora: ${found.ignored.join(' | ')}`);
+assert.ok(found.ignored.some(n => n.includes('livro-enorme.pdf') && /300 MB/.test(n)),
+  `arquivo >300 MB tinha de ficar nomeado fora: ${found.ignored.join(' | ')}`);
 
 // ZIP só com o arquivo grande: zero unidades, falta nomeada.
-const only = zipFile({ 'livro-enorme.pdf': entry(101 * MB) });
+const only = zipFile({ 'livro-enorme.pdf': entry(301 * MB) });
 const onlyFound = await expandArchiveFile(only,
   { loadJsZip: async () => fakeJsZip(only._files) });
 assert.equal(onlyFound.files.length, 0);
@@ -50,13 +50,13 @@ const rar = {
   arrayBuffer: async () => new ArrayBuffer(8),
 };
 const fakeWasm = { extractAll: () => ([
-  { type: 'FILE', path: 'livro-enorme.pdf', size: 101 * MB, data: new Uint8Array(4) },
+  { type: 'FILE', path: 'livro-enorme.pdf', size: 301 * MB, data: new Uint8Array(4) },
   { type: 'FILE', path: '001.jpg', size: 4, data: new TextEncoder().encode('fake') },
 ]) };
 const rarFound = await expandArchiveFile(rar,
   { loadArchiveWasm: async () => fakeWasm });
 assert.ok(rarFound.files.length >= 1, 'CBR: resto do pacote resolve');
-assert.ok(rarFound.ignored.some(n => n.includes('livro-enorme.pdf') && /100 MB/.test(n)),
+assert.ok(rarFound.ignored.some(n => n.includes('livro-enorme.pdf') && /300 MB/.test(n)),
   rarFound.ignored.join(' | '));
 
 console.log('grok05-entrada-cliente-379 ok');

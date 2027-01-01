@@ -137,7 +137,7 @@ export function validarRolagemMesa(r) {
   if (!r || typeof r !== 'object' || Array.isArray(r))
     return recusa('rolagem-invalida');
   for (const k of Object.keys(r))
-    if (!['lados', 'resultado', 'rotulo'].includes(k))
+    if (!['lados', 'resultado', 'rotulo', 'id'].includes(k))
       return recusa('campo-nao-permitido-' + k);
   if (!LADOS_DADO_MESA.includes(r.lados)) return recusa('lados-invalidos');
   // dado que explode passa dos lados; teto nomeado, nunca infinito
@@ -145,6 +145,8 @@ export function validarRolagemMesa(r) {
       || r.resultado > 1000) return recusa('resultado-invalido');
   if (r.rotulo !== undefined && (typeof r.rotulo !== 'string'
       || r.rotulo.length > 80)) return recusa('rotulo-invalido');
+  if (r.id !== undefined && (typeof r.id !== 'string' || !r.id
+      || r.id.length > 64)) return recusa('id-invalido');
   return Object.freeze({ ok: true, motivo: 'ok' });
 }
 export function validarPerfilJogador(p) {
@@ -213,7 +215,8 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
       return false;
     }
     if (!mestre && quem) { if (quem === mestreUserId) mestreSaiu = false;
-      mestreUserId = quem; mestrePresente = true; }
+      if (!mestreUserId || quem === mestreUserId) mestreUserId = quem;
+      mestrePresente = true; }
     if (aoReceberEstado(env.obj, quem)) {
       revisaoAtual = env.revisao; hashAtual = env.hash;
       envelopeAtual = env;
@@ -232,7 +235,7 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
       && validarEstadoMesaRemoto(next.obj).bytes <= TETO_MAKESTATE_BYTES) });
   const grande = sala.makeAction('estado-grande', { roles: ['admin'] });
   const proposta = sala.makeAction('proposta');
-  const rolagem = sala.makeAction('rolagem');
+  const rolagem = sala.makeAction('rolagem'); const rolagemIds = new Set();
   // Perfil por jogador: cada um so escreve o seu (makeUserState
   // assinado por userId); nome/pronto/papel, nunca ficha inteira.
   const perfilInicial = perfil && validarPerfilJogador(perfil).ok
@@ -296,6 +299,8 @@ export async function criarAdaptadorMesa({ codigo, papel = 'jogador',
       }
       aoEvento('Um aparelho saiu da sala (' + pares.size + ' conectado(s)).'); }),
     rolagem.onMessage((d, ctx) => {
+      if (d?.id && rolagemIds.has(d.id)) return; // dedupe evento repetido
+      if (d?.id) rolagemIds.add(d.id);
       const f = validarRolagemMesa(d);
       if (!f.ok) {
         aoEvento('Rolagem recebida recusada: ' + f.motivo + '.');

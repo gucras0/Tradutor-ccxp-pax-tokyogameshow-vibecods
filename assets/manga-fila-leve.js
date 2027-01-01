@@ -23,14 +23,12 @@ export function criarFilaLeve(opts = {}) {
     try { await checkpoint(estado); }
     catch (e) { estado.erroCheckpoint = String(e?.message || e); }
   };
-  const comTimeout = (fn, etapa) => Promise.race([
-    Promise.resolve().then(fn),
-    new Promise((_, rej) => {
-      const t = setTimeout(
-        () => rej(new Error('ERR_FILA_TIMEOUT:' + etapa)), timeoutMs);
-      t.unref?.();
-    }),
-  ]);
+  const comTimeout = async (fn, etapa) => {
+    let t;
+    try { return await Promise.race([Promise.resolve().then(fn),
+      new Promise((_, rej) => { t = setTimeout(
+        () => rej(new Error('ERR_FILA_TIMEOUT:' + etapa)), timeoutMs); t.unref?.(); })]); }
+    finally { clearTimeout(t); } };
 
   async function rodar(tarefa) {
     const id = tarefa.id && !ids.has(tarefa.id)
@@ -74,4 +72,12 @@ export function criarFilaLeve(opts = {}) {
     },
     progresso: () => ({ concluidas, total }),
   };
+}
+
+// Contador da tela: mesmo objeto de estado, concluidas/total/etapa.
+export function estadoContadorFila(estado, ev = {}) {
+  estado.concluidas = ev.concluidas ?? estado.concluidas ?? 0;
+  estado.total = ev.total ?? estado.total ?? 0;
+  estado.etapa = ev.etapa ?? estado.etapa ?? '';
+  return estado;
 }

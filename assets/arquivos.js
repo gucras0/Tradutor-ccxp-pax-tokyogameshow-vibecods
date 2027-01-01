@@ -14,9 +14,9 @@
 // (../, absoluto, unidade) nunca viram arquivo da fila: ficam nomeados
 // em `ignored`. Senha e volume partido (.part2.rar/.r00) não são
 // suportados nesta rota e o erro diz isso, sem gastar fichinha.
-import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.2.154';
-import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.2.154';
-import { createZip } from './zip.js?v=1.2.154';
+import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.2.155';
+import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.2.155';
+import { createZip } from './zip.js?v=1.2.155';
 
 export const ARCHIVE_RE = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst|epub)$/i;
 export const isArchiveName = (name = '') => ARCHIVE_RE.test(String(name || ''));
@@ -25,12 +25,13 @@ export const ARCHIVE_LIMITS = Object.freeze({
   maxDepth: 5,          // arquivo dentro de arquivo, 5 níveis
   maxArchives: 200,     // quantos arquivos compactados abrir no total
   maxEntries: 5000,     // entradas somando todos os níveis
-  maxEntryBytes: 100 * 1024 * 1024, // limite duro de 100 MB/arquivo
+  maxEntryBytes: 300 * 1024 * 1024, // limite escolhido: 300 MB/arquivo
   maxTotalBytes: 300 * 1024 * 1024, // expansão total na memória
 });
 // Capítulo de imagens vira unidade da fila em pedaços de até ~95 MB,
 // abaixo do limite duro de 100 MB/arquivo (GROK-04: CBZ STORE puro
 // acima disso seguia inteiro e a fila recusava o capítulo todo).
+// Lote de memoria 95 MB, nao limite de entrada (300 MB).
 const CHAPTER_CHUNK_BYTES = 95 * 1024 * 1024;
 
 const natural = (a, b) => String(a).localeCompare(String(b), undefined,
@@ -221,7 +222,7 @@ async function readZipEntries(file, budget, loaders) {
     // resto do pacote do cliente resolve; derrubar tudo perdia os
     // outros documentos sem necessidade (não extrai, não gasta).
     if (Number.isFinite(declared) && declared > ARCHIVE_LIMITS.maxEntryBytes) {
-      ignored.push(`${path} (mais de 100 MB, acima do limite por arquivo; ficou fora)`);
+      ignored.push(`${path} (mais de 300 MB, acima do limite por arquivo; ficou fora)`);
       continue;
     }
     metadata.push({ entry, path, declared,
@@ -257,7 +258,7 @@ async function readZipEntries(file, budget, loaders) {
     }
     if (!Number.isFinite(declared)) charge(budget, 1, blob.size);
     if (blob.size > ARCHIVE_LIMITS.maxEntryBytes) {
-      ignored.push(`${path} (mais de 100 MB, acima do limite por arquivo; ficou fora)`);
+      ignored.push(`${path} (mais de 300 MB, acima do limite por arquivo; ficou fora)`);
       continue;
     }
     entries.push({ path, blob });
@@ -298,7 +299,7 @@ async function readLibarchiveEntries(file, format, budget, loaders) {
     }
     const size = Number(entry.size ?? entry.data?.byteLength ?? 0);
     if (size > ARCHIVE_LIMITS.maxEntryBytes) {
-      ignored.push(`${path} (mais de 100 MB, acima do limite por arquivo; ficou fora)`);
+      ignored.push(`${path} (mais de 300 MB, acima do limite por arquivo; ficou fora)`);
       continue;
     }
     charge(budget, 1, size);

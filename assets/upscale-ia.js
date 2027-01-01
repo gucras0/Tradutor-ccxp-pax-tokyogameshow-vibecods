@@ -12,6 +12,12 @@ export const UPSCALE_IA = Object.freeze({
   licenca: 'BSD-3-Clause (pesos Real-ESRGAN, Copyright 2021 Xintao Wang); ONNX Runtime MIT',
   confirmacao: 'Upscale IA 4K obrigatório em baixa definição: baixar modelo leve Real-ESRGAN anime (~2,5 MB, BSD-3-Clause) uma vez e guardar neste aparelho?',
 });
+// Campo v1.2.154: mapAsync GPUBuffer instance no longer exists e
+// travou preparando. GPU morta e nomeada e cai para WASM.
+export function ehErroGpuMorta(e) {
+  return /mapAsync|GPUBuffer|instance.*no longer|device lost|device.*destroyed/i
+    .test(String(e?.message || e || ''));
+}
 export function planoTilesUpscale(w, h, tile = 256, overlap = 16) {
   const tiles = [], passo = Math.max(32, tile - overlap * 2);
   for (let y = 0; y < h; y += passo) for (let x = 0; x < w; x += passo) {
@@ -71,7 +77,8 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
   // ['webgpu','wasm'] nele caia em WASM lento sem nomear. Bundle
   // certo do WebGPU e ort.webgpu.min.mjs (doc oficial ORT Web).
   const ORT_BASE = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
-  const temGpu = !!globalThis.navigator?.gpu;
+  const forcarFallback = /[?&]forcarFallback=1/.test(globalThis.location?.search || '');
+  const temGpu = !!globalThis.navigator?.gpu && !forcarFallback;
   let ort = await import(/* @vite-ignore */ ORT_BASE + (temGpu ? 'ort.webgpu.min.mjs' : 'ort.min.mjs'));
   const configurarOrt = o => {
     o.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
@@ -111,14 +118,17 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
     try { sessao = await ort.InferenceSession.create(buf, { executionProviders: ['webgpu'], graphOptimizationLevel: 'all' }); epUsado = 'webgpu'; }
     catch { sessao = await criarWasm(); }
   } else sessao = await criarWasm();
-  onProgress(`upscale-ia backend=${epUsado} threads=${ort.env.wasm.numThreads} isolado=${globalThis.crossOriginIsolated ? 1 : 0}`);
+  onProgress(`upscale-ia backend=${epUsado} forcarFallback=${forcarFallback ? 1 : 0} picoP5=NAO_MEDIDO threads=${ort.env.wasm.numThreads} isolado=${globalThis.crossOriginIsolated ? 1 : 0}`);
   // Aquecimento: compilacao de shader WebGPU cobrava no 1o tile
   // (25s) e abortava a pagina. Tile minusculo 64x64 paga esse custo
   // uma vez, nomeado, fora da conta do tile real.
   try{const tw=Date.now();const zeros=new Float32Array(3*64*64).fill(0.5);
     await sessao.run({[sessao.inputNames[0]]:new ort.Tensor('float32',zeros,[1,3,64,64])});
     onProgress(`upscale-ia aquecimento backend=${epUsado} ms=${Date.now()-tw}`);}
-  catch(e){onProgress(`upscale-ia aquecimento falhou nomeado: ${String(e?.message||e).slice(0,80)}`);}
+  catch(e){onProgress(`upscale-ia aquecimento falhou nomeado: ${String(e?.message||e).slice(0,80)}`);
+    if (epUsado === 'webgpu' && ehErroGpuMorta(e)) {
+      onProgress('upscale-ia ERR_WEBGPU_DEVICE_LOST/ERR_GPU_INSTANCE_LOST no aquecimento, caindo para wasm nomeado');
+      sessao = await criarWasm(); } }
   // Fila de tiles: seis paginas simultaneas compartilham um motor
   // residente; tiles nao rodam duplicados nem concorrentes na
   // mesma sessao ORT (concorrencia na sessao e' insegura).
@@ -135,7 +145,7 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
       const ectx = entradaCanvas.getContext('2d');
       ectx.imageSmoothingEnabled = true; ectx.imageSmoothingQuality = 'high';
       ectx.drawImage(canvas, 0, 0, plano.entradaW, plano.entradaH);
-      prog(`upscale-ia entrada-original ${canvas.width}x${canvas.height} sem-downscale escalaFinal=${plano.escalaFinal} saida=${plano.saidaW}x${plano.saidaH}`);
+      prog(`upscale-ia entrada-original ${canvas.width}x${canvas.height} sem-downscale escalaFinal=${plano.escalaFinal} saida=${plano.saidaW}x${plano.saidaH} tilesTotal=${planoTilesUpscale(plano.entradaW, plano.entradaH, 256, 16).length} picoP5=NAO_MEDIDO`);
       const tiles = planoTilesUpscale(plano.entradaW, plano.entradaH, 256, 16);
       const out = document.createElement('canvas');
       out.width = plano.saidaW;
@@ -153,8 +163,22 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
           entrada[2 * t.w * t.h + i] = img.data[i * 4 + 2] / 255;
         }
         const tTile = Date.now();
-        let saida = await sessao.run({ [sessao.inputNames[0]]:
-          new ort.Tensor('float32', entrada, [1, 3, t.h, t.w]) });
+        const rodarTile = async () => {
+          let timer;
+          try { return await Promise.race([
+            sessao.run({ [sessao.inputNames[0]]:
+              new ort.Tensor('float32', entrada, [1, 3, t.h, t.w]) }),
+            new Promise((_, rej) => { timer = setTimeout(() =>
+              rej(new Error('ERR_UPSCALE_TILE_TIMEOUT tile=' + (k + 1) + ' tetoMs=30000')), 30000); })]); }
+          finally { clearTimeout(timer); } };
+        let saida;
+        try { saida = await rodarTile(); }
+        catch (e) {
+          if (epUsado !== 'webgpu' || !(ehErroGpuMorta(e) || /ERR_UPSCALE_TILE_TIMEOUT/.test(String(e?.message || e)))) throw e;
+          prog(`upscale-ia tile ${k + 1}/${tiles.length} status=wasm-fallback ERR_WEBGPU_DEVICE_LOST/ERR_GPU_INSTANCE_LOST reason=${String(e?.message || e).slice(0, 90)} picoP5=NAO_MEDIDO, caindo para wasm nomeado e repetindo o tile`);
+          sessao = await criarWasm();
+          saida = await rodarTile();
+        }
         let o = saida[sessao.outputNames[0]];
         // WebGPU em Android ARM pode devolver saida degenerada
         // (zeros) sem erro: conferir media/finitude do 1o tile e
@@ -197,13 +221,13 @@ export async function createUpscaleIaSession({ onProgress = () => {}, fetchFn = 
         // nomeado no 1o tile, nao cozinhar ate o 2o para descobrir.
         if (k <= 1 && msTile * tiles.length > 120000)
           throw new Error(`upscale-lento-backend backend=${epUsado} msTile=${msTile} tiles=${tiles.length} projecaoMs=${msTile * tiles.length} tetoPaginaMs=120000`);
-        prog(`upscale-ia tile ${k + 1}/${tiles.length} backend=${epUsado} threads=${ort.env.wasm.numThreads} ms=${msTile} etaTilesMs=${Math.round(msTile * (tiles.length - k - 1))}`);
+        prog(`upscale-ia tile ${k + 1}/${tiles.length} status=${epUsado === 'wasm' ? 'wasm-fallback' : epUsado} backend=${epUsado} threads=${ort.env.wasm.numThreads} ms=${msTile} etaTilesMs=${Math.round(msTile * (tiles.length - k - 1))}`);
         await new Promise(r => setTimeout(r, 0)); // respiro anti-calor
       }
       entradaCanvas.width = entradaCanvas.height = 0;
       return { canvas: out, ms: Date.now() - tIni, tiles: tiles.length, escala, backend: epUsado, entradaW: plano.entradaW, entradaH: plano.entradaH };
   };
-  return { cacheEstado, prepMs: Date.now() - t0, quemTrabalhou: UPSCALE_IA.id + ':' + epUsado + ':threads' + ort.env.wasm.numThreads,
+  return { cacheEstado, prepMs: Date.now() - t0, get quemTrabalhou() { return UPSCALE_IA.id + ':' + epUsado + ':threads' + ort.env.wasm.numThreads; },
     upscale(canvas, opts = {}) {
       const tarefa = filaTiles.then(() => upscaleInterno(canvas, opts));
       filaTiles = tarefa.catch(() => {});
