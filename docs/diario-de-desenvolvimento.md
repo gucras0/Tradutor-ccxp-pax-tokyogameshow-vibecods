@@ -1,3 +1,20 @@
+## 01/01/2027 — v1.2.160 campo ZIP v158 reaproveitado sem reler, sem aviso oficial novo
+Campo ZIP v158: 55/55 reaproveitado visao/desenho, chamadas novas
+0, Qwen nao usado, japones 45 paginas/236 regioes, rede releitura
+nao ligada 53 paginas/2406 esquecidos no QC final, contador
+divergencia, upscale 0 pagina 1 WASM 34920ms teto 25000, seis
+preparo maximo 1 sem overlap, heap 460MB longtask 44718ms.
+Correcao: desenho guardado schema2 versionado pipeline
+desenho-v160, guardado antigo/residuo japones/sem releitura
+invalida e redesenha; QC final rede vira detector nomeado sem
+chamar releitura nao ligada na pagina desenhada; mascara traco
+interno pixel contorno zero sem caixa branca; contador-unico com
+maxPreparando/overlapMs no log; upscale WASM lento continua se
+projecao couber, aborta nomeado se passar. Teste
+campo-zip-v158-12160 vermelho para verde. Rollback v1.2.159
+38fbd73. Campo Moto G15 NAO PROVADO; nenhum ticket fechado;
+aviso oficial nenhum; nao limpar dados. Forja externa: EvidenceRecord ponta a ponta, herdada v156 vs produzida atual, capsula unificada historico preservado, PageContract/invariantes/matriz afirmacao-prova.
+
 ## 01/01/2027 — v1.2.159 EvidenceRecord e exportacao progressiva 600, sem aviso oficial novo
 Gustavo: primeiro terminar o Tradutor, consumir roadmap 24 ordem
 barata sem pergunta nova. Entrou EvidenceRecord unico ligado a
