@@ -6,10 +6,10 @@ import { mascaraTracoInterno, contadorUnicoPaginas, esquecidasUnicas, gateNotaBa
 
 const page={name:'p001.jpg',blob:{size:123}};
 const bubbles=[{text:'JP',translation:'PT',type:'fala',bbox:{x0:10,y0:10,x1:90,y1:90}}];
-const id=mangaDrawnPageIdentity(page,bubbles,{appVersion:'1.2.160'});
+const id=mangaDrawnPageIdentity(page,bubbles,{appVersion:'1.2.161'});
 assert.equal(id.pipelineVersion,DESENHO_PIPELINE_VERSAO);
 const hit={schema:2,identity:id,data:new Uint8Array([1]),width:100,height:100,
-  bubbles:[{}],reportPage:[],qc:{residuoJapones:0,redeBalaoReleitura:'ligada',japonesAvaliado:true}};
+  bubbles:[{}],reportPage:[],qc:{residuoJapones:0,redeBalaoReleitura:'ligada',japonesAvaliado:true,gate:'PASS'}};
 assert.equal(mangaDrawnCheckpointValido(hit,id,1),true);
 assert.equal(mangaDrawnCheckpointValido({...hit,schema:1},id,1),false,'guardado v158 invalida');
 assert.equal(mangaDrawnCheckpointValido({...hit,qc:{residuoJapones:3}},id,1),false,'japones vivo nao reaproveita');
@@ -37,7 +37,7 @@ assert.doesNotMatch(manga,/aplicarRedeBalaoPagina\(bubbles,\s*\{ data: finalPx/,
 assert.match(manga,/releitura-reaproveitado|rede-balao-qc-final/);
 assert.match(manga,/contador-unico/);
 assert.equal(esquecidasUnicas([{pagina:1,bbox:{x0:0,y0:0,x1:9,y1:9}},{pagina:1,bbox:{x0:0,y0:0,x1:9,y1:9}}]).length,1);
-assert.equal(gateNotaBalao({type:'fala',redraw:'note'},{foraMascaraAlterados:3,japonesAvaliado:true}).permitido,false);
+assert.equal(gateNotaBalao({type:'fala',redraw:'note'},{foraMascaraAlterados:3,japonesAvaliado:true,gate:'PASS'}).permitido,false);
 assert.equal(gateNotaBalao({type:'onomatopeia',redraw:'note'},{}).permitido,true);
 const rr=await releituraUnica({x:0,y:0,width:9,height:9},null,async()=>({text:'',origem:'teste'}));
 assert.equal(rr.japonesAvaliado,true); assert.equal(rr.needsReview,true);
