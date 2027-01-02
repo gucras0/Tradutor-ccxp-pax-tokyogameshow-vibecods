@@ -7,7 +7,7 @@
 // permanente: se pausar a qualquer hora, retoma (mudo antes do
 // clique, com som depois). PWA instalado: som direto. Spotify é só
 // link nos créditos — segundo player quebrava o autoplay.
-import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.2.167';
+import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.2.168';
 export const SPOTIFY_PLAYLIST_URL = 'https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C';
 export const PLAYLISTS = [
   'OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo', // Carnaval 2027 stingray first responders
@@ -121,4 +121,44 @@ export function createMusic({ doc = document, win = window, rng = randomFloatSyn
   return { load, status, setEnabled(on, explicit = false) { enabled = !!on; if (!enabled) { try { player?.pauseVideo?.(); } catch {} if (watchdog) { win.clearInterval?.(watchdog); watchdog = null; } } else { consent = true; load(); startWatchdog(); ensurePlaying(); } }, get enabled() { return enabled; }, get consent() { return consent; }, get loaded() { return loaded; },
     get ready() { return ready; }, get playing() { return playing; },
     get interacted() { return interacted; }, get soundOn() { return soundOn; } };
+}
+
+// Botão "Música sempre" das páginas Swarm/Forja: música da banda
+// Rubik's Cube Human Rights (não é o nome Muse), player real acima.
+// Preferência é a mesma do Tradutor ('tradutor-musica'): desligada
+// guardada não carrega player nem script do YouTube; tocar liga de
+// verdade e guarda; tocar de novo desliga e guarda.
+export function ligarBotaoMusicaPagina({ doc = document, win = window, criarMusica = createMusic } = {}) {
+  const btn = doc.getElementById?.('musica');
+  if (!btn) return null;
+  let pref = null;
+  try { pref = win.localStorage?.getItem('tradutor-musica'); } catch {}
+  let on = pref !== 'off';
+  let music = null;
+  const paint = erro => {
+    btn.textContent = erro ? '🎵 Música da banda sempre (não abriu — tocar pra tentar de novo)'
+      : on ? '🎵 Música da banda sempre (ligada)' : '🎵 Música da banda sempre (desligada por você)';
+    btn.setAttribute?.('aria-pressed', String(on && !erro));
+    btn.setAttribute?.('aria-label', on
+      ? "Música da banda Rubik's Cube Human Rights ligada — tocar pra desligar"
+      : "Música da banda Rubik's Cube Human Rights desligada — tocar pra ligar");
+  };
+  const garantir = () => {
+    if (!music) music = criarMusica({ doc, win, enabled: on, consent: pref === 'on',
+      bgMount: doc.querySelector?.('footer') || doc.body });
+    return music;
+  };
+  let erroInicial = false;
+  if (on) { try { garantir(); } catch { erroInicial = true; } }
+  paint(erroInicial);
+  const alternar = async () => {
+    on = !on;
+    try {
+      garantir().setEnabled(on, true);
+      try { win.localStorage?.setItem('tradutor-musica', on ? 'on' : 'off'); } catch {}
+      paint(false);
+    } catch { on = !on; paint(true); }
+  };
+  btn.addEventListener?.('click', alternar);
+  return { alternar, get music() { return music; }, get on() { return on; } };
 }

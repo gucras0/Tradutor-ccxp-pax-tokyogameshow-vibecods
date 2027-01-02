@@ -7,7 +7,16 @@
 // fila, fica nomeada). Puro, sem DOM.
 import { criarEvidenceRecord, fecharEvidenceRecord,
   contextoOrigemEvidence, avaliarConsumoEvidence, denominadorFecha }
-  from './evidence-record.js?v=1.2.167';
+  from './evidence-record.js?v=1.2.168';
+// Hash canonico das concluidas (externa v167): mesmo conjunto =
+// mesmo hash em qualquer ordem e nas duas filas; '|' separa ids
+// ('ab'+'c' nao colide com 'a'+'bc').
+export function hashConcluidasIds(ids = []) {
+  let h = 7;
+  for (const c of [...ids].map(String).sort().join('|'))
+    h = ((h * 31) + c.charCodeAt(0)) >>> 0;
+  return h.toString(16).padStart(8, '0');
+}
 export function criarFilaLeve(opts = {}) {
   const timeoutMs = opts.timeoutMs ?? 120000;
   const maxRede = opts.maxRede ?? 6;
@@ -79,12 +88,10 @@ export function criarFilaLeve(opts = {}) {
       else falhas++;
       avisar();
       const idsOrdenados = [...concluidasIds].sort();
-      let h = 7; for (const c of idsOrdenados.join('|'))
-        h = ((h * 31) + c.charCodeAt(0)) >>> 0;
       await guardar({ ...estado, total, processadas, sucessos,
         concluidas: sucessos, falhas, needsReview, retomadas, seq,
         concluidasIds: idsOrdenados,
-        hashConcluidas: h.toString(16).padStart(8, '0'),
+        hashConcluidas: hashConcluidasIds(idsOrdenados),
         estadoTransacional: estado.ok ? 'confirmado'
           : estado.needsReview ? 'needs-review' : 'falhou-nomeado' });
     }
@@ -156,9 +163,7 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
     rede: opts.timeoutRedeMs ?? opts.timeoutMs ?? 180000 };
   const tLote = Date.now();
   let processadas = 0, sucessos = concluidasIds.size, falhas = 0;
-  let needsReview = 0, retomadas = 0, somaMsPagina = 0, novas = 0, hash = 7;
-  for (const id of concluidasIds)
-    for (const c of String(id)) hash = ((hash * 31) + c.charCodeAt(0)) >>> 0;
+  let needsReview = 0, retomadas = 0, somaMsPagina = 0, novas = 0;
   const resultados = [];
   // Consumidor de evidencia da fila (v1.2.166): registro nao fica
   // orfao num push do chamador. A fila acumula, calcula o gate
@@ -305,8 +310,7 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
     } finally {
       if (!abortado) {
         processadas++; novas++; somaMsPagina += Date.now() - t0;
-        if (ok) { sucessos++; if (item?.id) { concluidasIds.add(item.id);
-          for (const c of String(item.id)) hash = ((hash * 31) + c.charCodeAt(0)) >>> 0; } }
+        if (ok) { sucessos++; if (item?.id) concluidasIds.add(item.id); }
         else if (revisar) needsReview++;
         else falhas++;
         if (opts.reterResultados) resultados.push({ id: item?.id, ok,
@@ -333,7 +337,8 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
         if (checkpoint) { try { await checkpoint({ id: item?.id, ok,
             needsReview: revisar, erro, total, processadas, sucessos,
             concluidas: sucessos, falhas, needsReview, retomadas,
-            hashConcluidas: hash.toString(16).padStart(8, '0'),
+            concluidasIds: [...concluidasIds].sort(),
+            hashConcluidas: hashConcluidasIds(concluidasIds),
             evidenceGate: gatePagina?.gate || null,
             podePromover: gatePagina?.podePromover || false,
             estadoTransacional: ok ? 'confirmado'

@@ -396,7 +396,7 @@ export function mount({ addBooks }) {
       a.href = URL.createObjectURL(new Blob([out.bytes],
         { type: 'application/vnd.comicbook+zip' })); // link-manga CBZ original
       a.download = out.name; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000); // CBZ grande: 4s cancelava no Android
       status(`CBZ baixado: ${out.name} (${out.pages} páginas).`);
     } catch (e) { checkpoint = e.checkpoint || checkpoint; $('link-manga-retomar').hidden = !checkpoint?.done?.length; status(e.message || String(e)); }
     finally { $('link-manga-parar').hidden = true; }

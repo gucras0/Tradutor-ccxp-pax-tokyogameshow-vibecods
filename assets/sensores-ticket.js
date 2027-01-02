@@ -1,5 +1,5 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.2.167';
-import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.167';
+import { fieldRunRecord } from './campo-frio.js?v=1.2.168';
+import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.168';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
@@ -44,8 +44,27 @@ export function classificarEsperaIa({ statusCode, status, code, errorCode, messa
   }
   const http = Number(statusCode) || (typeof status === 'number' ? status : 0);
   const cod = String(code || errorCode || '');
+  const msg = String(message || '');
   if (cod === 'billing') return { causa: 'billing', frase: 'saldo/crédito da conta',
     rotulo: 'A conta da IA pediu saldo/crédito — o pronto está guardado' };
+  // Externa v167: quota diaria nao e 429 transitorio (nao adianta
+  // insistir hoje); auth/modelo nao sao lotacao.
+  if (cod === 'quota-diaria' || cod === 'quota' ||
+      /per\s?day|daily.*quota|quota.*(dia|daily|exceeded.*day)|RESOURCE_EXHAUSTED[^]*quota/i.test(msg))
+    return { causa: 'quota-diaria', frase: 'quota do dia esgotada',
+      rotulo: 'A quota do dia da IA acabou — o pronto está guardado; Retomar depois ou outra chave assume' };
+  if (http === 401 || http === 403 || cod === 'auth' ||
+      /invalid api key|unauthorized|permission denied/i.test(msg))
+    return { causa: 'auth', frase: 'chave recusada (' + (http || 'auth') + ')',
+      rotulo: 'A chave foi recusada — confere a chave; o pronto está guardado' };
+  if (cod === 'model-not-found' || cod === 'modelo-fora-lista' ||
+      /model[^]*not found|modelo[^]*n[aã]o (est[aá] na lista|encontrado)/i.test(msg))
+    return { causa: 'modelo-fora-lista', frase: 'modelo fora da lista',
+      rotulo: 'Esse modelo não está disponível — outro assume; o pronto está guardado' };
+  if (!http && (cod === 'modelo-ocupado' || cod === 'overloaded' ||
+      /overloaded|high demand|alta demanda|currently busy/i.test(msg)))
+    return { causa: 'modelo-ocupado', frase: 'modelo em alta demanda',
+      rotulo: 'O modelo está em alta demanda — retomando sozinho…' };
   if (http === 429 || cod === 'rate-limit') return { causa: 'lotada',
     frase: 'IA lotada (429)', rotulo: 'A IA está lotada — retomando sozinho…' };
   if (http >= 500 || cod === 'server') return { causa: 'servidor',

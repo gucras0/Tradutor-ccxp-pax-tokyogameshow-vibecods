@@ -24,6 +24,9 @@ opt-in e nunca exigidos** — estão marcados como tal.
 | Transformers.js (`@huggingface/transformers` 3.5.2) | motor de modelo local opt-in | Apache-2.0 | https://github.com/huggingface/transformers.js |
 | kokoro-js 1.2.1 + modelo Kokoro | voz local do audiolivro opt-in | Apache-2.0 | https://github.com/hexgrad/kokoro |
 | WebLLM (`@mlc-ai/web-llm` 0.2.79) | motor local pesado opt-in | Apache-2.0 | https://github.com/mlc-ai/web-llm |
+| WebLLM (`@mlc-ai/web-llm` 0.2.89) | motor local opt-in (`assets/modelo-local.js`, runtime conferido por SHA-256 fixado; pesos do Hugging Face ainda sem hash fixado) | Apache-2.0 | https://github.com/mlc-ai/web-llm |
+| ONNX Runtime Web 1.25.1 | runtime ONNX do upscale IA e do OCR leve (`assets/upscale-ia.js`, `assets/ocr-ia-leve.js`) | MIT | https://github.com/microsoft/onnxruntime |
+| Real-ESRGAN animevideov3 ONNX (pesos, conversão Tbs4y/Real-ESRGAN conferida por SHA-256 em `assets/upscale-ia.js`) | upscale IA de baixa definição opt-in, pesos não embutidos | BSD-3-Clause (Copyright 2021 Xintao Wang) | https://github.com/xinntao/Real-ESRGAN |
 | Whisper (modelo, via Transformers.js) | transcrição local opt-in | MIT | https://github.com/openai/whisper |
 | wllama 4.1.0 | runtime GGUF local opt-in | MIT | https://github.com/ngxson/wllama |
 | Modelo Qwen3 0.6B GGUF Q4_K_M | revisão local opt-in, pesos não embutidos | Apache-2.0 | https://huggingface.co/unsloth/Qwen3-0.6B-GGUF |
@@ -130,11 +133,12 @@ the offline Space Station mode.
   da pessoa na Mesa Livre multi-jogador.
 
 - Togetherness Table (sjbrown/togetherness,
-  https://github.com/sjbrown/togetherness), AGPL-3.0: nenhum arquivo
-  copiado para este repositorio ainda; `togetherness.html` abre a mesa
-  inteira na versao hospedada pelo autor
-  (https://sjbrown.github.io/togetherness/index.html, commit de
-  referencia 234c8d4dd293294722ae98a132363d049009a349) e liga para a
-  pagina de fork. Fork automatico pelo conector devolveu 403 em
-  26/12/2026; copia integral para a conta do Gustavo aguarda o toque
-  dele em Create fork.
+  https://github.com/sjbrown/togetherness), AGPL-3.0: fork inteiro,
+  com imagens e fontes, na conta do Gustavo em
+  https://github.com/gucras0/togetherness (confirmado 27/12/2026,
+  HEAD 234c8d4dd293294722ae98a132363d049009a349, mesmo do autor).
+  Nenhum arquivo dele copiado para este repositorio;
+  `togetherness.html` aponta para a mesa hospedada da copia dele
+  (https://gucras0.github.io/togetherness/index.html) e, se o Pages
+  da copia ainda nao abrir, cai nomeado para a versao hospedada pelo
+  autor (https://sjbrown.github.io/togetherness/index.html).

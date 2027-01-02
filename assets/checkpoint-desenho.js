@@ -30,14 +30,23 @@ export function mangaPageCacheIdentity(page = {}, scope = '') {
 // desenhada ganha checkpoint proprio: Retomar reaproveita os
 // bytes e os metadados de auditoria, sem refazer visao nem
 // desenho pronto. Identidade inclui traducoes/caixas/versao/
-// opcoes: desenho de outra traducao nunca e reaproveitado.
+// opcoes (versao do app fora do hash desde a externa v167:
+// atualizar nao invalida desenho valido; legado migra 20 patches).
+// Desenho de outra traducao nunca e reaproveitado.
 // Identidade = FNV-1a 32-bit, nao e SHA nem criptografico:
 // serve so para cache local nao reaproveitar desenho errado;
 // colisao teorica nomeada, nao e prova de integridade.
 export function mangaDrawnPageIdentity(page = {}, bubbles = [], options = {}) {
-  const base = JSON.stringify({
+  // Externa v167: appVersion no hash fazia toda atualizacao
+  // invalidar desenho guardado valido (Retomar refazia tudo).
+  // Quem manda e pipeline+engineRev+conteudo/opcoes; versao do
+  // app e so metadado. Legado (hash com versao) migra numa
+  // janela de 20 patches: verificacao exata de conteudo, sem
+  // aceitar desenho de outra traducao. Fora da janela redesenha.
+  const base = versao => JSON.stringify({
     page: mangaPageCacheIdentity(page, options.cacheScope),
-    versao: String(options.appVersion || ''), pipeline: DESENHO_PIPELINE_VERSAO, engineRev: ENGINE_REV,
+    ...(versao === null ? {} : { versao }),
+    pipeline: DESENHO_PIPELINE_VERSAO, engineRev: ENGINE_REV,
     destino: String(options.targetLanguage || ''),
     origem: String(options.sourceLanguage || ''),
     fonte: String(options.font || ''),
@@ -48,11 +57,22 @@ export function mangaDrawnPageIdentity(page = {}, bubbles = [], options = {}) {
       !!b?.invariant, !!b?.untranslated, b?.statusRevisao || '',
       b?.notaRevisao || '', b?.caixaAjustada || null]),
   });
-  let h = 2166136261;
-  for (let i = 0; i < base.length; i++) {
-    h ^= base.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0;
-  }
-  return { hash: h.toString(16).padStart(8, '0'), pipelineVersion: DESENHO_PIPELINE_VERSAO, engineRev: ENGINE_REV,
+  const fnv = texto => { let h = 2166136261;
+    for (let i = 0; i < texto.length; i++) {
+      h ^= texto.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(16).padStart(8, '0'); };
+  const versaoApp = String(options.appVersion || '');
+  const hash = fnv(base(null));
+  const candidatas = [''];
+  const m = versaoApp.match(/^(\d+)\.(\d+)\.(\d+)$/);
+  if (m) for (let d = 0; d <= 20 && Number(m[3]) - d >= 0; d++)
+    candidatas.push(`${m[1]}.${m[2]}.${Number(m[3]) - d}`);
+  else if (versaoApp) candidatas.push(versaoApp);
+  const hashesLegados = [...new Set(candidatas.map(v => fnv(base(v))))]
+    .filter(h => h !== hash);
+  return { hash, hashComVersao: fnv(base(versaoApp)), hashesLegados,
+    versaoApp, pipelineVersion: DESENHO_PIPELINE_VERSAO,
+    engineRev: ENGINE_REV,
     page: mangaPageCacheIdentity(page, options.cacheScope) };
 }
 
@@ -88,7 +108,9 @@ export function mangaDrawnCheckpointValido(hit = null, identity = null,
   if (avaliarGateCheckpointDesenho(hit.qc).gate !== 'PASS') return false;
   for (const k of Object.keys(ENGINE_REV))
     if (hit.identity?.engineRev?.[k] !== ENGINE_REV[k]) return false;
-  if (hit.identity?.hash !== identity.hash) return false;
+  if (hit.identity?.hash !== identity.hash &&
+      !(identity.hashesLegados || []).includes(hit.identity?.hash))
+    return false; // legado fora da janela/contento diverso: redesenha
   const bytes = hit.data?.byteLength ?? hit.data?.length ?? 0;
   if (!bytes || !(hit.width > 0) || !(hit.height > 0)) return false;
   if (!Array.isArray(hit.bubbles) || !Array.isArray(hit.reportPage))

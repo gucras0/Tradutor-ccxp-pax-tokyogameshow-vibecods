@@ -133,9 +133,12 @@ export function mascaraTracoInterno(img, bbox = {}, opts = {}) {
     }
   }
   const areaCaixa=Math.max(1,(x1-x0)*(y1-y0));
-  return { rects, pixelsTraco, contornoAlterado:0,
-    foraMascaraAlterados:0, caixaBranca:pixelsTraco/areaCaixa>0.6,
-    fracaoTraco:pixelsTraco/areaCaixa, estado:'traco-interno-medido' };
+  // Mascara define onde apagar; contorno/fora so medem comparando
+  // antes x depois (QC). Sem depois: null, nunca zero fingido.
+  return { rects, pixelsTraco, contornoAlterado:null,
+    foraMascaraAlterados:null, caixaBranca:pixelsTraco/areaCaixa>0.6,
+    fracaoTraco:pixelsTraco/areaCaixa,
+    estado:'traco-interno-definido-contorno-nao-medido' };
 }
 // Contador unico de paginas: uma fonte para tela/log/auditoria.
 export function contadorUnicoPaginas(c={}) {
