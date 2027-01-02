@@ -29,7 +29,9 @@ opt-in e nunca exigidos** — estão marcados como tal.
 | Real-ESRGAN animevideov3 ONNX (pesos, conversão Tbs4y/Real-ESRGAN conferida por SHA-256 em `assets/upscale-ia.js`) | upscale IA de baixa definição opt-in, pesos não embutidos | BSD-3-Clause (Copyright 2021 Xintao Wang) | https://github.com/xinntao/Real-ESRGAN |
 | Whisper (modelo, via Transformers.js) | transcrição local opt-in | MIT | https://github.com/openai/whisper |
 | wllama 4.1.0 | runtime GGUF local opt-in | MIT | https://github.com/ngxson/wllama |
-| Modelo Qwen3 0.6B GGUF Q4_K_M | revisão local opt-in, pesos não embutidos | Apache-2.0 | https://huggingface.co/unsloth/Qwen3-0.6B-GGUF |
+| Modelo Qwen3 0.6B GGUF Q4_K_M | revisão local opt-in, pesos não embutidos; 396705472 bytes, revisão 50968a4468ef4233ed78cd7c3de230dd1d61a56b, SHA-256 ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a conferido antes de executar | Apache-2.0 | https://huggingface.co/unsloth/Qwen3-0.6B-GGUF |
+| Modelo Qwen2.5 0.5B Instruct GGUF Q4_K_M | reserva local opt-in, pesos não embutidos; 491400032 bytes, revisão 9217f5db79a29953eb74d5343926648285ec7e67, SHA-256 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db conferido antes de executar | Apache-2.0 | https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF |
+| Modelo Qwen3.5 0.8B GGUF Q4_K_M | avançado local opt-in, pesos não embutidos; 532517120 bytes, revisão 6ab461498e2023f6e3c1baea90a8f0fe38ab64d0, SHA-256 bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517 conferido antes de executar | Apache-2.0 | https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF |
 
 ## Fontes livres (CDN, lazy, só o bloco presente)
 

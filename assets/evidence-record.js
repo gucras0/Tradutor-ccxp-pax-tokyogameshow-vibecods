@@ -6,6 +6,8 @@
 const num = v => Number.isFinite(Number(v)) && v != null && v !== ''
   ? Number(v) : null;
 const inteiro = v => { const n = num(v); return n == null ? null : Math.trunc(n); };
+const sha256Valido = v => /^[0-9a-f]{64}$/i.test(String(v || ''));
+const commitValido = v => /^[0-9a-f]{7,40}$/i.test(String(v || ''));
 let seq = 0;
 export function denominadorFecha(d = {}) {
   const total = inteiro(d.total) ?? 0;
@@ -214,6 +216,16 @@ export function validarEvidenceRecordCompleto(rec = {}) {
   exige('checkpoint.after', rec.checkpoint?.after);
   exige('replay.generation', rec.replay?.generation);
   exige('output.hash', rec.output?.hash);
+  // Espinha v170: rotulo nao e hash/commit. 'nao-fixado-nomeado',
+  // 'main' e generation inventada bloqueiam nomeados.
+  if (!commitValido(rec.commit)) faltantes.push('commit-formato');
+  for (const [nome, valor] of [['input.hash', rec.input?.hash],
+      ['page.hash', rec.page?.hash], ['model.sha256', rec.model?.sha256],
+      ['output.hash', rec.output?.hash]])
+    if (!sha256Valido(valor)) faltantes.push(nome + '-sha256');
+  if (!String(rec.replay?.generation || '').includes(String(rec.version || '')) ||
+      !String(rec.replay?.generation || '').includes(String(rec.commit || '')))
+    faltantes.push('replay.generation-identidade');
   exige('endedAt', rec.endedAt);
   if (!Array.isArray(rec.regions) || rec.regions.length === 0 ||
       rec.regions.some(r => !r?.id))
@@ -268,6 +280,8 @@ export function validarContextoExecucaoEvidence(o = {}) {
   exige('model.sha256', o.model?.sha256);
   exige('backend.requested|executed',
     o.backend?.requested || o.backend?.executed);
+  if (!commitValido(o.commit)) faltantes.push('commit-formato');
+  if (!sha256Valido(o.model?.sha256)) faltantes.push('model.sha256-formato');
   // Geracao derivavel: replay.generation explicita ou
   // version+commit+engineRev; sem isso replay nasce bloqueado.
   if (!o.replay?.generation &&

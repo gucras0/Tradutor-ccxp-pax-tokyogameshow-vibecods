@@ -4,7 +4,7 @@
 // BLOCK barra "Pronto!"; diagnóstico segue caminho separado e
 // marcado no gate de exportação que já existe (gate.js).
 import { reconcileGateRecords, exportDecision, assertExportedPdfGate }
-  from './gate.js?v=1.2.169';
+  from './gate.js?v=1.2.170';
 
 export function magicGate(project = {}, options = {}) {
   const parts = project.parts || [];

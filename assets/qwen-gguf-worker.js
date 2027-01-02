@@ -2,12 +2,14 @@
 // Qwen GGUF via wllama (MIT, import pinado jsDelivr so no toque).
 // Pesos Apache-2.0 vem do Hugging Face direto pro OPFS do aparelho:
 // streaming retomavel, progresso so bytes reais gravados, um motor,
-// GPU parcial 4 camadas se adapter/device, fallback CPU 1 fio nomeado, contexto curto. SHA do GGUF ainda NAO fixado (nomeado):
-// confere magic GGUF + bytes/etag do download e guarda marcador;
-// nao inventa hash. Guardado/chaves/cache nunca sao limpos aqui.
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.169';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.169';
-import { estadoMotorGpuQwen, gpuOffloadInfo } from './gpu-estado.js?v=1.2.169';
+// GPU parcial 4 camadas se adapter/device, fallback CPU 1 fio nomeado, contexto curto. SHA-256/bytes/revisao GGUF fixados
+// nos pinos (v1.2.170): confere magic + bytes exatos + SHA-256
+// incremental por fatias antes de executar; divergiu, nao executa
+// e nao apaga guardado/chaves/cache.
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.170';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.170';
+import { sha256Hex } from './hash.js?v=1.2.170';
+import { estadoMotorGpuQwen, gpuOffloadInfo } from './gpu-estado.js?v=1.2.170';
 let motor = null, pinosAtual = null, abortAtual = null, runtimeAtual = 'wllama-cpu';
 let arquivoAtual = null, modAtual = null, baseAtual = '', camadasAtual = 0, camadasPedidasAtual = 0, fallbackMotivoAtual = '', cargaMsAtual = null;
 let planoAtual = planoThreadsMotorLocal({ crossOriginIsolated: self.crossOriginIsolated,
@@ -28,6 +30,20 @@ async function magicOk(arquivo) {
     return String.fromCharCode(...b) === 'GGUF';
   } catch { return false; }
 }
+async function conferirArquivo(id, pinos, arquivo) {
+  if (!/^[0-9a-f]{64}$/i.test(pinos.sha256 || '') || !(pinos.bytes > 0))
+    throw new Error(pinos.nome + ' pino sem bytes/SHA-256 — nao executa, guardado intacto');
+  if (arquivo.size !== pinos.bytes)
+    throw new Error(pinos.nome + ' bytes divergiram do pino (' + arquivo.size + ' != ' + pinos.bytes + ') — nao executa, guardado intacto');
+  if (!(await magicOk(arquivo)))
+    throw new Error(pinos.nome + ' arquivo sem magic GGUF — nao executa, guardado intacto');
+  const hash = await sha256Hex(arquivo, { chunkBytes: 4 * 1024 * 1024,
+    onProgress: (feito, total) => post({ id, tipo: 'progresso', loaded: feito,
+      total, totalAprox: false, fase: 'conferindo-sha256' }) });
+  if (hash !== pinos.sha256)
+    throw new Error(pinos.nome + ' SHA-256 divergiu do pino — nao executa, guardado intacto');
+  return hash;
+}
 async function lerMarcador(root, nome) {
   try { return JSON.parse(await (await (await root.getFileHandle(nome)).getFile()).text()); }
   catch { return null; }
@@ -40,12 +56,13 @@ async function arquivoConferido(id, pinos) {
     try {
       const f = await (await root.getFileHandle(nome)).getFile();
       if (marcador?.url === pinos.url && marcador?.bytes === f.size &&
-          f.size > 0 && await magicOk(f)) {
+          marcador?.sha256 === pinos.sha256 && f.size === pinos.bytes) {
         post({ id, tipo: 'fase', fase: 'ja-baixado-opfs',
           texto: pinos.nome + ' ja baixado no OPFS (' + f.size +
             ' bytes reais, etag ' + (marcador.etag || 'nao-informado') +
             ') — reusando sem baixar de novo, guardado intacto.' });
-        return { arquivo: f, bytes: f.size, etag: marcador.etag || null };
+        const sha256 = await conferirArquivo(id, pinos, f);
+        return { arquivo: f, bytes: f.size, etag: marcador.etag || null, sha256 };
       }
     } catch {}
   }
@@ -72,8 +89,7 @@ async function arquivoConferido(id, pinos) {
           decorridoMs: agora - inicio, fase: 'baixando-opfs' }); }
     } });
   const arquivo = await fh.getFile();
-  if (!(await magicOk(arquivo)))
-    throw new Error(pinos.nome + ' arquivo baixado sem magic GGUF — nao executa, guardado intacto');
+  const sha256 = await conferirArquivo(id, pinos, arquivo);
   try { await fh.move(pinos.arquivo); } catch {}
   let final = arquivo;
   try { final = await (await root.getFileHandle(pinos.arquivo)).getFile(); } catch {}
@@ -82,13 +98,13 @@ async function arquivoConferido(id, pinos) {
     const mh = await root.getFileHandle(marcadorNome, { create: true });
     const w = await mh.createWritable();
     await w.write(JSON.stringify({ url: pinos.url, bytes: final.size,
-      etag: r.etag || null, sha256: 'nao-fixado-nomeado',
+      etag: r.etag || null, sha256, revisao: pinos.revisao || null,
       licenca: pinos.licenca, baixadoEm: new Date().toISOString() }));
     await w.close();
   } catch {}
   post({ id, tipo: 'progresso', loaded: final.size, total: final.size,
     decorridoMs: Date.now() - inicio, fase: 'baixado-opfs' });
-  return { arquivo: final, bytes: final.size, etag: r.etag || null };
+  return { arquivo: final, bytes: final.size, etag: r.etag || null, sha256 };
 }
 // Offload de camadas nao e utilizacao fisica da GPU.
 function gpuOffloadRotulo(camadas, totalCamadas = 28) {
@@ -119,7 +135,7 @@ self.onmessage = async e => {
     }
     if (tipo === 'carregar') {
       pinosAtual = pinos;
-      const { arquivo, bytes, etag } = await arquivoConferido(id, pinos);
+      const { arquivo, bytes, etag, sha256 } = await arquivoConferido(id, pinos);
       const base = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@' +
         pinos.wllamaVersao + '/esm/';
       arquivoAtual = arquivo; baseAtual = base; modAtual = await import(base + 'index.js');
@@ -184,7 +200,7 @@ self.onmessage = async e => {
           crossOriginIsolated: planoAtual.crossOriginIsolated,
           sharedArrayBuffer: planoAtual.sharedArrayBuffer, parallelDownloads: 1,
           enable_thinking: false, max_tokens: 128, temperature: 0.2 },
-        sha256: 'nao-fixado-nomeado' });
+        sha256 });
       return;
     }
     if (tipo === 'traduzir') {

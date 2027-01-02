@@ -1,11 +1,11 @@
 import { conferirPinadoEMontarManifesto, textoProgressoHash } from './hash-rapido-seguro.js';
 import { marcadorHyConferido } from './estacao.js';
-import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.169';
-import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.169';
-import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.169';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.169';
-import { QWEN_G15_BENCHMARK, AMOSTRAS_QWEN_G15, residuoCjkTexto, resumirBackendQwenG15, decidirBenchmarkQwenG15, textoResumoQwenG15 } from './benchmark-qwen-g15.js?v=1.2.169';
-export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.169';
+import { criarSequenciaMotores } from './motor-sequencia.js?v=1.2.170';
+import { rodarBenchmarkMotores, textoResumoBenchmark } from './benchmark-local.js?v=1.2.170';
+import { promptOficialHyMt3 } from './hy-prompt.js?v=1.2.170';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.170';
+import { QWEN_G15_BENCHMARK, AMOSTRAS_QWEN_G15, residuoCjkTexto, resumirBackendQwenG15, decidirBenchmarkQwenG15, textoResumoQwenG15 } from './benchmark-qwen-g15.js?v=1.2.170';
+export { promptOficialHyMt3, nomeCompletoLinguaHy } from './hy-prompt.js?v=1.2.170';
 // Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
@@ -169,7 +169,7 @@ export const MODELO_LOCAL_PADRAO = MODELOS_LOCAIS.find(m => m.id === 'qwen3-0.6b
 // WebGPU. Reserva Qwen3 0.6B GGUF ~378 MB. MLC 0.8B/2B/Gemma/
 // Smol/Hy continuam no catalogo avancado/reserva, nada removido.
 // Foco japones<->portugues e japones<->ingles, outras linguas ficam.
-// Campo G15 NAO PROVADO; SHA do GGUF nao fixado, nomeado no log.
+// Campo G15 NAO PROVADO; SHA/bytes/revisao GGUF fixados e conferidos no worker antes de executar (v1.2.170).
 export const MODELO_PRINCIPAL_ID = 'qwen3-0.6b-gguf';
 export const QWEN_GGUF_CONFIG = Object.freeze({
   n_gpu_layers: 0, n_ctx: 512, n_batch: 64, n_threads: 1,
@@ -179,27 +179,27 @@ export const QWEN_GGUF_PINOS = Object.freeze({
   'qwen3.5-0.8b-gguf': Object.freeze({ id: 'qwen3.5-0.8b-gguf',
     nome: 'Qwen3.5 0.8B GGUF', arquivo: 'qwen3.5-0.8b-q4_k_m.gguf',
     repo: 'unsloth/Qwen3.5-0.8B-GGUF', licenca: 'Apache-2.0',
-    downloadMB: 533, bytesAprox: 533000000,
-    url: 'https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf',
+    downloadMB: 533, bytes: 532517120, bytesAprox: 532517120, revisao: '6ab461498e2023f6e3c1baea90a8f0fe38ab64d0',
+    url: 'https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf',
     wllamaVersao: '4.1.0', wllamaLicenca: 'MIT',
     quemTrabalhou: 'wllama-qwen08', config: QWEN_GGUF_CONFIG,
-    sha256: 'nao-fixado-nomeado' }),
+    sha256: 'bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517' }),
   'qwen3-0.6b-gguf': Object.freeze({ id: 'qwen3-0.6b-gguf',
     nome: 'Qwen3 0.6B GGUF', arquivo: 'qwen3-0.6b-q4_k_m.gguf',
     repo: 'unsloth/Qwen3-0.6B-GGUF', licenca: 'Apache-2.0',
-    downloadMB: 378, bytesAprox: 378300000,
-    url: 'https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf',
+    downloadMB: 378, bytes: 396705472, bytesAprox: 396705472, revisao: '50968a4468ef4233ed78cd7c3de230dd1d61a56b',
+    url: 'https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf',
     wllamaVersao: '4.1.0', wllamaLicenca: 'MIT',
     quemTrabalhou: 'wllama-qwen06', config: QWEN_GGUF_CONFIG,
-    sha256: 'nao-fixado-nomeado' }),
+    sha256: 'ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a' }),
   'qwen2.5-0.5b-gguf': Object.freeze({ id: 'qwen2.5-0.5b-gguf',
     nome: 'Qwen2.5 0.5B GGUF', arquivo: 'qwen2.5-0.5b-instruct-q4_k_m.gguf',
     repo: 'Qwen/Qwen2.5-0.5B-Instruct-GGUF', licenca: 'Apache-2.0',
-    downloadMB: 491, bytesAprox: 491000000,
-    url: 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf',
+    downloadMB: 491, bytes: 491400032, bytesAprox: 491400032, revisao: '9217f5db79a29953eb74d5343926648285ec7e67',
+    url: 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf',
     wllamaVersao: '4.1.0', wllamaLicenca: 'MIT',
     quemTrabalhou: 'wllama-qwen25-05', config: QWEN_GGUF_CONFIG,
-    sha256: 'nao-fixado-nomeado' }),
+    sha256: '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db' }),
 });
 // Integradora 11-13: configuracao conferivel do Qwen GGUF.
 // Quantizacao vem do arquivo/URL pinados (Q4_K_M), nunca de um
@@ -424,7 +424,7 @@ export function textoConfirmacaoDownload(modelo = MODELO_LOCAL_PADRAO) {
     'Motor wllama MIT pinado via CDN (wasm nao vai no snapshot de texto do GitHub, limite nomeado). ' +
     'CPU 1 fio, n_ctx 512, so texto, foco japones-portugues/ingles, outras linguas continuam. ' +
     'Progresso so bytes reais; se ja baixou, reusa OPFS sem baixar de novo. ' +
-    'SHA-256 do GGUF ainda nao fixado (nomeado, magic GGUF + bytes/etag conferidos). ' +
+    'SHA-256, bytes exatos e revisao do GGUF fixados nos pinos e conferidos antes de executar. ' +
     'Um motor por vez; nada do guardado/chaves/cache e limpo. Campo G15 NAO PROVADO.\n\nBaixar agora?';
   return 'Baixar o modelo local ' + m.nome + ' (' + m.porte + ', licença ' + m.licenca + ')?\n\n' +
     'Download estimado: cerca de ' + m.downloadMB + ' MB, uma vez só, do Hugging Face (pesos, WASM e tokenizer, ainda sem hash fixado pela Sala) e do jsDelivr (motor WebLLM ' + WEBLLM_VERSAO + ', esse sim conferido por SHA-256 fixado no Tradutor antes de rodar). O cache do navegador não tem assinatura da Sala. ' +
@@ -1286,7 +1286,7 @@ export async function carregarMotorQwenGguf(modeloId, opts = {}) {
   return tarefa;
 }
 // Benchmark CPU x GPU do mesmo GGUF no protocolo G15 (15 baloes
-// por backend); hash segue nao-fixado-nomeado ate decisao de fixar.
+// por backend); hash/bytes/revisao fixados nos pinos.
 // Gate do botao de benchmark Qwen: modelo vem da selecao da tela,
 // nunca do principal em silencio; sem confirmacao explicita com
 // tamanho, nada carrega nem baixa.
@@ -1329,7 +1329,7 @@ export async function medirGanhoGpuQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
       meta[backend] = { runtime: pronto.runtime || 'nao-carregado',
         camadasGpuEfetivas: pronto.camadasGpuEfetivas ?? pronto.nGpuLayers ?? 0,
         fallbackMotivo: pronto.fallbackMotivo || 'nenhum',
-        hash: pronto.sha256 || 'nao-fixado-nomeado' };
+        hash: pronto.sha256 || QWEN_GGUF_PINOS[modeloId]?.sha256 || null };
       for (let i = 0; i < amostras.length; i++) {
         const lote = Math.floor(i / QWEN_G15_BENCHMARK.lote) + 1;
         const t0 = performance.now();
@@ -1378,7 +1378,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
   let glossarioUtil = glossario, chaveCache = '';
   if (!promptPronto) {
     const { planoContextoQwen, filtrarGlossarioRelevante } =
-      await import('./manga-page-pipeline.js?v=1.2.169');
+      await import('./manga-page-pipeline.js?v=1.2.170');
     glossarioUtil = filtrarGlossarioRelevante([texto], glossario);
     const plano = planoContextoQwen([texto],
       { contextoTokens: 512, glossario: glossarioUtil });
@@ -1438,7 +1438,7 @@ export async function traduzirQwenGguf(texto, { modeloId = MODELO_PRINCIPAL_ID,
 export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRINCIPAL_ID, origem = 'Japanese', destino = 'Brazilian Portuguese', glossario = '', ...opts } = {}) {
   const { promptLotePagina, parseLoteNumerado, planoContextoQwen,
     planoDedupeLoteQwen } =
-    await import('./manga-page-pipeline.js?v=1.2.169');
+    await import('./manga-page-pipeline.js?v=1.2.170');
   const dedupe = planoDedupeLoteQwen(textos, opts.contextos || []);
   if (dedupe.evitadas > 0) {
     const r = await traduzirQwenGgufBatch(dedupe.unicos,
@@ -1489,7 +1489,7 @@ export async function traduzirQwenGgufBatch(textos = [], { modeloId = MODELO_PRI
       maxTokens, tentativas: 1, retry: 0, motorMs: Math.round(r.motorMs || 0),
       reload: qwenCargas - cargasAntes, cargas: qwenCargas,
       totalMs: Math.round(performance.now() - t0), prefillMs: null, decodeMs: null,
-      modelo: modeloId, quantizacao: 'Q4_K_M', contexto: 512, concorrencia: 1, sha256: 'nao-fixado-nomeado',
+      modelo: modeloId, quantizacao: 'Q4_K_M', contexto: 512, concorrencia: 1, sha256: QWEN_GGUF_PINOS[modeloId]?.sha256 || null,
       promptTokensEstimados: orcamento.promptTokensEstimados,
       contextoCabe: orcamento.cabe, loteLogicoBaloes: textos.length, msMedioPorBalaoLote: textos.length ? Math.round((r.motorMs || 0) / textos.length) : null, estadoTermico: 'nao-declarado', temperatura: null, gpuUtil: null, gpuLayerOffload: r.gpuLayerOffload || null, gpuHardwareUtilPct: null, motorUsaGpu: r.motorUsaGpu || 'nao-provado-motor-nao-carregado', camadasGpuPedidas: r.camadasGpuPedidas ?? null, camadasGpuEfetivas: r.camadasGpuEfetivas ?? null, fallbackMotivo: r.fallbackMotivo || 'nenhum' };
     opts.onMedicao?.(medicao);
@@ -1533,7 +1533,7 @@ export async function baixarEProvarQwenGguf({ modeloId = MODELO_PRINCIPAL_ID,
       provaTexto, quemTrabalhou,
       medicoes: { motorMs: Date.now() - t0, baixadosBytes: motor.bytes,
         etag: motor.etag || 'nao-informado', config: motor.config || pinos.config, gpu: motor.gpu || 'nao-tentado', motorUsaGpu: motor.motorUsaGpu || 'nao-provado-motor-nao-carregado', camadasGpuPedidas: motor.camadasGpuPedidas ?? null, camadasGpuEfetivas: motor.camadasGpuEfetivas ?? null, fallbackMotivo: motor.fallbackMotivo || 'nenhum',
-        sha256: 'nao-fixado-nomeado' } };
+        sha256: QWEN_GGUF_PINOS[m.id]?.sha256 || null } };
   } catch (err) {
     pararQwenGguf('Qwen GGUF nao rodou');
     const estado = 'qwen-gguf-erro-fallback-cpu-reserva';
@@ -2457,14 +2457,13 @@ export { decidirHashHy, decidirModeloResidente, orcamentoEstacaoMB, criarMutexMo
 
 
 // Inventario Qwen (roadmap licencas/hash): nome, repo, arquivo,
-// bytes aproximados declarados, licenca e SHA. SHA so entra fixado
-// com fonte oficial conferida do arquivo exato; busca externa sem
-// conferencia oficial nao fixa numero. Hoje: nao-fixado-nomeado.
+// bytes exatos, revisao, licenca e SHA-256 fixados (v1.2.170);
+// worker confere bytes+SHA antes de executar, divergiu nao roda.
 export const INVENTARIO_QWEN = Object.freeze(Object.values(QWEN_GGUF_PINOS)
   .map(m => Object.freeze({ id: m.id, nome: m.nome, repo: m.repo,
     arquivo: m.arquivo, url: m.url, licenca: m.licenca,
-    bytesAprox: m.bytesAprox, sha256: m.sha256,
-    shaEstado: m.sha256 === 'nao-fixado-nomeado'
+    bytes: m.bytes, bytesAprox: m.bytesAprox, revisao: m.revisao, sha256: m.sha256,
+    shaEstado: !/^[0-9a-f]{64}$/i.test(m.sha256 || '')
       ? 'NAO_FIXADO_SEM_FONTE_OFICIAL_CONFERIDA' : 'fixado',
     runtime: 'wllama ' + m.wllamaVersao + ' ' + m.wllamaLicenca })));
 export const inventarioModelosQwen = () => INVENTARIO_QWEN;

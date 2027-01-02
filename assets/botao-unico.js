@@ -4,7 +4,7 @@
 // neurotraducao local; Qwen/Hy/chave continuam opcoes avancadas,
 // nunca o padrao escondido. Sem rede, sem chave e sem geometria
 // vinda de IA neste modulo puro.
-import { detectarLatex, validarLatexSeguro } from './latex-ir.js?v=1.2.169';
+import { detectarLatex, validarLatexSeguro } from './latex-ir.js?v=1.2.170';
 
 const conta = (texto, re) => (String(texto || '').match(re) || []).length;
 const palavras = texto => String(texto || '').toLowerCase()
