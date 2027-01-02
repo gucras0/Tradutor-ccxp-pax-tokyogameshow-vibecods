@@ -22,7 +22,7 @@ test('toque certo: ida e volta da perspectiva fecha',()=>{
   assert.ok(longe.x-200<perto.x-200);
 });
 test('versao nova',()=>{
-  assert.equal(readFileSync(new URL('../versao.txt',import.meta.url),'utf8').trim(),'1.2.171');
+  assert.equal(readFileSync(new URL('../versao.txt',import.meta.url),'utf8').trim(),'1.2.172');
 });
 test('desenho, cartas e modo espectador seguem no 2D',()=>{
   assert.match(mesa,/giz de cera/); assert.match(mesa,/baralho/);

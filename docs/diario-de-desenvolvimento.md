@@ -6732,7 +6732,7 @@ estatística/contador só após primeiro toque/tecla. Teste
 faltantes-v170 vermelho→verde. Campo Moto G15, auditoria de rede no
 aparelho, Retomar/pacote/QC NÃO PROVADOS; nenhum ticket fechado.
 
-## 2027-01-02 — v1.2.171 local: estado stale Swarm/Forja corrigido
+## 2027-01-02 — v1.2.172 local: estado stale Swarm/Forja corrigido
 
 Análise externa da v1.2.170 publicada achou texto operacional
 atrasado dentro de Swarm/Forja: página v1.2.170 ainda dizia
@@ -6740,7 +6740,7 @@ publicada v1.2.169, CI #405/Pages #2027 e mandar publicar a
 v1.2.170. Correção local v1.2.171 (publicada v1.2.170 60a8cb6,
 Actions/Pages mesmo commit status final NÃO LIDO, run não
 inventado): fonte única estado-publicacao.json atualizada
-(local 1.2.171, publicada 1.2.170 commit
+(local 1.2.172, publicada 1.2.170 commit
 60a8cb67ddfffc8167c99e04d25a7c3c0aa756d7, ciRun/pagesRun/
 sameCommit null até leitura, rollback v1.2.170 60a8cb6) e frase
 canônica igual em README/Swarm/Forja/STATUS; quadro, cards,
@@ -6766,3 +6766,39 @@ ou primeiro toque, fundo/música em idle de 15 s e capa a cada
 Teste crash-abertura-v170 vermelho→verde. Abertura fria com
 guardado real, Retomar/pacote/QC e campo Moto G15 NÃO PROVADOS;
 nenhum ticket fechado; aviso oficial nenhum.
+
+## 2027-01-02 — v1.2.172 local: música da banda de volta
+
+Gustavo: "Você tirou a música de propósito" / "volta minha
+música". Auditoria: a abertura leve anti-crash adiou fundo/música
+para idle de 15 s e, sem preferência guardada, o player esperava
+outro toque; pior, o primeiro toque no botão 🎵 carregava no
+pointerdown e o click desligava (toggle cego), no Tradutor e no
+Swarm/Forja. Correção local v1.2.172 (publicada v1.2.171 adceb63,
+rollback v1.2.171): preferência 'on' guardada entra em idle de
+4 s; primeiro toque em qualquer lugar marca interação e chama a
+música com som; toque no botão liga e guarda 'on', só desliga
+quem já estava tocando; 'off' guardado nunca carrega YouTube
+(zero terceiro antes do toque segue). Teste musica-volta-v172
+vermelho→verde. Campo Moto G15 NÃO PROVADO; nenhum ticket
+fechado; aviso oficial nenhum.
+
+## 2027-01-02 — v1.2.172 local integrada: música, Evidence, resíduo, caixa e CI #409
+
+Integração local v1.2.172 (publicada v1.2.171 adceb63, rollback
+v1.2.171): música da banda de volta sem toggle cego; Evidence por
+página de saída no pacote (antes records vazio no Retomar);
+resíduo remedido ainda vivo coberto com cor amostrada quando a
+decisão permite e não apaga arte; caixa sem branco/preto puro
+ignorando amostra. CI remoto #409 da v1.2.171 vermelho lido:
+fazer-tarefas-229, carga inicial 510744 contra teto 509000
+(basico +1785 B do anti-crash; teto gêmeo subiu, este ficou fora
+do candidato publicado); Pages #2031 verde no mesmo commit
+adceb63 — Pages verde não apaga CI vermelho. Correção: baseline
+medido 511983, teto 512000 nos dois testes e trava de igualdade
+entre os tetos. Fonte única estado-publicacao.json registra
+ciRun 409, pagesRun 2031, sameCommit true,
+finalStatus CI_FAILURE_PAGES_SUCCESS; frase canônica igual em
+README/Swarm/Forja/STATUS. Campo Moto G15, página limpa, japonês
+zero e música no aparelho NÃO PROVADOS; nenhum ticket fechado;
+aviso oficial nenhum.

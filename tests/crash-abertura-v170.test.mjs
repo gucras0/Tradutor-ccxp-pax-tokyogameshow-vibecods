@@ -41,9 +41,11 @@ for (const mod of ['ia-labs-documentos', 'vlm-layout', 'perfis-pdf', 'diagramaca
     || basico.indexOf(`import('./${mod}.js`) > basico.indexOf('adiarBoot(() => {'),
     `${mod} fora da abertura imediata`);
 
-// 3 fundo/musica: idle longo, capa devagar.
-ok(/requestIdleCallback\(startBackground, \{ timeout: 15000 \}\)/.test(basico),
-  'fundo/musica so em idle de 15 s');
+// 3 fundo/musica: idle longo sem preferencia (v1.2.172: 'on'
+// guardado entra em 4 s a pedido do Gustavo, musica de volta),
+// capa devagar.
+ok(/requestIdleCallback\(startBackground, \{ timeout: prefMusica === 'on' \? 4000 : 15000 \}\)/.test(basico),
+  'fundo/musica idle 15 s sem preferencia, 4 s com on guardado');
 ok(!/coverTimer = setInterval\([^,]+, 8000\)/.test(basico) && /coverTimer = setInterval\([^,]+, 30000\)/.test(basico),
   'capa fullscreen troca a cada 30 s, nao 8 s');
 
