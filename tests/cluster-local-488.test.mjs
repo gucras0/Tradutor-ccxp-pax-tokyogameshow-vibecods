@@ -87,7 +87,7 @@ test('manga liga cluster: metadados da proxima pagina durante desenho', () => {
   assert.match(manga, /stats\.clusterLocal/);
   // menu inteiro e musica sempre: nao removidos nesta rodada
   assert.match(ler('index.html'), /Quanto gasta cada coisa/);
-  assert.match(ler('assets/musica.js'), /musica sempre funcionando|sempre funcionando/);
+  assert.match(ler('assets/musica.js'), /zero terceiro antes do toque/);
   assert.doesNotMatch(ler('assets/cluster-local.js'),
     /fetch\(|XMLHttpRequest|sendBeacon|api\.nvidia|supercomputador/i);
 });

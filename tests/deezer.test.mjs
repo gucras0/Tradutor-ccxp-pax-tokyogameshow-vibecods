@@ -17,7 +17,7 @@ assert.match(src, /autoplay: 1,\s*\n?\s*mute: interacted \? 0 : 1/, 'autoplay mu
 assert.doesNotMatch(src, /\.loadPlaylist|\.cuePlaylist/, 'desmutar nunca recarrega playlist (bug botão vermelho)');
 assert.match(src, /player\.unMute\?\.\(\); player\.setVolume\?\.\(100\); player\.playVideo\(\);/, 'toque só desmuta');
 assert.match(src, /pointerdown/, 'primeira interação desmuta');
-assert.match(src, /if \(enabled\) load\(\);/, 'música sempre na abertura; desligada nunca carrega');
+assert.match(src, /if \(enabled && \(consent \|\| interacted\)\) load\(\);/, 'música sempre: consentimento carrega, sem ele espera 1o toque, desligada nunca carrega');
 assert.doesNotMatch(src, /DEEZER|deezer/, 'sem Deezer morto');
 assert.doesNotMatch(src, /'scroll'|'wheel'/, 'sem listener de scroll/wheel');
 assert.doesNotMatch(src, /requestIdleCallback/, 'sem idle: clique antes do ready perdia o gesto e o som');

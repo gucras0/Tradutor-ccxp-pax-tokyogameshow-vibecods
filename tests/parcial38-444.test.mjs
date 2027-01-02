@@ -13,7 +13,7 @@ const basico=readFileSync('assets/basico.js','utf8');
 ok(basico.includes("const on = pref !== 'off'"),'musica padrao ligada');
 ok(basico.includes('requestIdleCallback(startBackground'),'musica leve idle');
 const musica=readFileSync('assets/musica.js','utf8');
-ok(musica.includes('if (enabled) load()'),'musica sempre funcionando');
+ok(musica.includes('if (enabled && (consent || interacted)) load()'),'musica sempre: zero terceiro antes do toque');
 // consistência: títulos CHANGELOG e rollback definido
 const cl=readFileSync('CHANGELOG.md','utf8');
 for (const v of ['1.2.1','1.1.462','1.1.457','1.1.456','1.1.455','1.1.452','1.1.443','1.1.442','1.1.441','1.1.440','1.1.439'])

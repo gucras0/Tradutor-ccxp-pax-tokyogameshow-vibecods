@@ -1,6 +1,7 @@
-// Decisão do Gustavo (16/12/2026): música sempre funcionando —
-// carrega na abertura mesmo sem preferência guardada (muda até o
-// 1º toque). YouTube não-livre nomeado em licencas-js.html.
+// Música da banda sempre (Gustavo, 16/12/2026) + pergunta 16
+// (zero terceiro antes do toque): sem preferência guardada o
+// YouTube espera o 1º toque; 'on' guardado carrega já. YouTube
+// não-livre nomeado em licencas-js.html.
 import assert from 'node:assert/strict';
 import { createMusic } from '../assets/musica.js';
 
@@ -18,12 +19,12 @@ function fakeEnv() {
   return { doc, win, scripts, fire: ev => (listeners[ev] || []).forEach(f => f()) };
 }
 
-// Sem preferência guardada: carrega já na abertura, sempre.
+// Sem preferência guardada: zero terceiro antes do toque.
 let env = fakeEnv();
 createMusic({ doc: env.doc, win: env.win, enabled: true, consent: false });
-assert.equal(env.scripts.length, 1, 'música não carregou na abertura');
+assert.equal(env.scripts.length, 0, 'YouTube carregou sem toque');
 env.fire('pointerdown');
-assert.equal(env.scripts.length, 1, 'interação recarregou a música');
+assert.equal(env.scripts.length, 1, 'primeiro toque não ligou a música');
 assert.match(env.scripts[0].src, /youtube\.com\/iframe_api/);
 
 // Preferência guardada 'on' = consentimento anterior: carrega já.

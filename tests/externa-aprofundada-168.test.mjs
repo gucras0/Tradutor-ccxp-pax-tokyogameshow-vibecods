@@ -45,7 +45,7 @@ const page = { name: 'p43.jpg', size: 12345 };
 const bubbles = [{ text: 'JP', translation: 'PT', type: 'fala',
   bbox: { x0: 1, y0: 2, x1: 30, y1: 40 } }];
 const id166 = mangaDrawnPageIdentity(page, bubbles, { appVersion: '1.2.166' });
-const id168 = mangaDrawnPageIdentity(page, bubbles, { appVersion: '1.2.168' });
+const id168 = mangaDrawnPageIdentity(page, bubbles, { appVersion: '1.2.169' });
 assert.equal(id166.hash, id168.hash,
   'mesmo desenho, versao do app diferente = mesma identidade');
 const qcPass = { qcExecutado: true, untranslated: 0, qcFinalResiduo: 0,
