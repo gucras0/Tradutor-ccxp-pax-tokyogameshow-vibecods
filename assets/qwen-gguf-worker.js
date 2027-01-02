@@ -6,10 +6,10 @@
 // nos pinos (v1.2.170): confere magic + bytes exatos + SHA-256
 // incremental por fatias antes de executar; divergiu, nao executa
 // e nao apaga guardado/chaves/cache.
-import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.173';
-import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.173';
-import { sha256Hex } from './hash.js?v=1.2.173';
-import { estadoMotorGpuQwen, gpuOffloadInfo } from './gpu-estado.js?v=1.2.173';
+import { executarDownloadRetomavel } from './download-retomavel.js?v=1.2.174';
+import { planoThreadsMotorLocal } from './worker-pool.js?v=1.2.174';
+import { sha256Hex } from './hash.js?v=1.2.174';
+import { estadoMotorGpuQwen, gpuOffloadInfo } from './gpu-estado.js?v=1.2.174';
 let motor = null, pinosAtual = null, abortAtual = null, runtimeAtual = 'wllama-cpu';
 let arquivoAtual = null, modAtual = null, baseAtual = '', camadasAtual = 0, camadasPedidasAtual = 0, fallbackMotivoAtual = '', cargaMsAtual = null;
 let planoAtual = planoThreadsMotorLocal({ crossOriginIsolated: self.crossOriginIsolated,

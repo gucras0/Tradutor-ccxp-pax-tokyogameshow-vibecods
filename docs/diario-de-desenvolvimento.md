@@ -6827,3 +6827,28 @@ medida abaixo do teto sem subir teto. Música tocando no Moto
 G15, abertura sem crash com guardado real, Retomar/pacote e
 campo frio/QC NÃO PROVADOS; nenhum ticket fechado; aviso
 oficial nenhum; não limpar dados.
+
+## 2027-01-02 — v1.2.173 publicada; v1.2.174 local: espinha Evidence
+
+v1.2.173 publicada (HEAD 1f82d73, rollback v1.2.172 609f99f).
+Runs relidos no mesmo commit 1f82d73: CI #415 com conclusão
+NÃO LIDA nesta leitura (não declarar verde) e Pages #2037
+verde; fonte única estado-publicacao.json registra ciRun 415,
+pagesRun 2037, sameCommit true,
+finalStatus CI_NAO_LIDO_PAGES_SUCCESS. Auditoria da espinha
+Evidence achou defeitos reais reproduzidos: resíduo/sem-tradução
+ausentes viravam 0 e resultado ok; page.hash recebia o hash da
+saída empacotada (correspondência entrada=saída forjada);
+checkpoint confirmado inventado no empacotamento; QC avaliando
+menos regiões que o registro passava como zero-medido da página
+inteira; output.hash sem output.bytes passava; denominador
+impossível fechava como prova. Correção local v1.2.174
+(publicada v1.2.173 1f82d73, rollback v1.2.173): ausente =
+null/needs_review, page.hash só de hash de entrada real,
+checkpoint só o informado pelo chamador, completude exige
+cobertura QC das regiões e output.bytes maior que zero,
+denominador rejeita contagem impossível/negativa. Teste
+espinha-evidence-defeitos-20270102 vermelho-verde. Evidence
+completa em campo, rodapé/música no Moto G15, Retomar, pacote e
+campo frio/QC NÃO PROVADOS; nenhum ticket fechado; aviso
+oficial nenhum; não limpar dados.

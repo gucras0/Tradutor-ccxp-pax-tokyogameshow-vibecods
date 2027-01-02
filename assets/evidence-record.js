@@ -182,8 +182,15 @@ function qcZeroMedidoReal(pn) {
 }
 function denominadorReal(d) {
   if (!d || !(d.total > 0)) return false;
+  // Contagem impossivel nao fecha: negativo, sucesso alem do
+  // total ou retomada alem do sucesso sao forja, nao medicao.
+  const contagens = [d.total, d.processadas, d.sucessos, d.falhas,
+    d.needsReview, d.retomadas];
+  if (contagens.some(v => !Number.isFinite(v) || v < 0)) return false;
+  if (d.sucessos > d.total || d.retomadas > d.sucessos) return false;
   const calc = denominadorFecha(d);
-  return calc.fecha && calc.pendentes === 0 && d.fecha === true;
+  return calc.fecha && calc.pendentes === 0 && d.fecha === true &&
+    calc.sucessosNovos >= 0;
 }
 export function validarEvidenceRecordCompleto(rec = {}) {
   const faltantes = [];
@@ -216,6 +223,9 @@ export function validarEvidenceRecordCompleto(rec = {}) {
   exige('checkpoint.after', rec.checkpoint?.after);
   exige('replay.generation', rec.replay?.generation);
   exige('output.hash', rec.output?.hash);
+  // Hash sem bytes nao identifica artefato: saida vazia/ausente
+  // bloqueia nomeada, nunca completa a espinha.
+  if (!(rec.output?.bytes > 0)) faltantes.push('output.bytes');
   // Espinha v170: rotulo nao e hash/commit. 'nao-fixado-nomeado',
   // 'main' e generation inventada bloqueiam nomeados.
   if (!commitValido(rec.commit)) faltantes.push('commit-formato');
@@ -235,6 +245,11 @@ export function validarEvidenceRecordCompleto(rec = {}) {
   if (!rec.qc?.provaNegativa) faltantes.push('qc.provaNegativa');
   else if (!qcZeroMedidoReal(rec.qc.provaNegativa))
     faltantes.push('qc.provaNegativa.zero-medido');
+  // QC de parte das regioes nao e zero-medido da pagina: a
+  // cobertura avaliada precisa alcancar as regioes do registro.
+  else if (Array.isArray(rec.regions) &&
+      rec.qc.provaNegativa.regioesAvaliadas < rec.regions.length)
+    faltantes.push('qc.regioesAvaliadas-cobertura');
   // Validador local nunca prova campo; numero de temperatura sem
   // sensor e invencao (null honesto continua passando).
   if (rec.proofStatus === 'PROVADO_CAMPO')
@@ -823,24 +838,35 @@ export function evidencePaginasSaida(paginas = [], opts = {}) {
     if (numero == null || jaTem.has(numero)) continue;
     jaTem.add(numero);
     const regioes = Array.isArray(p.regions) ? p.regions : [];
-    const residuo = inteiro(p.residuoJapones) ?? 0;
-    const semTraducao = inteiro(p.semTraducao) ?? 0;
+    // Ausente = NAO_MEDIDO (null), nunca zero: sem contagem de
+    // residuo/sem-traducao a pagina sai needs_review nomeada.
+    const residuo = inteiro(p.residuoJapones);
+    const semTraducao = inteiro(p.semTraducao);
+    const medido = residuo != null && semTraducao != null;
     const base = criarEvidenceRecord({
       version: opts.version || null, runId: opts.runId || null,
       device: opts.device || null,
       model: { id: opts.modelId || null },
       backend: { executed: opts.backend || null },
+      // page.hash e a pagina de entrada; p.hash e a SAIDA
+      // empacotada. Reusar o mesmo hash nos dois eixos forjaria
+      // correspondencia entrada=saida que ninguem mediu.
       page: { id: 'pagina-' + numero, number: numero,
-        hash: sha256Valido(p.hash) ? p.hash : null },
+        hash: sha256Valido(p.pageHash) ? p.pageHash
+          : sha256Valido(p.inputHash) ? p.inputHash : null },
       regions: regioes,
-      checkpoint: { after: 'pagina-' + numero, state: 'confirmado' },
+      // Empacotar nao e checkpoint: so estado real informado
+      // pelo chamador entra; ausente fica null e bloqueia.
+      checkpoint: { after: p.checkpoint?.after || null,
+        state: p.checkpoint?.state || null },
       denominator: { total: regioes.length,
         processadas: regioes.length,
-        sucessos: Math.max(0, regioes.length - semTraducao),
-        needsReview: semTraducao } });
+        sucessos: medido
+          ? Math.max(0, regioes.length - semTraducao) : 0,
+        needsReview: medido ? semTraducao : regioes.length } });
     registros.push(fecharEvidenceRecord(base, {
-      ok: residuo === 0 && semTraducao === 0,
-      needsReview: residuo > 0 || semTraducao > 0,
+      ok: medido && residuo === 0 && semTraducao === 0,
+      needsReview: !medido || residuo > 0 || semTraducao > 0,
       output: { bytes: inteiro(p.bytes),
         hash: sha256Valido(p.hash) ? p.hash : null,
         width: inteiro(p.width), height: inteiro(p.height) },

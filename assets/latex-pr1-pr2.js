@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // PR1+PR2 LaTeX: fundacao e compositor deterministico, puros e
 // testaveis. Nao finge compilador WASM nem campo Moto G15.
-import { conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.173';
-import { caixaComGlifosDoBalao } from './manga-reconstrucao-textura.js?v=1.2.173';
+import { conteudoDaRegiaoLatex } from './latex-ir.js?v=1.2.174';
+import { caixaComGlifosDoBalao } from './manga-reconstrucao-textura.js?v=1.2.174';
 export const TIPOS_REGIAO_CONTRATO = Object.freeze(['fala','sfx','legenda','titulo','editorial','placa','margem-vertical','autor']);
 export const POLITICAS_SFX_CONTRATO = Object.freeze(['manter','legenda','substituir']);
 export const MOTIVOS_FECHADOS = Object.freeze(['arte-sobreposta-sfx','fundo-complexo-sem-inpainting','politica-manter-jbc','vertical-legenda-lateral','sem-texto-traduzivel','baixa-confianca-ocr','editorial-preservado','credito-autor-original','outro']);
