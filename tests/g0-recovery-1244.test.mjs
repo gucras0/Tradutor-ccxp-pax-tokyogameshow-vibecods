@@ -20,7 +20,7 @@ for (const bad of [NaN, Infinity, -Infinity, undefined, null, 'abc', Symbol('x')
 const d = completenessDecision({ parts: [{ translation: 'ok' }, { translation: '' }],
   totalParts: 2, pendingRepair: [2], suspectParts: [], uncertain: [], legitEmpty: [] });
 assert.equal(d.complete, false);
-assert.deepEqual(d.snapshot, { total: 2, prontas: 1, faltando: 1, repair: 1,
+assert.deepEqual(d.snapshot, { total: 2, prontas: 1, faltando: 1, invarianteOk: true, repair: 1,
   suspect: 0, uncertain: 0, legitEmpty: 0, complete: false });
 const ok = completenessDecision({ parts: [{ translation: 'ok' }], totalParts: 1 });
 assert.equal(ok.snapshot.complete, true);

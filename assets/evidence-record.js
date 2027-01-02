@@ -37,6 +37,48 @@ export function provaNegativaPixel(qc = {}) {
       ? (medidos.every(([,v]) => v === 0) ? 'zero-medido' : 'defeito-medido')
       : 'NAO_MEDIDO' };
 }
+
+// P0-A externa v166: identidade do artefato. Ausente = null
+// honesto; CI/Pages/runtime so provam o mesmo artefato com
+// versao+commit iguais nos tres (hash igual quando informado).
+export function identidadeArtefato(o = {}) {
+  const b = o.buildIdentity || o;
+  return Object.freeze({
+    version: b.version || o.version || null,
+    commit: b.commit || o.commit || null,
+    buildTime: b.buildTime || null,
+    workflowRun: b.workflowRun != null ? String(b.workflowRun) : null,
+    artifactHash: b.artifactHash || null });
+}
+export function validarIdentidadeArtefato(e = {}) {
+  const lados = { ci: identidadeArtefato(e.ci || {}),
+    pages: identidadeArtefato(e.pages || {}),
+    runtime: identidadeArtefato(e.runtime || {}) };
+  const problemas = [];
+  for (const [lado, id] of Object.entries(lados)) {
+    if (!id.version) problemas.push({ eixo: lado + '.version',
+      motivo: 'ausente' });
+    if (!id.commit) problemas.push({ eixo: lado + '.commit',
+      motivo: 'ausente' });
+  }
+  for (const campo of ['version','commit','artifactHash']) {
+    const valores = Object.entries(lados)
+      .map(([lado, id]) => [lado, id[campo]])
+      .filter(([, v]) => v != null);
+    if (campo === 'artifactHash' && valores.length < 2) continue;
+    if (new Set(valores.map(([, v]) => v)).size > 1)
+      problemas.push({ eixo: campo, motivo: 'divergente',
+        valores: Object.fromEntries(valores) });
+  }
+  const ok = problemas.length === 0;
+  return Object.freeze({ ok, gate: ok ? 'PASS' : 'BLOCKED',
+    estado: ok ? 'mesmo-artefato' : 'needs_review',
+    problemas: Object.freeze(problemas), lados,
+    podePromover: false, ticketFechado: false,
+    evidenciaPreservada: true, saidaPromovida: false,
+    limparDados: false });
+}
+
 export function criarEvidenceRecord(o = {}) {
   const agora = o.startedAt || new Date().toISOString();
   return {
@@ -54,6 +96,7 @@ export function criarEvidenceRecord(o = {}) {
     evidenceId: o.evidenceId || `ev-${Date.now().toString(36)}-${++seq}`,
     parentEvidenceId: o.parentEvidenceId || null,
     version: o.version || null, commit: o.commit || null,
+    buildIdentity: identidadeArtefato(o),
     runId: o.runId || null, startedAt: agora, endedAt: null,
     durationMs: null, temperature: null,
     device: o.device || null, system: o.system || null,
@@ -535,6 +578,7 @@ export function contextoOrigemEvidence(o = {}) {
     versaoProduzida: o.versaoProduzida || o.version || null,
     origemEvidencia: o.origemEvidencia || null,
     commit: o.commit || null,
+    buildIdentity: identidadeArtefato(o),
     runId: o.runId || null,
     engineRev: inteiro(o.engineRev ?? o.replay?.engineRev),
     device, system: typeof o.system === 'string' ? o.system : null,
@@ -611,11 +655,14 @@ export function avaliarConsumoEvidence(rec = {}, opts = {}) {
     replay: opts.replay || null, decisao: opts.decisao || null });
   const cadeiaArtefato = opts.artefato !== undefined
     ? validarCadeiaEvidenceArtefato(alvo, opts.artefato) : null;
+  const identidade = opts.identidadeArtefato !== undefined
+    ? validarIdentidadeArtefato(opts.identidadeArtefato) : null;
   const ok = completude.ok && genealogia.ok &&
-    (!cadeiaArtefato || cadeiaArtefato.ok);
+    (!cadeiaArtefato || cadeiaArtefato.ok) &&
+    (!identidade || identidade.ok);
   return Object.freeze({ ok, gate: ok ? 'PASS' : 'BLOCKED',
     evidenceId: rec?.evidenceId || null, completude, genealogia,
-    cadeiaArtefato,
+    cadeiaArtefato, identidadeArtefato: identidade,
     promocao, podePromover: promocao.podePromover,
     proofStatus: completude.proofStatus, ticketFechado: false,
     evidenciaPreservada: true, saidaPromovida: false,
@@ -669,6 +716,11 @@ export function sanitizarEvidenceRecord(rec = {}) {
       historicoPreservado: true,
       herdadaNaoViraAtual: ctx.origemEvidencia === 'herdada' },
     commit: textoSeguroEvidence(ctx.commit),
+    buildIdentity: { version: textoSeguroEvidence(ctx.buildIdentity.version),
+      commit: textoSeguroEvidence(ctx.buildIdentity.commit),
+      buildTime: textoSeguroEvidence(ctx.buildIdentity.buildTime),
+      workflowRun: textoSeguroEvidence(ctx.buildIdentity.workflowRun),
+      artifactHash: textoSeguroEvidence(ctx.buildIdentity.artifactHash, true) },
     runId: textoSeguroEvidence(ctx.runId),
     startedAt: textoSeguroEvidence(rec.startedAt),
     endedAt: textoSeguroEvidence(rec.endedAt),

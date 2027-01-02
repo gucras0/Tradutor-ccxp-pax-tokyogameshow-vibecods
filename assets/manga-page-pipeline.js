@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.166';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.167';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -580,20 +580,28 @@ export const ETAPAS_V6 = ['detect', 'merge', 'plan', 'translate', 'retry', 'free
 // travar, o ultimo evento diz onde parou (antes sem depois = hang
 // naquele estagio). Evento nao carrega texto da obra nem segredo.
 export function criarInstrumentacaoV6({ pagina = 1, runId = null, agora = () => Date.now() } = {}) {
-  const eventos = [], concluidas = [], inicio = {};
+  const eventos = [], concluidas = [], inicio = {}, abertos = new Set();
   let ultimo = null;
   const registrar = (estagio, momento, extra = {}) => {
     if (!ETAPAS_V6.includes(estagio)) return null;
     const ts = agora();
-    if (momento === 'antes') inicio[estagio] = ts;
+    // Causal (externa espinha v167): depois sem antes nao conclui
+    // e depois duplicado nao conclui de novo; erro nomeado.
+    let erroCausal = null;
+    if (momento === 'antes') {
+      if (concluidas.includes(estagio)) erroCausal = 'antes-apos-concluido';
+      else { inicio[estagio] = ts; abertos.add(estagio); }
+    } else if (concluidas.includes(estagio)) erroCausal = 'depois-duplicado';
+    else if (!abertos.has(estagio)) erroCausal = 'depois-sem-antes';
+    else abertos.delete(estagio);
     const evento = { pagina, runId, estagio, momento, timestamp: ts,
       duracaoMs: momento === 'depois' && inicio[estagio] != null
         ? Math.max(0, ts - inicio[estagio]) : null,
-      erro: extra.erro ? String(extra.erro).slice(0, 160) : null,
+      erro: extra.erro ? String(extra.erro).slice(0, 160) : erroCausal,
       aborted: extra.aborted === true };
     eventos.push(evento); ultimo = estagio;
-    if (momento === 'depois' && !evento.erro && !evento.aborted &&
-        !concluidas.includes(estagio)) concluidas.push(estagio);
+    if (momento === 'depois' && !evento.erro && !evento.aborted)
+      concluidas.push(estagio);
     return evento;
   };
   return {
@@ -610,15 +618,19 @@ export function tracePaginaV6({ pagina = 1, detectadas = 0, aposMerge = 0, lotes
   const checkpointOk = checkpointConcluido === true;
   const etapas = concluidas.filter(e => e !== 'checkpoint' || checkpointOk);
   const qcConcluido = etapas.includes('QC1');
-  return { pagina, etapas, etapasPrevistas: [...ETAPAS_V6],
+  // Pronto exige a cadeia inteira, nao QC+checkpoint sozinhos.
+  const etapasFaltantes = ETAPAS_V6.filter(e => !etapas.includes(e));
+  return { pagina, etapas, etapasPrevistas: [...ETAPAS_V6], etapasFaltantes,
     fasesConcluidas: etapas,
     ultimoEstagio: ultimoEstagio ?? etapas[etapas.length - 1] ?? null,
     checkpointConcluido: checkpointOk,
     eventos: (eventos || []).map(e => ({ ...e })),
     detectadas, aposMerge, batches: lotes, retriesSoInvalidos: retries,
     regioesFalha: falhas, mascaraMantidaEmFalha: true,
-    pronto: falhas === 0 && qcConcluido && checkpointOk,
-    qcBarrandoPronto: falhas > 0 || !qcConcluido || !checkpointOk,
+    pronto: falhas === 0 && qcConcluido && checkpointOk &&
+      etapasFaltantes.length === 0,
+    qcBarrandoPronto: falhas > 0 || !qcConcluido || !checkpointOk ||
+      etapasFaltantes.length > 0,
     msPagina: ms.total ?? null,
     msEtapa: Object.fromEntries(ETAPAS_V6.map(e =>
       [e, etapas.includes(e) ? (ms[e] ?? null) : null])) };

@@ -81,7 +81,7 @@ test('P0 fila: contexto completo -> evidencia completa PASS', async () => {
   await executarJanelaPaginas(
     [{ id: 'upscale-p1', indice: 0, hash: 'in-hash' }],
     { total: 1, janela: 6,
-      evidence: { version: '1.2.166', commit: 'c-p0', runId: 'run-p0',
+      evidence: { version: '1.2.167', commit: 'c-p0', runId: 'run-p0',
         engineRev: 165, device: 'Moto G15',
         runtime: { name: 'browser', version: 'test' },
         model: { id: 'm-p0', sha256: 'sha-p0' },
@@ -101,7 +101,7 @@ test('P0 fila: contexto pobre (chamador real) bloqueia nomeado', async () => {
   const evs = [];
   await executarJanelaPaginas([{ id: 'upscale-p1', indice: 0 }],
     { total: 1, janela: 6,
-      evidence: { version: '1.2.166', runId: 'upscale-seis',
+      evidence: { version: '1.2.167', runId: 'upscale-seis',
         origemEvidencia: 'produzida' },
       onEvidence: async e => evs.push(e),
       preparar: async i => i, pesada: async i => i });

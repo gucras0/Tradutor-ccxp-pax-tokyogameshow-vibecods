@@ -1,10 +1,10 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip, escreverZipProgressivo } from './zip.js?v=1.2.166';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.2.166';
-import { assertProjectExportAllowed } from './gate.js?v=1.2.166';
-import { gerarLatexDocumento } from './latex-export.js?v=1.2.166';
+import { createZip, escreverZipProgressivo } from './zip.js?v=1.2.167';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.2.167';
+import { assertProjectExportAllowed } from './gate.js?v=1.2.167';
+import { gerarLatexDocumento } from './latex-export.js?v=1.2.167';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -15,6 +15,16 @@ export { normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDo
 // preflightDocument(doc, options) -> {ok, checks, summary, report}
 // p/ mostrar as checagens antes de gerar o PDF.
 const dirOf = language => isRtlLanguage(language) ? 'rtl' : 'ltr';
+// Retro tickets PDF/MOBI guardado: exportação é estado próprio,
+// não defeito de tradução. Pronto sem bytes é falha nomeada.
+export function estadoExportacao({ rodando = false, pronto = false,
+  bytes = null, erro = null, guardado = false } = {}) {
+  if (erro) return 'EXPORT_FAILED';
+  if (pronto) return Number(bytes) > 0 ? 'EXPORT_READY' : 'EXPORT_FAILED';
+  if (rodando) return 'EXPORT_RUNNING';
+  if (guardado) return 'EXPORT_GUARDED';
+  return 'EXPORT_PENDING';
+}
 
 // LIC-175 (bibliografia aplicada): título de livro não é nome de
 // arquivo. "g0-fixture (1).pdf" vazava p/ dc:title, <h1> e capa do
@@ -826,7 +836,8 @@ export function exportDocument(doc, format, options = {}) {
         data: exportMarkdownDoc(doc) }])
     : null;
   if (!data) throw new Error(`Formato ${format} não sai daqui: PDF é renderizado pelo api.js (exportPdfBook/exportBookFormats), com diagramação página por página.`);
-  return { name: `${base}.${meta.ext}`, data, mime: meta.mime };
+  return { name: `${base}.${meta.ext}`, data, mime: meta.mime, bytes: data.length,
+    estado: estadoExportacao({ pronto: true, bytes: data.length }) };
 }
 
 
@@ -867,7 +878,8 @@ export async function exportarCbzProgressivo(fonte, opts = {}) {
   }
   const r = await escreverZipProgressivo(contar(), opts.sink,
     { signal: opts.signal, onProgress: opts.onProgress });
-  return { paginas, files: r.files, bytes: r.bytes, formato: 'cbz' };
+  return { paginas, files: r.files, bytes: r.bytes, formato: 'cbz',
+    estado: estadoExportacao({ pronto: true, bytes: r.bytes }) };
 }
 // PDF progressivo: JPEG DCTDecode direto (pagina de manga ja e
 // JPEG); largura/altura da pagina quando vierem, senao A4 nomeado
@@ -921,5 +933,6 @@ export async function exportarPdfProgressivo(fonte, opts = {}) {
   for (let i = 1; i < nObj; i++)
     await escrever(`${String(offsets[i] || 0).padStart(10, '0')} 00000 n \n`);
   await escrever(`trailer\n<< /Size ${nObj} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
-  return { paginas, bytes: pos, formato: 'pdf' };
+  return { paginas, bytes: pos, formato: 'pdf',
+    estado: estadoExportacao({ pronto: true, bytes: pos }) };
 }

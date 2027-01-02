@@ -317,7 +317,7 @@ export function completenessDecision({saved=[],parts=null,totalParts=0,
   const complete=total>0&&!faltando.length&&!repair.length&&!suspect.length&&!unc.length&&!vfFailed&&!gateFailed;
   const prontas=prontasList.length;
   return {prontas,totalParts:total,faltando,faltam:faltando.length,
-    snapshot:{total,prontas,faltando:faltando.length,repair:repair.length,
+    snapshot:{total,prontas,faltando:faltando.length,invarianteOk:prontas+faltando.length===total,repair:repair.length,
       suspect:suspect.length,uncertain:unc.length,legitEmpty:legit.size,complete},
     pendingRepair:repair,suspectParts:suspect,uncertain:unc,retomar,
     complete,pct:complete?100:(total?Math.min(99,Math.floor(prontas/total*100)):0),

@@ -7,7 +7,7 @@
 // fila, fica nomeada). Puro, sem DOM.
 import { criarEvidenceRecord, fecharEvidenceRecord,
   contextoOrigemEvidence, avaliarConsumoEvidence, denominadorFecha }
-  from './evidence-record.js?v=1.2.166';
+  from './evidence-record.js?v=1.2.167';
 export function criarFilaLeve(opts = {}) {
   const timeoutMs = opts.timeoutMs ?? 120000;
   const maxRede = opts.maxRede ?? 6;

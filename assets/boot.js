@@ -1,6 +1,6 @@
 // Boot externo do Tradutor: nenhum script inline no index.html,
 // para a CSP não precisar de 'unsafe-inline' em script-src.
-const version = new URL(import.meta.url).searchParams.get('v') || '1.2.166';
+const version = new URL(import.meta.url).searchParams.get('v') || '';
 const imp = n => import('./basico.js?v=' + version + (n ? '&retry=' + n : ''));
 // Isolamento COOP/COEP vem do service worker: com controlador
 // ativo e sem crossOriginIsolated, um reload unico (marcado em
@@ -26,7 +26,13 @@ if (!recarregandoCoi) imp(0).catch(() => imp(1)).catch(async () => {
     ]);
   } catch {}
   return imp(2);
-}).then(() => {
+}).then(mod => {
+  // Startup integrity (retro #127/#132/#154): módulo carregou mas
+  // export essencial sumiu = falha nomeada, não operação no escuro.
+  if (!mod?.APP_VERSION || typeof mod?.progressPctSafe !== 'function')
+    throw new Error('integridade de startup: basico.js sem APP_VERSION/progressPctSafe');
+  if (version && mod.APP_VERSION !== version)
+    throw new Error('integridade de startup: versão ' + mod.APP_VERSION + ' ≠ link ' + version);
   try { sessionStorage.removeItem('tradutor-reload-once'); } catch {}
 }).catch(e => {
   try {

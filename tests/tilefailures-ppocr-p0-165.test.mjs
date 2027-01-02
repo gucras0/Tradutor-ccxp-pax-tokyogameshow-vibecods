@@ -1,4 +1,4 @@
-// P0 campo v1.2.166: PP-OCR primario le, pula o bloco Tesseract
+// P0 campo v1.2.167: PP-OCR primario le, pula o bloco Tesseract
 // if (!bubbles) {...} e o pageEvent final lia tileFailures fora do
 // escopo -> ReferenceError e o catch zerava a pagina ja lida.
 // tileFailures tem que viver junto de reconhecerMs/tiles, fora do

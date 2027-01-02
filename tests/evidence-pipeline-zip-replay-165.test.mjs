@@ -1,4 +1,4 @@
-// Evidence pipeline fiado (v1.2.166): fila consome e retorna gate,
+// Evidence pipeline fiado (v1.2.167): fila consome e retorna gate,
 // promocao incompleta bloqueada sem apagar, evidence.json
 // sanitizado p/ ZIP e replay A reexecuta B de verdade.
 // Sintetico local; nao prova campo, nao fecha ticket, sem
@@ -16,7 +16,7 @@ import { createZip, verifyZipEntries } from '../assets/zip.js';
 const qcZero = { regioesAvaliadas: 1, foraMascaraAlterados: 0,
   contornoAlterado: 0, residuoJapones: 0, regioesPerdidas: 0,
   baloesVazios: 0 };
-const contextoCompleto = { version: '1.2.166', commit: 'c-ev',
+const contextoCompleto = { version: '1.2.167', commit: 'c-ev',
   runId: 'run-a', engineRev: 165, device: 'aparelho-teste',
   runtime: { name: 'browser', version: 'test' },
   model: { id: 'm-ev', version: '1', sha256: 'sha-model' },
@@ -27,10 +27,10 @@ const paginaSintetica = async item => ({ ...item, hash: 'sha-out',
 
 // Contexto de origem: campo real fica, ausente e null nomeado,
 // lixo (chave/nome/texto) nao entra.
-const ctx = contextoOrigemEvidence({ version: '1.2.166',
+const ctx = contextoOrigemEvidence({ version: '1.2.167',
   runId: 'upscale-seis', origemEvidencia: 'produzida',
   apiKey: 'SEGREDO', fileName: 'livro.cbz', texto: 'fala do balao' });
-assert.equal(ctx.version, '1.2.166');
+assert.equal(ctx.version, '1.2.167');
 assert.equal(ctx.commit, null);
 assert.equal(ctx.device, null);
 assert.deepEqual(ctx.runtime, { name: null, version: null });
@@ -73,7 +73,7 @@ const checkpoints = [], pushPobre = [];
 const rPobre = await executarJanelaPaginas(
   [{ id: 'upscale-p1', indice: 0 }],
   { total: 1, janela: 6,
-    evidence: { version: '1.2.166', runId: 'upscale-seis',
+    evidence: { version: '1.2.167', runId: 'upscale-seis',
       origemEvidencia: 'produzida' },
     onEvidence: async e => { pushPobre.push(e); },
     checkpoint: async c => checkpoints.push(c),
@@ -218,7 +218,7 @@ assert.equal(explodiu.reproduzida, null);
 assert.equal(explodiu.evidenciaPreservada, true);
 let chamouIncompleto = 0;
 const incompleto = fecharEvidenceRecord(criarEvidenceRecord(
-  { version: '1.2.166', runId: 'run-a', page: { number: 1 } }),
+  { version: '1.2.167', runId: 'run-a', page: { number: 1 } }),
   { ok: true });
 const preflight = await reexecutarReplayEvidence(incompleto,
   async () => { chamouIncompleto++; return {}; }, { runIdB: 'run-b' });

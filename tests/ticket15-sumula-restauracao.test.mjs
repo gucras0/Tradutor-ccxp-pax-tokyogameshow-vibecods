@@ -31,7 +31,7 @@ assert.equal(stageLabel('en', 'Guardado (não está rodando): Extraindo o texto 
 // fiação: partsDone usa savedInfoNow, restore rotula, save não empilha
 const src = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.ok(src.includes('savedInfoNow().parts'), 'partsDone do guardado');
-assert.ok(src.includes('restoredStageLabel(form.stage)'), 'restore rotulado (LIC-209: etapa transitória vira instrução Retomar/Baixar)');
+assert.ok(src.includes('restoredStageLabel(form.stage, form.detail)'), 'restore rotulado (LIC-209: etapa transitória vira instrução Retomar/Baixar; #197 nomeia a página)');
 const { restoredStageLabel } = await import('../assets/sensores-ticket.js');
 assert.equal(restoredStageLabel(restoredStageLabel('Traduzindo…')),
   'Guardado (não está rodando): tradução interrompida; aperte Retomar.');

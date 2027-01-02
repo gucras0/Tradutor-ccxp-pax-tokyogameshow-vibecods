@@ -5,7 +5,7 @@
 // token numa fonte que não é a parte final (diário).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fingerprintBytes, extractedCacheKey, lightFingerprint,
+import { fingerprintBytes, extractedCacheKey, lightFingerprint, APP_VERSION,
   usableCachedExtracted, extractedCacheRecord } from '../assets/basico.js';
 import { logEvent, sanitizeLogEntry } from '../assets/terminal.js';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -17,7 +17,7 @@ const fake = { name: 'livro.pdf', size: 200000, lastModified: 7,
     new Uint8Array(Math.min(b ?? 200000, 200000) - a).fill(a ? 9 : 3).buffer }) };
 const fp = await lightFingerprint(fake);
 assert.match(fp, /^[0-9a-f]{8}-[0-9a-f]{8}$/);
-assert.equal(extractedCacheKey(fake, fp), `extraido:livro.pdf|200000|7|${fp}`);
+assert.equal(extractedCacheKey(fake, fp), `extraido:${APP_VERSION}|livro.pdf|200000|7|${fp}`); // retro: cache amarrado à versão
 
 const doc = { pages: ['a', 'b'], pageSizes: [{}, {}], layoutPages: [{ images: [] }],
   warnings: [], scannedPages: [], timings: { totalMs: 5 } };

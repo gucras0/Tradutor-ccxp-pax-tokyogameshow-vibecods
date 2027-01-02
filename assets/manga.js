@@ -3,53 +3,53 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.2.166';
-import { createZip } from './zip.js?v=1.2.166';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.2.166';
-import { layoutBubble, layoutTextUnits, layoutUnitPieces, wrapLines, ocrTextFromLines } from './layout.js?v=1.2.166';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.2.167';
+import { createZip } from './zip.js?v=1.2.167';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.2.167';
+import { layoutBubble, layoutTextUnits, layoutUnitPieces, wrapLines, ocrTextFromLines } from './layout.js?v=1.2.167';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.2.166';
-import { normalizeText } from './memoria.js?v=1.2.166';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.2.166';
-import { executarJanelaPaginas } from './manga-fila-leve.js?v=1.2.166';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.166';
-import { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.166';
-export { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.166';
-import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.2.166';
-import { limparSaidaLocal } from './motor-sequencia.js?v=1.2.166';
-import { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, tracePaginaV6, criarInstrumentacaoV6, resumoCampoPagina, planoExecucaoProfessor, processarPoolRegioes, resumirEventosPool, checklistP0Pagina, sfxNotaForaDaLinguaDestino, sfxNotaLixoPt, snapshotHeapJs, liberarPaginaVisual, resumoCheckpointMemoria } from './manga-page-pipeline.js?v=1.2.166';
-export { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, planoExecucaoProfessor, processarPoolRegioes, resumirEventosPool, checklistP0Pagina, letteringFit, validarGlossarioTravado, chaveCachePagina, detectarCosturas, redistribuirCostura, provaPixelPagina, qcPorTipo } from './manga-page-pipeline.js?v=1.2.166';
-import { Sha256Incremental } from './sha256-incremental.js?v=1.2.166';
+import { relevantGlossary } from './pares.js?v=1.2.167';
+import { normalizeText } from './memoria.js?v=1.2.167';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.2.167';
+import { executarJanelaPaginas } from './manga-fila-leve.js?v=1.2.167';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.167';
+import { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.167';
+export { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.167';
+import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.2.167';
+import { limparSaidaLocal } from './motor-sequencia.js?v=1.2.167';
+import { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, tracePaginaV6, criarInstrumentacaoV6, resumoCampoPagina, planoExecucaoProfessor, processarPoolRegioes, resumirEventosPool, checklistP0Pagina, sfxNotaForaDaLinguaDestino, sfxNotaLixoPt, snapshotHeapJs, liberarPaginaVisual, resumoCheckpointMemoria } from './manga-page-pipeline.js?v=1.2.167';
+export { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, planoExecucaoProfessor, processarPoolRegioes, resumirEventosPool, checklistP0Pagina, letteringFit, validarGlossarioTravado, chaveCachePagina, detectarCosturas, redistribuirCostura, provaPixelPagina, qcPorTipo } from './manga-page-pipeline.js?v=1.2.167';
+import { Sha256Incremental } from './sha256-incremental.js?v=1.2.167';
 import { mangaPageCacheIdentity, mangaDrawnPageIdentity,
   mangaDrawnCheckpointValido, mangaGravarCheckpointDesenho,
   avaliarGateCheckpointDesenho }
-  from './checkpoint-desenho.js?v=1.2.166';
+  from './checkpoint-desenho.js?v=1.2.167';
 export { mangaPageCacheIdentity, mangaDrawnPageIdentity,
   mangaDrawnCheckpointValido, mangaGravarCheckpointDesenho,
   avaliarGateCheckpointDesenho }
-  from './checkpoint-desenho.js?v=1.2.166';
+  from './checkpoint-desenho.js?v=1.2.167';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.2.166';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.2.166';
-import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.2.166';
-import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra, caixaComGlifosDoBalao } from './manga-reconstrucao-textura.js?v=1.2.166';
-import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.2.166';
-import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.166';
-export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.166';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.2.166';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.2.167';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.2.167';
+import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.2.167';
+import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra, caixaComGlifosDoBalao } from './manga-reconstrucao-textura.js?v=1.2.167';
+import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.2.167';
+import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.167';
+export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.167';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.2.167';
 import { contextoAdjacenteLocal, normalizarStatusRevisao,
   caixaAjustadaValida, resumoRevisaoLocal, checkpointBaloesLocal,
-  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.166';
+  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.167';
 export { contextoAdjacenteLocal, normalizarStatusRevisao,
   caixaAjustadaValida, resumoRevisaoLocal, checkpointBaloesLocal,
-  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.166';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.166';
-import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.166';
-export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.166';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.166';
-import { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.166';
-export { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.166';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.2.166';
+  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.167';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.167';
+import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.167';
+export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.167';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.167';
+import { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.167';
+export { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.167';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.2.167';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1633,12 +1633,28 @@ export function qcPixels(data, W, H, { regioesConhecidas = [], zones = null,
 function erroQcAbortado(){const e=new Error('ERR_QC_ABORTADO: QC interrompido');e.code='ERR_QC_ABORTADO';return e;}
 function criarFatiadorQc(opcoes={}){
   const limite=Math.max(1,Number(opcoes.linhasPorPedaco??opcoes.linhasPorPedaço??64)||64);
-  let linhas=0;
-  const conferir=()=>{if(opcoes.signal?.aborted)throw erroQcAbortado();};
-  return {conferir,async linha(n=1){conferir();linhas+=n;if(linhas<limite)return;linhas=0;
-    if(typeof opcoes.ceder==='function')await opcoes.ceder();
-    else if(typeof globalThis.scheduler?.yield==='function')await globalThis.scheduler.yield();
-    else await new Promise(r=>setTimeout(r,0));conferir();}};
+  // Telemetria de chunk (externa espinha v167): chunk bonito nao
+  // basta; mede itens/chunks/max/media/yields/aborts e a via real
+  // de cedencia. Objeto do chamador, resultado QC intacto.
+  const tel=opcoes.telemetriaQc&&typeof opcoes.telemetriaQc==='object'
+    ?opcoes.telemetriaQc:null;
+  const agora=typeof opcoes.agora==='function'?opcoes.agora
+    :()=>globalThis.performance?.now?.()??Date.now();
+  if(tel&&tel.chunks==null)Object.assign(tel,{items:0,chunks:0,
+    yieldCount:0,abortCount:0,maxChunkMs:null,meanChunkMs:null,
+    viaYield:null,_somaChunkMs:0});
+  let linhas=0,inicioChunk=agora();
+  const conferir=()=>{if(opcoes.signal?.aborted){
+    if(tel)tel.abortCount++;throw erroQcAbortado();}};
+  return {conferir,async linha(n=1){conferir();linhas+=n;
+    if(tel)tel.items+=n;if(linhas<limite)return;linhas=0;
+    if(tel){const ms=Math.max(0,agora()-inicioChunk);tel.chunks++;
+      tel._somaChunkMs+=ms;tel.maxChunkMs=Math.max(tel.maxChunkMs??0,ms);
+      tel.meanChunkMs=tel._somaChunkMs/tel.chunks;tel.yieldCount++;}
+    if(typeof opcoes.ceder==='function'){if(tel)tel.viaYield='ceder-injetado';await opcoes.ceder();}
+    else if(typeof globalThis.scheduler?.yield==='function'){if(tel)tel.viaYield='scheduler.yield';await globalThis.scheduler.yield();}
+    else{if(tel)tel.viaYield='setTimeout';await new Promise(r=>setTimeout(r,0));}
+    inicioChunk=agora();conferir();}};
 }
 export async function mangaResiduoFinalNosBaloesAsync(data,W,H,bubbles=[],placedPaint=[],opcoes={}){
   const fatia=criarFatiadorQc(opcoes);fatia.conferir();
@@ -4912,7 +4928,7 @@ async function aplicarUpscaleChegadaInterna(page, index, total, options, progres
       // criacao (sem baixar/criar motor duplicado por pagina).
       if (!options._upscaleIaSessionPromise) {
         options._upscaleIaSessionPromise = (async () => {
-          const mod = await import('./upscale-ia.js?v=1.2.166');
+          const mod = await import('./upscale-ia.js?v=1.2.167');
           const confirmar = options.upscaleIaConfirmFn ||
             globalThis.confirm?.bind(globalThis);
           if (!options.upscaleIaConfirmado && !confirmar?.(mod.UPSCALE_IA.confirmacao))
@@ -4984,7 +5000,7 @@ async function aplicarUpscaleSeisPaginas(pages, indices, options, progress) {
   const janela = await executarJanelaPaginas(
     bloco.map(i => ({ id: 'upscale-p' + (i + 1), indice: i })),
     { total: pages.length, janela: 6, maxRede: 6, signal: options.signal || null,
-      evidence: { version: options.appVersion || '1.2.166', runId: options.runId || 'upscale-seis', origemEvidencia: 'produzida' },
+      evidence: { version: options.appVersion || '', runId: options.runId || 'upscale-seis', origemEvidencia: 'produzida' },
       onEvidence: async e => { (options.evidenceRecords ||= []).push(e); },
       preparar: async item => {
         const page = pages[item.indice];
@@ -7309,7 +7325,7 @@ export async function makeManga(files, options = {}) {
   };
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.2.166');
+      const vlm = await import('./vlm-layout.js?v=1.2.167');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -7430,7 +7446,7 @@ export async function makeManga(files, options = {}) {
               indices.map(i => ({ id: 'reduzir-p' + (i + 1), indice: i })),
               { total: pages.length, janela: 6, maxRede: 6,
                 signal: options.signal || null,
-                evidence: { version: options.appVersion || '1.2.166', runId: options.runId || 'reducao-seis', origemEvidencia: 'produzida' },
+                evidence: { version: options.appVersion || '', runId: options.runId || 'reducao-seis', origemEvidencia: 'produzida' },
                 onEvidence: async e => { (options.evidenceRecords ||= []).push(e); },
                 preparar: async item => item,
                 pesada: async item => {
@@ -7956,7 +7972,7 @@ export async function makeManga(files, options = {}) {
         !options._ocrIaLeveTentado) {
       options._ocrIaLeveTentado = true;
       try {
-        const mod = await import('./ocr-ia-leve.js?v=1.2.166');
+        const mod = await import('./ocr-ia-leve.js?v=1.2.167');
         const confirmar = options.ocrIaLeveConfirmFn ||
           globalThis.confirm?.bind(globalThis);
         const cacheEstado = await mod.ocrIaLeveCacheEstado();
@@ -8150,7 +8166,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.2.166');
+              const mod = await import('./ocr-ia-leve.js?v=1.2.167');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -8271,7 +8287,7 @@ export async function makeManga(files, options = {}) {
         // cota), Tesseract jpn vertical reserva, origem nomeada.
         // Sem reler ligado, aplicarRedeBalaoPagina barra nomeado.
         try {
-          const rede = await import('./manga-balao-rede.js?v=1.2.166');
+          const rede = await import('./manga-balao-rede.js?v=1.2.167');
           const pxRede = canvas.getContext('2d')
             .getImageData(0, 0, canvas.width, canvas.height);
           const relerRede = async (achado, _img, escala) => {
@@ -8426,7 +8442,7 @@ export async function makeManga(files, options = {}) {
   let localTranslate = null, localTranslateBatch = null, sequenciaMotores = null;
   if (options.nllbLocal) {
     const [localIa, botao] = await Promise.all([
-      import('./local-ia.js?v=1.2.166'), import('./botao-unico.js?v=1.2.166')]);
+      import('./local-ia.js?v=1.2.167'), import('./botao-unico.js?v=1.2.167')]);
     // Travamento: carregar 600 MB antes de saber se falta balao
     // prendia ate pagina ja guardada. So no primeiro uso real.
     let pipeNllbPromise = null;
@@ -9207,6 +9223,7 @@ export async function makeManga(files, options = {}) {
     await respiro('notas-rodape');
     instV6.depois('clean1'); instV6.depois('reconstruct1'); instV6.depois('letter1');
     instV6.antes('QC1');
+    const telemetriaQcPagina = {};
     let qcGatePagina = avaliarGateCheckpointDesenho({ qcExecutado: false,
       untranslated: bubbles.filter(b => b.untranslated).length });
     // QC pixels da saída: detector leve varre a página desenhada;
@@ -9227,7 +9244,7 @@ export async function makeManga(files, options = {}) {
         bubbles, { zones });
       await respiro('qc-detector-final');
       try {
-        const rede = await import('./manga-balao-rede.js?v=1.2.166');
+        const rede = await import('./manga-balao-rede.js?v=1.2.167');
         const cobertosQc = bubbles.filter(b => b?.bbox).map(b => ({
           x: b.bbox.x0, y: b.bbox.y0,
           width: b.bbox.x1 - b.bbox.x0, height: b.bbox.y1 - b.bbox.y0 }));
@@ -9240,10 +9257,10 @@ export async function makeManga(files, options = {}) {
       } catch (e) { report.push(`rede-balao pagina=${index + 1} ${String(e?.message || e).slice(0, 120)}`); }
       const pixelQc = await qcPixelsAsync(finalPx.data, canvas.width,
         canvas.height, { regioesConhecidas: zones,
-          detectorSombra: covFinal.missed, signal: options.signal });
+          detectorSombra: covFinal.missed, signal: options.signal, telemetriaQc: telemetriaQcPagina });
       const residuoBaloes = await mangaResiduoFinalNosBaloesAsync(finalPx.data,
         canvas.width, canvas.height, bubbles, placedPaint,
-        { signal: options.signal });
+        { signal: options.signal, telemetriaQc: telemetriaQcPagina });
       const resumoCampo = resumoCampoPagina(bubbles, { qcFinalResiduo: residuoBaloes.sobrou.length, detectorPosRemocao: covFinal.missed.length });
       report.push(`RESUMO_CAMPO pagina=${index + 1} total=${resumoCampo.total} pintados=${resumoCampo.pintados} nota=${resumoCampo.nota} preservados=${resumoCampo.preservados} residuo_barrando=${resumoCampo.residuoBarrando} motivos=${JSON.stringify(resumoCampo.motivos)} pronto=${resumoCampo.pronto}`, '');
       // ZIP 26/12 23:30: checklist saia sem-id em 150 motivos e
@@ -9257,7 +9274,7 @@ export async function makeManga(files, options = {}) {
           retrato.height === canvas.height) {
         foraMascaraAlterados = await mangaForaMascaraAlteradosAsync(
           retrato.data, finalPx.data, canvas.width, canvas.height,
-          zones, { signal: options.signal, tolerancia: 12 });
+          zones, { signal: options.signal, tolerancia: 12, telemetriaQc: telemetriaQcPagina });
       }
       const pintadosQc = bubbles.filter(b => b.redraw === 'paint');
       const coberturaMascara = pintadosQc.length
@@ -9295,6 +9312,7 @@ export async function makeManga(files, options = {}) {
         qcFinalResiduo: residuoBaloes.sobrou.length,
         detectorPosRemocao: covFinal.missed.length,
         foraMascaraAlterados, coberturaMascara });
+      report.push(`QC_FATIADO pagina=${index + 1} items=${telemetriaQcPagina.items ?? 'null'} chunks=${telemetriaQcPagina.chunks ?? 'null'} max_chunk_ms=${telemetriaQcPagina.maxChunkMs ?? 'null'} media_chunk_ms=${telemetriaQcPagina.meanChunkMs ?? 'null'} yields=${telemetriaQcPagina.yieldCount ?? 'null'} aborts=${telemetriaQcPagina.abortCount ?? 'null'} via=${telemetriaQcPagina.viaYield ?? 'null'}`, '');
       (stats.pixelQc ||= []).push({ page: index + 1,
         ok: qcGatePagina.gate === 'PASS', gate: qcGatePagina.gate,
         gateMotivos: qcGatePagina.motivos,
