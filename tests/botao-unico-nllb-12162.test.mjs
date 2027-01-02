@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { detectarLinguaOrigem, planoBotaoUnico, contextoPromptConversa,
-  selecionarContextoDocumento, planoCamadaLatex } from '../assets/botao-unico.js?v=1.2.173';
-import { validarGenealogiaEvidence } from '../assets/evidence-record.js?v=1.2.173';
+  selecionarContextoDocumento, planoCamadaLatex } from '../assets/botao-unico.js?v=1.2.174';
+import { validarGenealogiaEvidence } from '../assets/evidence-record.js?v=1.2.174';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-assert.equal(read('versao.txt').trim(),'1.2.173');
+assert.equal(read('versao.txt').trim(),'1.2.174');
 assert.equal(detectarLinguaOrigem('逃げろ！魔導具を持っている').lingua,'japonês');
 assert.equal(detectarLinguaOrigem('The quick brown fox and the dog').lingua,'inglês');
 assert.equal(detectarLinguaOrigem('El zorro y el perro están en la casa').lingua,'espanhol');

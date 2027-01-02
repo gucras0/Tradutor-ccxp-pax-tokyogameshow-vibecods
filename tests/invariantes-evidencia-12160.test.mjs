@@ -73,7 +73,7 @@ const mkCompleta=(extra={},fecha={})=>fecharEvidenceRecord(criarEvidenceRecord({
   backend:{executed:'cpu'},checkpoint:{beforeHeavy:true,state:'confirmado',after:'page-3'},
   regions:[{id:'r1',type:'balao'}],
   denominator:{total:1,processadas:1,sucessos:1},...extra}),
-  {ok:true,output:{hash:'d'.repeat(64)},qc:qcOkC,...fecha});
+  {ok:true,output:{hash:'d'.repeat(64),bytes:10},qc:qcOkC,...fecha});
 const completa=mkCompleta();
 assert.equal(validarEvidenceRecordCompleto(completa).gate,'PASS');
 assert.equal(completa.proofStatus,'PROVADO_LOCAL');

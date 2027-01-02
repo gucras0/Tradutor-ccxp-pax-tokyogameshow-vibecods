@@ -27,7 +27,7 @@ t('evidence por pagina de saida: nunca pacote vazio com pagina', () => {
       residuoJapones: 1, semTraducao: 1 },
     { number: 3, bytes: 800, hash: 'c'.repeat(64), width: 100,
       height: 200, regions: [], residuoJapones: 0, semTraducao: 0 },
-  ], { version: '1.2.173', runId: 'run-campo' });
+  ], { version: '1.2.174', runId: 'run-campo' });
   assert.equal(regs.length, 3);
   assert.equal(regs[0].page.number, 1);
   assert.equal(regs[0].output.hash, 'a'.repeat(64));
@@ -49,7 +49,7 @@ t('evidence nao duplica pagina ja registrada na janela', () => {
   const regs = evidencePaginasSaida([
     { number: 1, bytes: 1, hash: 'a'.repeat(64), regions: [] },
     { number: 2, bytes: 1, hash: 'b'.repeat(64), regions: [] },
-  ], { version: '1.2.173', existentes });
+  ], { version: '1.2.174', existentes });
   assert.deepEqual(regs.map(r => r.page.number), [2]);
 });
 

@@ -5,22 +5,22 @@ import { ligarBotaoMusicaPagina } from '../assets/musica.js';
 
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
-test('swarm atual: quadro, card e capsula na v1.2.173 local (publicada v1.2.172)', () => {
+test('swarm atual: quadro, card e capsula na v1.2.174 local (publicada v1.2.173)', () => {
   const swarm = read('swarm.html');
   assert.doesNotMatch(swarm, /conferir o rodapé v1\.2\.166/);
   assert.doesNotMatch(swarm, /Voltar ao Tradutor v1\.2\.166/);
   assert.doesNotMatch(swarm, /Card Tradutor:<\/strong> v1\.2\.166/);
-  assert.match(swarm, /Card Tradutor:<\/strong> v1\.2\.173 local preparada \(publicada v1\.2\.172/);
-  assert.match(swarm, /Atualizado na v1\.2\.173/);
-  assert.match(swarm, /21\. publicação mesmo commit[^<]*v1\.2\.172 publicada 609f99f, Actions\/Pages mesmo commit status final NÃO LIDO/);
-  assert.match(swarm, /Fazendo agora: v1\.2.173 local preparada/);
+  assert.match(swarm, /Card Tradutor:<\/strong> v1\.2\.174 local preparada \(publicada v1\.2\.173/);
+  assert.match(swarm, /Atualizado na v1\.2\.174/);
+  assert.match(swarm, /21\. publicação mesmo commit[^<]*v1\.2\.173 publicada 1f82d73, CI #415 conclusão NÃO LIDA, Pages #2037 verde no mesmo commit/);
+  assert.match(swarm, /Fazendo agora: v1\.2.174 local preparada/);
   assert.match(swarm, /Retomar a sessão guardada de 55 páginas/);
-  assert.match(swarm, /<strong>Próxima atividade do usuário<\/strong>: aprovar a publicação da v1\.2\.173 no cartão/);
-  assert.match(swarm, /Estado v1\.2\.173 local preparada \(publicada v1\.2\.172/);
+  assert.match(swarm, /<strong>Próxima atividade do usuário<\/strong>: aprovar a publicação da v1\.2\.174 no cartão/);
+  assert.match(swarm, /Estado v1\.2\.174 local preparada \(publicada v1\.2\.173/);
   // Historico preservado, mas recolhido: pagina curta no celular.
   assert.match(swarm, /<details><summary>Histórico v1\.2\.166/);
   const forja = read('forja.html');
-  assert.match(forja, /SWARM TRADUTOR v1\.2\.173/);
+  assert.match(forja, /SWARM TRADUTOR v1\.2\.174/);
   assert.doesNotMatch(forja, /SWARM TRADUTOR v1\.2\.166/);
 });
 
@@ -29,7 +29,7 @@ test('botao musica swarm/forja e player real da banda, nao texto fingindo', () =
     const html = read(pagina);
     assert.match(html, /Música sempre/, pagina);
     assert.match(html, /ligarBotaoMusicaPagina/, pagina + ' liga helper real');
-    assert.match(html, /assets\/musica\.js\?v=1\.2\.173/, pagina + ' importa musica.js');
+    assert.match(html, /assets\/musica\.js\?v=1\.2\.174/, pagina + ' importa musica.js');
     assert.doesNotMatch(html, /function alternarMusica/, pagina + ' sem toggle falso');
     assert.match(html, /script-src[^"]*https:\/\/www\.youtube\.com/, pagina + ' CSP script youtube');
     assert.match(html, /frame-src[^"]*https:\/\/www\.youtube-nocookie\.com/, pagina + ' CSP frame youtube');

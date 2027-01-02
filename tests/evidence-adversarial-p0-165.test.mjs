@@ -18,7 +18,7 @@ const mk = (id, runId = 'run-a') => fecharEvidenceRecord(
     model: { id: 'model-p0', version: '1', sha256: 'c'.repeat(64) },
     backend: { executed: 'cpu' }, regions: [{ id: 'r1', type: 'balao' }],
     denominator: { total: 1, processadas: 1, sucessos: 1 } }),
-  { ok: true, output: { hash: 'd'.repeat(64) }, qc: qcOk,
+  { ok: true, output: { hash: 'd'.repeat(64), bytes: 10 }, qc: qcOk,
     checkpoint: { beforeHeavy: true, after: 'page-3', state: 'confirmado' } });
 const base = mk('ev-a'), rep = mk('ev-b', 'run-b');
 assert.equal(validarEvidenceRecordCompleto(base).gate, 'PASS');

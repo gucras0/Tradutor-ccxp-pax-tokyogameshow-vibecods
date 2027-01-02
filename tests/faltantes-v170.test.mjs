@@ -5,14 +5,14 @@ import { validarEvidenceRecordCompleto, validarContextoExecucaoEvidence } from '
 import { QWEN_GGUF_PINOS } from '../assets/modelo-local.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const sha='a'.repeat(64);
-function completo(){return {evidenceId:'ev1',version:'1.2.170',versaoProduzida:'1.2.170',origemEvidencia:'produzida',commit:'7daa482db3d318c313d84ec136a5c9524b2678ce',runId:'r1',device:'Moto G15',input:{hash:sha},page:{number:1,hash:sha},regions:[{id:'r1'}],runtime:{name:'browser',version:'1'},model:{id:'qwen3-0.6b-gguf',sha256:sha},backend:{executed:'wllama-cpu'},checkpoint:{state:'confirmado',after:'p1'},replay:{generation:'1.2.170+7daa482db3d318c313d84ec136a5c9524b2678ce+rev170'},denominator:{total:1,processadas:1,sucessos:1,falhas:0,needsReview:0,retomadas:0,fecha:true},output:{hash:sha},qc:{provaNegativa:{ok:true,estado:'zero-medido',regioesAvaliadas:1,foraMascaraAlterados:0,contornoAlterado:0,residuoJapones:0,regioesPerdidas:0,baloesVazios:0}},endedAt:'2027-01-02T00:00:00Z',result:'ok',error:null,temperature:null,proofStatus:'NAO_PROVADO_CAMPO'}}
+function completo(){return {evidenceId:'ev1',version:'1.2.170',versaoProduzida:'1.2.170',origemEvidencia:'produzida',commit:'7daa482db3d318c313d84ec136a5c9524b2678ce',runId:'r1',device:'Moto G15',input:{hash:sha},page:{number:1,hash:sha},regions:[{id:'r1'}],runtime:{name:'browser',version:'1'},model:{id:'qwen3-0.6b-gguf',sha256:sha},backend:{executed:'wllama-cpu'},checkpoint:{state:'confirmado',after:'p1'},replay:{generation:'1.2.170+7daa482db3d318c313d84ec136a5c9524b2678ce+rev170'},denominator:{total:1,processadas:1,sucessos:1,falhas:0,needsReview:0,retomadas:0,fecha:true},output:{hash:sha,bytes:10},qc:{provaNegativa:{ok:true,estado:'zero-medido',regioesAvaliadas:1,foraMascaraAlterados:0,contornoAlterado:0,residuoJapones:0,regioesPerdidas:0,baloesVazios:0}},endedAt:'2027-01-02T00:00:00Z',result:'ok',error:null,temperature:null,proofStatus:'NAO_PROVADO_CAMPO'}}
 
-test('fonte unica de estado v171 publicada v170 mesmo commit CI409 vermelho Pages2031 verde',()=>{
+test('fonte unica de estado v174 publicada v173 mesmo commit CI415 nao lido Pages2037 verde',()=>{
  const e=JSON.parse(read('estado-publicacao.json'));
- assert.equal(e.localVersion,'1.2.173'); assert.equal(e.publishedVersion,'1.2.172');
- assert.equal(e.publishedCommit,'609f99f761ba990e6eb34625c6c9e8a7f7f25749');
- assert.equal(e.ciRun,null); assert.equal(e.pagesRun,null); assert.equal(e.sameCommit,null); assert.equal(e.finalStatus,'NAO_LIDO');
- const frase='v1.2.173 local preparada (publicada v1.2.172 609f99f, Actions/Pages mesmo commit status final NÃO LIDO)';
+ assert.equal(e.localVersion,'1.2.174'); assert.equal(e.publishedVersion,'1.2.173');
+ assert.equal(e.publishedCommit,'1f82d73d06d4299de1cf44f42c744c3887f42bc0');
+ assert.equal(e.ciRun,415); assert.equal(e.pagesRun,2037); assert.equal(e.sameCommit,true); assert.equal(e.finalStatus,'CI_NAO_LIDO_PAGES_SUCCESS');
+ const frase='v1.2.174 local preparada (publicada v1.2.173 1f82d73, CI #415 conclusão NÃO LIDA, Pages #2037 verde no mesmo commit)';
  for(const p of ['README.md','swarm.html','forja.html','campo/STATUS.md']) assert.ok(read(p).includes(frase),p);
 });
 test('evidence espinha rejeita hash/commit/generation forjados',()=>{

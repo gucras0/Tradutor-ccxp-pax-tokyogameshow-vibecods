@@ -61,15 +61,15 @@ const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
 const vtt = read('mesa-livre.html'); // só Mesa Livre é a mesa; vtt.html redireciona
 assert.match(vtt, /manifest\.webmanifest/);
-assert.match(vtt, /assets\/vtt-dados\.js\?v=1.2.173/);
+assert.match(vtt, /assets\/vtt-dados\.js\?v=1.2.174/);
 assert.match(vtt, /tela inicial/i);
 assert.match(vtt, /GitHub Pages/);
 assert.match(vtt, /Django/);
 assert.match(vtt, /gravewright\.com/);
 assert.match(read('assets/gravewright-hand.js'), /github\.com\/Gravewright\/gravewright/);
 assert.match(vtt, /sem texto do livro/i);
-assert.match(vtt, /v1.2.173/);
-assert.match(read('index.html'), /href="mesa-livre\.html\?v=1.2.173"/);
+assert.match(vtt, /v1.2.174/);
+assert.match(read('index.html'), /href="mesa-livre\.html\?v=1.2.174"/);
 assert.doesNotMatch(read('index.html'), /href="vtt\.html"/);
 assert.match(read('vtt.html'), /url=mesa-livre\.html/);
 assert.match(read('sw.js'), /'mesa-livre\.html'/);
@@ -135,7 +135,7 @@ console.log('vtt-pwa-celular-1349 ok');
 // escapados e 404 nao: pagina e links internos existem.
 assert.match(vtt, /a mesa do site/);
 assert.match(vtt, /createMusic/);
-assert.match(vtt, /assets\/musica\.js\?v=1.2.173/);
+assert.match(vtt, /assets\/musica\.js\?v=1.2.174/);
 assert.match(vtt, /id="bSalvar"/);
 assert.match(vtt, /id="bAbrir"/);
 assert.match(vtt, /pointermove/);

@@ -41,7 +41,7 @@ for (const mod of ['ia-labs-documentos', 'vlm-layout', 'perfis-pdf', 'diagramaca
     || basico.indexOf(`import('./${mod}.js`) > basico.indexOf('adiarBoot(() => {'),
     `${mod} fora da abertura imediata`);
 
-// 3 fundo/musica: idle longo sem preferencia (v1.2.173: 'on'
+// 3 fundo/musica: idle longo sem preferencia (v1.2.174: 'on'
 // guardado entra em 4 s a pedido do Gustavo, musica de volta),
 // capa devagar.
 ok(/requestIdleCallback\(startBackground, \{ timeout: prefMusica === 'on' \? 4000 : 15000 \}\)/.test(basico),
