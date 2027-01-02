@@ -3,53 +3,53 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.2.165';
-import { createZip } from './zip.js?v=1.2.165';
-import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.2.165';
-import { layoutBubble, layoutTextUnits, layoutUnitPieces, wrapLines, ocrTextFromLines } from './layout.js?v=1.2.165';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.2.166';
+import { createZip } from './zip.js?v=1.2.166';
+import { loadJsZip, loadPdfJs, openPdfBlob, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.2.166';
+import { layoutBubble, layoutTextUnits, layoutUnitPieces, wrapLines, ocrTextFromLines } from './layout.js?v=1.2.166';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.2.165';
-import { normalizeText } from './memoria.js?v=1.2.165';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.2.165';
-import { executarJanelaPaginas } from './manga-fila-leve.js?v=1.2.165';
-import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.165';
-import { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.165';
-export { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.165';
-import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.2.165';
-import { limparSaidaLocal } from './motor-sequencia.js?v=1.2.165';
-import { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, tracePaginaV6, criarInstrumentacaoV6, resumoCampoPagina, planoExecucaoProfessor, processarPoolRegioes, resumirEventosPool, checklistP0Pagina, sfxNotaForaDaLinguaDestino, sfxNotaLixoPt, snapshotHeapJs, liberarPaginaVisual, resumoCheckpointMemoria } from './manga-page-pipeline.js?v=1.2.165';
-export { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, planoExecucaoProfessor, processarPoolRegioes, resumirEventosPool, checklistP0Pagina, letteringFit, validarGlossarioTravado, chaveCachePagina, detectarCosturas, redistribuirCostura, provaPixelPagina, qcPorTipo } from './manga-page-pipeline.js?v=1.2.165';
-import { Sha256Incremental } from './sha256-incremental.js?v=1.2.165';
+import { relevantGlossary } from './pares.js?v=1.2.166';
+import { normalizeText } from './memoria.js?v=1.2.166';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.2.166';
+import { executarJanelaPaginas } from './manga-fila-leve.js?v=1.2.166';
+import { thermalBatchPlan, nextThermalBatch } from './scheduler.js?v=1.2.166';
+import { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.166';
+export { criarClusterLocal, medicaoClusterLocal, instantaneoMedicaoLocal, orcamentoTermicoLocal, medicaoVariaveisLocal } from './cluster-local.js?v=1.2.166';
+import { prepararSequenciaDoisMotores } from './modelo-local.js?v=1.2.166';
+import { limparSaidaLocal } from './motor-sequencia.js?v=1.2.166';
+import { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, tracePaginaV6, criarInstrumentacaoV6, resumoCampoPagina, planoExecucaoProfessor, processarPoolRegioes, resumirEventosPool, checklistP0Pagina, sfxNotaForaDaLinguaDestino, sfxNotaLixoPt, snapshotHeapJs, liberarPaginaVisual, resumoCheckpointMemoria } from './manga-page-pipeline.js?v=1.2.166';
+export { planoPaginaManga, traduzirPaginaEmLote, agruparLotesPagina, planoExecucaoProfessor, processarPoolRegioes, resumirEventosPool, checklistP0Pagina, letteringFit, validarGlossarioTravado, chaveCachePagina, detectarCosturas, redistribuirCostura, provaPixelPagina, qcPorTipo } from './manga-page-pipeline.js?v=1.2.166';
+import { Sha256Incremental } from './sha256-incremental.js?v=1.2.166';
 import { mangaPageCacheIdentity, mangaDrawnPageIdentity,
   mangaDrawnCheckpointValido, mangaGravarCheckpointDesenho,
   avaliarGateCheckpointDesenho }
-  from './checkpoint-desenho.js?v=1.2.165';
+  from './checkpoint-desenho.js?v=1.2.166';
 export { mangaPageCacheIdentity, mangaDrawnPageIdentity,
   mangaDrawnCheckpointValido, mangaGravarCheckpointDesenho,
   avaliarGateCheckpointDesenho }
-  from './checkpoint-desenho.js?v=1.2.165';
+  from './checkpoint-desenho.js?v=1.2.166';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.2.165';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.2.165';
-import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.2.165';
-import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra, caixaComGlifosDoBalao } from './manga-reconstrucao-textura.js?v=1.2.165';
-import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.2.165';
-import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.165';
-export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.165';
-import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.2.165';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.2.166';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.2.166';
+import { medirReconstrucaoArte } from './manga-reconstrucao-arte.js?v=1.2.166';
+import { reconstruirFundo, filtrarSoLetra, caixaDoTexto, mascaraDeSobra, caixaComGlifosDoBalao } from './manga-reconstrucao-textura.js?v=1.2.166';
+import { contextoEstrutural, qcContinuidade } from './manga-reconstrucao-geometrica.js?v=1.2.166';
+import { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.166';
+export { carregarFontesManga, mangaFonteStatus } from './manga-fontes.js?v=1.2.166';
+import { coverEditorialIRFromOcr } from './editorial-g123.js?v=1.2.166';
 import { contextoAdjacenteLocal, normalizarStatusRevisao,
   caixaAjustadaValida, resumoRevisaoLocal, checkpointBaloesLocal,
-  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.165';
+  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.166';
 export { contextoAdjacenteLocal, normalizarStatusRevisao,
   caixaAjustadaValida, resumoRevisaoLocal, checkpointBaloesLocal,
-  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.165';
-import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.165';
-import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.165';
-export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.165';
-export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.165';
-import { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.165';
-export { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.165';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.2.165';
+  registroPreFaseLocal, transicaoMotorLocal, patraoLeveLocal } from './revisao-local.js?v=1.2.166';
+import { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.166';
+import { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.166';
+export { ESCRITAS_UNICODE, detectarEscritas, contagemJapones, temJapones } from './escritas-unicode.js?v=1.2.166';
+export { isMangaInvariantText, isMangaTitleInvariant, isMangaInvariant, isMangaInvariantForTarget } from './manga-invariante.js?v=1.2.166';
+import { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.166';
+export { detectMangaBubbleCandidates, detectMangaBubbleCandidatesChunked, compareDetectorCoverage, identificarQuadradinhos, mangaDetectorBoxDoBalao, mangaDetectorBoxDecision, camadaDiplomatica, logsPorBalao, logsPorBalaoJsonl, residuoCjkNaTraducao, limparProlongamento, limparTraducaoOnomatopeia, planMangaHybridRouting, planWebtoonTiles, imageDimensionsFromHeader } from './manga-hibrido.js?v=1.2.166';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.2.166';
 
 // Parar é erro nomeado em todo o módulo (Sonnet SWARM-01: pushMangaPage
 // chamava aborted() sem declaração e o Parar virava ReferenceError).
@@ -1880,6 +1880,26 @@ export function mangaLeituraVerticalDecision(bubbles = []) {
   const reler = score.fragmentados >= 4 && score.ratio >= 0.35;
   return { reler, ...score, estado: reler ?
     'releitura-vertical-necessaria' : 'leitura-vertical-ok' };
+}
+// P0 campo v1.2.166 p17: 131 regioes/126 fracas/52s nao e leitura
+// boa; denominador zero nao e pagina limpa. Gate puro, sem mutar
+// entrada: telemetria/gate quebrado nunca apaga resultado lido.
+export function mangaOcrFragmentacaoGate(o = {}) {
+  const detectadas = Math.max(0, Math.trunc(Number(o.detectadas) || 0));
+  const fracas = Math.max(0, Math.trunc(Number(o.fracas) || 0));
+  const ms = Number.isFinite(Number(o.ms)) ? Number(o.ms) : null;
+  const orcamentoMs = Number(o.orcamentoMs) > 0 ? Number(o.orcamentoMs) : 30000;
+  if (!detectadas) return { ok: false, estado: 'NAO_MEDIDO',
+    detectadas, fracas, ratioFracas: null, ms, orcamentoMs,
+    motivos: ['denominador-zero'] };
+  const ratioFracas = fracas / detectadas;
+  const motivos = [];
+  if (ratioFracas >= 0.5) motivos.push('fragmentacao-alta');
+  if (ms != null && ms > orcamentoMs) motivos.push('orcamento-estourado');
+  const ok = motivos.length === 0;
+  return { ok, estado: ok ? 'ok' : 'needs_review', detectadas, fracas,
+    recuperadasRede: Math.max(0, Math.trunc(Number(o.recuperadasRede) || 0)),
+    ratioFracas, ms, orcamentoMs, motivos };
 }
 // Campo 20:21: releitura vertical da pagina inteira custava ate
 // 30s por pagina. Plano relê so a uniao dos fragmentos com margem;
@@ -4770,6 +4790,60 @@ export function mangaEscolherChaveLivre(cooldownAte=[], atual=0, agora=Date.now(
   for(let k=1;k<cooldownAte.length;k++){const i=(atual+k)%cooldownAte.length;
     if((cooldownAte[i]||0)<=agora) return i;}
   return -1;}
+// P0 campo v1.2.166: visao falhou sistemicamente (paginas 36-55,
+// vinte segundas chances rapidas). Erro sistemico igual repetido
+// em 3 paginas abre disjuntor: resto vai p/ OCR local nomeado sem
+// gastar chamada. Erro de conteudo (sem balao/JSON) nao abre.
+// Assinatura sanitizada: code/status/provider/model, sem chave.
+export function mangaVisionCircuitStep(state = {}, event = {}) {
+  const s = { consecutivas: state.consecutivas || 0,
+    aberto: !!state.aberto, assinatura: state.assinatura || null };
+  if (event.tipo === 'sucesso') {
+    if (!s.aberto) { s.consecutivas = 0; s.assinatura = null; }
+    return s;
+  }
+  const sistemico = event.quotaDaily ||
+    ['auth', 'billing', 'rate-limit', 'server', 'network', 'http']
+      .includes(event.code) ||
+    event.status === 429 || event.status >= 500 ||
+    event.status === 401 || event.status === 402 || event.status === 403;
+  if (!sistemico || s.aberto) return s;
+  const assinatura = `code=${event.code || 'sem-codigo'} status=${Number(event.status) || 0} provider=${event.provider || 'sem-provedor'} model=${event.model || 'sem-modelo'}`;
+  s.consecutivas = s.assinatura === assinatura ? s.consecutivas + 1 : 1;
+  s.assinatura = assinatura;
+  if (s.consecutivas >= 3) s.aberto = true;
+  return s;
+}
+// P0 adversarial externa: pagina seguir nao e upscale sucesso.
+// Estado estruturado separa pedido/elegivel/iniciado/executado/
+// concluido/pulado/falho/parcial; contador do bloco idem. OCR:
+// fragmentado e denominador zero nunca viram leitura boa/limpa.
+export function mangaUpscaleResumoBloco(estados = []) {
+  const lista = Array.isArray(estados) ? estados : [];
+  const concluidos = lista.filter(e => e?.completed).length;
+  const semNecessidade = lista.filter(e => e && !e.eligible && e.skipped).length;
+  const pulados = lista.filter(e => e?.eligible && e.skipped && !e.completed).length;
+  const parciais = lista.filter(e => e?.partial && !e.completed).length;
+  const falhas = lista.filter(e => e?.failed && !e.completed).length;
+  return { paginas: lista.length, concluidos, semNecessidade, pulados,
+    parciais, falhas,
+    sucessoUpscale: lista.length > 0 &&
+      concluidos + semNecessidade === lista.length };
+}
+export function mangaOcrEstadoPagina(o = {}) {
+  const detectadas = Math.max(0, Number(o.detectadas) || 0);
+  const fracas = Math.max(0, Number(o.fracas) || 0);
+  if (!o.backendExecutado) return { estado: 'backend-nao-executado',
+    detectadas, fracas, paginaLimpa: false, needsReview: true };
+  if (detectadas === 0) return { estado: 'denominador-zero-nao-medido',
+    detectadas, fracas, paginaLimpa: false, needsReview: true };
+  if (fracas >= 4 && fracas / detectadas >= 0.35)
+    return { estado: 'fragmentado-needs-review', detectadas, fracas,
+      recuperadas: Math.max(0, Number(o.recuperadas) || 0),
+      paginaLimpa: false, needsReview: true };
+  return { estado: fracas ? 'lido-com-fracas' : 'lido',
+    detectadas, fracas, paginaLimpa: false, needsReview: fracas > 0 };
+}
 export function segundaLeituraPassReason(regiao={}){
   return regiao.tipo==='fraca'?'weak_region':regiao.tipo==='mista'?'missed_and_weak_region':'missed_region';}
 export async function liberarEntrePaginasDesenho({ canvas = null, bitmap = null, objectUrls = [], yieldMs = 0 } = {}) {
@@ -4811,6 +4885,10 @@ async function aplicarUpscaleChegadaInterna(page, index, total, options, progres
   // rodar tile de novo; leitura segue no original, Pronto barrado.
   if (options._upscaleLentoBackend) {
     page._upscaleChegada = `falhou-nomeado: upscale-lento-nao-repetido backend=${options._upscaleLentoBackend} (ticket190)`;
+    page._upscaleEstado = { requested: true, eligible: true, started: false,
+      executed: false, completed: false, skipped: true, failed: false,
+      partial: false, reason: 'upscale-lento-nao-repetido',
+      backend: options._upscaleLentoBackend };
     progress('upscale-chegada', index + 1, total,
       `upscale-chegada-primeira-leitura pagina ${index + 1} nao repetido: backend lento ja falhou nomeado (${options._upscaleLentoBackend}); leitura segue no original, Pronto barrado upscale-fallback-original evidence=registrado`);
     return;
@@ -4821,6 +4899,9 @@ async function aplicarUpscaleChegadaInterna(page, index, total, options, progres
     const plano = planoDiagramacaoProfissional({ width: canvas.width,
       height: canvas.height, professional: true });
     if (!plano.aplicar) { page._upscaleChegada = 'ja-4k-ou-sem-largura';
+      page._upscaleEstado = { requested: true, eligible: false, started: false,
+        executed: false, completed: false, skipped: true, failed: false,
+        partial: false, reason: 'ja-4k-ou-sem-largura' };
       progress('upscale-chegada', index + 1, total,
         `upscale-chegada-primeira-leitura pagina ${index + 1} de ${total}: ${canvas.width}x${canvas.height} baixaDefinicao=0 ja-4k, sem upscale`);
       return; }
@@ -4831,7 +4912,7 @@ async function aplicarUpscaleChegadaInterna(page, index, total, options, progres
       // criacao (sem baixar/criar motor duplicado por pagina).
       if (!options._upscaleIaSessionPromise) {
         options._upscaleIaSessionPromise = (async () => {
-          const mod = await import('./upscale-ia.js?v=1.2.165');
+          const mod = await import('./upscale-ia.js?v=1.2.166');
           const confirmar = options.upscaleIaConfirmFn ||
             globalThis.confirm?.bind(globalThis);
           if (!options.upscaleIaConfirmado && !confirmar?.(mod.UPSCALE_IA.confirmacao))
@@ -4845,7 +4926,7 @@ async function aplicarUpscaleChegadaInterna(page, index, total, options, progres
     }
     const t0 = Date.now();
     const r = await options._upscaleIaSession.upscale(canvas, {
-      signal: options.signal || null,
+      signal: options.signal || null, escalaMaxima: plano.fator,
       // Seis simultaneas na fila: se a primeira falhou lenta, as
       // outras abortam nomeadas sem rodar tile (ticket #191).
       antesDeRodar: () => options._upscaleLentoBackend || null,
@@ -4855,6 +4936,10 @@ async function aplicarUpscaleChegadaInterna(page, index, total, options, progres
     page._upscaleBlob = new Blob([bytes], { type: 'image/jpeg' });
     page._upscaleFator = canvas.width ? r.canvas.width / canvas.width : 1;
     page._upscaleAntesW = canvas.width; page._upscaleAntesH = canvas.height;
+    page._upscaleEstado = { requested: true, eligible: true, started: true,
+      executed: true, completed: true, skipped: false, failed: false,
+      partial: false, backend: r.backend || null, tiles: r.tiles,
+      tilesConcluidos: r.tiles, escala: r.escala };
     page._upscaleChegada = `antes=${canvas.width}x${canvas.height} depois=${r.canvas.width}x${r.canvas.height} bytesAntes=${page.blob?.size||0} bytesDepois=${bytes.length} nitidezDepois=medida-na-chegada tiles=${r.tiles} escalaFinal=${r.escala} entrada=${r.entradaW}x${r.entradaH} backend=${r.backend || 'nao-nomeado'} heavyConcurrency=${r.heavyConcurrency ?? 'nao-medido'} sessaoContaminada=${r.sessaoContaminada || 'nenhuma'} ms=${Date.now() - t0}`;
     progress('upscale-chegada', index + 1, total,
       `upscale-chegada-primeira-leitura pagina ${index + 1} pronta ${page._upscaleChegada}; agora visao/OCR leem a pagina ampliada`);
@@ -4862,6 +4947,12 @@ async function aplicarUpscaleChegadaInterna(page, index, total, options, progres
   } catch (e) {
     if (e?.code === 'aborted' || options.signal?.aborted) throw e;
     page._upscaleChegada = 'falhou-nomeado: ' + String(e?.message || e).slice(0, 160);
+    page._upscaleEstado = { requested: true, eligible: true, started: true,
+      executed: true, completed: false, skipped: false, failed: true,
+      partial: Number(e?.tilesConcluidos) > 0,
+      tiles: Number(e?.tiles) || null,
+      tilesConcluidos: Number(e?.tilesConcluidos) || 0,
+      reason: page._upscaleChegada };
     if (/upscale-lento/.test(page._upscaleChegada))
       options._upscaleLentoBackend =
         (page._upscaleChegada.match(/backend=(\S+)/) || [])[1] || 'nomeado';
@@ -4893,7 +4984,7 @@ async function aplicarUpscaleSeisPaginas(pages, indices, options, progress) {
   const janela = await executarJanelaPaginas(
     bloco.map(i => ({ id: 'upscale-p' + (i + 1), indice: i })),
     { total: pages.length, janela: 6, maxRede: 6, signal: options.signal || null,
-      evidence: { version: options.appVersion || '1.2.165', runId: options.runId || 'upscale-seis', origemEvidencia: 'produzida' },
+      evidence: { version: options.appVersion || '1.2.166', runId: options.runId || 'upscale-seis', origemEvidencia: 'produzida' },
       onEvidence: async e => { (options.evidenceRecords ||= []).push(e); },
       preparar: async item => {
         const page = pages[item.indice];
@@ -4908,7 +4999,11 @@ async function aplicarUpscaleSeisPaginas(pages, indices, options, progress) {
       pesada: async item => {
         await aplicarUpscaleChegada(pages[item.indice], item.indice,
           pages.length, options, progress);
-        return item;
+        const est = pages[item.indice]._upscaleEstado;
+        // Pagina segue no original, mas bloco de upscale nao conta
+        // sucesso: pulado/falho/parcial elegivel = needsReview.
+        return { ...item, upscaleEstado: est || null,
+          needsReview: !(est?.completed || (est && !est.eligible)) };
       },
       checkpoint: async estado => {
         progress('upscale-chegada', (bloco[0] || 0) + 1, pages.length,
@@ -4920,8 +5015,10 @@ async function aplicarUpscaleSeisPaginas(pages, indices, options, progress) {
       } });
   const ms = Date.now() - t0;
   const m = janela.metricas;
+  const up = mangaUpscaleResumoBloco(
+    bloco.map(i => pages[i]._upscaleEstado).filter(Boolean));
   progress('upscale-chegada', bloco[bloco.length - 1] + 1, pages.length,
-    `upscale-seis-paginas bloco pronto paginas ${bloco.map(i => i + 1).join(',')} ms=${ms} msLote=${m.msLote} msPorPagina=${m.msPorPagina} simultaneasPreparacao=${m.maxPreparando} pesadaSimultanea=${m.maxPesada} heavyConcurrency=${m.heavyConcurrency} redeSimultanea=${m.maxRede} sobreposicaoPreparacaoPesadaMs=${m.sobreposicaoPreparacaoPesadaMs} processadas=${janela.processadas}/${bloco.length} sucessos=${janela.sucessos} falhas=${janela.falhas} needsReview=${janela.needsReview} retomadas=${janela.retomadas}`);
+    `upscale-seis-paginas bloco pronto paginas ${bloco.map(i => i + 1).join(',')} ms=${ms} msLote=${m.msLote} msPorPagina=${m.msPorPagina} simultaneasPreparacao=${m.maxPreparando} pesadaSimultanea=${m.maxPesada} heavyConcurrency=${m.heavyConcurrency} redeSimultanea=${m.maxRede} sobreposicaoPreparacaoPesadaMs=${m.sobreposicaoPreparacaoPesadaMs} processadas=${janela.processadas}/${bloco.length} sucessos=${janela.sucessos} falhas=${janela.falhas} needsReview=${janela.needsReview} retomadas=${janela.retomadas} upscaleConcluidos=${up.concluidos}/${bloco.length} upscalePulados=${up.pulados} upscaleParciais=${up.parciais} upscaleFalhas=${up.falhas} upscaleSemNecessidade=${up.semNecessidade} sucessoUpscale=${up.sucessoUpscale ? 1 : 0}`);
   return { bloco, ms, janela };
 }
 
@@ -7212,7 +7309,7 @@ export async function makeManga(files, options = {}) {
   };
   if (vision.enabled) {
     try {
-      const vlm = await import('./vlm-layout.js?v=1.2.165');
+      const vlm = await import('./vlm-layout.js?v=1.2.166');
       // Rotação da visão: todas as chaves da pessoa que servem para
       // visão entram; 429 numa gira para a próxima em vez de derrubar
       // a página para o OCR local (campo 22:09: 30 de 52 caíram).
@@ -7267,6 +7364,20 @@ export async function makeManga(files, options = {}) {
         const glossaryText = (options.glossary || []).slice(0, 80)
           .map(t => `${t.original} = ${t.translation}`).join('; ');
         const visionFailedOnce = [];
+        // P0 disjuntor da visao: estado compartilhado da rodada.
+        let visionCircuit = { consecutivas: 0, aberto: false, assinatura: null };
+        let ultimaEntryVisao = null;
+        const registrarFalhaVisao = (e, entry) => {
+          const antes = visionCircuit.aberto;
+          visionCircuit = mangaVisionCircuitStep(visionCircuit,
+            { tipo: 'falha', code: e?.code, status: e?.status,
+              quotaDaily: e?.quotaDaily,
+              provider: entry?.provider, model: entry?.model });
+          if (visionCircuit.aberto && !antes) {
+            stats.visionCircuitOpen = 1;
+            visionNotes.push(`VISAO_DISJUNTOR_ABERTO ${visionCircuit.assinatura} consecutivas=${visionCircuit.consecutivas}; paginas restantes vao direto p/ OCR local, sem gastar chamada de visao.`);
+          }
+        };
         // Patch parcial externo 18:36 auditado: seis paginas
         // simultaneas num pedido. Preparo sequencial G15 (canvas
         // solto por pagina, base64 fatiado), seis imagens reduzidas
@@ -7296,6 +7407,7 @@ export async function makeManga(files, options = {}) {
           }
         };
         const lerLote = async first => {
+          if (visionCircuit.aberto) return;
           if (porPedido < 2 || lotesFalhados >= 2 || tentadasEmLote.has(first)) return;
           const indices = [];
           for (let i = first; i < pages.length && indices.length < porPedido; i++) {
@@ -7318,7 +7430,7 @@ export async function makeManga(files, options = {}) {
               indices.map(i => ({ id: 'reduzir-p' + (i + 1), indice: i })),
               { total: pages.length, janela: 6, maxRede: 6,
                 signal: options.signal || null,
-                evidence: { version: options.appVersion || '1.2.165', runId: options.runId || 'reducao-seis', origemEvidencia: 'produzida' },
+                evidence: { version: options.appVersion || '1.2.166', runId: options.runId || 'reducao-seis', origemEvidencia: 'produzida' },
                 onEvidence: async e => { (options.evidenceRecords ||= []).push(e); },
                 preparar: async item => item,
                 pesada: async item => {
@@ -7352,6 +7464,7 @@ export async function makeManga(files, options = {}) {
           } catch (e) {
             if (e?.code === 'aborted' || options.signal?.aborted) throw e;
             lotesFalhados++;
+            registrarFalhaVisao(e, visionEntries[entryIdx]);
             if (e?.status === 429) {
               stats.visionRateLimited++;
               visionCooldown.set(entryIdx, Date.now() + (vlm.visionRetryWaitMs(e, 0) || 10 * 60 * 1000));
@@ -7425,6 +7538,16 @@ export async function makeManga(files, options = {}) {
                 `página ${pageNumber} de ${pages.length} relendo balões recuperáveis do guardado antigo`);
             }
           }
+          if (visionCircuit.aberto && !fallbackHit) {
+            // Disjuntor aberto: sem chamada, pagina fica p/ OCR
+            // local (pageBubbles null), falha nomeada e contada.
+            visaoPageEvent(pageNumber, 'falha');
+            stats.visionFailures++;
+            stats.visionCircuitSkipped = (stats.visionCircuitSkipped || 0) + 1;
+            progress('visao', pageNumber, pages.length,
+              `disjuntor da visão aberto (${visionCircuit.assinatura}) — página ${pageNumber} direto p/ OCR local, sem gastar chamada`);
+            return;
+          }
           let canvas = null, small = null;
           try {
             // Ordem 0%: upscale-chegada ANTES de qualquer rotulo
@@ -7478,6 +7601,7 @@ export async function makeManga(files, options = {}) {
                 stats.visionRotations++;
               visionCursor = entryIdx + 1;
               usedEntry = visionEntries[entryIdx];
+              ultimaEntryVisao = usedEntry;
               const paceWait = visionNextStart - Date.now();
               if (paceWait > 0 && visionPaceMs > 0)
                 await waitVision(paceWait, pageNumber, 'ritmo da visão para não bater no limite');
@@ -7683,6 +7807,7 @@ export async function makeManga(files, options = {}) {
               ? 'sem-texto-comprovado-visao' : 'visao';
             stats.bubbles += pageBubbles[index].length;
             stats.visionPages++;
+            visionCircuit = mangaVisionCircuitStep(visionCircuit, { tipo: 'sucesso' });
             if (options.visionCache?.set)
               await options.visionCache.set(pageNumber,
                 JSON.stringify({ schema: 4, primeiraLeitura: mangaFirstReadSnapshot(res.bubbles, pageNumber), rejected: res.rejected || 0, rejectedReasons: res.rejectedReasons || {}, salvaged: res.salvaged || 0, salvagedReasons: res.salvagedReasons || {}, provider: usedEntry.provider || '', model: usedEntry.model || options.model || '', sourceLanguage: options.sourceLanguage || '', targetLanguage: options.targetLanguage || '', pageIdentity: mangaPageCacheIdentity(pages[index], options.cacheScope), bubbles: pageBubbles[index], noText: res.noText && !pageBubbles[index].length })).catch(() => {});
@@ -7691,6 +7816,7 @@ export async function makeManga(files, options = {}) {
               `página ${pageNumber} de ${pages.length} lida pela visão · ${res.bubbles.length} balão(ões) traduzido(s)`);
           } catch (e) {
             if (e?.code === 'aborted' || options.signal?.aborted) throw e;
+            registrarFalhaVisao(e, ultimaEntryVisao || keyEntry);
             if (fallbackHit) {
               applyHit(fallbackHit);
               visaoPageEvent(pageNumber, 'guardado', pageBubbles[index].length);
@@ -7726,6 +7852,13 @@ export async function makeManga(files, options = {}) {
           while (queue.length) await readVisionPage(queue.shift());
         }));
         for (const index of visionFailedOnce) {
+          if (visionCircuit.aberto) {
+            stats.visionSecondChancesPuladas =
+              (stats.visionSecondChancesPuladas || 0) + 1;
+            stats.visionFailures++;
+            visaoPageEvent(index + 1, 'falha');
+            continue;
+          }
           if (options.signal?.aborted)
             throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
           stats.visionSecondChances++;
@@ -7823,7 +7956,7 @@ export async function makeManga(files, options = {}) {
         !options._ocrIaLeveTentado) {
       options._ocrIaLeveTentado = true;
       try {
-        const mod = await import('./ocr-ia-leve.js?v=1.2.165');
+        const mod = await import('./ocr-ia-leve.js?v=1.2.166');
         const confirmar = options.ocrIaLeveConfirmFn ||
           globalThis.confirm?.bind(globalThis);
         const cacheEstado = await mod.ocrIaLeveCacheEstado();
@@ -7913,8 +8046,12 @@ export async function makeManga(files, options = {}) {
         // ZIP 16:11: reconhecerMs/tiles vivem fora do bloco
         // Tesseract; PPOCR primario pulando o bloco nao pode
         // derrubar a pagina lida no pageEvent final.
+        // Campo v1.2.166: tileFailures idem — declarado dentro do
+        // if (!bubbles) e lido no pageEvent final fora dele gerava
+        // ReferenceError e o catch zerava a pagina ja lida.
         let reconhecerMs = 0;
         let tiles = [];
+        const tileFailures = [];
         if (options._ocrIaLeveSession) {
           try {
             progress('ocr', pageNumber, pages.length,
@@ -7950,7 +8087,6 @@ export async function makeManga(files, options = {}) {
         const recognizeBudgetMs = options.ocrTimeoutMs || OCR_PAGE_TIMEOUT_MS;
         const recognizeStarted = Date.now();
         const rawLines = [];
-        const tileFailures = [];
         for (const [tileIndex, tile] of tiles.entries()) {
           if (options.signal?.aborted)
             throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
@@ -8014,7 +8150,7 @@ export async function makeManga(files, options = {}) {
         if (!bubbles.length && options.ocrIaLeve !== false) {
           try {
             if (!options._ocrIaLeveSession) {
-              const mod = await import('./ocr-ia-leve.js?v=1.2.165');
+              const mod = await import('./ocr-ia-leve.js?v=1.2.166');
               const confirmar = options.ocrIaLeveConfirmFn ||
                 globalThis.confirm?.bind(globalThis);
               if (options.ocrIaLeveConfirmado || confirmar?.(mod.OCR_IA_LEVE_CONFIRMACAO))
@@ -8135,7 +8271,7 @@ export async function makeManga(files, options = {}) {
         // cota), Tesseract jpn vertical reserva, origem nomeada.
         // Sem reler ligado, aplicarRedeBalaoPagina barra nomeado.
         try {
-          const rede = await import('./manga-balao-rede.js?v=1.2.165');
+          const rede = await import('./manga-balao-rede.js?v=1.2.166');
           const pxRede = canvas.getContext('2d')
             .getImageData(0, 0, canvas.width, canvas.height);
           const relerRede = async (achado, _img, escala) => {
@@ -8174,6 +8310,10 @@ export async function makeManga(files, options = {}) {
         }
         const weak = bubbles.filter(isWeakBubble)
           .sort((a, b) => (a.confidence ?? 0) - (b.confidence ?? 0));
+        const ocrEstado = mangaOcrEstadoPagina({ detectadas: bubbles.length,
+          fracas: weak.length, backendExecutado: 'ocr-local' });
+        progress('ocr', pageNumber, pages.length,
+          `ocr-estado pagina=${pageNumber} estado=${ocrEstado.estado} detectadas=${ocrEstado.detectadas} fracas=${ocrEstado.fracas} paginaLimpa=0 needsReview=${ocrEstado.needsReview ? 1 : 0}`);
         const agruparMs = lap();
         const regions = planMangaRegions(bubbles, { pageWidth: canvas.width, pageHeight: canvas.height });
         bubbles.forEach((b, i) => { b.page = pageNumber; b.order = i + 1; b.region = regions[i].kind; });
@@ -8246,10 +8386,16 @@ export async function makeManga(files, options = {}) {
         pageEvent(pageNumber, 'falha',
           { code: e?.code || 'erro', totalMs: Date.now() - tPagina });
         ocrFailures.push(`Página ${pageNumber}: ${reason}`);
-        pageBubbles[index] = [];
-        stats.pageCoverage[index] = 'ocr-falha';
-        progress('ocr', pageNumber, pages.length,
-          `página ${pageNumber} de ${pages.length} não leu (${reason}) — arte preservada e sigo nas próximas`);
+        // Telemetria/falha tardia nunca apaga pagina ja lida:
+        // baloes guardados ficam, cobertura fica, falha nomeada.
+        const jaLida = Array.isArray(pageBubbles[index]) && pageBubbles[index].length > 0;
+        if (!jaLida) {
+          pageBubbles[index] = [];
+          stats.pageCoverage[index] = 'ocr-falha';
+        }
+        progress('ocr', pageNumber, pages.length, jaLida
+          ? `página ${pageNumber} de ${pages.length} lida preservada (${pageBubbles[index].length} balão(ões)); falha tardia nomeada (${reason}) — sigo nas próximas`
+          : `página ${pageNumber} de ${pages.length} não leu (${reason}) — arte preservada e sigo nas próximas`);
         if (consecutiveTimeouts >= 3) {
           ocrStopped = true;
           ocrFailures.push('OCR parou após 3 páginas seguidas estourando o limite; páginas restantes preservadas sem OCR para conferir/retomar.');
@@ -8280,7 +8426,7 @@ export async function makeManga(files, options = {}) {
   let localTranslate = null, localTranslateBatch = null, sequenciaMotores = null;
   if (options.nllbLocal) {
     const [localIa, botao] = await Promise.all([
-      import('./local-ia.js?v=1.2.165'), import('./botao-unico.js?v=1.2.165')]);
+      import('./local-ia.js?v=1.2.166'), import('./botao-unico.js?v=1.2.166')]);
     // Travamento: carregar 600 MB antes de saber se falta balao
     // prendia ate pagina ja guardada. So no primeiro uso real.
     let pipeNllbPromise = null;
@@ -9081,7 +9227,7 @@ export async function makeManga(files, options = {}) {
         bubbles, { zones });
       await respiro('qc-detector-final');
       try {
-        const rede = await import('./manga-balao-rede.js?v=1.2.165');
+        const rede = await import('./manga-balao-rede.js?v=1.2.166');
         const cobertosQc = bubbles.filter(b => b?.bbox).map(b => ({
           x: b.bbox.x0, y: b.bbox.y0,
           width: b.bbox.x1 - b.bbox.x0, height: b.bbox.y1 - b.bbox.y0 }));
@@ -9359,7 +9505,7 @@ export async function makeManga(files, options = {}) {
   else if (!gradeSeisVision)
     report.push('QC grade seis paginas nao executado: visao sem confirmacao/chave nesta rodada; QC individual segue nomeado.', '');
   else if (outPages.length) {
-    progress('visao', 1, pages.length,
+    progress('qc-grade', 1, pages.length,
       `QC grade seis paginas ao mesmo tempo: ${Math.ceil(outPages.length / 6)} folha(s) 3x2, pagina individual preservada`);
     const grade = await executarMangaGradeSeisPaginas({
       total: outPages.length,
@@ -9432,7 +9578,7 @@ export async function makeManga(files, options = {}) {
         } finally { folha.width = folha.height = 0; }
       },
       checkpoint: async resultado => {
-        progress('visao', resultado.pagina, pages.length,
+        progress('qc-grade', resultado.pagina, pages.length,
           `QC grade pagina ${resultado.pagina} de ${pages.length}: ${resultado.estado}${resultado.defeitos.length ? ' ' + resultado.defeitos.join(',') : ''} · checkpoint`);
         await options.gradeQcCache?.set?.(resultado.pagina,
           JSON.stringify(resultado)).catch(() => {});
@@ -9716,7 +9862,8 @@ export function planoDiagramacaoProfissional({ width = 0, height = 0, profession
   }
   return Object.freeze({ aplicar, obrigatorio: true, larguraOriginal: w,
     alturaOriginal: h, larguraAlvo, fator,
-    larguraFinal: Math.round(w * fator), causa,
+    larguraFinal: Math.floor(w * fator),
+    alturaFinal: Math.floor(h * fator), tetoMP: 16, causa,
     retratamento: 'real-esrgan-animevideov3-onnx-ia',
     modeloIa: 'realesr-animevideov3-onnx-bsd-3-clause-2491196-bytes' });
 }

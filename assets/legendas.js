@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=1.2.165';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=1.2.165';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=1.2.166';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=1.2.166';
 export {visibleLength};
 
-import { isSubtitleFile } from './tipos.js?v=1.2.165';
+import { isSubtitleFile } from './tipos.js?v=1.2.166';
 export { isSubtitleFile };
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
@@ -133,7 +133,7 @@ export async function makeSubtitles(files, options = {}) {
       try {
         if (options.nllbLocal) {
           const [localIa, botao] = await Promise.all([
-            import('./local-ia.js?v=1.2.165'), import('./botao-unico.js?v=1.2.165')]);
+            import('./local-ia.js?v=1.2.166'), import('./botao-unico.js?v=1.2.166')]);
           if (!options._nllbPipe) {
             const confirmDownload = typeof options.confirmFn === 'function'
               ? options.confirmFn('Baixar o NLLB-200 local (~600 MB, uma vez, licença CC-BY-NC-4.0)? Cancelar não baixa nada e o guardado fica.') : false;

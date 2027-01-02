@@ -1,22 +1,22 @@
-import { criarIdbOp, abrirBancoProgresso, decisaoQuotaIdb, classificarErroIdb, resumoCheckpointIdb } from './idb-checkpoint.js?v=1.2.165';
-import * as saidasMod from './saidas.js?v=1.2.165';
+import { criarIdbOp, abrirBancoProgresso, decisaoQuotaIdb, classificarErroIdb, resumoCheckpointIdb } from './idb-checkpoint.js?v=1.2.166';
+import * as saidasMod from './saidas.js?v=1.2.166';
 // fallback-406:gateScreen:start
 const gateScreen=saidasMod.gateScreen??(({stage='',detail='',pct=0,ready=false}={})=>{const n=t=>String(t||'').normalize('NFC').replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g,''),c=t=>n(t).replace(/\b(Pronto|Ready|Listo|Pronta|Done|Fertig|Prêt)!?\b!?/gi,'Parcial').replace(/PDF validado/gi,'PDF para conferir');return ready?{etapa:n(stage),detalhe:n(detail),barra:Math.min(100,Math.max(0,pct)),prontoVisual:true}:{etapa:c(stage)||'Parcial — entrega barrada',detalhe:c(detail),barra:Math.min(99,Math.max(0,pct)),prontoVisual:false}});
 // fallback-406:gateScreen:end
-import * as instantaneoMod from './instantaneo.js?v=1.2.165';
+import * as instantaneoMod from './instantaneo.js?v=1.2.166';
 const instantAckText=instantaneoMod.instantAckText??(()=> 'Recebi — preparando agora, neste aparelho. O pronto fica guardado; Parar responde na hora.');
 const ocrLiveText=instantaneoMod.ocrLiveText??(({page=0,done=0,total=0,elapsedMs=0}={})=>`lendo a página ${page} · ${done} de ${total} páginas prontas · ${Math.round(elapsedMs/1000)}s nesta etapa · ritmo sem-amostra — página pronta fica guardada`);
 const ocrLongDocNotice=instantaneoMod.ocrLongDocNotice??(()=> '');
 const ticketInstantRecord=instantaneoMod.ticketInstantRecord??(({version='',stage='',done=0,total=0,at=''}={})=>({estado:'preparado-neste-aparelho',version,stage:String(stage).slice(0,120),done,total,at,texto:'Relato guardado neste aparelho agora, sem chave e sem texto do livro. Ele só sai quando você confirmar o envio no GitHub; nada foi enviado sozinho.'}));
-import { stripSecrets } from './sanitizar.js?v=1.2.165';
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF, providerFastProfile, MODEL_OPTIONS, FREE_KEY_LINKS, keyProbeCandidates, keyProbeNotice } from './providers.js?v=1.2.165';
-import { createLastBreath, lastBreathText, createWakeLockGuard, breathStageInfo, logDiagEnabled, honestOcrEta, diagBlock, deveRegistrarEsperaTicket, esperaTicketTexto } from './terminal.js?v=1.2.165';
-import { classificarEsperaIa, coletarSensores, sensoresHumano, sinaisDoLog, mergeSinaisContadores, TICKET_CATEGORIAS, montarPainelTicket, progressoTicketGuardado, qaContagensTicket, estadoTicketGuardado, restoredStageLabel, normalizeSavedStage, normalizeRestoredDetail, novaVersaoDecisao, ticketEhRelato, paginaMaisVelhaQueGuardado, provaMangaDoLog, codigoManga, diagManga,rotEtapa, resumoMangaLog, notaVersaoGuardado, tituloTicketParado, chaveDedupeTicket } from './sensores-ticket.js?v=1.2.165';
-import { automaticOcrRoute, ocrRouteReason, runAutoOcrRoute, wrapOcrCacheWithStats, ocrSummaryStats, mergePartsMonotonic, progressGuardDecision, filterOcrCandidates, ocrCandidatesForResume, resumePlan, resumeStateDecision, eraseSavedDecision, eraseSavedRunDecision, collectCheckpointMeta as collectCheckpointMetaRaw, checkpointMetaFor, checkpointMetaFields, mergeCheckpointMetaFields, normalizePartList, betterPartText, mergeCheckpointRecords, checkpointSaverDecision, sanitizeSnapshotData, estimateGuardDecision, usageUnknownDecision, hashJobKey, timeHistoryDecision, estimateTimeWithHistory, cleanMetaSidecar, restoreCopyDecision, restoreOneFile, estimateReadState as readState, estimateReadWarning as readWarn, settleUncertainAfterPersist, completenessDecision, legitEmptyPartNumbers } from './ocr-rota.js?v=1.2.165';
-import { sha256Hex as sha256HexBlocos } from './hash.js?v=1.2.165';
-import { buildEvidence, evidenceForProject, cleanNegativeMemory, mergeNegativeMemory } from './evidence.js?v=1.2.165';
-import { assertDeliveredExportFiles, assertExportedPdfGate, assertProjectExportAllowed, evidenceBlocksExport, exportedPdfReady, finalReadyDecision, stampDeliveredArtifacts, verifyFixFailed } from './gate.js?v=1.2.165'; // LIC-298 régua única
-const LEDGER_OPTIN_KEY='tradutor-ledger-optin';let ledgerP=null;const registrarLedger=(s,ev)=>{ledgerP??=import('./ledger-local.js?v=1.2.165').catch(()=>null);ledgerP.then(m=>m?.registrarLedger(s,ev));};
+import { stripSecrets } from './sanitizar.js?v=1.2.166';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF, providerFastProfile, MODEL_OPTIONS, FREE_KEY_LINKS, keyProbeCandidates, keyProbeNotice } from './providers.js?v=1.2.166';
+import { createLastBreath, lastBreathText, createWakeLockGuard, breathStageInfo, logDiagEnabled, honestOcrEta, diagBlock, deveRegistrarEsperaTicket, esperaTicketTexto, progressoMangaFase, contadoresFasesManga } from './terminal.js?v=1.2.166';
+import { classificarEsperaIa, coletarSensores, sensoresHumano, sinaisDoLog, mergeSinaisContadores, TICKET_CATEGORIAS, montarPainelTicket, progressoTicketGuardado, qaContagensTicket, estadoTicketGuardado, restoredStageLabel, normalizeSavedStage, normalizeRestoredDetail, novaVersaoDecisao, ticketEhRelato, paginaMaisVelhaQueGuardado, provaMangaDoLog, codigoManga, diagManga,rotEtapa, resumoMangaLog, notaVersaoGuardado, tituloTicketParado, chaveDedupeTicket } from './sensores-ticket.js?v=1.2.166';
+import { automaticOcrRoute, ocrRouteReason, runAutoOcrRoute, wrapOcrCacheWithStats, ocrSummaryStats, mergePartsMonotonic, progressGuardDecision, filterOcrCandidates, ocrCandidatesForResume, resumePlan, resumeStateDecision, eraseSavedDecision, eraseSavedRunDecision, collectCheckpointMeta as collectCheckpointMetaRaw, checkpointMetaFor, checkpointMetaFields, mergeCheckpointMetaFields, normalizePartList, betterPartText, mergeCheckpointRecords, checkpointSaverDecision, sanitizeSnapshotData, estimateGuardDecision, usageUnknownDecision, hashJobKey, timeHistoryDecision, estimateTimeWithHistory, cleanMetaSidecar, restoreCopyDecision, restoreOneFile, estimateReadState as readState, estimateReadWarning as readWarn, settleUncertainAfterPersist, completenessDecision, legitEmptyPartNumbers } from './ocr-rota.js?v=1.2.166';
+import { sha256Hex as sha256HexBlocos } from './hash.js?v=1.2.166';
+import { buildEvidence, evidenceForProject, cleanNegativeMemory, mergeNegativeMemory } from './evidence.js?v=1.2.166';
+import { assertDeliveredExportFiles, assertExportedPdfGate, assertProjectExportAllowed, evidenceBlocksExport, exportedPdfReady, finalReadyDecision, stampDeliveredArtifacts, verifyFixFailed } from './gate.js?v=1.2.166'; // LIC-298 régua única
+const LEDGER_OPTIN_KEY='tradutor-ledger-optin';let ledgerP=null;const registrarLedger=(s,ev)=>{ledgerP??=import('./ledger-local.js?v=1.2.166').catch(()=>null);ledgerP.then(m=>m?.registrarLedger(s,ev));};
 export function nucleoV2Ligado(search = '', storage = null) {
   try { if (new URLSearchParams(search).get('nucleo') === '1') return true; } catch {}
   try { return storage?.getItem?.('tr_nucleo_v2') === '1'; } catch { return false; }
@@ -35,13 +35,14 @@ const refreshStoragePersistedState = async () => {
   return storagePersistedState;
 };
 const carregarModeloLocal = () => modeloLocalP ??=
-  import('./modelo-local.js?v=1.2.165').catch(e => { modeloLocalP = null; throw e; });
+  import('./modelo-local.js?v=1.2.166').catch(e => { modeloLocalP = null; throw e; });
 const prepararTradutorLocal = async opts =>
   (await carregarModeloLocal()).prepararTradutorLocal(opts);
 export { ocrSummaryStats };
 export { breathStageInfo };
+export { progressoMangaFase, contadoresFasesManga };
 export { automaticOcrRoute, ocrRouteReason };
-export const APP_VERSION = '1.2.165';
+export const APP_VERSION = '1.2.166';
 export const pageLabel = (n, singular = '', plural = '') =>
   `${n} ${n === 1 ? 'página' : 'páginas'}${n === 1 ? (singular ? ' ' + singular : '') : (plural ? ' ' + plural : '')}`;
 
@@ -141,11 +142,57 @@ export function fechamentoRetomarTexto(waited=0) {
   const s = Math.max(0, Math.round(Number(waited) || 0));
   return `Fechando a rodada anterior e guardando o pronto há ${s}s — Retomar já está na fila e começa sozinho, sem apertar de novo e sem gastar em dobro.`;
 }
-export function decisaoCliqueTraduzir({ phase='', running=false } = {}) {
-  if (phase === 'fechando') return 'enfileirar-retomar';
+export function decisaoCliqueTraduzir({ phase='', running=false, retomarNaFila=false } = {}) {
+  // Toque com Retomar ja na fila cancela o automatico: e o escape
+  // de quem tocou achando que ainda era Parar (campo 22:14).
+  if (phase === 'fechando') return retomarNaFila ? 'cancelar-retomar' : 'enfileirar-retomar';
   if (phase === 'preparando') return 'ja-preparando';
   if (running || phase === 'rodando') return 'parar';
   return 'comecar';
+}
+// Token de geracao Parar x Retomar (puro, sem DOM): cada rodada
+// tem um numero; Parar avanca o numero, cancela o Retomar
+// automatico enfileirado e invalida a rodada velha — resultado
+// tardio dela (onStage/heartbeat/fechamento) e descartado, nao
+// pinta por cima da rodada nova. Progresso e monotonico por
+// fase dentro da geracao: fase tardia nao derruba a barra
+// (preso 18/91%); geracao nova recomeca do seed do guardado.
+export function criarControleGeracao() {
+  let geracao = 0, retomarGeracao = null, progressoMax = 0, geracaoParada = null;
+  const progressoPorFase = new Map();
+  const valida = token => Number.isInteger(token) && token > 0 && token === geracao;
+  const zerar = () => { retomarGeracao = null; progressoMax = 0; progressoPorFase.clear(); };
+  return {
+    geracaoAtual: () => geracao,
+    novaGeracao() { geracao++; geracaoParada = null; zerar(); return geracao; },
+    parar() { geracaoParada = geracao; geracao++; zerar(); return geracao; },
+    // Parada sem rodada nova ainda fecha honesto (saidas guardadas);
+    // substituida por rodada nova, o tardio dela e descartado.
+    geracaoSubstituida: token => Number.isInteger(token) && token > 0 &&
+      token !== geracao && token !== geracaoParada,
+    enfileirarRetomar(token = geracao) {
+      if (!valida(token)) return false;
+      retomarGeracao = token; return true;
+    },
+    cancelarRetomar() {
+      const tinha = retomarGeracao !== null && retomarGeracao === geracao;
+      retomarGeracao = null; return tinha;
+    },
+    retomarNaFila: () => retomarGeracao !== null && retomarGeracao === geracao,
+    consumirRetomar() {
+      const vale = retomarGeracao !== null && retomarGeracao === geracao;
+      retomarGeracao = null; return vale;
+    },
+    aceitaResultado: valida,
+    progressoMonotonico(token, fase, pct) {
+      if (!valida(token)) return null;
+      const chave = String(fase || 'geral').replace(/\d+/g, '#').slice(0, 80);
+      const n = Number.isFinite(+pct) ? Math.max(0, Math.min(100, Math.round(+pct))) : 0;
+      const valor = Math.max(progressoPorFase.get(chave) || 0, progressoMax, n);
+      progressoPorFase.set(chave, valor); progressoMax = valor;
+      return valor;
+    },
+  };
 }
 export async function materializeSequentially(outs = [],
   { yieldFn = yieldToUi, onFormat = () => {}, timeoutMs = 180000, onFailure = () => {} } = {}) {
@@ -474,7 +521,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.2.165');
+  const { parseInterop } = await import('./interop.js?v=1.2.166');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -545,7 +592,7 @@ export async function glossaryFromTraining(api, file, onStage = () => {}, opts =
         const from = Math.max(1, totalPages - 39);
         const pageNumbers = Array.from({ length: totalPages - from + 1 }, (_, i) => from + i);
         onStage(`Carga escaneada sem texto — OCR local das últimas ${pageNumbers.length} páginas (onde o glossário costuma ficar), pode demorar…`, 0.5);
-        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.2.165')).ocrScannedPdfPages;
+        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.2.166')).ocrScannedPdfPages;
         const results = await ocrFn(file, { pageNumbers, signal: opts.signal,
           onProgress: p => onStage(`OCR da carga escaneada… página ${p.page} (${p.index} de ${p.total})`,
             p.total ? p.index / p.total : 0) });
@@ -772,7 +819,7 @@ export function createPdfPreviewRenderer(file, { maxSide = 1200, loadPdfJsFn = n
   let pdf = null, openPromise = null, url = null, seq = 0, closed = false, renderTask = null;
   // Q-049: open memoizado, um documento/URL.
   const open = () => (openPromise ??= (async () => {
-    const cdn = await import('./cdn.js?v=1.2.165');
+    const cdn = await import('./cdn.js?v=1.2.166');
     const pdfjs = await (loadPdfJsFn || cdn.loadPdfJs)();
     pdf = await cdn.openPdfBlob(pdfjs, file);
     if (closed) { try { await pdf.destroy(); } catch {} pdf = null; }
@@ -842,9 +889,9 @@ export function mergeRestoreMeta(old={},incoming={}){
 
 // Cascata NLLB+Qwen: motor em nllb-qwen-cascata.js (preguicoso).
 export async function fillHybridLocally(project,opts={}){
- const c=await import('./nllb-qwen-cascata.js?v=1.2.165');
+ const c=await import('./nllb-qwen-cascata.js?v=1.2.166');
  return c.fillHybridLocally(project,{...opts,
-  carregarModeloLocal,buildEvidence:(await import('./evidence.js?v=1.2.165')).buildEvidence});}
+  carregarModeloLocal,buildEvidence:(await import('./evidence.js?v=1.2.166')).buildEvidence});}
 
 export async function fillMissingLocally(project,{language,missionOn=false,sourceLanguage='',requireExplicitSource=false,onStage=()=>{},signal,localTranslate,onPartDone,localModelId=null,localRestricted=false,localConfirmed=false,localClient=null,glossary=[],progressBase=18,hybrid=false}={}){
  if(hybrid)return fillHybridLocally(project,{language,sourceLanguage,onStage,signal,glossary,onPartDone,progressBase});
@@ -852,7 +899,7 @@ export async function fillMissingLocally(project,{language,missionOn=false,sourc
  if(!missing.length)return 0;
  let nllb=null,explicitSrc=null;
  if(!localModelId){
-  nllb=await import('./local-ia.js?v=1.2.165');
+  nllb=await import('./local-ia.js?v=1.2.166');
   if(!nllb.nllbCode(language))throw new Error(`NLLB local não conhece a língua “${language}” — nada inventado; o pronto segue guardado.`);
   if(sourceLanguage){
    explicitSrc=nllb.nllbCode(sourceLanguage);
@@ -868,7 +915,7 @@ export async function fillMissingLocally(project,{language,missionOn=false,sourc
   :`${missing.length} parte(s) sem rede/chave — NLLB-200 local (~600 MB na 1ª vez)${sourceLanguage?` · ${sourceLanguage} → ${language}`:''}, qualidade abaixo de IA grande e NÃO MEDIDA; confira o glossário`);
  let fn=localTranslate;
  if(!fn&&localModelId)fn=await prepararTradutorLocal({localModelId,localRestricted,localConfirmed,localClient,language,glossary,signal,onStage});
- if(!fn){const m=nllb||await import('./local-ia.js?v=1.2.165');
+ if(!fn){const m=nllb||await import('./local-ia.js?v=1.2.166');
   // tamanho/licença + disco + cancelamento antes de baixar ~600 MB.
   const confirmDownload=typeof confirm==='function'
    ? confirm('Baixar o modelo local NLLB-200 (~600 MB, uma vez, licença CC-BY-NC-4.0)? Ele roda neste aparelho e pode demorar/esquentar no celular. Cancelar não baixa nada e o pronto segue guardado.')
@@ -878,14 +925,14 @@ export async function fillMissingLocally(project,{language,missionOn=false,sourc
   fn=(text,src)=>pipe(text,{src,tgt:m.nllbCode(language)});}
  let done=0;
  // auto-pausa local
- let autoPauseDecision=null; try{ ({autoPauseDecision}=await import('./manga.js?v=1.2.165')); }catch{}
+ let autoPauseDecision=null; try{ ({autoPauseDecision}=await import('./manga.js?v=1.2.166')); }catch{}
  const paceSamples=[];
  // Local/neural roda 1 por vez no aparelho; dedup+cache fazem
  // parte repetida/confirmada nunca regastar. Teto = faltantes.
- const {runParallel}=await import('./parallel-executor.js?v=1.2.165');
- const {createTranslationBus}=await import('./translation-bus.js?v=1.2.165');
- const {chooseConcurrency}=await import('./scheduler.js?v=1.2.165');
- const {buildEvidence}=await import('./evidence.js?v=1.2.165');
+ const {runParallel}=await import('./parallel-executor.js?v=1.2.166');
+ const {createTranslationBus}=await import('./translation-bus.js?v=1.2.166');
+ const {chooseConcurrency}=await import('./scheduler.js?v=1.2.166');
+ const {buildEvidence}=await import('./evidence.js?v=1.2.166');
  const cache=new Map();
  for(const part of project.parts)
   if(part.translation&&part.source)cache.set(part.source,{text:part.translation});
@@ -976,7 +1023,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
       `${ocrCandidates.length} página(s) sem texto ou com camada parcial; preparando a leitura neste aparelho (página pronta fica guardada)${ocrCandidates.length > 60 ? ' · ' + ocrLongDocNotice({ total: ocrCandidates.length, persisted: storagePersistedState == null ? null : !!storagePersistedState }) : ''}`);
     let ocrBeat = null;
     try {
-      const mangaMod = await import('./manga.js?v=1.2.165');
+      const mangaMod = await import('./manga.js?v=1.2.166');
       const ocrFn = hooks.ocrPagesFn || mangaMod.ocrScannedPdfPages;
       const ocrHeartbeatText = mangaMod.ocrHeartbeatText;
       const ocrRoute = doc.ocrRoute === 'ia-labs' ? 'fallback-local' : 'local', ocrSeen = [];
@@ -1022,7 +1069,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
         phase: 'pronta', elapsedSec: 0, timeoutSec: 60, pending: 0, fichinhas: 0,
         classificacao: ocrList.at(-1)?.classificacao }) });
       // (colunas detectadas sem rede; imagem nunca guardada).
-      try { const { columnsFromOcrLines } = await import('./manga.js?v=1.2.165');
+      try { const { columnsFromOcrLines } = await import('./manga.js?v=1.2.166');
         for (const r of (Array.isArray(ocrResults) ? ocrResults : [])) {
           const lp = doc.layoutPages?.[r.page - 1];
           if (lp && r.ocrLines?.length) { lp.ocrLines = r.ocrLines;
@@ -1138,7 +1185,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
       `${error?.message||error} · chaveando só as partes que faltam pro motor local; o pronto não se perde`);
     await localFill();
   }
-  if (project.metrics?.tokenBase) { const { formatTokenBaseline } = await import('./token-base.js?v=1.2.165');
+  if (project.metrics?.tokenBase) { const { formatTokenBaseline } = await import('./token-base.js?v=1.2.166');
     hooks.onEvent?.({ type: 'token-base', what: formatTokenBaseline(project.metrics.tokenBase) }); }
   if (!project.metrics) finalizeLocalProject(api, project, { sworn: !!sworn, language });
   const pdfBytes = deferPdf ? null : await (async () => {
@@ -2241,13 +2288,14 @@ if (typeof document !== 'undefined') {
         x.textContent = 'Versão ' + wanted + ' ainda propagando; esta aba é a ' +
           APP_VERSION + '. Nada apagado. Espera esfriar e abre o link de novo.'; }
     } } catch {}
-  import('./acessibilidade.js?v=1.2.165').then(m=>m.applyKissA11y()).catch(()=>{});import('./idioma.js?v=1.2.165').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./acessibilidade.js?v=1.2.166').then(m=>m.applyKissA11y()).catch(()=>{});import('./idioma.js?v=1.2.166').then(m => m.applyBasicI18n()).catch(() => {});
   let motoresTravados=false;
   const travarMotores=on=>{motoresTravados=!!on;
     try{document.documentElement.dataset.motoresTravados=on?'1':'';}catch{}
     for(const id of ['modelo-local-abrir','modelo-local-baixar','modelo-local-baixar-avancado','modelo-local-prova','modelo-local-botao','modelo-local','modelo-local-escolhido','modelo-local-avancado','modelo-local-benchmark','modelo-local-benchmark-qwen','modelo-local-benchmark-parar','modelo-local-apagar','tencent-hy-mt3-botao','tencent-hy-mt3-parar']){const b=$(id);if(b){b.disabled=on;b.setAttribute('aria-disabled',String(on));b.title=on?'Travado: um motor':''}}};
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, ultimaEtapaAtiva = '', running = false, resumeMode = false, activeRunLockRelease = null;
-  let faseClique = '', retomarNaFila = false; // #163 single-flight + fila
+  let faseClique = ''; // #163 single-flight + fila
+  const controleGeracao = criarControleGeracao(); // Parar cancela Retomar automatico; geracao velha nao pinta
   let erasingSaved = false, eraseGeneration = 0; // apagar × rodada/gravação em voo
   let missionOn = false, forensicBypass = false; // R-005: padrão desligado
   let term = null, logBox = null, tracker = null, folgadoUndo = null;
@@ -2339,7 +2387,7 @@ if (typeof document !== 'undefined') {
     originalFirstChars: q.originalFirstChars || 0, pdfPath: q.pdfPath, ...x });
   const logError = msg => logUnified('error', { what: String(msg || '').slice(0, 200) });
 setProgressSanitizeLogger(e=>logUnified('progresso-saneado',{code:e.kind,...e}));
-  import('./terminal.js?v=1.2.165').then(m=>{let w;w=m.createLongTaskWatch({onLong:()=>{const st=w.stats();if(st.count%20===0)logUnified('longtask',{pages:st.count,ms:st.totalMs,maxMs:st.maxMs,phase:window.__TR_FASE||''})}})}).catch(()=>{}); // 1.1.194 total/máximo, não só a última…
+  import('./terminal.js?v=1.2.166').then(m=>{let w;w=m.createLongTaskWatch({onLong:()=>{const st=w.stats();if(st.count%20===0)logUnified('longtask',{pages:st.count,ms:st.totalMs,maxMs:st.maxMs,phase:window.__TR_FASE||''})}})}).catch(()=>{}); // 1.1.194 total/máximo, não só a última…
   addEventListener('error', e => logError(e?.message || 'erro na página'));
   addEventListener('unhandledrejection', e => logError(e?.reason?.message || e?.reason || 'promessa rejeitada'));
   const uiLangNow = () => document.documentElement.lang || localStorage.getItem('tradutor-idioma') || 'pt';
@@ -2565,7 +2613,7 @@ tx.oncomplete=()=>{for(const[jobKey,merged]of ap){ savedParts.set(jobKey,merged.
     if (!entry) {
       entry = { listeners: new Set(), last: null, promise: null, abort: new AbortController() }; // 1.1.76: Parar alcança a extração
       entry.promise = (async () => {
-        const api=await import('./api.js?v=1.2.165');
+        const api=await import('./api.js?v=1.2.166');
         const t0 = performance.now();
         // ver diario.
         const iaRestricted = !!$('ia-labs-restrito')?.checked;
@@ -2593,7 +2641,7 @@ tx.oncomplete=()=>{for(const[jobKey,merged]of ap){ savedParts.set(jobKey,merged.
                 iaNextPartial = Math.floor(seenPages / 10) * 10 + 10; } }
             for (const l of [...entry.listeners]) { try { l(p); } catch {} } };
           if (iaMode !== 'off') {
-            const labs = await import('./ia-labs-documentos.js?v=1.2.165');
+            const labs = await import('./ia-labs-documentos.js?v=1.2.166');
             const en = term?.termLang(uiLangNow()) === 'en'; // ticket #144: m solto quebrava a leitura
             doc = await labs.extractPdfIaLabs(book, { mode: iaMode, config: iaCfg,
               restricted: iaRestricted, localOnly: iaRestricted, signal: entry.abort.signal,
@@ -2657,7 +2705,7 @@ tx.oncomplete=()=>{for(const[jobKey,merged]of ap){ savedParts.set(jobKey,merged.
     savedCheckpointMeta.set(jobKey, meta);
     return { v: 4, jobKey, savedAt: Date.now(), parts, uncertain: normalizePartList(savedUncertain.get(jobKey)||[],totalHint), ...meta };
   };
-  const neuroUiP=import('./neuro-ui.js?v=1.2.165').then(m=>m.mountNeuroUi($('neuro-ui'),{lingua:$('lingua'),onChange:()=>{updateEstimate();saveSoon();refresh();}})).catch(()=>null); // LIC-141: controles preguiçosos, index enxuto
+  const neuroUiP=import('./neuro-ui.js?v=1.2.166').then(m=>m.mountNeuroUi($('neuro-ui'),{lingua:$('lingua'),onChange:()=>{updateEstimate();saveSoon();refresh();}})).catch(()=>null); // LIC-141: controles preguiçosos, index enxuto
   const formNow = () => ({ language: $('lingua').value, sourceLanguage: $('lingua-origem')?.value || '', translationEngine: $('metodo-traducao')?.value || 'neural', many: $('varias').checked,
     fast: true, sworn: $('juramentado').checked, diplomatic: $('diplomatico').checked, ocrLocal: $('ocr-local').checked, spaceStation: $('estacao-espacial')?.checked, localModelOn: $('modelo-local') ? !!$('modelo-local').checked : localModelOnState, localModelId: $('modelo-local-escolhido')?.value || localModelIdState, consensus: $('consenso')?.checked, pivot: $('pivo')?.checked, enterprise: $('enterprise')?.checked, chosenCodes: [...chosenCodes], freeLanguage: $('lingua-livre')?.value || '',
     stage: normalizeSavedStage($('etapa')?.textContent || ''), detail: $('detalhe')?.textContent || '',
@@ -2756,7 +2804,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
   // um botão: Começar/Parar/Retomar
   const paintRetomar = () => {
     if (running) return;
-    if (faseClique === 'fechando') { const b=$('traduzir'); if(b){b.disabled=false;b.textContent=retomarNaFila?'⏳ Retomar na fila — começa sozinho ao fechar':'▶ Retomar a tradução — entra na fila ao fechar';} return; }
+    if (faseClique === 'fechando') { const b=$('traduzir'); if(b){b.disabled=false;b.textContent=controleGeracao.retomarNaFila()?'⏳ Retomar na fila — começa sozinho ao fechar (toque de novo cancela)':'▶ Retomar a tradução — entra na fila ao fechar';} return; }
     const info = savedInfoNow(), btn = $('traduzir');
     if (!btn) return;
     const unc = uncertainNow(), en = term?.termLang(uiLangNow()) === 'en';
@@ -3049,12 +3097,12 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.2.165');
+    const mod = await import('./multilingue.js?v=1.2.166');
     catalog = indexCatalog(mod.WORLD_LANGUAGES); // abertura: 604 embutidas (com indígenas do Brasil), leve
     renderCatalog(); updateEstimate();
     // TSV ISO preguiçoso; falhar mantém as 604 com aviso.
     try {
-      const cat = await import('./catalogo-7000.js?v=1.2.165');
+      const cat = await import('./catalogo-7000.js?v=1.2.166');
       const iso = await cat.loadIsoCatalog();
       catalog = indexCatalog(cat.mergeCatalogs(mod.WORLD_LANGUAGES, iso));
       catalogNote = `${catalog.length} línguas carregadas (37 do projeto no topo).`;
@@ -3103,7 +3151,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
   $('juramentado').addEventListener('change', saveSoon);
   if(location.hash.includes('p2p='))$('p2p-bloco').open=1;
   document.querySelector('#p2p-bloco')?.addEventListener('toggle', e => {
-    if (e.target.open) import('./p2p.js?v=1.2.165').then(m =>
+    if (e.target.open) import('./p2p.js?v=1.2.166').then(m =>
       m.initP2pUi(document.getElementById('p2p-ui'),
         { getShareText: () => JSON.stringify(savedGlossary || [], null, 2), canShare: () => !missionOn })).catch(() => {});
   });
@@ -3176,7 +3224,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
     if (added.some(f => /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.(gz|bz2|xz|zst))$/i.test(f.name))) {
       // Grok-08: expandZipBooks já diz o aviso nomeado uma vez só.
       ({ files: added } =
-        await (await import('./manga.js?v=1.2.165')).expandZipBooks(added, say));
+        await (await import('./manga.js?v=1.2.166')).expandZipBooks(added, say));
       if (!added.length) return;
     }
     const split = splitOversizeFiles(added); added = split.ok;
@@ -3220,7 +3268,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
     else if (split.ok.length) say(big || 'Carga guardada — os termos dela mandam. Pode adicionar outra.');
   };
   $('livro').addEventListener('change', () => { const a = [...($('livro').files || [])]; $('livro').value=''; addBooks(a); });
-  import('./link-manga.js?v=1.2.165').then(m=>m.mount({addBooks}));
+  import('./link-manga.js?v=1.2.166').then(m=>m.mount({addBooks}));
   // ver diario.
   addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drop-on'); });
   addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drop-on'); });
@@ -3247,7 +3295,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
           span.textContent='empresa? sonda não autorizada; cole qwen:CHAVE';return}
         span.textContent = 'reconhecendo a empresa sozinho…';
         try {
-          const api=await import('./api.js?v=1.2.165');
+          const api=await import('./api.js?v=1.2.166');
           const provider = await api.probeKeyCompany(rawAtStart, { consent: true });
           if (input.value !== rawAtStart) return;
           if (provider) { input.value = provider + ':' + rawAtStart.trim().replace(/^Bearer\s+/i, ''); paintKeyCompany(input, span); persistKeys(); updateEstimate(); refresh(); }
@@ -3399,7 +3447,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
   }
   // 1.1.50: monta log hacker/ETA + Botão do folgado (antes da guia,
   // p/ o tutorial do folgado ancorar no botão).
-  import('./terminal.js?v=1.2.165').then(m => {
+  import('./terminal.js?v=1.2.166').then(m => {
     term = m; tracker = m.createTracker();
     logBox = m.mountLogBox({ getLang: uiLangNow, buffer: m.createUnifiedLog({ seed: unifiedSeed }) }); unifiedSeed.length = 0;
     (() => { const adv = $('avancado'); if (!adv || $('auto-referencia')) return;
@@ -3415,12 +3463,12 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
       box.addEventListener('change', () => { if (!missionOn)
         localStorage.setItem('tradutor-auto-ref', box.checked ? 'on' : 'off'); });
     })();
-    import('./ia-labs-documentos.js?v=1.2.165').then(labs =>
+    import('./ia-labs-documentos.js?v=1.2.166').then(labs =>
       labs.mountIaLabsDocuments($('avancado'), { isEn: () => m.termLang(uiLangNow()) === 'en', isMission: () => missionOn, hasGeminiKey: () => allKeyRaws().some(k => labs.parseGeminiKey(k)) })).catch(() => {});
-    import('./vlm-layout.js?v=1.2.165').then(v=>v.mountVlmCheckbox($('avancado'),()=>missionOn,$)).catch(()=>{});
-    import('./perfis-pdf.js?v=1.2.165').then(p=>p.mountPdfProfilesUi($('avancado'),{isMission:()=>missionOn,onChange:res=>{pdfProfileState=res;}})).catch(()=>{});
-    import('./diagramacao-ml.js?v=1.2.165').then(m=>layoutMlUi=m.mountLayoutMlUi({container:$('avancado'),missionOn})).catch(()=>{});
-    import('./motor-ia.js?v=1.2.165').then(motor => {
+    import('./vlm-layout.js?v=1.2.166').then(v=>v.mountVlmCheckbox($('avancado'),()=>missionOn,$)).catch(()=>{});
+    import('./perfis-pdf.js?v=1.2.166').then(p=>p.mountPdfProfilesUi($('avancado'),{isMission:()=>missionOn,onChange:res=>{pdfProfileState=res;}})).catch(()=>{});
+    import('./diagramacao-ml.js?v=1.2.166').then(m=>layoutMlUi=m.mountLayoutMlUi({container:$('avancado'),missionOn})).catch(()=>{});
+    import('./motor-ia.js?v=1.2.166').then(motor => {
       motor.mountMotorIaUi($('avancado'), {
         isMission: () => missionOn,
         isRestricted: () => !!$('ia-labs-restrito')?.checked || !!$('estacao-espacial')?.checked,
@@ -3445,7 +3493,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
             restricted: locked, mission: missionOn, localOnly: !!proj.localOnly });
           if (!est.allowed) return { reason: est.reason };
           if (!confirm(est.estimatePt)) return { reason: 'Comparação cancelada — nada gasto.' };
-          const api=await import('./api.js?v=1.2.165');
+          const api=await import('./api.js?v=1.2.166');
           const entries = collectKeys(allKeyRaws());
           return motor.compareEnginesOnSample({ project: proj, candidates: cands, samplePages,
             restricted: locked, mission: missionOn, localOnly: !!proj.localOnly,
@@ -3562,7 +3610,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
           : 'A tradução está rodando e usando a mesma quota da chave — espera terminar ou para antes de montar a tela.');
         const keys=collectKeys(allKeyRaws()),problem=validateKeys(keys);
         if (problem) throw new Error(problem);
-        const api=await import('./api.js?v=1.2.165');
+        const api=await import('./api.js?v=1.2.166');
         const opts=keyOptions(keys);
         const prompt=m.folgadoPrompt({ lang, goal, language: $('lingua').value });
         const fetchBudget={remaining:cap,used:0},usedProviders=new Set([opts.provider]);
@@ -3905,7 +3953,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
     dlg.addEventListener('click', e => { if (e.target === dlg) closeModalSafely(dlg); });
     document.querySelector('h1')?.before(a); })();
   let guia = null;
-  import('./guia.js?v=1.2.165').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
+  import('./guia.js?v=1.2.166').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
   document.addEventListener('click', e => {
     if (!recordingOn()) return;
     const el = e.target.closest?.('button,a,summary,label,input,select');
@@ -4117,7 +4165,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
     type: 'application/pdf',
     make: async () => { markBreath('build-pdf', 0, 1, true);
       let vlmRegionsByPage;const iaRestricted=$('ia-labs-restrito')?.checked||$('estacao-espacial')?.checked;
-      if(($('vlm-layout')?.checked||motorChoice?.plan?.layout?.mode==='vlm-ia')&&!missionOn&&!iaRestricted&&book){try{const r=await (await import('./vlm-layout.js?v=1.2.165')).collectVlmRegions({project,book,preferredKey:motorChoice?.plan?.layout?.provider?motorChoice.plan.layout:null,keyEntries:allKeyRaws().map(keyEntry).map(e=>compareWinner&&e.provider===compareWinner.provider?{...e,model:compareWinner.model}:e).sort((a,b)=>(compareWinner&&b.provider===compareWinner.provider&&b.model===compareWinner.model)-(compareWinner&&a.provider===compareWinner.provider&&a.model===compareWinner.model)),rendererFactory:createPdfPreviewRenderer,idbOp,fingerprint:await lightFingerprint(book).catch(()=>''),confirmFn:confirm,auto:true});vlmRegionsByPage=r.regionsByPage;if(r.reason)say(r.reason);}catch(e){say('VLM: '+(e?.message||e));}}
+      if(($('vlm-layout')?.checked||motorChoice?.plan?.layout?.mode==='vlm-ia')&&!missionOn&&!iaRestricted&&book){try{const r=await (await import('./vlm-layout.js?v=1.2.166')).collectVlmRegions({project,book,preferredKey:motorChoice?.plan?.layout?.provider?motorChoice.plan.layout:null,keyEntries:allKeyRaws().map(keyEntry).map(e=>compareWinner&&e.provider===compareWinner.provider?{...e,model:compareWinner.model}:e).sort((a,b)=>(compareWinner&&b.provider===compareWinner.provider&&b.model===compareWinner.model)-(compareWinner&&a.provider===compareWinner.provider&&a.model===compareWinner.model)),rendererFactory:createPdfPreviewRenderer,idbOp,fingerprint:await lightFingerprint(book).catch(()=>''),confirmFn:confirm,auto:true});vlmRegionsByPage=r.regionsByPage;if(r.reason)say(r.reason);}catch(e){say('VLM: '+(e?.message||e));}}
       // LIC-280: arte adiada volta antes do export.
       if (book && project.layoutPages?.some(lp => lp?.artDeferred) && api.extractPdfArt) {
         $('etapa').textContent = 'Recolocando a arte original…'; await yieldToUi();
@@ -4181,7 +4229,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
     swornBox.addEventListener('change', paint); paint();
     const downloadMd = async (name, make) => {
       if (!currentProject) return;
-      const api=await import('./api.js?v=1.2.165');
+      const api=await import('./api.js?v=1.2.166');
       const text = await make(api);
       triggerDownload(URL.createObjectURL(new Blob([text],
         { type: 'text/markdown' })), name); };
@@ -4226,7 +4274,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
         box.append(title,body);$('saidas').append(box);
         logProof(proof,{what:proof.suspect?'ordem suspeita: '+proof.warnings.join('; '):proof.frontMatter?'front-matter: original da p.1 já é licença/designação':'ordem confere'});}}
      for(const ep of pp){if(!ep.editorialManifest)continue;
-const m=await import('./editorial-ui.js?v=1.2.165');
+const m=await import('./editorial-ui.js?v=1.2.166');
 m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e.message)});}
     } catch {}
     $('saidas').append(formatos);
@@ -4305,9 +4353,11 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
     controller?.abort();
     for (const e of extractingMap.values()) e.abort?.abort(); // 1.1.76 ticket #14
     logUnified('stopped', {}); logUnified('stop-outcome', { what: 'solicitado-worker-terminado' });
+    controleGeracao.parar(); // cancela Retomar automatico + invalida a geracao velha
     faseClique = 'fechando'; running = false;
     $('traduzir').disabled = false;
     $('etapa').textContent = term?.termLang(uiLangNow()) === 'en' ? 'Stopped.' : 'Parado.';
+    paintRetomar(); // na hora: botao nao fica "Parar" durante o persist (toque repetido enfileirava Retomar)
     let guardou=true;
     await Promise.race([persistParts(true).catch(()=>{guardou=false;}),
       new Promise(r=>setTimeout(r,2000))]);
@@ -4318,9 +4368,17 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
       (resumeLine(savedInfoNow()) || ''));
   };
   $('traduzir').addEventListener('click', async () => {
-    const decisao = decisaoCliqueTraduzir({ phase: faseClique, running });
+    const decisao = decisaoCliqueTraduzir({ phase: faseClique, running, retomarNaFila: controleGeracao.retomarNaFila() });
+    if (decisao === 'cancelar-retomar') {
+      controleGeracao.cancelarRetomar(); paintRetomar();
+      try { $('etapa').textContent='Parado — Retomar automático cancelado.';
+        $('detalhe').textContent='O pronto está guardado; nada recomeça sozinho. Toque Retomar quando quiser.'; } catch {}
+      logUnified('stage', { what: 'Retomar automatico cancelado pelo toque; parado, pronto guardado' });
+      return;
+    }
     if (decisao === 'enfileirar-retomar') {
-      retomarNaFila = true; paintRetomar();
+      if (!controleGeracao.enfileirarRetomar()) return;
+      paintRetomar();
       try { const pc=$('progresso'); if(pc){pc.hidden=false;pc.className='bolha on';}
         $('etapa').textContent='Retomar na fila — começa sozinho ao fechar a rodada anterior…';
         $('detalhe').textContent=fechamentoRetomarTexto(0); } catch {}
@@ -4332,10 +4390,9 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
       return;
     }
     do {
-      retomarNaFila = false;
       await executarCliqueTraduzir();
-      if (retomarNaFila) { faseClique=''; logUnified('stage', { what: 'Retomar da fila começou sozinho (#163)' }); }
-    } while (retomarNaFila && !running);
+      if (controleGeracao.retomarNaFila() && !running) { faseClique=''; logUnified('stage', { what: 'Retomar da fila começou sozinho (#163)' }); }
+    } while (controleGeracao.consumirRetomar() && !running);
     if (!running && faseClique !== 'fechando') faseClique = '';
     paintRetomar();
   });
@@ -4358,6 +4415,7 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
       $('etapa').textContent = running ? 'Parando — encerrando o motor (até 5s), pronto guardado…' : 'Recebi — preparando: lendo arquivo…'; ultimaEtapaAtiva = 'preparando: lendo arquivo';
       $('detalhe').textContent = instantAckText(); } catch {}
     if (running) { await stopNow(); return; } // clicar de novo PARA, nunca recomeça
+    const tokenRodada = controleGeracao.novaGeracao(); // rodada nova invalida resultado tardio da velha
     try { $('etapa').textContent='Recebi — preparando: consultando guardado…'; ultimaEtapaAtiva='preparando: consultando guardado'; } catch {}
     if (erasingSaved) { naoComecou('Apagando o guardado — espera terminar pra traduzir, nada foi gasto agora.'); return; }
     if ($('varias').checked && !catalog) await loadCatalog();
@@ -4460,7 +4518,7 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
     }
     let localConfirmed=false;
     if(localOn&&!missionOn&&!$('ia-labs-restrito')?.checked){
-      const m=await import('./modelo-local.js?v=1.2.165');
+      const m=await import('./modelo-local.js?v=1.2.166');
       localConfirmed=confirm(m.textoConfirmacaoDownload($('modelo-local-escolhido')?.value || localModelIdState));
       if(!localConfirmed){say('Modelo local cancelado — nada baixado, nada traduzido.');return;}
     }
@@ -4561,7 +4619,7 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
       logBox?.setEta(term.etaText(lang, snap) + ' · ' + L.elapsed(term.fmtDur(live.elapsed)) +
         (estTotal[1] ? ' · ' + L.spent(faixa(live.spent), faixa(live.remaining)) : ''));
     };
-    const heartbeat = setInterval(() => { if (running){breath.flush();try{localStorage.setItem('tradutor-rodada-ativa',JSON.stringify({id:window.__trTabId,at:Date.now()}))}catch{}} const waited = Math.round((Date.now() - lastProgressAt) / 1000);
+    const heartbeat = setInterval(() => { if (!controleGeracao.aceitaResultado(tokenRodada)) { clearInterval(heartbeat); return; } if (running){breath.flush();try{localStorage.setItem('tradutor-rodada-ativa',JSON.stringify({id:window.__trTabId,at:Date.now()}))}catch{}} const waited = Math.round((Date.now() - lastProgressAt) / 1000);
       if (!running || waited < 5) return;
       paintEta(waited);
       try { $('detalhe').textContent = esperaEtapaTexto(prepWhat, waited); } catch {}
@@ -4582,7 +4640,7 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
       }
       if (waited >= 20 && term) { const L = term.STR[term.termLang(uiLangNow())];
         say(inflightApi.size ? `${L.translating} ${L.waitingAi(waited, inflightWho())}. ${missionOn ? L.missionWait : L.notStuck}` : /modelo-local|motor local|visao|visão/i.test(prepWhat) ? `motor local trabalhando neste aparelho há ${waited}s.` : `${L.preparing(waited)}.`); } }, 5000);
-    const onStage=(stage,pctIn=0,detail='')=>{let stageNovo=false;try{const pct=pctSafe(pctIn,'estagio'); lastProgressAt = Date.now(); if(stage && !/^parado\.?$/i.test(String(stage).trim())) ultimaEtapaAtiva=String(stage).slice(0,120);
+    const onStage=(stage,pctIn=0,detail='',optsStage={})=>{if(!controleGeracao.aceitaResultado(tokenRodada))return;let stageNovo=false;try{const pct=pctSafe(pctIn,'estagio'); lastProgressAt = Date.now(); if(stage && !/^parado\.?$/i.test(String(stage).trim())) ultimaEtapaAtiva=String(stage).slice(0,120);
       // onStage inteiro em try.
       let stageShown = stage, detailShown = detail;
       const stageKey = stageDedupeKey(stage, detail);
@@ -4592,9 +4650,11 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
       const lang = uiLangNow();
       const snap = tracker ? tracker.global() : { frac: null };
       let barPct = Math.round((jobIndex + pct / 100) / jobTotal * 100);
-      if (term) barPct = term.weightedBar({ extractFrac: Math.min(1, pct / 18),
+      if (optsStage.barraDireta) barPct = pct; // manga/final: % ja e faixa da fase
+      else if (term) barPct = term.weightedBar({ extractFrac: Math.min(1, pct / 18),
         translateFrac: snap.frac, qaFrac: pct >= 92 ? (pct - 92) / 4 : 0, done: pct >= 100 && jobIndex >= jobTotal - 1 });
       barMax=pct>=100&&jobIndex>=jobTotal-1?100:Math.max(pctSafe(barMax),Math.min(99,pctSafe(barPct,'estagio')));
+      barMax=controleGeracao.progressoMonotonico(tokenRodada,pct>=100?'pronto':pct>=95?'diagramando':pct>=91?'reparo':pct>=18?'traducao':'extracao',barMax)??barMax; // fase tardia nao derruba a barra (18/91)
       stageShown = term ? term.stageLabel(lang, stage) : stage;
       detailShown = term ? term.detailLabel(lang, detail) : detail;
       const tela = gateScreen({ stage: stageShown, detail: detailShown, pct: barMax, ready: gateReady });
@@ -4615,7 +4675,7 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.2.165');
+      const api = loadedApi = await import('./api.js?v=1.2.166');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [], scannedZero = []; var scannedZeroCount = 0;
@@ -4668,7 +4728,7 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
       savedGlossary = glossary;
       // Ponte casos: termo só na língua do caso; IA não promove.
       try {
-        const cf = await import('./casos-falante.js?v=1.2.165');
+        const cf = await import('./casos-falante.js?v=1.2.166');
         const stored = JSON.parse(localStorage.getItem(cf.REVIEWED_GLOSSARY_KEY) || '[]');
         const mine = chosenLanguages().flatMap(l => cf.reviewedEntriesForLanguage(stored, l));
         if (mine.length) {
@@ -4754,7 +4814,7 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
           // erro da IA Labs dito na tela/log, nunca engolido calado.
           const restrictedNow = missionOn || !!$('ia-labs-restrito')?.checked
             || !!$('estacao-espacial')?.checked;
-          const labs = await import('./ia-labs-documentos.js?v=1.2.165');
+          const labs = await import('./ia-labs-documentos.js?v=1.2.166');
           const resRoute = await runAutoOcrRoute({
             doc, book,
             restricted: restrictedNow, mission: missionOn, localOnly: restrictedNow,
@@ -4779,7 +4839,7 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
           if ($('comparar-ias')?.checked && doc?.pages && !resumeOnlyRepair) {
             const restrictedNow = missionOn || !!$('ia-labs-restrito')?.checked || !!$('estacao-espacial')?.checked;
             try {
-              const cmp = await import('./comparador-ias.js?v=1.2.165');
+              const cmp = await import('./comparador-ias.js?v=1.2.166');
               const sample = cmp.sampleFromPages(doc.pages);
               const candidates = compareCandidates().filter(c => compareSelected.has(c.id));
               const res = await cmp.runComparison({ candidates, sample, glossary, targetLanguage: language,
@@ -4864,7 +4924,7 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
                   return api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language, preTranslations: savedParts.get(jobKey) || [] }).data; } }] };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.2.165');
+          const { makeSubtitles } = await import('./legendas.js?v=1.2.166');
           const out = await makeSubtitles(jobFiles, { nllbLocal:$('metodo-traducao')?.value!=='llm'&&$('metodo-traducao')?.value!=='hybrid', sourceLanguage:$('lingua-origem')?.value||'', confirmFn:confirm, provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
             targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal,
             onApiEvent: e => feedEvent({ type: 'api', ...e }, jobKey),
@@ -4879,7 +4939,7 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
           return subOut;
         }
         if (kind === 'manga') {
-          const { makeManga, mangaPaginasPng, innerDocumentsFromZip, runZipDocuments } = await import('./manga.js?v=1.2.165');
+          const { makeManga, mangaPaginasPng, innerDocumentsFromZip, runZipDocuments } = await import('./manga.js?v=1.2.166');
           if (jobFiles.length === 1) { // compactado: todas as unidades
             const found = await innerDocumentsFromZip(book).catch(e=>{if(e?.code==='saida-tradutor'||e?.code==='epub-incompleto'||e?.code==='pacote-sem-unidade')throw e;return null});
             if (found?.files.length) return runZipDocuments(found, { bookName: book.name,
@@ -4887,7 +4947,7 @@ m.paintEditorialProof({api,project:ep,container:$('saidas'),say,onError:e=>say(e
               keyFor: async i => identifiedJobKey(i, language, await sampleContentId(i)),
               aborted: () => controller.signal.aborted });
           }
-const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões'};const mSrc=$('lingua-origem')?.value||'',mKey=p=>'manga-ocr:'+jobKey+':'+(mSrc||'auto')+':'+p,vSuf=':'+jobKey+':'+(mSrc||'auto')+':'+language+':'+provider+':'+model+':'+($('juramentado').checked?'juramentado':'normal')+':g'+(glossary||[]).length+'-'+(glossary||[]).reduce((h,t)=>{const x=String(t.original||'')+'='+String(t.translation||'');for(let i=0;i<x.length;i++)h=((h*31)+x.charCodeAt(i))>>>0;return h},7),vKey=p=>'manga-visao:v3'+vSuf+':'+p,idbC=k=>missionOn?null:{get:p=>idbOp('readonly',st=>st.get(k(p))).catch(()=>null),set:(p,v)=>idbOp('readwrite',st=>st.put(v,k(p)))},vCache=missionOn?null:{get:async p=>{for(const k of['manga-visao:v3'+vSuf+':'+p,'manga-visao:v2'+vSuf+':'+p,'manga-visao:'+jobKey+':'+(mSrc||'auto')+':'+language+':'+p]){const v=await idbOp('readonly',st=>st.get(k)).catch(()=>null);if(v!=null){if(!k.startsWith('manga-visao:v3'))idbOp('readwrite',st=>st.put(v,vKey(p))).catch(()=>{});return v}}return null},set:(p,v)=>idbOp('readwrite',st=>st.put(v,vKey(p)))};const mR=missionOn||!!$('ia-labs-restrito')?.checked||!!$('estacao-espacial')?.checked;const hyAtivo=sessionStorage.getItem('tradutor-hy-mt3-ativo')==='1';const localOnManga=$('modelo-local')?!!$('modelo-local').checked:localModelOnState;const out=await makeManga(jobFiles,{appVersion:APP_VERSION,localModelId:(hyAtivo||localOnManga)?'dois-motores-sequencia':null,localMotores:{smolId:$('modelo-local-escolhido')?.value||localModelIdState,smolConfirmado:!!(localOnManga&&localConfirmed),hyConfirmado:!!hyAtivo},localConfirmed:hyAtivo||localConfirmed,nllbLocal:$('metodo-traducao')?.value!=='llm'&&$('metodo-traducao')?.value!=='hybrid',promptConversa:$('prompt-conversa')?.value?.trim()||'',provider,apiKey:cleanKey,endpoint,alternates,model,projectId,keyPool,sourceLanguage:mSrc,targetLanguage:language,glossary,sworn:$('juramentado').checked,colorido:!!$('colorido')?.checked,diplomatico:!!$('diplomatico')?.checked,signal:controller.signal,title:base,vision:{enabled:!mR&&!!cleanKey&&$('vlm-layout')?.checked!==false,restricted:mR,mission:missionOn,localOnly:!!$('estacao-espacial')?.checked,confirmFn:confirm},visionCache:vCache,ocrPageCache:idbC(mKey),drawnPageCache:idbC(p=>'desenho:'+vKey(p)),gradeQcCache:idbC(p=>'grade-qc:'+vKey(p)),motorLocal:{descarregar:async()=>{try{const m=await carregarModeloLocal();await m.descarregarMotorLocalProduto?.();}catch{}}},onPreFaseDesenho:r=>{try{localStorage.setItem('tradutor-manga-pre-fase',JSON.stringify(r))}catch{}},onApiEvent:e=>feedEvent({type:'api',...e},jobKey),onProgress:p=>{if(p.total){tracker?.setJob(jobKey,{label:language,total:p.total});tracker?.doneUpTo(jobKey,Math.max(0,p.page-1),p.total)}onStage((phases[p.phase]||p.phase)+(p.total?` — página ${p.page} de ${p.total}`:'')+'…',p.total?Math.round(Math.max(0,p.page-1)/p.total*95):3,p.detail)}});
+const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões','qc-grade':'QC grade seis páginas',desenhando:'Desenhando',empacotando:'Empacotando',revisando:'Revisando',traduzindo:'Traduzindo balões','modelo-local':'Traduzindo no aparelho','upscale-chegada':'Upscale na chegada',detectando:'Detectando'};const mSrc=$('lingua-origem')?.value||'',mKey=p=>'manga-ocr:'+jobKey+':'+(mSrc||'auto')+':'+p,vSuf=':'+jobKey+':'+(mSrc||'auto')+':'+language+':'+provider+':'+model+':'+($('juramentado').checked?'juramentado':'normal')+':g'+(glossary||[]).length+'-'+(glossary||[]).reduce((h,t)=>{const x=String(t.original||'')+'='+String(t.translation||'');for(let i=0;i<x.length;i++)h=((h*31)+x.charCodeAt(i))>>>0;return h},7),vKey=p=>'manga-visao:v3'+vSuf+':'+p,idbC=k=>missionOn?null:{get:p=>idbOp('readonly',st=>st.get(k(p))).catch(()=>null),set:(p,v)=>idbOp('readwrite',st=>st.put(v,k(p)))},vCache=missionOn?null:{get:async p=>{for(const k of['manga-visao:v3'+vSuf+':'+p,'manga-visao:v2'+vSuf+':'+p,'manga-visao:'+jobKey+':'+(mSrc||'auto')+':'+language+':'+p]){const v=await idbOp('readonly',st=>st.get(k)).catch(()=>null);if(v!=null){if(!k.startsWith('manga-visao:v3'))idbOp('readwrite',st=>st.put(v,vKey(p))).catch(()=>{});return v}}return null},set:(p,v)=>idbOp('readwrite',st=>st.put(v,vKey(p)))};const mR=missionOn||!!$('ia-labs-restrito')?.checked||!!$('estacao-espacial')?.checked;const hyAtivo=sessionStorage.getItem('tradutor-hy-mt3-ativo')==='1';const localOnManga=$('modelo-local')?!!$('modelo-local').checked:localModelOnState;const out=await makeManga(jobFiles,{appVersion:APP_VERSION,localModelId:(hyAtivo||localOnManga)?'dois-motores-sequencia':null,localMotores:{smolId:$('modelo-local-escolhido')?.value||localModelIdState,smolConfirmado:!!(localOnManga&&localConfirmed),hyConfirmado:!!hyAtivo},localConfirmed:hyAtivo||localConfirmed,nllbLocal:$('metodo-traducao')?.value!=='llm'&&$('metodo-traducao')?.value!=='hybrid',promptConversa:$('prompt-conversa')?.value?.trim()||'',provider,apiKey:cleanKey,endpoint,alternates,model,projectId,keyPool,sourceLanguage:mSrc,targetLanguage:language,glossary,sworn:$('juramentado').checked,colorido:!!$('colorido')?.checked,diplomatico:!!$('diplomatico')?.checked,signal:controller.signal,title:base,vision:{enabled:!mR&&!!cleanKey&&$('vlm-layout')?.checked!==false,restricted:mR,mission:missionOn,localOnly:!!$('estacao-espacial')?.checked,confirmFn:confirm},visionCache:vCache,ocrPageCache:idbC(mKey),drawnPageCache:idbC(p=>'desenho:'+vKey(p)),gradeQcCache:idbC(p=>'grade-qc:'+vKey(p)),motorLocal:{descarregar:async()=>{try{const m=await carregarModeloLocal();await m.descarregarMotorLocalProduto?.();}catch{}}},onPreFaseDesenho:r=>{try{localStorage.setItem('tradutor-manga-pre-fase',JSON.stringify(r))}catch{}},onApiEvent:e=>feedEvent({type:'api',...e},jobKey),onProgress:p=>{const pctM=progressoMangaFase(p.phase,p.page,p.total,p.detail);if(p.total&&['visao','ocr','upscale-chegada'].includes(p.phase)){tracker?.setJob(jobKey,{label:language,total:p.total});tracker?.doneUpTo(jobKey,Math.max(0,p.page-1),p.total)}onStage((phases[p.phase]||p.phase)+(p.total?` — página ${p.page} de ${p.total}`:'')+'…',pctM??Math.round(Number($('barra')?.value)||0),p.detail,{barraDireta:true})}});
           const mangaOut = { name: base + '-traduzido.cbz', data: out.cbzBytes, type: 'application/vnd.comicbook+zip', mangaAudit: out.audit, coverEditorialIR:out.coverEditorialIR||null,extras: [lazyText(base + '-relatorio-manga.md', 'text/markdown;charset=utf-8', () => out.reportText),
             // v468: log separado por balao, uma linha JSON por balao.
             lazyText(base + '-logs-por-balao.jsonl', 'application/x-ndjson;charset=utf-8',
@@ -5164,7 +5224,7 @@ const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões'};cons
         let prev = audit.entradas[0]?.sha256 || '';
         audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
       }
-      const qrOut = swornOn ? await import('./qrcode.js?v=1.2.165').then(m =>
+      const qrOut = swornOn ? await import('./qrcode.js?v=1.2.166').then(m =>
         [{ name: 'qr-forense.svg', type: 'image/svg+xml',
            data: new TextEncoder().encode(m.qrSvg(audit.qrForense)) }]).catch(() => []) : [];
       // 1.1.77: batchJsonl fora das saídas da tela (Claude
@@ -5186,7 +5246,7 @@ const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões'};cons
         : finalReady.ready ? 'Pronto — baixa aí embaixo.'
         : soBaixar ? 'Tradução conferida — arquivo ainda não gerado; baixa aí embaixo.'
         : 'Parcial — baixa aí embaixo; Retomar só o que falta.',
-        finalReady.ready && !failures.length ? 100 : 99);
+        finalReady.ready && !failures.length ? 100 : 99, '', { barraDireta: true });
       const panel = metricsPanelText(consolidated.metrics, failures);
       if (failures.length) say('Terminei os que deram. Não terminaram: ' + failures.join(' · ') + (panel ? ' ' + panel : ''));
       else if (!finalReady.ready && !soBaixar) say('Parcial: o guardado ficou para Retomar só o que falta, sem regastar o pronto.' + (panel ? ' ' + panel : ''));
@@ -5194,23 +5254,32 @@ const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões'};cons
     } catch (error) {
       const autoPausa = error?.code === 'auto-pausa-aparelho';
       const aborted = autoPausa || error?.name === 'AbortError' || error?.code === 'aborted' || /abort|cancelada/i.test(error?.message || '');
-      if (aborted && error.outs?.length && loadedApi) {
+      // Rodada nova ja assumiu: fechamento tardio desta nao pinta
+      // erro/saida por cima dela (guardado grava de qualquer jeito).
+      // So parada, sem substituta, fecha honesto como antes.
+      const geracaoVelha = controleGeracao.geracaoSubstituida(tokenRodada);
+      if (geracaoVelha) logUnified('stage', { what: 'resultado tardio da geracao velha descartado; pronto guardado continua' });
+      if (!geracaoVelha && aborted && error.outs?.length && loadedApi) {
         await renderOutputs(loadedApi, error.outs, error.failures || [], { multi: languages.length > 1, autoDownload: false, suffix: ' (guardado)' });
       }
-      $('erro').className = 'on';
-      $('erro').textContent = autoPausa
-        ? 'O site pausou para o aparelho descansar. O pronto está guardado; espera esfriar e toca Retomar — continua sem refazer pronto nem regastar.'
-        : aborted
-        ? error.outs?.length
-          ? 'Você parou. O que já está guardado pode ser baixado; Traduzir retoma sem regastar.'
-          : 'Você parou. O que ficou guardado continua aqui; Traduzir retoma sem regastar.'
-        : 'Não deu: ' + (error?.message || error);
+      if (!geracaoVelha) {
+        $('erro').className = 'on';
+        $('erro').textContent = autoPausa
+          ? 'O site pausou para o aparelho descansar. O pronto está guardado; espera esfriar e toca Retomar — continua sem refazer pronto nem regastar.'
+          : aborted
+          ? error.outs?.length
+            ? 'Você parou. O que já está guardado pode ser baixado; Traduzir retoma sem regastar.'
+            : 'Você parou. O que ficou guardado continua aqui; Traduzir retoma sem regastar.'
+          : 'Não deu: ' + (error?.message || error);
+      }
       if (!aborted) logError(error?.message || error);
       await persistParts(true).catch(() => logUnified('checkpoint-falhou', {}));
-      onStage('Parado.', Number($('barra')?.value) || 0);
-      say(autoPausa ? 'Pausei sozinho para o aparelho descansar, sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Espera esfriar e aperta “Retomar a tradução”.')
-        : aborted ? 'Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Aperta “Retomar a tradução”.')
-        : 'Deu um problema — olha a mensagem aqui embaixo. O que já foi guardado continua aqui.');
+      if (!geracaoVelha) {
+        onStage('Parado.', Number($('barra')?.value) || 0);
+        say(autoPausa ? 'Pausei sozinho para o aparelho descansar, sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Espera esfriar e aperta “Retomar a tradução”.')
+          : aborted ? 'Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Aperta “Retomar a tradução”.')
+          : 'Deu um problema — olha a mensagem aqui embaixo. O que já foi guardado continua aqui.');
+      }
     } finally {
       releaseRunLock?.();
       if(activeRunLockRelease===releaseRunLock)activeRunLockRelease=null;
@@ -5220,7 +5289,7 @@ const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões'};cons
         preview.finish(controller?.signal?.aborted);
         wakeGuard.stop().catch(() => {});
         breath.clean('idle');
-        running = false, resumeMode = false; travarMotores(false); if (!retomarNaFila) faseClique=''; try{localStorage.removeItem('tradutor-rodada-ativa')}catch{}
+        running = false, resumeMode = false; travarMotores(false); if (!controleGeracao.retomarNaFila()) faseClique=''; try{localStorage.removeItem('tradutor-rodada-ativa')}catch{}
         $('traduzir').disabled = false;
         paintRetomar();
         controller = null;
@@ -5233,7 +5302,7 @@ const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões'};cons
     if (music || backgroundPromise) return backgroundPromise;
     backgroundPromise = (async () => { try {
       const [{ CAPAS }, { createMusic }, { trueRandomInt }] = await Promise.all([
-        import('./capas.js?v=1.2.165'), import('./musica.js?v=1.2.165'), import('./aleatorio-random-org.js?v=1.2.165')]);
+        import('./capas.js?v=1.2.166'), import('./musica.js?v=1.2.166'), import('./aleatorio-random-org.js?v=1.2.166')]);
       let i = (await trueRandomInt(0, CAPAS.length - 1)).value; // random.org, reserva crypto nomeada
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -5244,7 +5313,7 @@ const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões'};cons
       music = createMusic({ enabled: on, consent: pref === 'on' });
       musicBtn.textContent = on ? '🎵' : '🎵✕'; musicBtn.setAttribute('aria-label', on ? 'Música ligada — tocar pra desligar' : 'Música desligada — tocar pra ligar');
       if (location.search.includes('musica-teste=1')) { // plugin preguicoso, sem 2o player
-        const r = await (await import('./musica-plugin-teste.js?v=1.2.165')).testarMusicaSozinha(music);
+        const r = await (await import('./musica-plugin-teste.js?v=1.2.166')).testarMusicaSozinha(music);
         window.__musicaTeste = r; document.documentElement.dataset.musicaTeste = r.estado;
         musicBtn.title = 'Teste da musica: ' + r.estado;
       }
@@ -5298,4 +5367,4 @@ const phases={ocr:'Lendo os balões (OCR)',visao:'Visão lendo os balões'};cons
 }
 
 // Experimento quântico sob demanda ao abrir Mais opções.
-globalThis.document?.getElementById('mais-opcoes')?.addEventListener('toggle',e=>{if(e.target.open)import('./quantum-experimento.js?v=1.2.165').then(m=>m.mountQuantumExperiment()).catch(()=>{})},{once:true});
+globalThis.document?.getElementById('mais-opcoes')?.addEventListener('toggle',e=>{if(e.target.open)import('./quantum-experimento.js?v=1.2.166').then(m=>m.mountQuantumExperiment()).catch(()=>{})},{once:true});

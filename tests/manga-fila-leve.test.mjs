@@ -63,3 +63,52 @@ test('uma pagina pesada por vez, ate seis de rede', async () => {
   assert.equal(maxPesadas, 1);
   assert.ok(maxRedes <= 6, 'rede max ' + maxRedes);
 });
+
+// P0-B/C caminho real: fila produz EvidenceRecord; contexto
+// completo passa completude, contexto pobre bloqueia nomeado.
+import { executarJanelaPaginas } from '../assets/manga-fila-leve.js';
+import { validarEvidenceRecordCompleto } from '../assets/evidence-record.js';
+
+const qcZero = { regioesAvaliadas: 1, foraMascaraAlterados: 0,
+  contornoAlterado: 0, residuoJapones: 0, regioesPerdidas: 0,
+  baloesVazios: 0 };
+const paginaSintetica = async item => ({ ...item, hash: 'out-hash',
+  bytes: 10, regioes: [{ id: 'r1', status: 'qc' }], qc: qcZero,
+  backend: { executed: 'cpu' } });
+
+test('P0 fila: contexto completo -> evidencia completa PASS', async () => {
+  const evs = [];
+  await executarJanelaPaginas(
+    [{ id: 'upscale-p1', indice: 0, hash: 'in-hash' }],
+    { total: 1, janela: 6,
+      evidence: { version: '1.2.166', commit: 'c-p0', runId: 'run-p0',
+        engineRev: 165, device: 'Moto G15',
+        runtime: { name: 'browser', version: 'test' },
+        model: { id: 'm-p0', sha256: 'sha-p0' },
+        backend: { requested: 'cpu' }, origemEvidencia: 'produzida' },
+      onEvidence: async e => evs.push(e),
+      preparar: async i => i, pesada: paginaSintetica });
+  assert.equal(evs.length, 1);
+  assert.equal(evs[0].page.number, 1);
+  assert.equal(evs[0].checkpoint.state, 'confirmado');
+  assert.equal(evs[0].checkpoint.after, 'upscale-p1');
+  const gate = validarEvidenceRecordCompleto(evs[0]);
+  assert.equal(gate.ok, true, JSON.stringify(gate.faltantes));
+  assert.equal(evs[0].proofStatus, 'PROVADO_LOCAL');
+});
+
+test('P0 fila: contexto pobre (chamador real) bloqueia nomeado', async () => {
+  const evs = [];
+  await executarJanelaPaginas([{ id: 'upscale-p1', indice: 0 }],
+    { total: 1, janela: 6,
+      evidence: { version: '1.2.166', runId: 'upscale-seis',
+        origemEvidencia: 'produzida' },
+      onEvidence: async e => evs.push(e),
+      preparar: async i => i, pesada: async i => i });
+  const gate = validarEvidenceRecordCompleto(evs[0]);
+  assert.equal(gate.ok, false);
+  for (const f of ['commit', 'device', 'input.hash', 'model.sha256',
+      'backend.executed', 'output.hash', 'qc.provaNegativa'])
+    assert.ok(gate.faltantes.includes(f), f);
+  assert.equal(evs[0].proofStatus, 'NAO_PROVADO_CAMPO');
+});

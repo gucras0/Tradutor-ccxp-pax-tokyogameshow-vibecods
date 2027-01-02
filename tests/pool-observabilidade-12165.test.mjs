@@ -1,4 +1,4 @@
-// Pool observavel v1.2.165: patch externo auditado. Medir chunk/
+// Pool observavel v1.2.166: patch externo auditado. Medir chunk/
 // regiao/yield sem mudar resultado; signal chega ao trabalhador;
 // abort durante a ultima regiao nao promove resultado; resumo
 // honesto (vazio = nao medido, nunca zero fingido de medicao).

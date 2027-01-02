@@ -5,7 +5,9 @@
 // concluidas/total monotonico via onProgresso, id duplicado sem
 // colisao e checkpoint seguro (falha de checkpoint nao derruba a
 // fila, fica nomeada). Puro, sem DOM.
-import { criarEvidenceRecord, fecharEvidenceRecord } from './evidence-record.js?v=1.2.165';
+import { criarEvidenceRecord, fecharEvidenceRecord,
+  contextoOrigemEvidence, avaliarConsumoEvidence, denominadorFecha }
+  from './evidence-record.js?v=1.2.166';
 export function criarFilaLeve(opts = {}) {
   const timeoutMs = opts.timeoutMs ?? 120000;
   const maxRede = opts.maxRede ?? 6;
@@ -41,7 +43,7 @@ export function criarFilaLeve(opts = {}) {
     let t;
     try { return await Promise.race([Promise.resolve().then(fn),
       new Promise((_, rej) => { t = setTimeout(
-        () => rej(new Error('ERR_FILA_TIMEOUT:' + etapa)), timeoutMs); t.unref?.(); })]); }
+        () => rej(new Error('ERR_FILA_TIMEOUT:' + etapa)), timeoutMs); })]); } // sem unref: prazo obrigatorio
     finally { clearTimeout(t); } };
 
   async function rodar(tarefa) {
@@ -158,6 +160,29 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
   for (const id of concluidasIds)
     for (const c of String(id)) hash = ((hash * 31) + c.charCodeAt(0)) >>> 0;
   const resultados = [];
+  // Consumidor de evidencia da fila (v1.2.166): registro nao fica
+  // orfao num push do chamador. A fila acumula, calcula o gate
+  // (completude+genealogia+promocao) e entrega (registro, gate)
+  // ao onEvidence; retorno da janela traz registros, gates e o
+  // agregado. Incompleta bloqueia promocao sem apagar pagina,
+  // checkpoint ou evidencia; quem promove e o pipeline.
+  const evidenceRecords = [], evidenceGates = [];
+  const resolverEvidence = (v, rec) =>
+    typeof v === 'function' ? v(rec) : v || null;
+  const consumirEvidence = async rec => {
+    evidenceRecords.push(rec);
+    const gate = avaliarConsumoEvidence(rec,
+      { registros: evidenceRecords,
+        replay: resolverEvidence(opts.evidenceReplay, rec),
+        decisao: resolverEvidence(opts.evidenceDecisao, rec) });
+    evidenceGates.push(gate);
+    if (opts.onEvidence) {
+      try { await opts.onEvidence(rec, gate); }
+      catch (e) { try { onProgresso?.({ erroEvidence:
+        String(e?.message || e) }); } catch {} }
+    }
+    return gate;
+  };
   const metricas = { maxPreparando: 0, maxPesada: 0, maxRede: 0,
     preparando: 0, pesadaAtiva: 0, redeAtiva: 0, msLote: 0,
     msPorPagina: 0, janela, maxRedeLimite: maxRede,
@@ -212,7 +237,7 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
       return await Promise.race([tarefa, new Promise((_, rej) => {
         timer = setTimeout(() => { estourou = true; ctrl.abort();
           rej(new Error('ERR_JANELA_TIMEOUT:' + nome + ':' + (item?.id || ''))); },
-          Math.max(1, timeouts[nome])); timer.unref?.(); })]);
+          Math.max(1, timeouts[nome])); })]); // sem unref: prazo obrigatorio
     } finally {
       clearTimeout(timer);
       if (estourou) tarefa.catch(() => {}).finally(() => {
@@ -222,24 +247,32 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
   }
   async function processar(item) {
     const t0 = Date.now();
+    // Contexto de origem por allowlist: campo real do chamador
+    // fica, ausente vira null nomeado, extra nao entra.
     const evBase = opts.evidence ? criarEvidenceRecord({
-      ...opts.evidence, page: { id: item?.id || null,
-        number: item?.number ?? item?.pagina ?? null, hash: item?.hash || null },
+      ...contextoOrigemEvidence(opts.evidence),
+      page: { id: item?.id || null,
+        number: item?.number ?? item?.pagina ??
+        (item?.indice != null ? item.indice + 1 : null),
+        hash: item?.pageHash || item?.hash || null },
       regions: item?.regioes || item?.regions || [],
-      input: { bytes: item?.bytes ?? item?.size ?? null, hash: item?.hash || null,
-        pages: total },
+      input: { bytes: item?.bytes ?? item?.size ??
+          opts.evidence.input?.bytes ?? null,
+        hash: item?.hash || item?.inputHash ||
+          opts.evidence.input?.hash || null,
+        format: item?.format || opts.evidence.input?.format || null,
+        pages: total, width: item?.width ?? null,
+        height: item?.height ?? null },
       denominator: { total, processadas, sucessos, falhas, needsReview, retomadas },
     }) : null;
     if (item?.id && concluidasIds.has(item.id)) {
       retomadas++; processadas++;
-      if (evBase && opts.onEvidence) { try { await opts.onEvidence(
+      if (evBase) await consumirEvidence(
         fecharEvidenceRecord(evBase, { ok: true, retomada: true,
           durationMs: Date.now() - t0,
-          checkpoint: { beforeHeavy: false, state: 'retomada' },
+          checkpoint: { beforeHeavy: false, after: item?.id || null, state: 'retomada' },
           denominator: { total, processadas, sucessos, falhas,
-            needsReview, retomadas } })); }
-        catch (e) { try { onProgresso?.({ erroEvidence:
-          String(e?.message || e) }); } catch {} } }
+            needsReview, retomadas } }));
       avisar(item);
       try { await liberar?.(item, { retomada: true }); } catch {}
       return;
@@ -278,23 +311,31 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
         else falhas++;
         if (opts.reterResultados) resultados.push({ id: item?.id, ok,
           needsReview: revisar, resultado: ok || revisar ? valor : null, erro });
-        if (evBase && opts.onEvidence) { try { await opts.onEvidence(
+        let gatePagina = null;
+        if (evBase) gatePagina = await consumirEvidence(
           fecharEvidenceRecord(evBase, { ok, needsReview: revisar,
             error: erro, durationMs: Date.now() - t0,
-            checkpoint: { beforeHeavy: !!(opts.checkpointAntesPesada || checkpoint), state: ok ? 'confirmado'
+            checkpoint: { beforeHeavy: !!(opts.checkpointAntesPesada || checkpoint),
+              after: item?.id || null, state: ok ? 'confirmado'
               : revisar ? 'needs-review' : 'falhou-nomeado' },
             denominator: { total, processadas, sucessos, falhas,
               needsReview, retomadas },
             regions: valor?.regioes || valor?.regions || item?.regioes || [],
+            backend: valor?.backend || null, model: valor?.model || null,
+            runtime: valor?.runtime || null, device: valor?.device || null,
+            commit: valor?.commit || null, engineRev: valor?.engineRev ?? null,
             qc: valor?.qc || null,
-            output: { bytes: valor?.bytes ?? valor?.data?.length ?? null,
-              hash: valor?.hash || null } })); }
-          catch (e) { try { onProgresso?.({ erroEvidence:
-            String(e?.message || e) }); } catch {} } }
+            output: { bytes: valor?.bytes ?? valor?.output?.bytes ??
+                valor?.data?.length ?? null,
+              hash: valor?.hash || valor?.output?.hash || null,
+              width: valor?.output?.width ?? null,
+              height: valor?.output?.height ?? null } }));
         if (checkpoint) { try { await checkpoint({ id: item?.id, ok,
             needsReview: revisar, erro, total, processadas, sucessos,
             concluidas: sucessos, falhas, needsReview, retomadas,
             hashConcluidas: hash.toString(16).padStart(8, '0'),
+            evidenceGate: gatePagina?.gate || null,
+            podePromover: gatePagina?.podePromover || false,
             estadoTransacional: ok ? 'confirmado'
               : revisar ? 'needs-review' : 'falhou-nomeado' }); }
           catch (e) { /* checkpoint falho nomeado, nao derruba */
@@ -303,15 +344,13 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
               erroCheckpoint: String(e?.message || e) }); } catch {} } }
         avisar(item);
       }
-      if (abortado && evBase && opts.onEvidence) { try {
-        await opts.onEvidence(fecharEvidenceRecord(evBase,
+      if (abortado && evBase)
+        await consumirEvidence(fecharEvidenceRecord(evBase,
           { ok: false, error: 'abortado', durationMs: Date.now() - t0,
             checkpoint: { beforeHeavy: !!(opts.checkpointAntesPesada || checkpoint),
-              state: 'abortado' },
+              after: item?.id || null, state: 'abortado' },
             denominator: { total, processadas, sucessos, falhas,
-              needsReview, retomadas } })); }
-        catch (e) { try { onProgresso?.({ erroEvidence:
-          String(e?.message || e) }); } catch {} } }
+              needsReview, retomadas } }));
       try { await liberar?.(item, { ok, needsReview: revisar, erro, abortado }); } catch {}
       const pausa = Number(opts.pausaEntrePaginasMs) || 0;
       if (!abortado && pausa > 0 && processadas % janela === 0)
@@ -342,7 +381,36 @@ export async function executarJanelaPaginas(fonte, opts = {}) {
   metricas.msPorPagina = novas ? Math.round(somaMsPagina / novas) : 0;
   metricas.msPorPaginaLote = processadas
     ? Math.round(metricas.msLote / Math.max(1, novas || processadas)) : 0;
+  // Agregado do consumidor: denominador final real do lote (o
+  // snapshot de cada pagina nao fecha antes da ultima), sem mutar
+  // registro. Sem evidencia pedida: BLOCKED nomeado, nada promove.
+  const denominadorFinal = { total, processadas, sucessos, falhas,
+    needsReview, retomadas };
+  const consumosFinais = evidenceRecords.map(rec =>
+    avaliarConsumoEvidence(rec, { registros: evidenceRecords,
+      replay: resolverEvidence(opts.evidenceReplay, rec),
+      decisao: resolverEvidence(opts.evidenceDecisao, rec),
+      denominadorFinal }));
+  const evidenceOk = evidenceRecords.length > 0 &&
+    consumosFinais.every(c => c.ok);
+  const evidenceGate = { ok: evidenceOk,
+    gate: evidenceOk ? 'PASS' : 'BLOCKED',
+    motivo: evidenceRecords.length ? null : 'evidence-nao-solicitada',
+    podePromover: evidenceRecords.length > 0 &&
+      consumosFinais.every(c => c.podePromover),
+    total: evidenceRecords.length,
+    completos: consumosFinais.filter(c => c.completude.ok).length,
+    bloqueados: consumosFinais.filter(c => !c.ok).map(c => ({
+      evidenceId: c.evidenceId, faltantes: c.completude.faltantes,
+      genealogia: c.genealogia.ok ? null : c.genealogia.quebradas })),
+    genealogia: consumosFinais[0]?.genealogia || null,
+    denominador: denominadorFecha(denominadorFinal),
+    denominadorFonte: 'final-lote',
+    proofStatus: evidenceOk ? 'PROVADO_LOCAL' : 'NAO_PROVADO_CAMPO',
+    ticketFechado: false, evidenciaPreservada: true,
+    saidaPromovida: false, limparDados: false };
   return { total, processadas, sucessos, concluidas: sucessos, falhas,
     needsReview, retomadas,
-    concluidasIds: [...concluidasIds], resultados, metricas };
+    concluidasIds: [...concluidasIds], resultados, metricas,
+    evidenceRecords, evidenceGates, evidenceGate };
 }

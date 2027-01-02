@@ -107,7 +107,7 @@ export async function mangaGravarCheckpointDesenho(cache, pagina, valor,
     checkpointEm: null, paginaQuatro };
   const checkpointEm = agora();
   let t; const corrida=Promise.race([cache.set(pagina, { ...valor, gravadoEm: checkpointEm }),
-    new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('prazo-esgotado: gravar checkpoint pagina '+pagina)),Math.max(1,timeoutMs)); if(timeoutMs>=1000)t?.unref?.();})]);
+    new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('prazo-esgotado: gravar checkpoint pagina '+pagina)),Math.max(1,timeoutMs)); if(timeoutMs>=1000)t?.unref?.();})]); // guarda longa: unref nao segura processo/teste; prazo curto obrigatorio fica sem unref nos outros
   corrida.catch(()=>{}); // quem nao aguarda nao gera unhandled; quem aguarda ve o erro
   try{ await corrida; }
   finally{ clearTimeout(t); }
