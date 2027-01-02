@@ -7,7 +7,7 @@
 // permanente: se pausar a qualquer hora, retoma (mudo antes do
 // clique, com som depois). PWA instalado: som direto. Spotify é só
 // link nos créditos — segundo player quebrava o autoplay.
-import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.2.172';
+import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.2.173';
 export const SPOTIFY_PLAYLIST_URL = 'https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C';
 export const PLAYLISTS = [
   'OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo', // Carnaval 2027 stingray first responders
@@ -83,6 +83,7 @@ export function createMusic({ doc = document, win = window, rng = randomFloatSyn
             else { player.mute?.(); player.playVideo(); }
             startWatchdog();
           },
+          onError: () => { win.setTimeout?.(() => { try { player?.nextVideo?.(); } catch {} ensurePlaying(); }, 500); },
           onStateChange: e => {
             playing = e.data === win.YT.PlayerState.PLAYING;
             const d = player?.getDuration?.() || 0;
@@ -99,6 +100,7 @@ export function createMusic({ doc = document, win = window, rng = randomFloatSyn
     win.onYouTubeIframeAPIReady = () => { prev?.(); initPlayer(); };
     const s = doc.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => { loaded = false; }; // toque seguinte tenta de novo
     doc.head.append(s);
   }
 
@@ -120,7 +122,7 @@ export function createMusic({ doc = document, win = window, rng = randomFloatSyn
       muted: ready && player?.isMuted ? player.isMuted() : 'nao-medido',
       duration: ready && player?.getDuration ? (player.getDuration() || 'nao-medido') : 'nao-medido' };
   }
-  return { load, status, setEnabled(on, explicit = false) { enabled = !!on; if (!enabled) { try { player?.pauseVideo?.(); } catch {} if (watchdog) { win.clearInterval?.(watchdog); watchdog = null; } } else { consent = true; load(); startWatchdog(); ensurePlaying(); } }, get enabled() { return enabled; }, get consent() { return consent; }, get loaded() { return loaded; },
+  return { load, status, setEnabled(on, explicit = false) { enabled = !!on; if (!enabled) { try { player?.pauseVideo?.(); } catch {} if (watchdog) { win.clearInterval?.(watchdog); watchdog = null; } } else { if (explicit) { interacted = true; wantSound = true; } consent = true; load(); startWatchdog(); if (ready) unmute(); else ensurePlaying(); } }, get enabled() { return enabled; }, get consent() { return consent; }, get loaded() { return loaded; },
     get ready() { return ready; }, get playing() { return playing; },
     get interacted() { return interacted; }, get soundOn() { return soundOn; } };
 }

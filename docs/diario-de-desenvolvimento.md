@@ -6802,3 +6802,28 @@ finalStatus CI_FAILURE_PAGES_SUCCESS; frase canônica igual em
 README/Swarm/Forja/STATUS. Campo Moto G15, página limpa, japonês
 zero e música no aparelho NÃO PROVADOS; nenhum ticket fechado;
 aviso oficial nenhum.
+
+## 2027-01-02 — v1.2.172 publicada; v1.2.173 local: música principal no rodapé
+
+v1.2.172 publicada (HEAD 609f99f, rollback v1.2.171 adceb63;
+Actions/Pages finais no mesmo commit status final NÃO LIDO nesta
+entrada). Gustavo conferiu e disse: "Negativa a música
+principal." Auditoria da página principal: player invisível
+1x1px (YouTube pausa abaixo de 200x200 visível), primeiro toque
+esperava 1200 ms (gesto expira), capas/random no mesmo
+Promise.all da música, setEnabled explícito não marcava
+wantSound (ligava mudo) e botão do rodapé só com emoji, sem
+nome/aria-pressed. Correção local v1.2.173 (publicada v1.2.172
+609f99f, rollback v1.2.172): player 200x200 visível montado no
+rodapé, botão "Música" com aria-pressed pintando a preferência
+já na abertura, primeiro toque chama na hora, música separada
+das capas (melhor esforço), setEnabled explícito marca
+interação e desmuta, erro de faixa pula e retoma, erro de
+script libera nova tentativa. Preferência segue: ligada
+guardada idle curto, desligada guardada nunca carrega YouTube,
+zero terceiro antes do toque. Teste
+musica-principal-rodape-20270102 vermelho-verde; carga inicial
+medida abaixo do teto sem subir teto. Música tocando no Moto
+G15, abertura sem crash com guardado real, Retomar/pacote e
+campo frio/QC NÃO PROVADOS; nenhum ticket fechado; aviso
+oficial nenhum; não limpar dados.

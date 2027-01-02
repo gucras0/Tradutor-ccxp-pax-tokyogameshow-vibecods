@@ -1,12 +1,12 @@
 // Abertura leve: motores e CDN só sob demanda, nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.2.172';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.2.172';
-import {library,makeItem,searchLibrary,searchSemantic,archiveSearch,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.2.172';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.2.172';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.2.172';
-import {classificarEsperaIa} from './sensores-ticket.js?v=1.2.172';
-import {progressoMangaFase} from './terminal.js?v=1.2.172';
-import * as saidasMod from './saidas.js?v=1.2.172';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.2.173';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.2.173';
+import {library,makeItem,searchLibrary,searchSemantic,archiveSearch,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.2.173';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.2.173';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.2.173';
+import {classificarEsperaIa} from './sensores-ticket.js?v=1.2.173';
+import {progressoMangaFase} from './terminal.js?v=1.2.173';
+import * as saidasMod from './saidas.js?v=1.2.173';
 // Campo 19/12: saidas velho não derruba o app. // fallback-406:renderStatusCardText:start
 const normalizeStatusText=saidasMod.normalizeStatusText??(t=>String(t||'').normalize('NFC').replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g,''));
 const renderStatusCardText=saidasMod.renderStatusCardText??(({status='',ready=false,progress=null}={})=>{const t=normalizeStatusText(status);return ready?t:(/\bPronto\b/.test(t)||progress===99?'Parcial — entrega barrada; o guardado ficou para Retomar só o que falta.':t)});
@@ -14,10 +14,10 @@ const renderStatusCardText=saidasMod.renderStatusCardText??(({status='',ready=fa
 const utilityDownloadName=saidasMod.utilityDownloadName??((name='',classe='utilidade')=>{const pre={entrega:'',utilidade:'utilidade-',diagnostico:'diagnostico-','dado-usuario':'','original-manual':'legenda-ajustada-manual-'}[classe]??'diagnostico-',base=String(name||'arquivo').split(/[\\/]/).pop()||'arquivo';return pre&&!base.startsWith(pre)?pre+base:base});
 const stripSecretsDeep=saidasMod.stripSecretsDeep??((v,seen=new WeakMap())=>{const S=k=>{const n=String(k).toLowerCase().replace(/[^a-z0-9]/g,'');return['key','auth','bearer','authorization','credential','credentials'].includes(n)||n.includes('apikey')||n.includes('senha')||n.includes('password')||n.includes('secret')||/(accesstoken|refreshtoken|authtoken|token|passwd|privatekey|credentials?)$/.test(n)||/(gemini|openai|claude|nvidia|groq|qwen|deepseek|provider)key$/.test(n)},T=t=>t.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/g,'[removido]').replace(/\bsk-[A-Za-z0-9_-]{16,}/g,'[removido]').replace(/\bAIza[A-Za-z0-9_-]{20,}/g,'[removido]').replace(/\bgh[pousr]_[A-Za-z0-9]{20,}/g,'[removido]').replace(/([?&](?:api[-_]?key|access[-_]?token|token|key|secret|password)=)[^&#\s]+/gi,'$1[removido]').replace(/((?:x-goog-api-key|x-api-key|authorization)\s*[:=]\s*)[^\s,;]+/gi,'$1[removido]'),w=x=>{if(typeof x==='string')return T(x);if(!x||typeof x!=='object')return x;if(seen.has(x))return seen.get(x);if(Array.isArray(x)){const o=[];seen.set(x,o);for(const i of x)o.push(w(i));return o}const o={};seen.set(x,o);for(const[k,y]of Object.entries(x))if(!S(k)&&y!==undefined)o[k]=w(y);return o};return w(v)});
 const statsExportouSe=saidasMod.statsExportouSe??((ready,stats,payload)=>ready?(stats('exportou',payload),true):false);
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.2.172';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.2.173';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=1.2.172`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=1.2.173`);
 // Capas/música fora do caminho crítico: interação ou 8s parado.
 const afterInteractionOrIdle=fn=>{let done=false;const go=()=>{if(done)return;done=true;fn()};
  ['pointerdown','keydown'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
@@ -104,7 +104,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- Promise.all([import('./capas.js?v=1.2.172'),import('./aleatorio-random-org.js?v=1.2.172')]).then(([{CAPAS},{randomFloatSync}])=>{ // capa crypto local
+ Promise.all([import('./capas.js?v=1.2.173'),import('./aleatorio-random-org.js?v=1.2.173')]).then(([{CAPAS},{randomFloatSync}])=>{ // capa crypto local
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(randomFloatSync()*cf.children.length);
   const showCapa=i=>{for(let k=0;k<cf.children.length;k++){if(k!==i&&k!==(i+1)%cf.children.length&&cf.children[k].src)cf.children[k].removeAttribute('src')}const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -390,7 +390,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.2.172')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.2.173')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -428,7 +428,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=1.2.172').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=1.2.173').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -439,7 +439,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=1.2.172');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=1.2.173');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));

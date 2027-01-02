@@ -1,14 +1,14 @@
 {
   "schema": "estado-publicacao/1",
-  "localVersion": "1.2.172",
-  "publishedVersion": "1.2.171",
-  "publishedCommit": "adceb6388e4bb4092e92c4b76fef5bd6a55e7965",
-  "ciRun": 409,
-  "pagesRun": 2031,
-  "sameCommit": true,
-  "finalStatus": "CI_FAILURE_PAGES_SUCCESS",
-  "rollbackVersion": "1.2.171",
-  "rollbackCommit": "adceb6388e4bb4092e92c4b76fef5bd6a55e7965",
+  "localVersion": "1.2.173",
+  "publishedVersion": "1.2.172",
+  "publishedCommit": "609f99f761ba990e6eb34625c6c9e8a7f7f25749",
+  "ciRun": null,
+  "pagesRun": null,
+  "sameCommit": null,
+  "finalStatus": "NAO_LIDO",
+  "rollbackVersion": "1.2.172",
+  "rollbackCommit": "609f99f761ba990e6eb34625c6c9e8a7f7f25749",
   "field": "NAO_PROVADO",
   "ticketClosedByAi": false
 }
