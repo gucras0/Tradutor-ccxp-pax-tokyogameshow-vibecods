@@ -5,7 +5,7 @@
 // e carga acumulada do benchmark, nao graus medidos. Qualidade e
 // medida da saida real (residuo CJK, truncamento, erro); zero
 // medido e zero, nunca null. Decisao reusa decidirMotorG15.
-import { decidirMotorG15 } from './gpu-estado.js?v=1.2.164';
+import { decidirMotorG15 } from './gpu-estado.js?v=1.2.165';
 export const QWEN_G15_BENCHMARK = Object.freeze(
   { contexto: 512, lote: 3, baloesPorBackend: 15, frios: 3 });
 // Frases sinteticas proprias, sem manga/obra real.

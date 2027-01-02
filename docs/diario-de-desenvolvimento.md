@@ -6517,3 +6517,22 @@ trace/eventos e qc do checkpoint carregam o mesmo gate/motivos.
 Teste qc-fatiado-checkpoint-12164 vermelho→verde. Causa definitiva
 do travamento NÃO PROVADA, campo Moto G15 frio NÃO PROVADO,
 nenhum ticket fechado, aviso oficial nenhum, não limpar dados.
+
+## 2027-01-01 — v1.2.165 pool observável
+
+Patch externo de observabilidade do pool auditado no código real:
+processarPoolRegioes já cedia entre chunks e o chamador já passava
+signal, mas fn não recebia o signal e nada media chunk/região/yield.
+Correção sem recriar mecanismo e sem tocar qualidade.js/layout.js:
+eventos pool-chunk-start/regiao/chunk-end/yield/abort com duração,
+resumirEventosPool (maior/média/vias; vazio = não medido, null),
+signal entregue ao trabalhador e usado pelo chamador real do desenho,
+linha POOL_REGIOES com maior_chunk_ms/media/vias/medido. Correções
+sobre o patch colado: abort conferido depois de cada região e do
+yield (abort na última região não promove resultado), erro carrega
+eventos como evidência, observador quebrado não derruba o pool, via
+de yield ausente é 'desconhecida'. Região síncrona longa continua
+possível dentro de fn; agora ela aparece medida em vez de invisível.
+Teste pool-observabilidade-12165 vermelho→verde. Causa definitiva
+do travamento NÃO PROVADA, campo Moto G15 frio NÃO PROVADO, nenhum
+ticket fechado, aviso oficial nenhum, não limpar dados.

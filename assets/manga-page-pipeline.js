@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.164';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.165';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -391,21 +391,85 @@ export function resumoCheckpointMemoria(regioes = []) {
     temTraducao: !!String(r?.translation || r?.traducao || '').trim(),
     needsReview: !!r?.needsReview }));
 }
+// Pool observavel (patch externo v1.2.164 auditado): medir chunk/
+// regiao/yield sem mudar resultado nem ordem. Correcoes sobre o
+// patch colado: abort conferido DEPOIS de cada regiao e do yield
+// (abort na ultima regiao nao promove resultado), erro carrega os
+// eventos como evidencia, observador quebrado nao derruba o pool,
+// ceder sem via nomeada vira 'desconhecida' (nunca via inventada).
+// Passar signal nao aborta sozinho: fn precisa cooperar.
 export async function processarPoolRegioes(itens = [], fn,
   { tamanho = 8, nome = 'pool-regioes', ceder = null, signal = null,
-    onChunk = null } = {}) {
+    onChunk = null, onEvento = null,
+    agora = () => globalThis.performance?.now?.() ?? Date.now() } = {}) {
   const lista = itens || [], cap = Math.max(1, Math.min(12, Math.floor(tamanho) || 8));
-  const resultados = new Array(lista.length); let chunks = 0, cedidas = 0;
-  for (let i = 0; i < lista.length; i += cap) {
-    if (signal?.aborted) throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
-    let chunk = lista.slice(i, i + cap); chunks++;
-    for (let j = 0; j < chunk.length; j++)
-      resultados[i + j] = await fn(chunk[j], i + j);
-    onChunk?.({ nome, chunk: chunks, feitos: Math.min(lista.length, i + cap), total: lista.length });
-    chunk = null; // descarte imediato das referencias do chunk
-    if (i + cap < lista.length) { await (ceder ? ceder(nome) : cederThreadPrincipal(nome)); cedidas++; }
+  const resultados = new Array(lista.length), eventos = [];
+  let chunks = 0, cedidas = 0, regioesFeitas = 0;
+  const registrar = evento => { eventos.push(evento);
+    try { onEvento?.(evento); } catch { /* observador nao derruba pool */ } };
+  const abortar = onde => { registrar({ tipo: 'pool-abort', nome, onde,
+      regioesFeitas, total: lista.length });
+    throw Object.assign(new Error('Chamada cancelada.'),
+      { code: 'aborted', nome, eventos }); };
+  try {
+    for (let i = 0; i < lista.length; i += cap) {
+      if (signal?.aborted) abortar('antes-chunk');
+      const inicioChunk = agora(), chunkNumero = chunks + 1;
+      let chunk = lista.slice(i, i + cap); chunks++;
+      registrar({ tipo: 'pool-chunk-start', nome, chunk: chunkNumero,
+        indiceInicial: i, quantidade: chunk.length });
+      try {
+        for (let j = 0; j < chunk.length; j++) {
+          if (signal?.aborted) abortar('antes-regiao');
+          const indice = i + j, inicioRegiao = agora();
+          resultados[indice] = await fn(chunk[j], indice,
+            { signal, nome, chunk: chunkNumero });
+          if (signal?.aborted) abortar('depois-regiao');
+          regioesFeitas++;
+          registrar({ tipo: 'pool-regiao', nome, chunk: chunkNumero, indice,
+            duracaoMs: Math.max(0, agora() - inicioRegiao),
+            regioesFeitas, total: lista.length });
+        }
+      } finally { chunk = null; } // descarte imediato das referencias
+      const duracaoChunkMs = Math.max(0, agora() - inicioChunk);
+      registrar({ tipo: 'pool-chunk-end', nome, chunk: chunkNumero,
+        duracaoMs: duracaoChunkMs,
+        feitos: Math.min(lista.length, i + cap), total: lista.length });
+      onChunk?.({ nome, chunk: chunkNumero,
+        feitos: Math.min(lista.length, i + cap), total: lista.length,
+        duracaoMs: duracaoChunkMs });
+      if (i + cap < lista.length) {
+        if (signal?.aborted) abortar('antes-yield');
+        const inicioYield = agora();
+        const via = (await (ceder ? ceder(nome)
+          : cederThreadPrincipal(nome)))?.via || 'desconhecida';
+        cedidas++;
+        registrar({ tipo: 'pool-yield', nome, chunk: chunkNumero, via,
+          duracaoMs: Math.max(0, agora() - inicioYield), cedidas });
+        if (signal?.aborted) abortar('depois-yield');
+      }
+    }
+  } catch (e) {
+    if (e && typeof e === 'object' && !e.eventos) e.eventos = eventos;
+    throw e;
   }
-  return { resultados, chunks, cedidas, nome, tamanho: cap, total: lista.length };
+  return { resultados, chunks, cedidas, nome, tamanho: cap,
+    total: lista.length, eventos };
+}
+// Resumo do pool para Forja/relatorio: so observa, nao decide.
+// Sem chunk medido, maior/media sao null e medido=false.
+export function resumirEventosPool(eventos = []) {
+  const lista = eventos || [];
+  const chunks = lista.filter(e => e?.tipo === 'pool-chunk-end');
+  const yields = lista.filter(e => e?.tipo === 'pool-yield');
+  const duracoes = chunks.map(e => e.duracaoMs).filter(Number.isFinite);
+  return { chunks: chunks.length, yields: yields.length,
+    regioes: lista.filter(e => e?.tipo === 'pool-regiao').length,
+    maiorChunkMs: duracoes.length ? Math.max(...duracoes) : null,
+    mediaChunkMs: duracoes.length
+      ? duracoes.reduce((a, b) => a + b, 0) / duracoes.length : null,
+    viasYield: [...new Set(yields.map(e => e.via).filter(Boolean))],
+    medido: chunks.length > 0 };
 }
 // Checklist P0 deterministico: mascara/destino/fonte/vazio/corte +
 // glossario checkpoint + painel/spread. Motivo nomeado por regiao;
