@@ -7,12 +7,12 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const sha='a'.repeat(64);
 function completo(){return {evidenceId:'ev1',version:'1.2.170',versaoProduzida:'1.2.170',origemEvidencia:'produzida',commit:'7daa482db3d318c313d84ec136a5c9524b2678ce',runId:'r1',device:'Moto G15',input:{hash:sha},page:{number:1,hash:sha},regions:[{id:'r1'}],runtime:{name:'browser',version:'1'},model:{id:'qwen3-0.6b-gguf',sha256:sha},backend:{executed:'wllama-cpu'},checkpoint:{state:'confirmado',after:'p1'},replay:{generation:'1.2.170+7daa482db3d318c313d84ec136a5c9524b2678ce+rev170'},denominator:{total:1,processadas:1,sucessos:1,falhas:0,needsReview:0,retomadas:0,fecha:true},output:{hash:sha},qc:{provaNegativa:{ok:true,estado:'zero-medido',regioesAvaliadas:1,foraMascaraAlterados:0,contornoAlterado:0,residuoJapones:0,regioesPerdidas:0,baloesVazios:0}},endedAt:'2027-01-02T00:00:00Z',result:'ok',error:null,temperature:null,proofStatus:'NAO_PROVADO_CAMPO'}}
 
-test('fonte unica de estado v170 publicada v169 mesmo commit status nao lido',()=>{
+test('fonte unica de estado v171 publicada v170 mesmo commit status nao lido',()=>{
  const e=JSON.parse(read('estado-publicacao.json'));
- assert.equal(e.localVersion,'1.2.170'); assert.equal(e.publishedVersion,'1.2.169');
- assert.equal(e.publishedCommit,'7daa482db3d318c313d84ec136a5c9524b2678ce');
- assert.equal(e.ciRun,405); assert.equal(e.pagesRun,2027); assert.equal(e.finalStatus,'NAO_LIDO');
- const frase='v1.2.170 local preparada (publicada v1.2.169 7daa482, CI #405 e Pages #2027 mesmo commit, status final NÃO LIDO)';
+ assert.equal(e.localVersion,'1.2.171'); assert.equal(e.publishedVersion,'1.2.170');
+ assert.equal(e.publishedCommit,'60a8cb67ddfffc8167c99e04d25a7c3c0aa756d7');
+ assert.equal(e.ciRun,null); assert.equal(e.pagesRun,null); assert.equal(e.finalStatus,'NAO_LIDO');
+ const frase='v1.2.171 local preparada (publicada v1.2.170 60a8cb6, Actions\/Pages mesmo commit status final NÃO LIDO)';
  for(const p of ['README.md','swarm.html','forja.html','campo/STATUS.md']) assert.ok(read(p).includes(frase),p);
 });
 test('evidence espinha rejeita hash/commit/generation forjados',()=>{

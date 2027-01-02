@@ -6731,3 +6731,38 @@ capas com crypto local, música só com toque/preferência guardada,
 estatística/contador só após primeiro toque/tecla. Teste
 faltantes-v170 vermelho→verde. Campo Moto G15, auditoria de rede no
 aparelho, Retomar/pacote/QC NÃO PROVADOS; nenhum ticket fechado.
+
+## 2027-01-02 — v1.2.171 local: estado stale Swarm/Forja corrigido
+
+Análise externa da v1.2.170 publicada achou texto operacional
+atrasado dentro de Swarm/Forja: página v1.2.170 ainda dizia
+publicada v1.2.169, CI #405/Pages #2027 e mandar publicar a
+v1.2.170. Correção local v1.2.171 (publicada v1.2.170 60a8cb6,
+Actions/Pages mesmo commit status final NÃO LIDO, run não
+inventado): fonte única estado-publicacao.json atualizada
+(local 1.2.171, publicada 1.2.170 commit
+60a8cb67ddfffc8167c99e04d25a7c3c0aa756d7, ciRun/pagesRun/
+sameCommit null até leitura, rollback v1.2.170 60a8cb6) e frase
+canônica igual em README/Swarm/Forja/STATUS; quadro, cards,
+cápsula, item 21 e próximo passo nomeiam publicar v1.2.171 com
+aprovação, depois Actions/Pages mesmo commit, rodapé, Retomar/
+pacote/campo frio/QC sem limpar dados; stale de SHA GGUF
+corrigido (Qwen pinado na v1.2.170, inventário completo segue
+incompleto). Teste estado-stale-v171 vermelho→verde. Campo Moto
+G15 NÃO PROVADO; nenhum ticket fechado; aviso oficial nenhum.
+
+## 2027-01-02 — v1.2.171 local: crash abertura v1.2.170 aliviado
+
+Print do Gustavo 09:19: Chrome "Ah, não!" ao abrir o Tradutor
+v1.2.170, 7 abas, guardado de 55 páginas. Causa exata do
+renderizador NÃO PROVADA (sem log do aparelho). Caminhos pesados
+provados no código da abertura: saída guardada retida em memória,
+UI opcional importada sem toque, fundo/música em idle curto.
+Correção local na v1.2.171: saída guardada preguiçosa (só
+nome/tipo/bytes na restauração, dados voltam no toque/Retomar,
+salvar funde sem apagar), UI opcional/guia/link só em idle longo
+ou primeiro toque, fundo/música em idle de 15 s e capa a cada
+30 s. Nada apagado: guardado, chaves, modelo e Retomar intactos.
+Teste crash-abertura-v170 vermelho→verde. Abertura fria com
+guardado real, Retomar/pacote/QC e campo Moto G15 NÃO PROVADOS;
+nenhum ticket fechado; aviso oficial nenhum.
