@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.163';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.164';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -507,7 +507,7 @@ export function unirDeteccoesPagina(fontes = {}) {
 export const ESTADOS_REGIAO = ['detectado', 'traduzido', 'sem-traducao', 'limpo', 'reconstruido', 'lettering', 'qc'];
 // Trace V6 obrigatorio: detect/merge/plan/translate/retry/freeze/
 // clean1/reconstruct1/letter1/QC1/checkpoint, ms pagina/etapa.
-// v1.2.163: trace descreve so o passado real. Etapa so entra em
+// v1.2.164: trace descreve so o passado real. Etapa so entra em
 // `etapas` se estiver em fasesConcluidas; pronto exige QC1
 // concluido + checkpoint gravado + zero falhas. Nada de anunciar
 // clean/QC/checkpoint antes de terminarem (auditoria externa v162).

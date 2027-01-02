@@ -6,11 +6,11 @@
 // página compartilhado entre capítulos pintava texto de outra imagem.
 // A identidade mora DENTRO do valor; legado sem identidade continua
 // valendo para Retomar não regastar o guardado antigo.
-export const DESENHO_PIPELINE_VERSAO = 'desenho-v160-releitura-mascara-contador';
+export const DESENHO_PIPELINE_VERSAO = 'desenho-v164-qc-fatiado-gate-checkpoint';
 // engineRev por etapa: stale em qualquer etapa recalcula a pagina
 // sem apagar guardado/dados; chave de reaproveitamento inclui tudo.
 export const ENGINE_REV = Object.freeze({ visao: 160, releitura: 160,
-  mascara: 160, desenho: 161, qc: 161, contador: 160 });
+  mascara: 160, desenho: 164, qc: 164, contador: 160 });
 export const JP_RECOVERY_REV = 'jp-recovery-v2';
 export function cacheLeituraValido(hit=null, identity=null) {
   if (!hit || !Array.isArray(hit.bubbles)) return false;
@@ -55,6 +55,28 @@ export function mangaDrawnPageIdentity(page = {}, bubbles = [], options = {}) {
   return { hash: h.toString(16).padStart(8, '0'), pipelineVersion: DESENHO_PIPELINE_VERSAO, engineRev: ENGINE_REV,
     page: mangaPageCacheIdentity(page, options.cacheScope) };
 }
+
+// Gate do checkpoint derivado do QC final medido. Sem traducao
+// faltando nao basta: residuo, detector, fora-mascara ou QC nao
+// executado/nao medido barram PASS e Retomar refaz a pagina.
+export function avaliarGateCheckpointDesenho({ qcExecutado = false,
+    untranslated = null, residuoJapones = null, qcFinalResiduo = null,
+    detectorPosRemocao = null, foraMascaraAlterados = null,
+    coberturaMascara = null } = {}) {
+  const motivos = [];
+  if (qcExecutado !== true) motivos.push('qc-nao-executado');
+  if (untranslated !== 0) motivos.push('sem-traducao');
+  if (residuoJapones !== 0) motivos.push('residuo-japones');
+  if (qcFinalResiduo !== 0) motivos.push('qc-final-residuo');
+  if (detectorPosRemocao !== 0) motivos.push('detector-pos-remocao');
+  if (foraMascaraAlterados !== 0) motivos.push('fora-mascara');
+  if (coberturaMascara === false) motivos.push('cobertura-mascara');
+  return { gate: motivos.length ? 'FAIL' : 'PASS', motivos,
+    qcExecutado: qcExecutado === true, untranslated, residuoJapones,
+    qcFinalResiduo, detectorPosRemocao, foraMascaraAlterados,
+    coberturaMascara };
+}
+
 export function mangaDrawnCheckpointValido(hit = null, identity = null,
     bubblesTotal = null) {
   if (!hit || hit.schema !== 2 || !identity?.hash) return false;
@@ -63,6 +85,7 @@ export function mangaDrawnCheckpointValido(hit = null, identity = null,
   if (hit.qc?.redeBalaoReleitura !== 'ligada') return false;
   if (hit.qc?.japonesAvaliado !== true) return false;
   if (hit.qc?.gate !== 'PASS') return false;
+  if (avaliarGateCheckpointDesenho(hit.qc).gate !== 'PASS') return false;
   for (const k of Object.keys(ENGINE_REV))
     if (hit.identity?.engineRev?.[k] !== ENGINE_REV[k]) return false;
   if (hit.identity?.hash !== identity.hash) return false;
