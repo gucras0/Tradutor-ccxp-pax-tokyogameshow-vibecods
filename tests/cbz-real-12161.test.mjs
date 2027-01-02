@@ -4,7 +4,7 @@ import { mangaDrawnPageIdentity, mangaDrawnCheckpointValido } from '../assets/ch
 import { decisaoResiduoFail, cadeiaTraducaoHonesta } from '../assets/manga-balao-rede.js';
 
 const id=mangaDrawnPageIdentity({name:'p.jpg',size:1},
-  [{text:'JP',translation:'PT',bbox:{x0:0,y0:0,x1:9,y1:9}}],{appVersion:'1.2.162'});
+  [{text:'JP',translation:'PT',bbox:{x0:0,y0:0,x1:9,y1:9}}],{appVersion:'1.2.163'});
 const base={schema:2,identity:id,data:new Uint8Array([1]),width:10,height:10,
   bubbles:[{}],reportPage:[]};
 assert.equal(mangaDrawnCheckpointValido({...base,qc:{residuoJapones:0,

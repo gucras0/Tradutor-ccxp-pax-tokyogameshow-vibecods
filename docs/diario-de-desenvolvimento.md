@@ -6485,3 +6485,20 @@ Gustavo pediu fazer tudo que faltava mantendo KISS: inserir, traduzir e conversa
 Procedimento travamento na mesma v1.2.162: mock local com motor que nunca resolve reproduziu espera sem saída. Último estágio nomeado: tradução NLLB, carregamento/inferência. Causa no código: lote passava prazo de 75s e a rota NLLB ignorava; carregamento e inferência não tinham prazo; modelo de ~600 MB carregava antes de saber se algum balão precisava traduzir. Correção: NLLB só carrega no primeiro balão que precisa; download renova prazo com progresso e sai ERR_LOCAL_TIMEOUT sem progresso; inferência/lote respeitam prazo, resultado tardio descartado e motor contaminado em quarentena. Teste travamento-nllb-12162 vermelho→verde. Campo Moto G15 frio continua NÃO PROVADO; nenhum ticket fechado.
 
 - v1.2.162 espinha fiada: EvidenceRecord nasce nos dois chamadores de produção (upscale seis e redução seis), retomada/abortado emitem, beforeHeavy honesto, erro de evidência nomeado; LaTeX inválido vira needs_review, preâmbulo amsmath/amssymb, equation preservada; contexto restrito propagado ao projeto, título genérico no IR. Campo NÃO PROVADO, nenhum ticket fechado, aviso oficial nenhum, não limpar dados.
+
+## 2027-01-01 — v1.2.163 V6_TRACE fiel
+
+Análise externa conferiu o commit da v1.2.162 e apontou certo:
+tracePaginaV6 criava as 11 etapas de uma vez, pronto era só
+falhas===0 e o V6_TRACE saía antes do desenho anunciando
+clean/reconstruct/letter/QC/checkpoint como concluídos. Correção
+somente nisso: trace registra só fases realmente concluídas,
+último estágio real e checkpoint gravado; pronto só com QC
+concluído + checkpoint + zero falhas; instrumentação antes/depois
+de clean/reconstruct/letter/QC/checkpoint, V6_TRACE final depois
+da tentativa de checkpoint com 0/1 medidos e eventos na auditoria.
+Teste v6-trace-fases-reais-12163 vermelho→verde (trava em clean não
+anuncia futuro; completo com checkpoint é pronto; falha barra).
+Causa definitiva do travamento NÃO PROVADA, QC fatiado equivalente
+NÃO PROVADO, campo Moto G15 frio NÃO PROVADO, nenhum ticket
+fechado, aviso oficial nenhum, não limpar dados.
