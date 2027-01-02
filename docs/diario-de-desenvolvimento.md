@@ -6499,6 +6499,21 @@ de clean/reconstruct/letter/QC/checkpoint, V6_TRACE final depois
 da tentativa de checkpoint com 0/1 medidos e eventos na auditoria.
 Teste v6-trace-fases-reais-12163 vermelho→verde (trava em clean não
 anuncia futuro; completo com checkpoint é pronto; falha barra).
-Causa definitiva do travamento NÃO PROVADA, QC fatiado equivalente
-NÃO PROVADO, campo Moto G15 frio NÃO PROVADO, nenhum ticket
-fechado, aviso oficial nenhum, não limpar dados.
+## 2027-01-01 — v1.2.164 QC fatiado e gate do checkpoint
+
+Análise externa seguinte apontou checkpoint
+PASS calculado só por untranslated, sem incorporar QC de pixels.
+Correção: QC final de produção fatiado por linhas/componentes
+(qcPixels, resíduo nos balões e fora-máscara) com scheduler.yield/
+fallback e AbortSignal; abort sai ERR_QC_ABORTADO sem promover
+resultado nem checkpoint PASS. Equivalência profunda local entre
+QC síncrono e fatiado em página limpa, resíduo, zona protegida,
+sombra e fundo escuro. Gate do checkpoint derivado do QC medido:
+qcExecutado, sem-tradução, resíduo japonês, resíduo final, detector
+pós-remoção, fora-máscara e cobertura; qualquer reprovação ou
+não-medido vira FAIL, ENGINE_REV desenho/QC 164 invalida PASS
+antigo sem apagar dados. Evidência QC_GATE, stats.pixelQc,
+trace/eventos e qc do checkpoint carregam o mesmo gate/motivos.
+Teste qc-fatiado-checkpoint-12164 vermelho→verde. Causa definitiva
+do travamento NÃO PROVADA, campo Moto G15 frio NÃO PROVADO,
+nenhum ticket fechado, aviso oficial nenhum, não limpar dados.
