@@ -1,10 +1,10 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip, escreverZipProgressivo } from './zip.js?v=1.2.174';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.2.174';
-import { assertProjectExportAllowed } from './gate.js?v=1.2.174';
-import { gerarLatexDocumento } from './latex-export.js?v=1.2.174';
+import { createZip, escreverZipProgressivo } from './zip.js?v=1.2.175';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.2.175';
+import { assertProjectExportAllowed } from './gate.js?v=1.2.175';
+import { gerarLatexDocumento } from './latex-export.js?v=1.2.175';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.

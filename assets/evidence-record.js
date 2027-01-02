@@ -840,9 +840,42 @@ export function evidencePaginasSaida(paginas = [], opts = {}) {
     const regioes = Array.isArray(p.regions) ? p.regions : [];
     // Ausente = NAO_MEDIDO (null), nunca zero: sem contagem de
     // residuo/sem-traducao a pagina sai needs_review nomeada.
-    const residuo = inteiro(p.residuoJapones);
-    const semTraducao = inteiro(p.semTraducao);
-    const medido = residuo != null && semTraducao != null;
+    // Campo 12:30 v1.2.174: residuo pre-portugues excluindo
+    // coberto deu 0 nas 55 paginas com QC final FAIL em 53.
+    // QC final medido (qcFinalResiduo/gate/fora-mascara/detector)
+    // manda quando informado; ausente segue NAO_MEDIDO.
+    // Zero so vem do QC final medido: contagem pre-portugues
+    // zero (excluindo coberto) sem QC final e NAO_MEDIDO, nao
+    // prova. Contagem positiva do chamador e residuo visto e
+    // continua valendo mesmo sem QC final (patch externo
+    // auditado 02/01/2027, teste evidence-qc-ausente).
+    // Contagem so vale inteiro >= 0: '', false, [], '0', fracao,
+    // negativo, NaN e infinito sao NAO_MEDIDO, nunca zero
+    // (patch externo Claude A-H auditado 02/01/2027).
+    const contagem = v => Number.isInteger(v) && v >= 0 ? v : null;
+    const residuoBase = contagem(p.residuoJapones);
+    const residuoFinal = contagem(p.qcFinalResiduo);
+    const residuo = residuoFinal == null
+      ? (residuoBase > 0 ? residuoBase : null)
+      : Math.max(residuoFinal, residuoBase ?? 0);
+    const semTraducao = contagem(p.semTraducao);
+    const foraMascara = contagem(p.foraMascaraAlterados);
+    const detector = contagem(p.detectorPosRemocao);
+    const qcFinalPresente = residuoFinal != null ||
+      p.qcGate === 'PASS' || p.qcGate === 'FAIL';
+    const gateFalhou = p.qcGate !== 'PASS' ||
+      foraMascara == null || foraMascara > 0 ||
+      detector == null || detector > 0;
+    // Limpa so com regioes > 0 e tudo medido zero + gate PASS:
+    // pagina sem balao nao e prova de pagina limpa (PASS 22/47
+    // do campo eram paginas sem fala, inferencia nao conferida).
+    const medido = regioes.length > 0 && residuo != null &&
+      semTraducao != null;
+    const revisar = medido
+      ? Math.min(regioes.length, Math.max(semTraducao,
+          residuo > 0 ? Math.min(residuo, regioes.length) : 0,
+          gateFalhou ? 1 : 0))
+      : regioes.length;
     const base = criarEvidenceRecord({
       version: opts.version || null, runId: opts.runId || null,
       device: opts.device || null,
@@ -862,17 +895,20 @@ export function evidencePaginasSaida(paginas = [], opts = {}) {
       denominator: { total: regioes.length,
         processadas: regioes.length,
         sucessos: medido
-          ? Math.max(0, regioes.length - semTraducao) : 0,
-        needsReview: medido ? semTraducao : regioes.length } });
+          ? Math.max(0, regioes.length - revisar) : 0,
+        needsReview: revisar } });
     registros.push(fecharEvidenceRecord(base, {
-      ok: medido && residuo === 0 && semTraducao === 0,
-      needsReview: !medido || residuo > 0 || semTraducao > 0,
+      ok: medido && residuo === 0 && semTraducao === 0 &&
+        !gateFalhou,
+      needsReview: !medido || residuo > 0 || semTraducao > 0 ||
+        gateFalhou,
       output: { bytes: inteiro(p.bytes),
         hash: sha256Valido(p.hash) ? p.hash : null,
         width: inteiro(p.width), height: inteiro(p.height) },
-      qc: { regioesAvaliadas: regioes.length,
+      qc: { regioesAvaliadas: qcFinalPresente ? regioes.length : 0,
         residuoJapones: residuo,
-        metodo: 'saida-empacotada+residuo-contado' } }));
+        foraMascaraAlterados: foraMascara,
+        metodo: 'saida-empacotada+qc-final' } }));
   }
   return registros;
 }

@@ -4,7 +4,10 @@ const CDN = {
   pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs',
   pdfWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs',
   pdfLib: 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js',
-  jsZip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+  // JSZip mora no próprio site (análise evolução 02/01/2027): CBZ
+  // não pode falhar porque o jsDelivr caiu. Bytes idênticos ao dist
+  // 3.10.1, SRI abaixo confere; licença em assets/vendor/.
+  jsZip: 'assets/vendor/jszip-3.10.1.min.js',
   tesseract: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js',
   tesseractWorker: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
   tesseractCore: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0',

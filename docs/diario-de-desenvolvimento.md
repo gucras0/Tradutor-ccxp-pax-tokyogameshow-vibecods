@@ -6852,3 +6852,27 @@ espinha-evidence-defeitos-20270102 vermelho-verde. Evidence
 completa em campo, rodapé/música no Moto G15, Retomar, pacote e
 campo frio/QC NÃO PROVADOS; nenhum ticket fechado; aviso
 oficial nenhum; não limpar dados.
+
+
+## 2027-01-02 — v1.2.175 local preparada: Evidence não mente no resumo (QC final manda)
+
+Auditoria local do ZIP de campo das 12:30 (v1.2.174, 55 páginas,
+mangá só local, nada publicado): Evidence veio com 55 registros e
+hash/bytes conferindo, mas o resumo mentia — residuoJapones=0 nas
+55, result=ok em 53, needsReview total 2 — contra QC gate FAIL em
+53/55 e 242 regiões com japonês vivo no balão na saída. Causas:
+empacotamento contava só resíduo pré-português excluindo coberto e
+ignorava o QC final em stats.pixelQc; evidencePaginasSaida não
+conhecia gate/fora-máscara/detector; flag residuoCoberto sem
+coverRects isentava o QC de resíduo mesmo com remedida viva.
+Correção: QC final manda no registro (qcFinalResiduo, qcGate,
+foraMascaraAlterados, detectorPosRemocao); gate FAIL/fora>0/
+detector>0 = needs_review e sucesso não conta página reprovada;
+coverRects vazio explícito não isenta; sem cobertura opaca e
+remedida viva, flags de coberto desligam. Teste novo
+auditoria-zip-1230-evidence-qc-20270102 vermelho-verde 4/4.
+Estado fonte única: local 1.2.175, publicada v1.2.174 1b01eab,
+CI #417 e Pages #2039 conclusão NÃO LIDA, rollback v1.2.174.
+Página limpa, japonês zero, caixa sem cobrir arte, campo frio,
+Retomar, Evidence completa e temperatura NÃO PROVADOS; nenhum
+ticket fechado; aviso oficial nenhum; não limpar dados.
