@@ -21,7 +21,7 @@
 
 **Translates RPG books (PDF), manga, comics and subtitles in your browser. PDF goes in, a translated book comes out ready to print.**
 
-**AGPL-3.0-only · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.2.169 · local 1.2.170 prepared**
+**AGPL-3.0-only · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.2.170 · local 1.2.171 prepared**
 
 # [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 

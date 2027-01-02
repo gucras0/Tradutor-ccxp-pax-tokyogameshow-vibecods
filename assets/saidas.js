@@ -2,7 +2,7 @@
 // Entrega passa pelo Export Gate e pode dizer Pronto. Utilidade,
 // diagnóstico, dado do usuário e original ajustado à mão baixam
 // com nome honesto, sem selo de Pronto e sem fingir entrega.
-import { exportarEvidenceJson } from './evidence-record.js?v=1.2.170';
+import { exportarEvidenceJson } from './evidence-record.js?v=1.2.171';
 export const DOWNLOAD_CLASSES={
  entrega:{gate:true,pronto:true,prefixo:''},
  utilidade:{gate:false,pronto:false,prefixo:'utilidade-'},
