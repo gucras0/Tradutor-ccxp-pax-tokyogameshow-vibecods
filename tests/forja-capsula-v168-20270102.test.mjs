@@ -5,8 +5,8 @@ const f = readFileSync(new URL('../forja.html', import.meta.url), 'utf8');
 const versao = readFileSync(new URL('../versao.txt', import.meta.url), 'utf8').trim();
 
 test('forja: cápsula gerada na versão local atual, sem contradições', () => {
-  assert.match(f, new RegExp(`SWARM TRADUTOR v${versao.replaceAll('.', '\\.')} — CAPSULA FORJADA`));
-  assert.match(f, /publicada v1\.2\.168 a9beee9, CI #403 sucesso nesse commit, Pages mesmo commit a conferir/);
+  assert.match(f, new RegExp(`SWARM TRADUTOR v${versao.replaceAll('.', '\\.')} local preparada.*CAPSULA FORJADA`));
+  assert.match(f, /publicada v1\.2\.169 7daa482, CI #405 e Pages #2027 mesmo commit, status final NÃO LIDO/);
   for (const termo of ['buildIdentity', 'ticket #197', 'buildTicket', 'classificacao de tickets', 'retro-tickets', 'espinha V6/QC'])
     assert.ok(f.includes(termo), `capsula sem ${termo}`);
   assert.doesNotMatch(f, /Qwen0\.6 residente|Qwen residente revisa|pool 8-12/);
@@ -15,15 +15,15 @@ test('forja: cápsula gerada na versão local atual, sem contradições', () => 
   for (const arq of ['evidence-record.js','sensores-ticket.js','checkpoint-desenho.js','idb-checkpoint.js','manga-fila-leve.js','manga-balao-rede.js','manga-reconstrucao-textura.js'])
     assert.ok(f.includes(arq), `arvore sem ${arq}`);
   assert.doesNotMatch(f, /Actions\/Pages da versao atual no mesmo commit/);
-  assert.match(f, /rodape e execucao v1\.2\.168 no Moto G15/);
+  assert.match(f, /rodape e execucao v1\.2\.169 no Moto G15/);
 });
 
 test('forja: quadro e cards na fila atual do Tradutor', () => {
   assert.doesNotMatch(f, /conferir o rodapé v1\.2\.166/);
   assert.match(f, /Retomar as 55 páginas/);
-  assert.match(f, /Atualizado na v1\.2\.169/);
-  assert.match(f, /Card Tradutor:<\/strong> v1\.2\.169 local preparada/);
-  assert.match(f, /21\. publicação mesmo commit CI Pages link direto versão aparelho:<\/strong> v1\.2\.168 CI #403 sucesso no commit a9beee9, Pages mesmo commit a conferir/);
+  assert.match(f, /Atualizado na v1\.2\.170/);
+  assert.match(f, /Card Tradutor:<\/strong> v1\.2\.170 local preparada/);
+  assert.match(f, /21\. publicação mesmo commit CI Pages link direto versão aparelho:<\/strong> v1\.2\.169 CI #405 e Pages #2027 mesmo commit 7daa482, status final NÃO LIDO/);
 });
 
 test('forja: botão de música da banda ligado de verdade, sem fingir', () => {

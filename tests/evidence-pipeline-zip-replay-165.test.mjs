@@ -16,12 +16,12 @@ import { createZip, verifyZipEntries } from '../assets/zip.js';
 const qcZero = { regioesAvaliadas: 1, foraMascaraAlterados: 0,
   contornoAlterado: 0, residuoJapones: 0, regioesPerdidas: 0,
   baloesVazios: 0 };
-const contextoCompleto = { version: '1.2.167', commit: 'c-ev',
+const contextoCompleto = { version: '1.2.167', commit: 'abcdef1',
   runId: 'run-a', engineRev: 165, device: 'aparelho-teste',
   runtime: { name: 'browser', version: 'test' },
-  model: { id: 'm-ev', version: '1', sha256: 'sha-model' },
+  model: { id: 'm-ev', version: '1', sha256: 'c'.repeat(64) },
   backend: { requested: 'cpu' }, origemEvidencia: 'produzida' };
-const paginaSintetica = async item => ({ ...item, hash: 'sha-out',
+const paginaSintetica = async item => ({ ...item, hash: 'd'.repeat(64),
   bytes: 10, regioes: [{ id: 'r1', status: 'qc' }], qc: qcZero,
   backend: { executed: 'cpu' } });
 
@@ -47,7 +47,7 @@ assert.ok(!('apiKey' in ctx) && !('fileName' in ctx) && !('texto' in ctx));
 // decisao: completude PASS, promocao ainda bloqueada nomeada.
 const recebidos = [];
 const rOk = await executarJanelaPaginas(
-  [{ id: 'upscale-p1', indice: 0, hash: 'sha-in' }],
+  [{ id: 'upscale-p1', indice: 0, hash: 'b'.repeat(64) }],
   { total: 1, janela: 6, evidence: contextoCompleto,
     onEvidence: async (e, gate) => recebidos.push({ e, gate }),
     checkpoint: async () => {},
@@ -93,7 +93,7 @@ assert.equal(rPobre.evidenceGate.limparDados, false);
 
 // onEvidence que explode nao derruba a fila nem apaga evidencia.
 const rExplode = await executarJanelaPaginas(
-  [{ id: 'upscale-p1', indice: 0, hash: 'sha-in' }],
+  [{ id: 'upscale-p1', indice: 0, hash: 'b'.repeat(64) }],
   { total: 1, janela: 6, evidence: contextoCompleto,
     onEvidence: async () => { throw new Error('quota'); },
     preparar: async i => i, pesada: paginaSintetica });
@@ -104,8 +104,8 @@ assert.equal(rExplode.evidenceGates.length, 1);
 // Lote de duas: consumidor agregado usa denominador final do lote
 // (snapshot da primeira pagina ainda nao fecha), sem mutar registro.
 const rLote = await executarJanelaPaginas(
-  [{ id: 'p1', indice: 0, hash: 'sha-in' },
-   { id: 'p2', indice: 1, hash: 'sha-in' }],
+  [{ id: 'p1', indice: 0, hash: 'b'.repeat(64) },
+   { id: 'p2', indice: 1, hash: 'b'.repeat(64) }],
   { total: 2, janela: 6, evidence: contextoCompleto,
     onEvidence: async () => {},
     preparar: async i => i, pesada: paginaSintetica });
@@ -166,18 +166,18 @@ const replay = await reexecutarReplayEvidence(completo, async c => {
   chamadasB++; contextoB = c;
   return { ok: true, regions: [{ id: 'r1', status: 'qc' }],
     runtime: { name: 'browser', version: 'test' },
-    model: { id: 'm-ev', version: '1', sha256: 'sha-model' },
+    model: { id: 'm-ev', version: '1', sha256: 'c'.repeat(64) },
     backend: { executed: 'cpu' },
     checkpoint: { beforeHeavy: true, after: 'upscale-p1',
       state: 'confirmado' },
     denominator: { total: 1, processadas: 1, sucessos: 1 },
-    output: { hash: 'sha-out', bytes: 10 }, qc: qcZero };
+    output: { hash: 'd'.repeat(64), bytes: 10 }, qc: qcZero };
 }, { runIdB: 'run-b' });
 assert.equal(chamadasB, 1);
 assert.equal(contextoB.parentEvidenceId, completo.evidenceId);
 assert.equal(contextoB.runId, 'run-b');
 assert.equal(contextoB.replay.generation, completo.replay.generation);
-assert.equal(contextoB.input.hash, 'sha-in');
+assert.equal(contextoB.input.hash, 'b'.repeat(64));
 assert.equal(contextoB.page.number, 1);
 assert.equal(replay.gate, 'PASS', JSON.stringify(replay.divergencias));
 assert.equal(replay.status, 'REPLAY_EQUIVALENTE');
@@ -201,12 +201,12 @@ assert.equal(consumo.ticketFechado, false);
 const divergente = await reexecutarReplayEvidence(completo, async () => ({
   ok: true, regions: [{ id: 'r1', status: 'qc' }],
   runtime: { name: 'browser', version: 'test' },
-  model: { id: 'm-ev', version: '1', sha256: 'sha-model' },
+  model: { id: 'm-ev', version: '1', sha256: 'c'.repeat(64) },
   backend: { executed: 'cpu' },
   checkpoint: { beforeHeavy: true, after: 'upscale-p1',
     state: 'confirmado' },
   denominator: { total: 1, processadas: 1, sucessos: 1 },
-  output: { hash: 'sha-outra', bytes: 10 }, qc: qcZero }),
+  output: { hash: 'e'.repeat(64), bytes: 10 }, qc: qcZero }),
   { runIdB: 'run-b' });
 assert.equal(divergente.gate, 'BLOCKED');
 assert.ok(divergente.divergencias.some(d => d.campo === 'output.hash'));

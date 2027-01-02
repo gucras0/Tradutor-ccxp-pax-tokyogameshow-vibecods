@@ -25,25 +25,25 @@ const qcZero = { regioesAvaliadas: 1, foraMascaraAlterados: 0,
   contornoAlterado: 0, residuoJapones: 0, regioesPerdidas: 0,
   baloesVazios: 0 };
 const r = await executarJanelaPaginas(
-  [{ id: 'p30', indice: 29, hash: 'sha-in-30' }],
+  [{ id: 'p30', indice: 29, hash: 'b'.repeat(64) }],
   { total: 1, janela: 6,
-    evidence: { version: '1.2.167', commit: 'c-ev', runId: 'run-a',
+    evidence: { version: '1.2.167', commit: 'abcdef1', runId: 'run-a',
       engineRev: 165, device: 'aparelho-teste',
       runtime: { name: 'browser', version: 'test' },
-      model: { id: 'm-ev', version: '1', sha256: 'sha-model' },
+      model: { id: 'm-ev', version: '1', sha256: 'c'.repeat(64) },
       backend: { requested: 'cpu' }, origemEvidencia: 'produzida' },
     checkpoint: async () => {}, preparar: async i => i,
-    pesada: async item => ({ ...item, hash: 'sha-out-30', bytes: 10,
+    pesada: async item => ({ ...item, hash: 'd'.repeat(64), bytes: 10,
       regioes: [{ id: 'r1', status: 'qc' }], qc: qcZero,
       backend: { executed: 'cpu' } }) });
 const ev = r.evidenceRecords[0];
 const artefatoOk = { pageId: 'p30', pageNumber: 30,
-  outputHash: 'sha-out-30', checkpointAfter: 'p30' };
+  outputHash: 'd'.repeat(64), checkpointAfter: 'p30' };
 assert.equal(validarCadeiaEvidenceArtefato(ev, artefatoOk).gate, 'PASS');
 for (const [nome, art] of [
   ['sem-artefato', null],
   ['pagina-31', { ...artefatoOk, pageId: 'p31', pageNumber: 31 }],
-  ['hash-outro', { ...artefatoOk, outputHash: 'sha-out-31' }],
+  ['hash-outro', { ...artefatoOk, outputHash: 'e'.repeat(64) }],
   ['checkpoint-outro', { ...artefatoOk, checkpointAfter: 'p31' }],
 ]) {
   const v = validarCadeiaEvidenceArtefato(ev, art);

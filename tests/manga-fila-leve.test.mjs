@@ -72,19 +72,19 @@ import { validarEvidenceRecordCompleto } from '../assets/evidence-record.js';
 const qcZero = { regioesAvaliadas: 1, foraMascaraAlterados: 0,
   contornoAlterado: 0, residuoJapones: 0, regioesPerdidas: 0,
   baloesVazios: 0 };
-const paginaSintetica = async item => ({ ...item, hash: 'out-hash',
+const paginaSintetica = async item => ({ ...item, hash: 'd'.repeat(64),
   bytes: 10, regioes: [{ id: 'r1', status: 'qc' }], qc: qcZero,
   backend: { executed: 'cpu' } });
 
 test('P0 fila: contexto completo -> evidencia completa PASS', async () => {
   const evs = [];
   await executarJanelaPaginas(
-    [{ id: 'upscale-p1', indice: 0, hash: 'in-hash' }],
+    [{ id: 'upscale-p1', indice: 0, hash: 'b'.repeat(64) }],
     { total: 1, janela: 6,
-      evidence: { version: '1.2.167', commit: 'c-p0', runId: 'run-p0',
+      evidence: { version: '1.2.167', commit: 'abcdef1', runId: 'run-p0',
         engineRev: 165, device: 'Moto G15',
         runtime: { name: 'browser', version: 'test' },
-        model: { id: 'm-p0', sha256: 'sha-p0' },
+        model: { id: 'm-p0', sha256: 'c'.repeat(64) },
         backend: { requested: 'cpu' }, origemEvidencia: 'produzida' },
       onEvidence: async e => evs.push(e),
       preparar: async i => i, pesada: paginaSintetica });

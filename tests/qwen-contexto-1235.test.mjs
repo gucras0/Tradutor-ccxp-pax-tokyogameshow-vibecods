@@ -27,5 +27,5 @@ assert.match(modelo,/contextos: opts\.contextos/); assert.match(modelo,/tokensIn
 assert.match(motor,/contextos = \[\]/);
 const ruim=aplicarDecisaoContextualQwen(regs,[{id_regiao:'p49-r1',kind:'balao-magico'}]);
 assert.equal(ruim.regioes[0].status,'needs_review'); assert.equal(ruim.qcReady,false);
-assert.match(manga,/modelo_sha256=nao-fixado-nomeado/); assert.match(modelo,/sha256: 'nao-fixado-nomeado'/);
+assert.doesNotMatch(manga,/modelo_sha256=nao-fixado-nomeado/); assert.match(manga,/modelo_sha256=\$\{\/\^\[0-9a-f\]\{64\}\$/); assert.match(modelo,/sha256: 'ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a'/);
 console.log('qwen-contexto-1235 ok');

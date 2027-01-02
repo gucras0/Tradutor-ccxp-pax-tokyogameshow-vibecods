@@ -66,14 +66,14 @@ assert.equal(atual.proofStatus,'NAO_PROVADO_CAMPO');
 const qcOkC={regioesAvaliadas:2,foraMascaraAlterados:0,contornoAlterado:0,
   residuoJapones:0,regioesPerdidas:0,baloesVazios:0};
 const mkCompleta=(extra={},fecha={})=>fecharEvidenceRecord(criarEvidenceRecord({
-  version:'1.2.167',commit:'commit-p0',engineRev:165,runId:'run-p0',
-  device:'aparelho-teste',page:{id:'p3',number:3,hash:'sha-page'},
-  input:{hash:'sha-in'},runtime:{name:'browser',version:'test'},
-  model:{id:'model-p0',version:'1',sha256:'sha-model'},
+  version:'1.2.167',commit:'abcdef1',engineRev:165,runId:'run-p0',
+  device:'aparelho-teste',page:{id:'p3',number:3,hash:'a'.repeat(64)},
+  input:{hash:'b'.repeat(64)},runtime:{name:'browser',version:'test'},
+  model:{id:'model-p0',version:'1',sha256:'c'.repeat(64)},
   backend:{executed:'cpu'},checkpoint:{beforeHeavy:true,state:'confirmado',after:'page-3'},
   regions:[{id:'r1',type:'balao'}],
   denominator:{total:1,processadas:1,sucessos:1},...extra}),
-  {ok:true,output:{hash:'sha-out'},qc:qcOkC,...fecha});
+  {ok:true,output:{hash:'d'.repeat(64)},qc:qcOkC,...fecha});
 const completa=mkCompleta();
 assert.equal(validarEvidenceRecordCompleto(completa).gate,'PASS');
 assert.equal(completa.proofStatus,'PROVADO_LOCAL');
@@ -83,7 +83,7 @@ for(const [nome,rec] of [
   ['qc-defeito',mkCompleta({},{qc:{...qcOkC,residuoJapones:1}})],
   ['denominador-zero',mkCompleta({denominator:{total:0,processadas:0,sucessos:0}})],
   ['sem-device',mkCompleta({device:null})],
-  ['sem-geracao',mkCompleta({engineRev:null,commit:'commit-p0'})]]){
+  ['sem-geracao',mkCompleta({engineRev:null,commit:'abcdef1'})]]){
   const g=validarEvidenceRecordCompleto(rec);
   assert.equal(g.gate,'BLOCKED',nome); assert.ok(g.faltantes.length>0,nome);
   assert.equal(rec.proofStatus,'NAO_PROVADO_CAMPO',nome);
@@ -110,12 +110,12 @@ const qcOk={regioesAvaliadas:2,foraMascaraAlterados:0,contornoAlterado:0,
 const mkReplay=(id,extra={})=>fecharEvidenceRecord(criarEvidenceRecord({
   evidenceId:id,version:'1.2.167',commit:'abc123',engineRev:165,
   runId:'run-replay',device:'aparelho-teste',
-  page:{number:3,hash:'sha-page'},input:{hash:'sha-in'},
+  page:{number:3,hash:'a'.repeat(64)},input:{hash:'b'.repeat(64)},
   runtime:{name:'browser',version:'test'},
-  model:{id:'model-p0',version:'1',sha256:'sha-model'},
+  model:{id:'model-p0',version:'1',sha256:'c'.repeat(64)},
   backend:{executed:'cpu'},regions:[{id:'r1',type:'balao'}],
   denominator:{total:1,processadas:1,sucessos:1},...extra}),
-  {ok:true,output:{hash:'sha-out'},
+  {ok:true,output:{hash:'d'.repeat(64)},
    checkpoint:{after:'page-3',state:'confirmado'},qc:qcOk});
 const base=mkReplay('ev-1'), rep=mkReplay('ev-2');
 assert.match(base.replay.generation,/1\.2\.167\+abc123\+rev165/);
@@ -193,10 +193,10 @@ assert.equal(ctxFila.gate,'BLOCKED');
 for(const f of ['commit','device','runtime.name','model.sha256',
   'backend.requested|executed','replay.generation|engineRev'])
   assert.ok(ctxFila.faltantes.includes(f),f);
-const ctxOk={version:'1.2.167',commit:'commit-p0',engineRev:165,
+const ctxOk={version:'1.2.167',commit:'abcdef1',engineRev:165,
   runId:'run-p0',device:'aparelho-teste',
   runtime:{name:'browser',version:'test'},
-  model:{id:'model-p0',sha256:'sha-model'},
+  model:{id:'model-p0',sha256:'c'.repeat(64)},
   backend:{requested:'cpu'}};
 assert.equal(validarContextoExecucaoEvidence(ctxOk).gate,'PASS');
 assert.equal(validarContextoExecucaoEvidence(

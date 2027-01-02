@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { comPrazoLocal } from '../assets/local-ia.js?v=1.2.169';
+import { comPrazoLocal } from '../assets/local-ia.js?v=1.2.170';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 // Mock da pagina real: motor nunca resolve. Ultimo estagio tem que

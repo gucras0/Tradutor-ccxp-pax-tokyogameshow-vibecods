@@ -12,13 +12,13 @@ const qcOk = { regioesAvaliadas: 2, foraMascaraAlterados: 0,
   baloesVazios: 0 };
 const mk = (id, runId = 'run-a') => fecharEvidenceRecord(
   criarEvidenceRecord({ evidenceId: id, version: '1.2.167',
-    commit: 'commit-p0', engineRev: 165, runId,
-    device: 'aparelho-teste', page: { id: 'p3', number: 3, hash: 'sha-page' },
-    input: { hash: 'sha-in' }, runtime: { name: 'browser', version: 'test' },
-    model: { id: 'model-p0', version: '1', sha256: 'sha-model' },
+    commit: 'abcdef1', engineRev: 165, runId,
+    device: 'aparelho-teste', page: { id: 'p3', number: 3, hash: 'a'.repeat(64) },
+    input: { hash: 'b'.repeat(64) }, runtime: { name: 'browser', version: 'test' },
+    model: { id: 'model-p0', version: '1', sha256: 'c'.repeat(64) },
     backend: { executed: 'cpu' }, regions: [{ id: 'r1', type: 'balao' }],
     denominator: { total: 1, processadas: 1, sucessos: 1 } }),
-  { ok: true, output: { hash: 'sha-out' }, qc: qcOk,
+  { ok: true, output: { hash: 'd'.repeat(64) }, qc: qcOk,
     checkpoint: { beforeHeavy: true, after: 'page-3', state: 'confirmado' } });
 const base = mk('ev-a'), rep = mk('ev-b', 'run-b');
 assert.equal(validarEvidenceRecordCompleto(base).gate, 'PASS');

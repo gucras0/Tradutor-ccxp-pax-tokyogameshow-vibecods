@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const mod = await import('../assets/modelo-local.js');
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-assert.equal(read('versao.txt').trim(), '1.2.169');
+assert.equal(read('versao.txt').trim(), '1.2.170');
 assert.equal(mod.MODELO_PRINCIPAL_ID, 'qwen3-0.6b-gguf');
 assert.equal(mod.MODELO_LOCAL_PADRAO.id, 'qwen3-0.6b-gguf');
 const p = mod.QWEN_GGUF_PINOS['qwen3-0.6b-gguf'];
-assert.equal(p.url, 'https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf');
+assert.equal(p.url, 'https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf');
 assert.equal(p.licenca, 'Apache-2.0');
 assert.equal(p.downloadMB, 378);
 const r = mod.QWEN_GGUF_PINOS['qwen3.5-0.8b-gguf'];
-assert.match(r.url, /unsloth\/Qwen3\.5-0\.8B-GGUF\/resolve\/main\/Qwen3\.5-0\.8B-Q4_K_M\.gguf/);
+assert.match(r.url, /unsloth\/Qwen3\.5-0\.8B-GGUF\/resolve\/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0\/Qwen3\.5-0\.8B-Q4_K_M\.gguf/);
 assert.equal(r.licenca, 'Apache-2.0');
 assert.deepEqual(
   [p.config.n_gpu_layers, p.config.n_ctx, p.config.n_batch, p.config.n_threads,

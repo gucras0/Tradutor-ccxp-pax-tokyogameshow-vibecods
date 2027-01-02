@@ -6711,3 +6711,23 @@ carrega, sem consentimento nenhum script do YouTube nem random.org
 antes do primeiro toque, desligada guardada nunca carrega.
 Testes deezer/parcial38/qwen-lote1/software-livre/cluster
 atualizados ao contrato. Campo NÃO PROVADO; nenhum ticket fechado.
+
+## 2027-01-02 — v1.2.170 local: faltantes estado/Evidence/hash/rede
+
+Gustavo mandou fazer as coisas que faltam. Auditoria local: estado
+publicado repetido à mão em README/Swarm/Forja/STATUS atrasava a cada
+publicação; Evidence aceitava hash/commit/generation forjados como
+presentes; GGUF Qwen sem bytes/revisão/SHA fixados; abertura chamava
+random.org nas capas, YouTube pelo setEnabled do app e estatística/
+contador antes do toque. Correção local v1.2.170 (publicada v1.2.169
+7daa482, CI #405 e Pages #2027 mesmo commit, status final NÃO LIDO):
+fonte única estado-publicacao.json conferida por teste contra
+README/Swarm/Forja/STATUS; Evidence exige SHA-256 de 64 hex, commit
+hex e generation com versão+commit; Qwen3 0.6B, Qwen2.5 0.5B e
+Qwen3.5 0.8B GGUF com bytes exatos, revisão e SHA-256 fixados,
+licença Apache-2.0 em THIRD-PARTY-LICENSES.md, worker conferindo
+bytes+magic+SHA incremental antes de executar sem apagar guardado;
+capas com crypto local, música só com toque/preferência guardada,
+estatística/contador só após primeiro toque/tecla. Teste
+faltantes-v170 vermelho→verde. Campo Moto G15, auditoria de rede no
+aparelho, Retomar/pacote/QC NÃO PROVADOS; nenhum ticket fechado.

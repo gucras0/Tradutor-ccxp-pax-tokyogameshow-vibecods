@@ -1,0 +1,14 @@
+{
+  "schema": "estado-publicacao/1",
+  "localVersion": "1.2.170",
+  "publishedVersion": "1.2.169",
+  "publishedCommit": "7daa482db3d318c313d84ec136a5c9524b2678ce",
+  "ciRun": 405,
+  "pagesRun": 2027,
+  "sameCommit": true,
+  "finalStatus": "NAO_LIDO",
+  "rollbackVersion": "1.2.168",
+  "rollbackCommit": "a9beee97b6c39401cf45317b4320ed496e4be512",
+  "field": "NAO_PROVADO",
+  "ticketClosedByAi": false
+}
