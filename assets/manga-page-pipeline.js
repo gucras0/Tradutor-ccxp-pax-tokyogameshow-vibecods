@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.162';
+import { normalizarPropostaLatexIA } from './latex-ir.js?v=1.2.163';
 export const ESTADOS_REGIAO_V6 = ['detectado','traduzido','sem-traducao','limpo','reconstruido','lettering','qc'];
 // Pipeline de pagina #183: pagina e cena inteira, nao balao solto.
 // Visao/OCR le todas regioes, plano fecha antes, lote traduz,
@@ -507,13 +507,57 @@ export function unirDeteccoesPagina(fontes = {}) {
 export const ESTADOS_REGIAO = ['detectado', 'traduzido', 'sem-traducao', 'limpo', 'reconstruido', 'lettering', 'qc'];
 // Trace V6 obrigatorio: detect/merge/plan/translate/retry/freeze/
 // clean1/reconstruct1/letter1/QC1/checkpoint, ms pagina/etapa.
-export function tracePaginaV6({ pagina = 1, detectadas = 0, aposMerge = 0, lotes = 0, retries = 0, falhas = 0, ms = {} } = {}) {
-  const etapas = ['detect', 'merge', 'plan', 'translate', 'retry', 'freeze', 'clean1', 'reconstruct1', 'letter1', 'QC1', 'checkpoint'];
-  return { pagina, etapas, detectadas, aposMerge, batches: lotes, retriesSoInvalidos: retries,
+// v1.2.163: trace descreve so o passado real. Etapa so entra em
+// `etapas` se estiver em fasesConcluidas; pronto exige QC1
+// concluido + checkpoint gravado + zero falhas. Nada de anunciar
+// clean/QC/checkpoint antes de terminarem (auditoria externa v162).
+export const ETAPAS_V6 = ['detect', 'merge', 'plan', 'translate', 'retry', 'freeze', 'clean1', 'reconstruct1', 'letter1', 'QC1', 'checkpoint'];
+// Instrumentacao minima antes/depois de cada estagio: se a pagina
+// travar, o ultimo evento diz onde parou (antes sem depois = hang
+// naquele estagio). Evento nao carrega texto da obra nem segredo.
+export function criarInstrumentacaoV6({ pagina = 1, runId = null, agora = () => Date.now() } = {}) {
+  const eventos = [], concluidas = [], inicio = {};
+  let ultimo = null;
+  const registrar = (estagio, momento, extra = {}) => {
+    if (!ETAPAS_V6.includes(estagio)) return null;
+    const ts = agora();
+    if (momento === 'antes') inicio[estagio] = ts;
+    const evento = { pagina, runId, estagio, momento, timestamp: ts,
+      duracaoMs: momento === 'depois' && inicio[estagio] != null
+        ? Math.max(0, ts - inicio[estagio]) : null,
+      erro: extra.erro ? String(extra.erro).slice(0, 160) : null,
+      aborted: extra.aborted === true };
+    eventos.push(evento); ultimo = estagio;
+    if (momento === 'depois' && !evento.erro && !evento.aborted &&
+        !concluidas.includes(estagio)) concluidas.push(estagio);
+    return evento;
+  };
+  return {
+    antes: (estagio, extra) => registrar(estagio, 'antes', extra),
+    depois: (estagio, extra) => registrar(estagio, 'depois', extra),
+    fasesConcluidas: () => ETAPAS_V6.filter(e => concluidas.includes(e)),
+    ultimoEstagio: () => ultimo,
+    eventos: () => eventos.map(e => ({ ...e })),
+  };
+}
+export function tracePaginaV6({ pagina = 1, detectadas = 0, aposMerge = 0, lotes = 0, retries = 0, falhas = 0, ms = {},
+  fasesConcluidas = [], ultimoEstagio = null, checkpointConcluido = false, eventos = [] } = {}) {
+  const concluidas = ETAPAS_V6.filter(e => (fasesConcluidas || []).includes(e));
+  const checkpointOk = checkpointConcluido === true;
+  const etapas = concluidas.filter(e => e !== 'checkpoint' || checkpointOk);
+  const qcConcluido = etapas.includes('QC1');
+  return { pagina, etapas, etapasPrevistas: [...ETAPAS_V6],
+    fasesConcluidas: etapas,
+    ultimoEstagio: ultimoEstagio ?? etapas[etapas.length - 1] ?? null,
+    checkpointConcluido: checkpointOk,
+    eventos: (eventos || []).map(e => ({ ...e })),
+    detectadas, aposMerge, batches: lotes, retriesSoInvalidos: retries,
     regioesFalha: falhas, mascaraMantidaEmFalha: true,
-    pronto: falhas === 0, qcBarrandoPronto: falhas > 0,
+    pronto: falhas === 0 && qcConcluido && checkpointOk,
+    qcBarrandoPronto: falhas > 0 || !qcConcluido || !checkpointOk,
     msPagina: ms.total ?? null,
-    msEtapa: Object.fromEntries(etapas.map(e => [e, ms[e] ?? null])) };
+    msEtapa: Object.fromEntries(ETAPAS_V6.map(e =>
+      [e, etapas.includes(e) ? (ms[e] ?? null) : null])) };
 }
 
 // Firewall Qwen p012/#183: allowlist semantica, geometria nunca
