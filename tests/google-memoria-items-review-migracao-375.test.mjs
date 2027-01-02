@@ -97,10 +97,11 @@ assert.match(confSrc, /localStorage\.getItem\(OLD_STORE\)/);
 assert.doesNotMatch(confSrc, /localStorage\.removeItem\(OLD_STORE\)/,
   'migração apaga a reserva v2');
 
-// Registro do SW: comentário aponta basico.js e o fallback do boot
-// acompanha a versão do pacote (nunca versão velha escondida).
+// Registro do SW: comentário aponta basico.js; boot sem fallback
+// de versão velha inventada — APP_VERSION confere na startup.
 assert.match(swSrc, /sw\.js\?v=<versão> em assets\/basico\.js/);
-assert.ok(bootSrc.includes(`|| '${pkg.version}'`),
-  `fallback do boot fora da versão ${pkg.version}`);
+assert.ok(!bootSrc.includes(`'${pkg.version}'`),
+  'boot com fallback de versão chumbada');
+assert.match(bootSrc, /APP_VERSION/, 'boot confere APP_VERSION');
 
 console.log('google-memoria-items-review-migracao-375 ok');

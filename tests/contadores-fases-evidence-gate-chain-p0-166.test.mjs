@@ -27,7 +27,7 @@ const qcZero = { regioesAvaliadas: 1, foraMascaraAlterados: 0,
 const r = await executarJanelaPaginas(
   [{ id: 'p30', indice: 29, hash: 'sha-in-30' }],
   { total: 1, janela: 6,
-    evidence: { version: '1.2.166', commit: 'c-ev', runId: 'run-a',
+    evidence: { version: '1.2.167', commit: 'c-ev', runId: 'run-a',
       engineRev: 165, device: 'aparelho-teste',
       runtime: { name: 'browser', version: 'test' },
       model: { id: 'm-ev', version: '1', sha256: 'sha-model' },

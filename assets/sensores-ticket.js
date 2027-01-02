@@ -1,5 +1,5 @@
-import { fieldRunRecord } from './campo-frio.js?v=1.2.166';
-import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.166';
+import { fieldRunRecord } from './campo-frio.js?v=1.2.167';
+import { coletarMedicoes, medicoesTexto, medicoesLinha } from './medicoes-ticket.js?v=1.2.167';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
@@ -501,20 +501,108 @@ export function normalizeRestoredDetail(detail=''){
   const m=s.match(/\b(\d+) de (\d+) páginas prontas\b/);
   // Relógio/página da sessão morta não continua "nesta etapa": só o
   // contador guardado segue, para Retomar sem fingir trabalho vivo.
-  if(m&&(/nesta etapa|continuo/i.test(s)))
-    return `${m[1]} de ${m[2]} páginas prontas — guardado; aperte Retomar.`;
+  // Ticket #197: detalhe vivo sem contador ("carregando o motor OCR
+  // · página 1 de 55 · 1s nesta etapa") restaurado cru parecia
+  // recomeço do zero depois da interrupção na página 43.
+  if(/nesta etapa|continuo/i.test(s))
+    return m?`${m[1]} de ${m[2]} páginas prontas — guardado; aperte Retomar.`
+      :'guardado; aperte Retomar.';
   return s;
 }
-export function restoredStageLabel(stage=''){
+export function restoredStageLabel(stage='',detail=''){
   const s=normalizeSavedStage(stage);
   const base='Guardado (não está rodando): ';
-  if(!s||/^tradução interrompida$/i.test(s)) return base+'tradução interrompida; aperte Retomar.';
+  // Página da interrupção vem do stage/detail guardados (#197:
+  // OCR página 43 de 55); sem número conhecido, não inventa.
+  const pg=String(s+' '+detail).match(/página (\d+) de (\d+)/i)
+    ||String(s).match(/interrompida na página (\d+) de (\d+)/i);
+  const onde=pg?` na página ${pg[1]} de ${pg[2]}`:'';
+  if(!s||/^tradução interrompida( na página \d+ de \d+)?$/i.test(s))
+    return base+'tradução interrompida'+onde+'; aperte Retomar.';
   if(/^Gerando\b/i.test(s)) return base+'última etapa registrada foi gerar arquivo; aperte Retomar ou Baixar.';
   if(ETAPA_FINAL_OK.test(s)&&!ETAPA_PROBLEMA.test(s)) return base+s;
   if(/^(Traduzindo|Extraindo|Corrigindo|Lendo|Visão|Neuro|Detectando|Diagramando|Conferindo|Preparando|Carregando|Continuando|Chave em espera|Livro escaneado|Arquivo \d|Pausei|Parado|A IA está|Esperando|Guardado)/i.test(s)
       ||/retomando sozinho|não respondeu/i.test(s))
-    return base+'tradução interrompida; aperte Retomar.';
+    return base+'tradução interrompida'+onde+'; aperte Retomar.';
   return base+'última etapa registrada foi "'+s+'"; aperte Retomar.';
+}
+// Ticket #197: tried/happened/expected vazios viram fatos já
+// guardados no sistema (etapa, página, estado, erro nomeado) —
+// nunca placeholder, nunca causa inventada. Texto da pessoa vence
+// (quem chama só usa isto no campo vazio).
+export function fatosTicketAuto({stage='',ultimaEtapa='',error='',
+  estadoGuardado='',paginas=0,en=false}={}){
+  const s=String(stage||'').trim(), u=String(ultimaEtapa||'').trim().slice(0,80),
+    e=String(error||'').trim();
+  const guardado=/guardado|retomar/i.test(s)
+    ||['completo','incompleto','reparo-pendente'].includes(estadoGuardado);
+  const pg=s.match(/página (\d+)(?: de (\d+))?/i);
+  const total=Number(pg?.[2])||Number(paginas)||0;
+  const onde=pg?(en?` at page ${pg[1]}${total?' of '+total:''}`
+    :` na página ${pg[1]}${total?' de '+total:''}`):'';
+  const etapa=u||s;
+  if(guardado)return en?{
+    tried:'Resume the saved translation (automatic diagnosis from saved state).',
+    happened:`Automatic diagnosis: saved/resumable state detected${onde}`
+      +(etapa?`; last recorded stage: ${etapa}`:'')
+      +(e?`; named error: ${e}`:'; the cause of the interruption was not measured.'),
+    expected:'Resume from the checkpoint without redoing what is already saved.'}:{
+    tried:'Retomar a tradução guardada (diagnóstico automático do estado guardado).',
+    happened:`Diagnóstico automático: estado guardado/retomável detectado${onde}`
+      +(etapa?`; última etapa registrada: ${etapa}`:'')
+      +(e?`; erro nomeado: ${e}`:'; a causa da interrupção não foi medida.'),
+    expected:'Retomar do checkpoint sem refazer o que já está salvo.'};
+  if(e||s)return en?{
+    tried:`Use the translator (automatic diagnosis; recorded stage: ${s||'not recorded'}).`,
+    happened:e?`Automatic diagnosis: named error: ${e}`
+      :`Automatic diagnosis: recorded stage: ${s}; no named error recorded.`,
+    expected:'Finish the recorded stage without the named error.'}:{
+    tried:`Usar o Tradutor (diagnóstico automático; etapa registrada: ${s||'não registrada'}).`,
+    happened:e?`Diagnóstico automático: erro nomeado: ${e}`
+      :`Diagnóstico automático: etapa registrada: ${s}; nenhum erro nomeado registrado.`,
+    expected:'Terminar a etapa registrada sem o erro nomeado.'};
+  return en?{
+    tried:'Use the translator (automatic diagnosis).',
+    happened:'Automatic diagnosis: no stage/error recorded; cause not measured.',
+    expected:'Work without error.'}:{
+    tried:'Usar o Tradutor (diagnóstico automático).',
+    happened:'Diagnóstico automático: sem etapa/erro registrados; causa não medida.',
+    expected:'Funcionar sem erro.'};
+}
+// Mega patch tickets (grupos repetidos #50-#197): classifica o
+// código já medido em grupo/veredito/prova faltante. Não fecha
+// ticket, não inventa causa, estado limpo/parada não vira defeito.
+const GRUPOS_TICKET={
+ STATE_CLEAN:['estado limpo','ESTADO LIMPO','defeito não provado neste evento; nenhum patch funcional exigido por ele','QC visual de campo, se a qualidade for a pergunta'],
+ STATE_USER_STOPPED:['parada da pessoa','AÇÃO HUMANA','a pessoa parou; não é morte súbita nem defeito provado','retomar e observar, se a pessoa quiser continuar'],
+ STATE_AUTO_PAUSED:['auto-pausa do aparelho','AÇÃO DO APARELHO','pausa de proteção registrada; defeito não provado','retomar com aparelho descansado e observar'],
+ STATE_GUARDADO_RETOMAR:['retomada guardada','GUARDADO/RETOMÁVEL','estado guardado detectado; causa da interrupção não medida; retomada não testada neste evento','apertar Retomar e registrar se continua do checkpoint sem refazer o salvo'],
+ STATE_IN_PROGRESS:['execução em curso','RELATO','foto de execução em andamento; defeito não provado','esperar terminar ou registrar o estado final'],
+ STATE_SEM_ARQUIVO:['entrada sem arquivo','VALIDAÇÃO','nenhum arquivo escolhido ainda; defeito não provado','escolher o arquivo e reproduzir, se falhar'],
+ ERR_PARTIAL_SESSION:['sessão parcial','PARCIAL','parte pronta e parte pendente; checkpoint preservado é o fato a conferir','retomar do checkpoint; causa só com sinal medido (429/quota/rede)'],
+ ERR_SUDDEN_DEATH:['interrupção sem evento','NÃO PROVADO','sessão terminou sem evento de parada; causa não medida','reproduzir registrando última etapa/erro nomeado'],
+ ERR_PROVIDER_NETWORK:['rede/provedor','ERRO NOMEADO','falha de rede/provedor registrada; não prova defeito do pipeline local','repetir com rede/provedor e registrar status'],
+ ERR_UNTRANSLATED_COPY:['tradução idêntica ao original','DEFEITO NOMEADO','parte idêntica não é tradução pronta: rejeitar/retry e, persistindo, needs_review','contagem idênticas/total e resultado do retry'],
+ ERR_STALE_CACHE:['cache velho','ERRO NOMEADO','página mais velha que o guardado; não usar saída velha silenciosamente, descartar e recalcular','recarregar forçado e conferir versão servida'],
+ ERR_SCAN_NO_OCR:['OCR de escaneado','NÃO MEDIDO','página escaneada sem texto aproveitável registrado; OCR lento não é OCR quebrado sem medição','medição OCR por página (rota/ms/chars/cache) e reprodução'],
+ ERR_CROPBOX_CLIP:['geometria PDF','ERRO NOMEADO','texto fora da caixa acima do limiar medido','página/região afetada e QC visual'],
+ ERR_HYDRATION_GAP:['hidratação de cache','ERRO NOMEADO','cache sem hidratação com partes faltando','retomar e conferir partes hidratadas/faltantes'],
+ NO_PROOF:['sem prova','NÃO PROVADO','evidência insuficiente para classificar defeito','reproduzir com etapa/erro/progresso registrados (needs field repro)']};
+export function classificacaoTicket(diag='', {sinais=null,en=false}={}){
+  const m=String(diag||'').match(/\bcode=([A-Z_]{3,40})\b/);
+  const code=m&&GRUPOS_TICKET[m[1]]?m[1]:'';
+  const num=k=>Math.min(1e6,Math.max(0,Math.floor(Number(sinais?.[k])||0)));
+  const fatos=[['erros429','429'],['quotaExcedida','quota'],['erros5xx','5xx'],
+    ['errosCORS','CORS'],['tentativasTotais','tentativas']]
+    .filter(([k])=>num(k)>0).map(([k,r])=>r+'='+num(k));
+  const [grupo,veredito,interp,prova]=code?GRUPOS_TICKET[code]
+    :['não classificado','NÃO PROVADO','código ausente ou desconhecido; nenhum diagnóstico inventado','reproduzir com código/etapa registrados'];
+  return ['## Classificação automática (fato ≠ interpretação)',
+    '- Grupo: '+grupo+' · código: '+(code||'ausente')+' · veredito: '+veredito,
+    '- Fato medido: '+(fatos.length?'sinais '+fatos.join(' · '):'nenhum sinal de provedor contado')
+      +' · temperatura nao-medida',
+    '- Interpretação: '+interp+'.',
+    '- Prova faltante: '+prova+'. Ticket não fecha por esta classificação.'].join('\n');
 }
 // Varredura 17/12: título [problema] só com erro/falha/parcial
 // nomeado. Etapa em curso, concluída ou parada da pessoa/auto-pausa

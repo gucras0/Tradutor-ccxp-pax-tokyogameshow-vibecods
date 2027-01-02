@@ -46,8 +46,8 @@ assert.equal(matriz[0].contradicao,false);
 assert.match(matriz[1].log,/PROVADO_LOCAL/);
 
 // P0 genealogia via construtor: pai existe PASS, orfao BLOCKED.
-const pai=criarEvidenceRecord({version:'1.2.166',runId:'run-p0',page:{number:3}});
-const filho=criarEvidenceRecord({version:'1.2.166',runId:'run-p0',
+const pai=criarEvidenceRecord({version:'1.2.167',runId:'run-p0',page:{number:3}});
+const filho=criarEvidenceRecord({version:'1.2.167',runId:'run-p0',
   parentEvidenceId:pai.evidenceId,page:{number:3}});
 assert.equal(filho.parentEvidenceId,pai.evidenceId);
 assert.equal(validarGenealogiaEvidence([pai,filho]).gate,'PASS');
@@ -66,7 +66,7 @@ assert.equal(atual.proofStatus,'NAO_PROVADO_CAMPO');
 const qcOkC={regioesAvaliadas:2,foraMascaraAlterados:0,contornoAlterado:0,
   residuoJapones:0,regioesPerdidas:0,baloesVazios:0};
 const mkCompleta=(extra={},fecha={})=>fecharEvidenceRecord(criarEvidenceRecord({
-  version:'1.2.166',commit:'commit-p0',engineRev:165,runId:'run-p0',
+  version:'1.2.167',commit:'commit-p0',engineRev:165,runId:'run-p0',
   device:'aparelho-teste',page:{id:'p3',number:3,hash:'sha-page'},
   input:{hash:'sha-in'},runtime:{name:'browser',version:'test'},
   model:{id:'model-p0',version:'1',sha256:'sha-model'},
@@ -90,11 +90,11 @@ for(const [nome,rec] of [
   assert.equal(g.saidaPromovida,false,nome); assert.equal(g.limparDados,false,nome);
 }
 // P0.3 run divergente, ciclo e id duplicado bloqueiam.
-const outroRun=criarEvidenceRecord({version:'1.2.166',runId:'run-outro',page:{number:3}});
+const outroRun=criarEvidenceRecord({version:'1.2.167',runId:'run-outro',page:{number:3}});
 assert.ok(validarGenealogiaEvidence([pai,outroRun]).quebradas
   .some(x=>x.motivo==='runId-divergente'));
-const cicloA=criarEvidenceRecord({version:'1.2.166',runId:'run-ciclo',page:{number:3}});
-const cicloB=criarEvidenceRecord({version:'1.2.166',runId:'run-ciclo',
+const cicloA=criarEvidenceRecord({version:'1.2.167',runId:'run-ciclo',page:{number:3}});
+const cicloB=criarEvidenceRecord({version:'1.2.167',runId:'run-ciclo',
   parentEvidenceId:cicloA.evidenceId,page:{number:3}});
 cicloA.parentEvidenceId=cicloB.evidenceId;
 const ciclo=validarGenealogiaEvidence([cicloA,cicloB]);
@@ -108,7 +108,7 @@ assert.ok(validarGenealogiaEvidence([pai,pai]).quebradas
 const qcOk={regioesAvaliadas:2,foraMascaraAlterados:0,contornoAlterado:0,
   residuoJapones:0,regioesPerdidas:0,baloesVazios:0};
 const mkReplay=(id,extra={})=>fecharEvidenceRecord(criarEvidenceRecord({
-  evidenceId:id,version:'1.2.166',commit:'abc123',engineRev:165,
+  evidenceId:id,version:'1.2.167',commit:'abc123',engineRev:165,
   runId:'run-replay',device:'aparelho-teste',
   page:{number:3,hash:'sha-page'},input:{hash:'sha-in'},
   runtime:{name:'browser',version:'test'},
@@ -118,7 +118,7 @@ const mkReplay=(id,extra={})=>fecharEvidenceRecord(criarEvidenceRecord({
   {ok:true,output:{hash:'sha-out'},
    checkpoint:{after:'page-3',state:'confirmado'},qc:qcOk});
 const base=mkReplay('ev-1'), rep=mkReplay('ev-2');
-assert.match(base.replay.generation,/1\.2\.166\+abc123\+rev165/);
+assert.match(base.replay.generation,/1\.2\.167\+abc123\+rev165/);
 const rOk=validarReplayEvidence(base,rep);
 assert.equal(rOk.gate,'PASS'); assert.equal(rOk.divergencias.length,0);
 assert.equal(rOk.saidaPromovida,false);
@@ -188,12 +188,12 @@ for(const [nome,args] of [
 // nomeado; contexto completo PASS; backend so pedido (antes de
 // executar) PASS, executado real e exigencia da completude.
 const ctxFila=validarContextoExecucaoEvidence(
-  {version:'1.2.166',runId:'upscale-seis',origemEvidencia:'produzida'});
+  {version:'1.2.167',runId:'upscale-seis',origemEvidencia:'produzida'});
 assert.equal(ctxFila.gate,'BLOCKED');
 for(const f of ['commit','device','runtime.name','model.sha256',
   'backend.requested|executed','replay.generation|engineRev'])
   assert.ok(ctxFila.faltantes.includes(f),f);
-const ctxOk={version:'1.2.166',commit:'commit-p0',engineRev:165,
+const ctxOk={version:'1.2.167',commit:'commit-p0',engineRev:165,
   runId:'run-p0',device:'aparelho-teste',
   runtime:{name:'browser',version:'test'},
   model:{id:'model-p0',sha256:'sha-model'},

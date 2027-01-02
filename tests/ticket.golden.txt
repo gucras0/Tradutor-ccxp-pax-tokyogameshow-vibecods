@@ -7,6 +7,11 @@ esperou
 traduzir
 ---
 DIAG: v=1.1.66|dev=other|p=0|pts=0/0|cch=0|hyd=0|mis=0|plc=0|rnd=0|off=0|fp=0|sm=0/0|pDist=-|mem=0|cores=0|code=NO_PROOF
+## Classificação automática (fato ≠ interpretação)
+- Grupo: sem prova · código: NO_PROOF · veredito: NÃO PROVADO
+- Fato medido: nenhum sinal de provedor contado · temperatura nao-medida
+- Interpretação: evidência insuficiente para classificar defeito.
+- Prova faltante: reproduzir com etapa/erro/progresso registrados (needs field repro). Ticket não fecha por esta classificação.
 Versão: 1.1.66
 Navegador/aparelho: outro
 Etapa: traduzindo

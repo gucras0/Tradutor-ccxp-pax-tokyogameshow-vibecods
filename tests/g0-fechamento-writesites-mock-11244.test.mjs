@@ -124,7 +124,7 @@ for (const bad of [10n, Symbol('x'), {}, [], 'x', null, undefined, NaN, Infinity
 assert.equal(Math.max(progressPctSafe(NaN), 92), 92, 'barMax saneado não gruda NaN');
 assert.match(basico, /let barMax = pctSafe\(resumeSeed\.bar\)/, 'barMax nasce saneado');
 assert.match(basico, /onStage inteiro em try/, 'onStage inteiro em try');
-assert.match(basico, /try \{ if \(stageNovo\) persistParts\(false\)\?\.catch\?\.\(\(\)=>\{\}\); \} catch \{\}/,
+assert.match(basico, /try \{ if \(stageNovo\) \{ persistParts\(false\)\?\.catch\?\.\(\(\)=>\{\}\);[\s\S]{0,700}saveProgress\(\); \} \} catch \{\}/,
   'persistência em try próprio, sem lançar nem rejeitar solta');
 console.log('g0-fechamento: barMax/pctSafe BigInt-Symbol/onStage isolado ok');
 

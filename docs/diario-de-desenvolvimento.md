@@ -6554,3 +6554,34 @@ A→B. README com matriz de verdade código/teste/publicado/campo
 e rollback v1.2.165. Campo Moto G15 frio NÃO PROVADO, página
 limpa NÃO PROVADA, nenhum ticket fechado, aviso oficial nenhum,
 não limpar dados.
+
+## 2027-01-02 — v1.2.167 local preparada (identidade + ticket #197)
+
+Ticket #197 (v1.2.166, OCR página 43 de 55, aba reabriu, guardado
+parecia página 1): causa da interrupção NÃO PROVADA. Correções
+locais vermelho→verde: etapa nova salva o form junto do checkpoint,
+detalhe vivo restaurado vira guardado/Retomar, rótulo nomeia a
+página da interrupção; buildTicket não deixa mais tentei/aconteceu/
+esperado como placeholder — preenche com fatos guardados (estado,
+página, última etapa, erro nomeado) e diz causa não medida sem
+inventar. Identidade do artefato no Evidence: buildIdentity
+allowlist, CI/Pages/runtime divergente ou ausente bloqueia nomeado
+sem apagar evidência; caller real ainda não injeta SHA (navegador
+sem fonte, não inventar). Publicada segue v1.2.166 097dacb;
+v1.2.167 NÃO publicada, aguarda aprovação no cartão. Campo Moto
+G15 frio NÃO PROVADO, nenhum ticket fechado, aviso oficial nenhum,
+não limpar dados.
+
+## 2027-01-02 — v1.2.167 mega patch tickets + retro + espinha
+
+Classificação de ticket por grupo/veredito/prova faltante no corpo
+(sem duplicar symptomCode/fatos já existentes); retro-tickets:
+startup sem fallback de versão velha e integridade nomeada, Evidence
+sem versão inventada, cache de extração amarrado à APP_VERSION,
+estado formal de exportação, invariante prontas+faltam=total;
+espinha V6/QC: Pronto só com as 11 etapas nomeando faltantes,
+depois-sem-antes/duplicado barrados, telemetria de chunk do QC
+fatiado sem mudar decisão. qualidade.js/layout.js intocados.
+CI local inteiro verde no candidato exato; publicação acionada
+aguardando aprovação no cartão. Campo Moto G15 frio NÃO PROVADO,
+nenhum ticket fechado, aviso oficial nenhum, não limpar dados.

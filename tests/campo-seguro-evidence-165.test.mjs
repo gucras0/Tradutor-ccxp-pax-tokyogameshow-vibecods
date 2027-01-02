@@ -19,13 +19,13 @@ const numEnv = nome => {
     ? null : Number(v);
 };
 const contexto = {
-  version: env.FIELD_VERSION || '1.2.166',
+  version: env.FIELD_VERSION || '1.2.167',
   commit: env.FIELD_COMMIT || null,
   engineRev: numEnv('FIELD_ENGINE_REV'),
   runId: env.FIELD_RUN_ID || 'campo-seguro-pendente',
   device: env.FIELD_DEVICE || 'Moto G15',
   origemEvidencia: 'produzida',
-  versaoProduzida: env.FIELD_VERSION || '1.2.166',
+  versaoProduzida: env.FIELD_VERSION || '1.2.167',
   runtime: { name: env.FIELD_RUNTIME_NAME || null,
     version: env.FIELD_RUNTIME_VERSION || null },
   model: { id: env.FIELD_MODEL_ID || null,

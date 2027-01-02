@@ -1,4 +1,4 @@
-// P0 campo v1.2.166: visao falhou sistemicamente paginas 36-55,
+// P0 campo v1.2.167: visao falhou sistemicamente paginas 36-55,
 // vinte segundas chances rapidas, uma chamada por pagina. Erro
 // sistemico repetido (auth/billing/http/429/5xx/rede) abre
 // disjuntor: paginas restantes vao direto p/ OCR local nomeado,
