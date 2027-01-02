@@ -27,6 +27,6 @@ const index = fs.readFileSync('index.html', 'utf8');
 assert.match(index, /id="modelo-escolhido"/);
 assert.match(index, /Modelo rápido automático \(padrão\)/);
 assert.match(index, /id="chave-gratis"/);
-assert.match(index, /id="salvar-chaves" type="checkbox" checked/);
+assert.doesNotMatch(index, /id="salvar-chaves" type="checkbox" checked/); // opt-in v168
 assert.ok(FREE_KEY_LINKS.length >= 8 && FREE_KEY_LINKS.every(([, u]) => u.startsWith('https://')));
 console.log('opcoes-modelo-11131 ok');

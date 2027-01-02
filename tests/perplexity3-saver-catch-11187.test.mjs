@@ -58,6 +58,7 @@ const INVENTARIO = [
   ['link-manga.js', "localStorage.setItem('tradutor-link-manga-v1'", 'metadado link Retomar: falha perde so o atalho, paginas na sessao e guardado intactos'],
   ['basico.js', "localStorage.setItem('tradutor-ticket-completo'", 'relato ticket completo: falha perde so copia local, download .md segue'],
   ['diagramacao-ml.js', 'storage?.setItem(ML_STORE_KEY', 'cache-treino-ml: falha só perde exemplos medidos, padrão manda'],
+  ['musica.js', "localStorage?.setItem('tradutor-musica'", 'preferência música da banda ligada/desligada: falha perde só a preferência, estado da sessão segue no botão'],
 ];
 const PERSIST = /localStorage|setItem|idbOp|store\.(put|delete|clear)|saveAll|resumeStore\.save|library\.save|queueStore|graphStore|sessionStore/;
 const VAZIO = /catch\s*\{\s*\}|\.catch\(\(\)\s*=>\s*\{\}\)/;

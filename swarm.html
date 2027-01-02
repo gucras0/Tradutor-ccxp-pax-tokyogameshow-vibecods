@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>Swarm Mission Control — Tradutor v1.2.167</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline'; media-src 'self' https:; connect-src 'self' https://www.random.org; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Swarm Mission Control — Tradutor v1.2.168</title>
 <style>body{font-family:monospace;background:#0b1020;color:#e8f5e9;max-width:720px;margin:auto;padding:12px;line-height:1.45}h1{color:#7ee787}h2{color:#f4c542;font-size:1.05rem}.bolha{border:1px solid #2ea043;border-radius:10px;padding:10px;margin:8px 0;background:#111827}a{color:#8ecbff}button{min-height:52px;width:100%;border:0;border-radius:12px;background:#f4c542;font-weight:800}pre{white-space:pre-wrap;word-break:break-word}.ok{color:#7ee787}.no{color:#f4c542}li{margin:4px 0}</style>
 </head>
 <body>
 <h1>Swarm Mission Control</h1>
-<p>Tradutor v1.2.167 · sete vozes · decisão da pessoa · nenhum ticket fechado por IA. Esta página acompanha o roadmap inteiro: escrito, testado local, publicado e provado no campo são quatro coisas diferentes. Só a última autoriza dizer pronto.</p>
+<p>Tradutor v1.2.168 · sete vozes · decisão da pessoa · nenhum ticket fechado por IA. Esta página acompanha o roadmap inteiro: escrito, testado local, publicado e provado no campo são quatro coisas diferentes. Só a última autoriza dizer pronto.</p>
 <nav class="bolha"><strong>Links diretos</strong><p>
-<a href="./?v=1.2.167">Tradutor v1.2.167</a> ·
-<a href="mesa-livre.html?v=1.2.167">Mesa Livre</a> ·
-<a href="swarm.html?v=1.2.167">Swarm</a> ·
-<a href="forja.html?v=1.2.167">Forja de Cápsula</a> ·
-<a href="tux-math.html?v=1.2.167">Jogo</a> ·
+<a href="./?v=1.2.168">Tradutor v1.2.168</a> ·
+<a href="mesa-livre.html?v=1.2.168">Mesa Livre</a> ·
+<a href="swarm.html?v=1.2.168">Swarm</a> ·
+<a href="forja.html?v=1.2.168">Forja de Cápsula</a> ·
+<a href="tux-math.html?v=1.2.168">Jogo</a> ·
 <a href="docs/ROADMAP.md">Roadmap completo</a> ·
 <a href="docs/diario-de-desenvolvimento.md">Diário de desenvolvimento</a> ·
 <a href="docs/vtt-celular.md">Plano da mesa no celular</a>
@@ -24,7 +24,8 @@
 <section class="bolha"><h2>Estado agora</h2>
 <p><span class="ok">Publicado:</span> Tradutor e Mesa Livre no site, com link direto em cada publicação. A Mesa Livre é a única mesa: fichas, Rolagem de Característica, Dado Selvagem, Ampliação, Benes, Figurante, mapa, névoa, desenho, régua, PDF local da pessoa e música da banda para ouvir, com os termos do livro em português e sem texto de livro.</p>
 <p><span class="ok">Testado local:</span> lettering, QC e glossário (A, B e C) corrigidos depois de três análises externas em catorze níveis auditadas no código real; medição ARM/RAM nomeada; termos da Mesa Livre conferidos. Teste local verde não é campo.</p>
-<p><strong>Estado v1.2.167:</strong> identidade do artefato no Evidence (buildIdentity, divergência CI/Pages/runtime bloqueia nomeado), ticket #197 guardado nomeando página da interrupção, buildTicket com fatos sem inventar causa, classificação por grupo/veredito, retro-tickets e espinha V6/QC (Pronto só 11 etapas, telemetria chunk QC). campo Moto G15 frio NÃO PROVADO; nenhum ticket fechado; rollback v1.2.166 097dacb. Próximo: Actions/Pages mesmo commit, campo frio uma página sem limpar dados.</p>
+<p><strong>Estado v1.2.168 local preparada (publicada segue v1.2.167 d538dc0, CI #401 e Pages #2023 sucesso mesmo commit):</strong> hashConcluidas canônico igual nas duas filas, máscara de traço sem zero fingido (contorno/fora = null até QC medir depois), espera da IA separando quota diária/auth/modelo ocupado/fora da lista de 429 transitório, salvar chaves opt-in, licenças completas (Real-ESRGAN BSD-3, ONNX Runtime Web 1.25.1 MIT, WebLLM 0.2.89 e 0.2.79 Apache-2.0), download sem revoke de 4s (60s + 1s/MB, teto 10min; cópia/CBZ 60s) e identidade do checkpoint de desenho sem appVersion no hash (atualizar não invalida desenho válido; legado migra 20 patches com conteúdo conferido, fora da janela redesenha) desligado. Botão Música é música da banda, não nome Muse: Swarm/Forja ligam o player real (musica.js, preferência tradutor-musica; desligada guardada não carrega YouTube), quadro/cards/cápsula atualizados e histórico v1.2.166 recolhido. campo Moto G15 frio NÃO PROVADO; nenhum ticket fechado; rollback v1.2.167 d538dc0. Próximo: publicar com aprovação, Actions/Pages mesmo commit, Retomar/pacote/campo frio sem limpar dados.</p>
+<details><summary>Histórico v1.2.166 (abrir)</summary>
 <p>Estado v1.2.166: Forja e Swarm com TODAS as perguntas do roadmap até terminar o projeto, visíveis e copiáveis; base v1.2.156 ticket ID curto + completo .md local; ONNX Runtime Web 1.25.1 único (PR27634) upscale WebGPU/WASM e OCR PP-OCRv5, prova local create-run-release-create; balão esquecido relido crop 2x; fila retoma checkpoint; campo Moto G15 NÃO PROVADO; nenhum ticket fechado; contagem conferir no GitHub.</p>
 <p>Estado v1.2.166: pagina 3 nao trava a tela — prazo nomeado em import/fetch/criacao/aquecimento/tile/pagina ORT, run pendurado em quarentena com descarte tardio, fallback WASM mesmo tile, tensor dispose, sessao nao liberada sob run vivo; seis paginas de verdade na preparacao leve simultanea com pesado seguro um por vez e rede ate seis, metricas simultaneasPreparacao/pesadaSimultanea/msLote/msPorPagina no log, sem fingir seis pesados; escala 600 streaming janela seis sem antecipar upscale de todas, checkpoint por pagina, retomada por id sem recontar, falha isolada, blob ampliado liberado apos desenhar. Prova local sintetica 600 paginas e seis simultaneas; campo Moto G15 e 600 reais NAO PROVADOS; nenhum ticket fechado. Contador honesto total/processadas/sucessos/falhas/needsReview/retomadas (concluidas=sucesso), checkpoint antes do pesado, sessao contaminada isolada com fallback WASM sem release sob run vivo, heavyConcurrency medido, upscale so baixaDefinicao medido.</p>
 <p>Regra v1.2.166 (auditoria externa v1.2.157): sem votacao entre vozes; capsula descreve, nao e motor; autonomia e execucao, nao autoridade — Gustavo decide e fecha; vozes estruturadas fato/hipotese/nao-medido/risco/evidencia/acao; consumir as 24 perguntas, sem inventar pergunta nova; prioridade pergunta 23 EvidenceRecord (commit-runtime-artefato-modelo/hash-backend-aparelho-pagina-regiao-duracao-erro-saida-QC-checkpoint-estado); denominador 600: total=processadas+pendentes e sucessosNovos=sucessos-retomadas e processadas=sucessosNovos+falhas+needsReview+retomadas; propriedade QC balao/SFX: balao apaga so traco dentro com contorno pixel igual, onomatopeia e desenho com politica keep/legend/replace e legenda, regiao nunca some.</p>
@@ -38,6 +39,7 @@
 <p>Estado v1.2.166: campo ZIP v158 55/55 reaproveitado sem reler corrigido com desenho schema2 versionado, residuo japones invalida guardado, QC final rede detector nomeado, mascara traco interno contorno zero, contador-unico overlap, upscale WASM lento por projecao; campo NAO PROVADO; nenhum ticket fechado.</p>
 <p>EvidenceRecord v1.2.166 ponta a ponta campo a campo: origemEvidencia herdada v1.2.156 nao vira produzida v1.2.166, versaoProduzida e rastreabilidade com capsula unificada sem apagar historico; PageContract, invariantes 1/6/50/600, falhas 3/17/38/91/143/211/347/500, idempotencia e matriz afirmacao-prova testados local; campo NAO PROVADO.</p>
 <p>Estado v1.2.166: checkpoint desenho so PASS, residuo FAIL reler/retraduzir/redesenhar needs_review, translate_batches=0 cadeia-falsa-sem-lote, upscale fallback original evidence; campo NAO PROVADO.</p>
+</details>
 </section>
 
 <section class="bolha"><h2>Instrução central do roadmap</h2>
@@ -88,7 +90,7 @@
 </section>
 
 <section class="bolha" id="roadmap-todas-perguntas"><h2>TODAS AS PERGUNTAS DO ROADMAP ATÉ TERMINAR O PROJETO — Pergunta completa: o que falta no código</h2>
-<p>Atualizado na v1.2.166 a pedido do Gustavo: nenhuma pergunta do roadmap fica fora da Forja e do Swarm. Estado honesto: feito local/publicado onde provado, campo NÃO PROVADO, nenhum ticket fechado, aviso oficial nenhum, limite 300 MB, não limpar dados. Em todas: melhorar arquitetura de hardware, de software e desse programa, alternativas livres, licença, crédito e árvore ASCII.</p>
+<p>Atualizado na v1.2.168 a pedido do Gustavo (publicada segue v1.2.167, CI #401 e Pages #2023 sucesso no mesmo commit d538dc0): nenhuma pergunta do roadmap fica fora da Forja e do Swarm. Estado honesto: feito local/publicado onde provado, campo NÃO PROVADO, nenhum ticket fechado, aviso oficial nenhum, limite 300 MB, não limpar dados. Em todas: melhorar arquitetura de hardware, de software e desse programa, alternativas livres, licença, crédito e árvore ASCII.</p>
 <ol>
 <li><strong>1. limite 300 MB — tirar 100 MB de entrada, guardar, teste e documento:</strong> feito local/publicado na entrada 300 MB; falta campo e fechar expansão 300 MB ponta a ponta, persistência, teste e documento.</li>
 <li><strong>2. ticket curto completo baixar copiar — ID curto, resumo no GitHub, completo .md local:</strong> feito local/publicado v1.2.156; falta campo abrir e baixar.</li>
@@ -110,14 +112,14 @@
 <li><strong>18. classificador ticket verdade causa raiz agrupar nenhum fechar:</strong> classificador existe; falta verdade por causa raiz sem fechar nenhum.</li>
 <li><strong>19. seis páginas verdadeiras hash licença modos falha denominador:</strong> falta campo seis páginas com denominador completo.</li>
 <li><strong>20. campo frio uma página Moto G15 palavra do Gustavo:</strong> falta campo frio, só com Gustavo bem e celular frio, sem limpar dados.</li>
-<li><strong>21. publicação mesmo commit CI Pages link direto versão aparelho:</strong> feito v1.2.156 mesmo commit; repetir nesta versão e conferir rodapé no aparelho.</li>
+<li><strong>21. publicação mesmo commit CI Pages link direto versão aparelho:</strong> feito v1.2.167 CI #401 e Pages #2023 mesmo commit; repetir na v1.2.168 e conferir rodapé no aparelho.</li>
 <li><strong>22. tickets só Gustavo fecha prova lote aprovação:</strong> nenhum ticket fechado; só Gustavo fecha com correção, prova e palavra dele.</li>
 <li><strong>23. espinha de evidência identidade commit runtime artefato modelo hash backend página região duração erro saída QC checkpoint:</strong> parcial feito local; falta objeto único obrigatório ligando tudo.</li>
 <li><strong>24. arqueogenealogia breakthrough JavaScript hardware software programa fóssil dívida:</strong> documento feito; falta aplicar espinha, manifesto de runtime e orçamento de hardware sem reescrever.</li>
 </ol>
 <p>Para cada item: tutorial o que é, entra, sai, erro nomeado, teste vermelho verde, medição, provado local, falta campo, arquivo real, quem chama quem, onde guarda e trava. Sete vozes completas, fato, hipótese, invenção, NÃO LIDO, NÃO MEDIDO e NÃO PROVADO separados.</p>
 <h3>Cards de estado e ordem barata</h3>
-<p><strong>Card Tradutor:</strong> v1.2.166, ORT 1.25.1 provado local, campo NÃO PROVADO. <strong>Card Forja:</strong> cápsula com roadmap 24 copiável, termina pagina. <strong>Card Swarm:</strong> sete vozes, auditoria e estado. <strong>Card Mesa:</strong> 2D verde, dano 10d6 local, dois aparelhos falta campo.</p>
+<p><strong>Card Tradutor:</strong> v1.2.168 local preparada, publicada v1.2.167 (CI #401 e Pages #2023 sucesso mesmo commit), ORT 1.25.1 provado local, campo NÃO PROVADO. <strong>Card Forja:</strong> cápsula com roadmap 24 copiável, termina pagina. <strong>Card Swarm:</strong> sete vozes, auditoria e estado. <strong>Card Mesa:</strong> 2D verde, dano 10d6 local, dois aparelhos falta campo.</p>
 <p><strong>Ordem barata:</strong> espinha de evidência identidade → limite 300 MB → checkpoint fila cache → OCR origem e reserva → Qwen contexto sem pixels → página limpa região nunca apaga → GPU página 3 de 50 → LaTeX → formatos EPUB MOBI PDF CBZ → seis páginas → campo frio → Mesa dois aparelhos → arqueogenealogia breakthrough.</p>
 <h3>Arquitetura completa para cutucar a IA</h3>
 <p><strong>JavaScript:</strong> JavaScript módulos planos em assets, import dinâmico, worker para pesado sem travar tela, service worker cache por versão sem apagar guardado, IndexedDB checkpoint e progresso, OPFS bytes grandes e modelo, ORT WASM WebGPU com wasmPaths da mesma versão, canvas tiles um pesado por vez liberando memória, fila rede leve até seis e pesado um.</p>
@@ -156,7 +158,7 @@ entrada conhecida + execução observável + saída válida + erro nomeado
 Card capsula V6_TRACE/QC (analise externa sobre v1.2.162, estado v1.2.166): V6_TRACE defeituoso na v1.2.162 — tracePaginaV6 criava as 11 etapas de uma vez, pronto era so falhas===0 e futuro era anunciado como concluido. QC sincrono pesado em mangaResiduoFinalNosBaloes, mangaResiduoAposLimpeza e mangaPixelResidueQC pode monopolizar a thread; historico de ~26 s e evidencia de custo, causa definitiva do travamento NAO PROVADA. Correcao sem arquitetura nova, sem remover QC, sem mudar semantica do QC, sem editar qualidade.js nem layout.js: trace registra so fases realmente concluidas, ultimo estagio real e checkpoint gravado; pronto so com QC concluido + checkpoint concluido + zero falhas. QC em pedacos com yield e AbortSignal, mesma entrada, mesma logica, mesmos pixels, mesmo resultado; objetivo nao e prometer menos trabalho total, e nao bloquear a thread de uma vez. Prova obrigatoria antes de declarar: equivalencia profunda QC sincrono = QC fatiado em pagina limpa, residuo, regiao protegida, japones residual, componente, balao preservado e multiplas regioes; abort nao promove resultado; CI verde; mesmo commit publicado e links conferidos. Campo Moto G15 NAO PROVADO; nenhum ticket fechado pela IA; Gustavo decide. Swarm observa e ataca, codigo mede, CI prova artefato, campo prova comportamento, dono decide fechamento. Sete niveis tecnologia (analise externa, mesmo card): 1 Event loop cooperativo: scheduler.yield com fallback setTimeout, politica unica de cedencia, await Promise.resolve nao e yield real, microtask nao devolve o navegador. 2 QC deterministico fatiado com orcamento adaptativo de tempo (budget em ms medido no Moto G15, nao quantidade fixa), chunk/yield/abort, telemetria itens/chunks/maiorChunkMs/yields, equivalencia profunda mesmo resultado. 3 Pipeline maquina de estados com backpressure: leve controlado, pesado 1 por vez, fila limitada, produtor desacelera, checkpoint, liberar memoria, proxima pagina; seis leves nao e seis pesadas. 4 Memoria viva por pagina: OPFS, checkpoint minimo, descartar intermediarios, medir tempo mais memoria viva mais pico mais paginas simultaneas, RAM Boost e swap nao RAM. 5 Worker e transferable/structuredClone so depois de medir, buffer transferido sem copia quando possivel, SharedArrayBuffer/Atomics baixa prioridade agora, Worker nao e religiao. 6 WebGPU compute e WASM como experimento mensuravel: CPU referencia, candidato GPU/WASM mesma entrada mesma saida com equivalencia, GPU presente nao e usada nao e util, QC deterministico continua referencia auditavel. 7 Prova executavel: V6_TRACE mais EvidenceRecord mais checkpoint mais replay como ledger de execucao, pronto derivado de etapas obrigatorias mais QC PASS mais checkpoint valido mais zero falhas mais evidencia valida mais mesma geracao, replay mesma entrada mesma decisao. Ordem: v1.2.166 QC fatiado yield abort equivalencia checkpoint causal replay telemetria; depois memoria/backpressure; Worker experimental so se medicao justificar; WASM/WebGPU experimental. CI verde nao e campo, Pages nao e campo, Moto G15 frio NAO PROVADO, nenhum ticket fechado, Gustavo decide.
 Pool observavel v1.2.166: processarPoolRegioes mede chunk/regiao/yield (maior/media/via) sem mudar resultado nem ordem, signal chega ao trabalhador, abort depois de regiao/yield nao promove resultado e erro carrega eventos; resumo vazio e nao-medido. Regiao sincrona longa continua possivel e agora aparece medida; campo NAO PROVADO.
 Quem manda: Gustavo. Nunca perguntas de duas mil caracteres. Em todas, melhorar arquitetura de hardware, de software e desse programa, alternativas e árvore ASCII. Termine em página.
-Estado v1.2.166: Forja e Swarm atualizadas com todas as perguntas; base v1.2.156 commit cea3f2ce, ORT 1.25.1 provado local, CI Actions Pages mesmo commit na v1.2.156, aviso oficial nenhum, limite 300 MB, nenhum ticket fechado, campo Moto G15 NÃO PROVADO, não limpar dados.
+Estado v1.2.168 local preparada (publicada v1.2.167 commit d538dc0, CI #401 e Pages #2023 sucesso mesmo commit; rollback v1.2.167): Forja e Swarm atualizadas com todas as perguntas, quadro e cards na versão atual, botão Música da banda com player real; base v1.2.156 commit cea3f2ce, ORT 1.25.1 provado local, aviso oficial nenhum, limite 300 MB, nenhum ticket fechado, campo Moto G15 NÃO PROVADO, não limpar dados.
 Responder todas as perguntas do roadmap sem pular nenhuma até terminar o projeto, marcando cada uma feito local, falta campo ou falta código:
 1. limite 300 MB — tirar 100 MB de entrada, guardar, teste e documento — feito local/publicado na entrada 300 MB; falta campo e fechar expansão 300 MB ponta a ponta, persistência, teste e documento.
 2. ticket curto completo baixar copiar — ID curto, resumo no GitHub, completo .md local — feito local/publicado v1.2.156; falta campo abrir e baixar.
@@ -178,7 +180,7 @@ Responder todas as perguntas do roadmap sem pular nenhuma até terminar o projet
 18. classificador ticket verdade causa raiz agrupar nenhum fechar — classificador existe; falta verdade por causa raiz sem fechar nenhum.
 19. seis páginas verdadeiras hash licença modos falha denominador — falta campo seis páginas com denominador completo.
 20. campo frio uma página Moto G15 palavra do Gustavo — falta campo frio, só com Gustavo bem e celular frio, sem limpar dados.
-21. publicação mesmo commit CI Pages link direto versão aparelho — feito v1.2.156 mesmo commit; repetir nesta versão e conferir rodapé no aparelho.
+21. publicação mesmo commit CI Pages link direto versão aparelho — feito v1.2.167 CI #401 e Pages #2023 mesmo commit; repetir na v1.2.168 e conferir rodapé no aparelho.
 22. tickets só Gustavo fecha prova lote aprovação — nenhum ticket fechado; só Gustavo fecha com correção, prova e palavra dele.
 23. espinha de evidência identidade commit runtime artefato modelo hash backend página região duração erro saída QC checkpoint — parcial feito local; falta objeto único obrigatório ligando tudo.
 24. arqueogenealogia breakthrough JavaScript hardware software programa fóssil dívida — documento feito; falta aplicar espinha, manifesto de runtime e orçamento de hardware sem reescrever.
@@ -188,28 +190,22 @@ pagina</textarea></label>
 <button id="copiar-roadmap" type="button">Copiar todas as perguntas do roadmap</button>
 <p id="roadmap-copiado" aria-live="polite"></p></section>
 <section class="bolha"><h2>Quadro</h2>
-<p>Fazendo agora: Pergunta 2 RoomState IMPLEMENTADO/TESTADO LOCAL, CAMPO NÃO PROVADO; proxima da fila: Pergunta 3 perfil e rolagem IMPLEMENTADO, CAMPO NÃO PROVADO<br>
-A fazer: prova M1 em dois aparelhos físicos reais, celular frio; oráculo de RPG solo da Mesa provar junto; uma página real provada<br>
-Bloqueado ou decisão sua: nada nesta rodada; DECISAO-GUSTAVO vazia<br>
-<strong>Próxima atividade do usuário</strong>: conferir o rodapé v1.2.166 e copiar todas as perguntas do roadmap na Forja ou no Swarm</p>
+<p>Fazendo agora: v1.2.168 local preparada (publicada v1.2.167, CI #401 e Pages #2023 sucesso mesmo commit d538dc0); publicar com aprovação no cartão e conferir Actions/Pages no mesmo commit novo<br>
+A fazer: Retomar a sessão guardada de 55 páginas sem limpar dados, conferir pacote abrindo, depois campo frio de uma página real com QC; Mesa Pergunta 2 RoomState e Pergunta 3 perfil/rolagem IMPLEMENTADOS, CAMPO NÃO PROVADO, prova M1 em dois aparelhos depois do Tradutor<br>
+Bloqueado ou decisão sua: aprovar a publicação no cartão; DECISAO-GUSTAVO vazia<br>
+<strong>Próxima atividade do usuário</strong>: aprovar a publicação da v1.2.168 no cartão; depois conferir o rodapé v1.2.168 e tocar Retomar</p>
 </section>
 
 <button id="musica" type="button">🎵 Música sempre</button>
-<p><a href="mesa-livre.html?v=1.2.167">Mesa Livre</a> · <a href="./?v=1.2.167">Voltar ao Tradutor v1.2.166</a> · <a href="forja.html?v=1.2.167">Forja de Cápsula</a></p>
-<footer>v1.2.167 estável · Swarm Mission Control · campo NÃO PROVADO</footer>
+<p><a href="mesa-livre.html?v=1.2.168">Mesa Livre</a> · <a href="./?v=1.2.168">Voltar ao Tradutor v1.2.168</a> · <a href="forja.html?v=1.2.168">Forja de Cápsula</a></p>
+<footer>v1.2.168 estável · Swarm Mission Control · campo NÃO PROVADO</footer>
+<script type="module">
+import { ligarBotaoMusicaPagina } from './assets/musica.js?v=1.2.168';
+ligarBotaoMusicaPagina();
+</script>
 <script>
-// Música sempre: tenta tocar ao abrir; só o botão desliga.
-let tocando = false;
-const btn = document.getElementById('musica');
-function alternarMusica() {
-  tocando = !tocando;
-  btn.textContent = tocando ? '🎵 Música sempre (ligada)' : '🎵 Música sempre (desligada por você)';
-  btn.setAttribute('aria-pressed', String(tocando));
-}
-btn.addEventListener('click', alternarMusica);
-alternarMusica();
 document.getElementById('copiar-roadmap').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('roadmap-copiavel').value);document.getElementById('roadmap-copiado').textContent='Copiado inteiro.';}catch(e){document.getElementById('roadmap-copiado').textContent='Selecione o texto e copie manualmente.';}});
 </script>
-<p><a href="tux-math.html?v=1.2.167">Tux, of Math Command</a></p>
+<p><a href="tux-math.html?v=1.2.168">Tux, of Math Command</a></p>
 </body>
 </html>

@@ -20,8 +20,8 @@ test('payload pequeno: foto reduzida em jpeg com teto e KB no log',()=>{
   assert.doesNotMatch(mesa,/toDataURL\("image\/png"\)/);
 });
 test('versao nova e abertura 2D',()=>{
-  assert.equal(readFileSync(new URL('../versao.txt',import.meta.url),'utf8').trim(),'1.2.167');
-  assert.match(together,/mesa-livre\.html\?v=1\.2\.167"/);
+  assert.equal(readFileSync(new URL('../versao.txt',import.meta.url),'utf8').trim(),'1.2.168');
+  assert.match(together,/mesa-livre\.html\?v=1\.2\.168"/);
   assert.doesNotMatch(together,/&3d=1/);
 });
 console.log('mesa 2d foto ok');

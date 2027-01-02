@@ -14,7 +14,7 @@ const ITENS = [
 ];
 
 test('forja e swarm carregam todas as perguntas do roadmap ate terminar', () => {
-  assert.equal(read('versao.txt').trim(), '1.2.167');
+  assert.equal(read('versao.txt').trim(), '1.2.168');
   for (const pagina of ['forja.html', 'swarm.html']) {
     const html = read(pagina);
     assert.match(html, /v1\.2\.167/, pagina + ' versao');

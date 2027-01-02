@@ -28,6 +28,6 @@ const q=await runMultiQueue([{id:'a'},{id:'b'}],async item=>{
   return{pdfBytes:new Uint8Array([1])};},{signal:ctl.signal});
 assert.equal(q.done.length,0,'interrompida não vira pronta');
 assert.equal(q.stopped,true);
-// (4) revokeObjectURL aguarda 4s no Android
-assert.ok(app.includes('revokeObjectURL(a.href),4000'));
+// (4) revokeObjectURL aguarda 60s no Android (4s cancelava download grande)
+assert.ok(app.includes('revokeObjectURL(a.href),60000'));
 console.log('4 riscos validados');

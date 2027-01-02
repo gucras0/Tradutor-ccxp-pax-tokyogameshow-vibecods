@@ -6585,3 +6585,83 @@ fatiado sem mudar decisão. qualidade.js/layout.js intocados.
 CI local inteiro verde no candidato exato; publicação acionada
 aguardando aprovação no cartão. Campo Moto G15 frio NÃO PROVADO,
 nenhum ticket fechado, aviso oficial nenhum, não limpar dados.
+
+## 2027-01-02 — v1.2.168 local: externa v167 auditada
+
+CI público #401 e Pages #2023 sucesso no mesmo commit d538dc0
+(v1.2.167 publicada). Defeitos externos conferidos no código:
+hashConcluidas divergia entre fila (ordenado com separador) e
+janela (ordem de chegada sem separador) — agora função canônica
+única hashConcluidasIds nas duas, checkpoint da janela com ids;
+mascaraTracoInterno devolvia contorno/fora 0 fixos sem medir
+depois — agora null nomeado até o QC comparar; classificarEsperaIa
+separa quota diária, auth 401/403, modelo ocupado e fora da lista
+de 429 transitório (5xx continua servidor); salvar chaves nasce
+desligado (opt-in, restaurada continua ligando). Botão Música é a
+música da banda, não o nome Muse — externa errou esse item, sem
+mudança. Teste externa-v167-defeitos-168 vermelho→verde.
+v1.2.168 local preparada, NÃO publicada; campo NÃO PROVADO;
+nenhum ticket fechado; aviso oficial nenhum; não limpar dados.
+
+## 2027-01-02 — v1.2.168 local: externa aprofundada
+
+Licenças: THIRD-PARTY-LICENSES não creditava Real-ESRGAN
+animevideov3 (BSD-3-Clause), ONNX Runtime Web 1.25.1 (MIT, upscale
+e OCR leve) nem WebLLM 0.2.89 (modelo-local; 0.2.79 do local-ia
+continua) — linhas adicionadas, licenca do upscale nomeia o ORT
+real. Música nos créditos é a música da banda, não o nome Muse.
+Download: revokeObjectURL de 4s podia cancelar pacote grande no
+Chrome Android — downloadOnDemand agora espera 60s + 1s/MB (teto
+10min, explícito manda) e cópia progresso/CBZ/app esperam 60s.
+Checkpoint desenho: appVersion dentro do hash invalidava desenho
+guardado válido a cada atualização (Retomar v166→v167 refaria) —
+hash agora é pipeline+engineRev+conteúdo/opções, versão é
+metadado; checkpoint legado (hash com versão) migra numa janela
+de 20 patches com verificação exata de conteúdo, tradução
+diferente ou legado velho demais redesenha. Teste
+externa-aprofundada-168 vermelho→verde. v1.2.168 local preparada,
+NÃO publicada; campo/Retomar/download no Moto G15 NÃO PROVADOS;
+nenhum ticket fechado; não limpar dados.
+
+## 2027-01-02 — v1.2.168 local: swarm.html atrasado e botão falso
+
+Externa leu swarm.html publicado v1.2.167: quadro/cards ainda
+v1.2.166 (rodapé/link já certos), Pergunta 21 ainda v1.2.156,
+histórico empilhado no topo e botão "Música sempre" só trocando
+texto, sem áudio. Conferido: botão é música da banda Rubik's
+Cube Human Rights, não o nome Muse — nome fica, defeito era não
+tocar. Correção local: quadro Fazendo agora/A fazer/Próxima
+atividade na v1.2.168 local (publicada v1.2.167, CI #401/Pages
+#2023 mesmo commit; Retomar 55 páginas depois de publicar),
+Card Tradutor e cápsula atualizados, Pergunta 21 com o fato
+v1.2.167, histórico v1.2.166 recolhido em details (preservado),
+Swarm e Forja ligam ligarBotaoMusicaPagina (assets/musica.js,
+player YouTube real da banda, CSP script/frame, preferência
+tradutor-musica: desligada guardada não carrega player, tocar
+liga/desliga e guarda). Licenças prometidas já completas na
+rodada aprofundada (Real-ESRGAN BSD-3, ORT 1.25.1 MIT, WebLLM
+0.2.89/0.2.79 Apache-2.0), conferidas por teste. Teste
+swarm-atual-musica-real-168 vermelho→verde. v1.2.168 local
+preparada, NÃO publicada; campo/áudio no Moto G15 NÃO PROVADOS;
+nenhum ticket fechado; não limpar dados.
+
+## 2027-01-02 — v1.2.168 local: forja.html cápsula atrasada
+
+Externa leu forja.html publicado v1.2.167: cápsula gerada ainda
+v1.2.166 sem o mega patch, contradições (Qwen residente junto,
+pool 8-12), árvore sem módulos novos, NAO PROVADO ainda pedindo
+Actions/Pages já verdes, quadro/cards na fila antiga e botão de
+música morto. Conferido no código; botão já ligado na rodada
+irmã via ligarBotaoMusicaPagina (música da banda, não o nome
+Muse). Correção local: cápsula v1.2.168 local preparada com
+buildIdentity, ticket #197, buildTicket factual, classificação
+e retro-tickets, espinha V6/QC e correções v1.2.168; um motor
+residente por vez, pool leve/rede até 6 com pesado 1; árvore com
+evidence-record/sensores-ticket/checkpoint-desenho/
+idb-checkpoint/manga-fila-leve/manga-balao-rede/
+manga-reconstrucao-textura; NAO PROVADO vira rodapé/execução no
+Moto G15, Retomar 55 páginas/pacote e Actions/Pages da v1.2.168
+após publicar; quadro na fila do Tradutor, Pergunta 21 com fato
+v1.2.167. Teste forja-capsula-v168-20270102 vermelho→verde.
+v1.2.168 local preparada, NÃO publicada; campo NÃO PROVADO;
+nenhum ticket fechado; não limpar dados.

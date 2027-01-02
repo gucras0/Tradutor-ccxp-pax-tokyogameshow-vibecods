@@ -21,7 +21,7 @@ for(let x=2;x<18;x++)for(const y of [2,17]){const i=(y*W+x)*4;data[i]=data[i+1]=
 for(let y=2;y<18;y++)for(const x of [2,17]){const i=(y*W+x)*4;data[i]=data[i+1]=data[i+2]=0;}
 for(let y=8;y<12;y++)for(let x=8;x<12;x++){const i=(y*W+x)*4;data[i]=data[i+1]=data[i+2]=0;}
 const m=mascaraTracoInterno({data,width:W,height:H},{x0:2,y0:2,x1:18,y1:18});
-assert.equal(m.contornoAlterado,0); assert.equal(m.foraMascaraAlterados,0);
+assert.equal(m.contornoAlterado,null); assert.equal(m.foraMascaraAlterados,null); // mascara define, QC mede depois
 assert.ok(m.pixelsTraco>0); assert.ok(m.rects.every(r=>r.x>2&&r.y>2&&r.x+r.width<18&&r.y+r.height<18));
 assert.equal(m.caixaBranca,false);
 
