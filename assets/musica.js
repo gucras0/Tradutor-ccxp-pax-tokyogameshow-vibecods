@@ -7,7 +7,7 @@
 // permanente: se pausar a qualquer hora, retoma (mudo antes do
 // clique, com som depois). PWA instalado: som direto. Spotify é só
 // link nos créditos — segundo player quebrava o autoplay.
-import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.2.168';
+import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.2.169';
 export const SPOTIFY_PLAYLIST_URL = 'https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C';
 export const PLAYLISTS = [
   'OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo', // Carnaval 2027 stingray first responders
@@ -19,7 +19,6 @@ export function pickPlaylist(rng = randomFloatSync) {
   return PLAYLISTS[Math.min(PLAYLISTS.length - 1, Math.floor(rng() * PLAYLISTS.length))];
 }
 export function createMusic({ doc = document, win = window, rng = randomFloatSync, bgMount = null, enabled: startEnabled = true, consent: startConsent = false } = {}) {
-  primeRandomOrg().catch(() => {}); // lote random.org p/ sorteio da playlist; reserva crypto nomeada
   const standalone = !!win.matchMedia?.('(display-mode: standalone)')?.matches || win.navigator?.standalone === true;
   let interacted = standalone || !!win.__interacted;
 
@@ -29,11 +28,13 @@ export function createMusic({ doc = document, win = window, rng = randomFloatSyn
   (bgMount || doc.getElementById('credits-end') || doc.body)?.append(bg); // rodapé persistente fora do diálogo re-renderizado
   let player = null, ready = false, playing = false, skips = 0, loaded = false;
   let wantSound = interacted, soundOn = false, watchdog = null, enabled = startEnabled !== false, playlist = null;
-  // Decisão do Gustavo (16/12/2026): música sempre funcionando —
-  // carrega na abertura (muda, som no 1º toque), sem opt-in.
-  // YouTube é serviço não-livre, nomeado em licencas-js.html;
-  // só não carrega se a pessoa desligar no botão.
-  let consent = true;
+  // Música da banda sempre (Gustavo, 16/12/2026) reconciliada com
+  // a pergunta 16 (zero terceiro antes do toque, Claude Forja
+  // 02/01/2027): preferência 'on' guardada carrega já; sem ela,
+  // nenhum script do YouTube nem random.org antes do 1º toque —
+  // o primeiro toque em qualquer lugar liga com som. Desligada
+  // guardada nunca carrega. YouTube não-livre: licencas-js.html.
+  let consent = !!startConsent;
   function confirmSound() {
     if (soundOn || !wantSound || !ready || !player) return;
     if (playing && player.isMuted?.() === false) {
@@ -63,6 +64,7 @@ export function createMusic({ doc = document, win = window, rng = randomFloatSyn
   }
   function load() {
     if (loaded) return; loaded = true;
+    primeRandomOrg().catch(() => {}); // lote random.org só após toque/consentimento; reserva crypto nomeada
     const holder = doc.createElement('div'); holder.id = 'music-bg-player';
     holder.style.pointerEvents = 'none';
     bg.append(holder);
@@ -107,7 +109,7 @@ export function createMusic({ doc = document, win = window, rng = randomFloatSyn
   for (const ev of ['pointerdown','keydown','click'])
     win.addEventListener?.(ev, onInteract, { capture: true, passive: true });
 
-  if (enabled) load(); // sempre funcionando na abertura; desligada no botão: nunca carrega
+  if (enabled && (consent || interacted)) load(); // consentimento guardado ou já interagiu; senão espera o 1º toque
   function status() { // foto medida p/ plugin de teste; campo sem leitura sai nomeado
     const st = player?.getPlayerState?.();
     const nomes = { [-1]:'unstarted', 0:'ended', 1:'playing', 2:'paused', 3:'buffering', 5:'cued' };
@@ -152,6 +154,13 @@ export function ligarBotaoMusicaPagina({ doc = document, win = window, criarMusi
   if (on) { try { garantir(); } catch { erroInicial = true; } }
   paint(erroInicial);
   const alternar = async () => {
+    if (on && music && music.loaded === false) { // ligada mas esperando toque: este toque liga
+      try { music.setEnabled(true, true);
+        try { win.localStorage?.setItem('tradutor-musica', 'on'); } catch {}
+        paint(false);
+      } catch { paint(true); }
+      return;
+    }
     on = !on;
     try {
       garantir().setEnabled(on, true);

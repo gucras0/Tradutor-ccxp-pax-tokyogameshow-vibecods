@@ -2,7 +2,7 @@
 // Entrega passa pelo Export Gate e pode dizer Pronto. Utilidade,
 // diagnóstico, dado do usuário e original ajustado à mão baixam
 // com nome honesto, sem selo de Pronto e sem fingir entrega.
-import { exportarEvidenceJson } from './evidence-record.js?v=1.2.168';
+import { exportarEvidenceJson } from './evidence-record.js?v=1.2.169';
 export const DOWNLOAD_CLASSES={
  entrega:{gate:true,pronto:true,prefixo:''},
  utilidade:{gate:false,pronto:false,prefixo:'utilidade-'},
@@ -30,15 +30,39 @@ export function utilityDownloadName(name='',classe='utilidade'){
  return prefixo&&!base.startsWith(prefixo)?prefixo+base:base;
 }
 // Segredo nunca sai em bundle/meus-dados/retomada/pack, nem aninhado.
-const SECRET_KEY=/^(api[-_]?key|key|token|access[-_]?token|refresh[-_]?token|secret|client[-_]?secret|password|senha|authorization|auth|bearer|credential|credentials)$/i;
+// Nome de campo secreto mesmo composto (geminiKey, openai_token,
+// x-api-key): normaliza sem separadores e casa pelo sufixo. Contador
+// legitimo (tokenCount, tokensUsed) nao termina em token: fica.
+function chaveSecretaNome(k){
+ const n=String(k).toLowerCase().replace(/[^a-z0-9]/g,'');
+ if(['key','auth','bearer','authorization','credential','credentials'].includes(n))return true;
+ if(n.includes('apikey')||n.includes('senha')||n.includes('password')||n.includes('secret'))return true;
+ return /(accesstoken|refreshtoken|authtoken|token|secret|password|passwd|senha|privatekey|credential|credentials)$/.test(n)
+  ||/(gemini|openai|claude|nvidia|groq|qwen|deepseek|provider)key$/.test(n);
+}
+// Segredo dentro de string (URL com api_key=, header Bearer, chave
+// conhecida) tambem nao sai: segunda linha, nunca a primeira.
+const SEGREDO_EM_TEXTO=[
+ /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/g,
+ /\bsk-[A-Za-z0-9_-]{16,}/g,
+ /\bAIza[A-Za-z0-9_-]{20,}/g,
+ /\bgh[pousr]_[A-Za-z0-9]{20,}/g,
+ /([?&](?:api[-_]?key|access[-_]?token|token|key|secret|password)=)[^&#\s]+/gi,
+ /((?:x-goog-api-key|x-api-key|authorization)\s*[:=]\s*)[^\s,;]+/gi];
+function limparSegredoTexto(t){
+ let out=t;
+ for(const re of SEGREDO_EM_TEXTO)out=out.replace(re,(m,g1)=>g1?g1+'[removido]':'[removido]');
+ return out;
+}
 export function stripSecretsDeep(value,seen=new WeakMap()){
+ if(typeof value==='string')return limparSegredoTexto(value);
  if(!value||typeof value!=='object')return value;
  if(seen.has(value))return seen.get(value);
  if(Array.isArray(value)){const out=[];seen.set(value,out);
   for(const item of value)out.push(stripSecretsDeep(item,seen));return out}
  const out={};seen.set(value,out);
  for(const[k,v]of Object.entries(value)){
-  if(SECRET_KEY.test(k)||v===undefined)continue;
+  if(chaveSecretaNome(k)||v===undefined)continue;
   out[k]=stripSecretsDeep(v,seen);}
  return out;
 }

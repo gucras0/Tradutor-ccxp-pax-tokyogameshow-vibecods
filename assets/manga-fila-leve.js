@@ -7,7 +7,7 @@
 // fila, fica nomeada). Puro, sem DOM.
 import { criarEvidenceRecord, fecharEvidenceRecord,
   contextoOrigemEvidence, avaliarConsumoEvidence, denominadorFecha }
-  from './evidence-record.js?v=1.2.168';
+  from './evidence-record.js?v=1.2.169';
 // Hash canonico das concluidas (externa v167): mesmo conjunto =
 // mesmo hash em qualquer ordem e nas duas filas; '|' separa ids
 // ('ab'+'c' nao colide com 'a'+'bc').

@@ -6665,3 +6665,49 @@ após publicar; quadro na fila do Tradutor, Pergunta 21 com fato
 v1.2.167. Teste forja-capsula-v168-20270102 vermelho→verde.
 v1.2.168 local preparada, NÃO publicada; campo NÃO PROVADO;
 nenhum ticket fechado; não limpar dados.
+
+## 2027-01-02 — v1.2.169 local: estado publicado corrigido
+
+Externa leu CI #403 sucesso no commit v1.2.168 a9beee9, mas
+Swarm/Forja servidos ainda diziam v1.2.168 local preparada e
+publicada segue v1.2.167 d538dc0. Divergência real de texto de
+estado, não prova de Pages atrasado: o conteúdo publicado nasceu
+antes da publicação. Correção local v1.2.169: README, Swarm,
+Forja, cápsula, quadro, cards, item 21 e STATUS dizem v1.2.169
+local preparada, publicada v1.2.168 a9beee9, CI #403 sucesso
+nesse commit, Pages mesmo commit a conferir, rollback v1.2.168.
+Pages da v1.2.168 e rodapé no Moto G15 seguem a conferir; campo
+NÃO PROVADO; nenhum ticket fechado; não limpar dados.
+
+Canário stripSecrets (dúvida 19 externa, staging provado) aplicado
+na v1.2.169: stripSecretsDeep removia só nome exato e vazava
+geminiKey/openai_token/x-api-key/senhaUsuario/nvidiaKey aninhado e
+segredo em string (URL api_key=, Bearer). Agora nome composto casa
+por sufixo normalizado, string é limpa por padrões, campo legítimo
+fica (tokenCount, tokensUsed, stageKey); fallback igual alinhado em
+assets/app.js. Teste strip-secrets-canario-169 vermelho→verde
+(canário sintético, sem chave real). Segunda linha; primeira segue
+nunca persistir/exportar chave. Campo NÃO PROVADO; nenhum ticket
+fechado; não limpar dados.
+
+Claude análise externa da Forja (02/01/2027): YouTube carregava
+sem toque, contra a pergunta 16, e a evidência da pergunta 23 era
+criada mas não exportada. Conferido no código: createMusic
+carregava na abertura mesmo sem preferência (consentimento
+ignorado) e evidenceParaZip/exportarEvidenceJson não tinham
+chamador de produção; options.evidenceRecords era coletado em
+manga.js e descartado. Correção local v1.2.169: música da banda
+só carrega YouTube/random.org após o 1º toque ou com preferência
+ligada guardada (desligada nunca); evidence.json sanitizado entra
+no CBZ com gate/proofStatus nomeados e o retorno devolve
+evidenceRecords. Teste forja-youtube-evidencia-169
+vermelho→verde; google24 atualizado ao contrato novo. Auditoria
+de rede e campo Moto G15 NÃO PROVADOS; nenhum ticket fechado;
+não limpar dados.
+
+YouTube evidência v1.2.169: música da banda sempre reconciliada
+com zero terceiro antes do toque — preferência ligada guardada
+carrega, sem consentimento nenhum script do YouTube nem random.org
+antes do primeiro toque, desligada guardada nunca carrega.
+Testes deezer/parcial38/qwen-lote1/software-livre/cluster
+atualizados ao contrato. Campo NÃO PROVADO; nenhum ticket fechado.
