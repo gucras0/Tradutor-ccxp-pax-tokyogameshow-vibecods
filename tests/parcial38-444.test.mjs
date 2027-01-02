@@ -10,7 +10,7 @@ const fp=planMangaSfxFootnotes([{translation:'slop',bbox:{x0:1,y0:1,x1:9,y1:9}},
 ok(fp.footer.semFaixa===true && fp.footer.lines.length===1,'dedup sem faixa');
 // música sempre leve: ligada por padrão, só botão desliga, idle
 const basico=readFileSync('assets/basico.js','utf8');
-ok(basico.includes("const on = pref !== 'off'"),'musica padrao ligada');
+ok(basico.includes("const on = prefMusica !== 'off'"),'musica padrao ligada');
 ok(basico.includes('requestIdleCallback(startBackground'),'musica leve idle');
 const musica=readFileSync('assets/musica.js','utf8');
 ok(musica.includes('if (enabled && (consent || interacted)) load()'),'musica sempre: zero terceiro antes do toque');

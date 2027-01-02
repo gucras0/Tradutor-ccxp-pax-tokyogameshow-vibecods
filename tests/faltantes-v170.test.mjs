@@ -9,10 +9,10 @@ function completo(){return {evidenceId:'ev1',version:'1.2.170',versaoProduzida:'
 
 test('fonte unica de estado v171 publicada v170 mesmo commit CI409 vermelho Pages2031 verde',()=>{
  const e=JSON.parse(read('estado-publicacao.json'));
- assert.equal(e.localVersion,'1.2.172'); assert.equal(e.publishedVersion,'1.2.171');
- assert.equal(e.publishedCommit,'adceb6388e4bb4092e92c4b76fef5bd6a55e7965');
- assert.equal(e.ciRun,409); assert.equal(e.pagesRun,2031); assert.equal(e.sameCommit,true); assert.equal(e.finalStatus,'CI_FAILURE_PAGES_SUCCESS');
- const frase='v1.2.172 local preparada (publicada v1.2.171 adceb63, CI #409 vermelho e Pages #2031 verde mesmo commit)';
+ assert.equal(e.localVersion,'1.2.173'); assert.equal(e.publishedVersion,'1.2.172');
+ assert.equal(e.publishedCommit,'609f99f761ba990e6eb34625c6c9e8a7f7f25749');
+ assert.equal(e.ciRun,null); assert.equal(e.pagesRun,null); assert.equal(e.sameCommit,null); assert.equal(e.finalStatus,'NAO_LIDO');
+ const frase='v1.2.173 local preparada (publicada v1.2.172 609f99f, Actions/Pages mesmo commit status final NÃO LIDO)';
  for(const p of ['README.md','swarm.html','forja.html','campo/STATUS.md']) assert.ok(read(p).includes(frase),p);
 });
 test('evidence espinha rejeita hash/commit/generation forjados',()=>{

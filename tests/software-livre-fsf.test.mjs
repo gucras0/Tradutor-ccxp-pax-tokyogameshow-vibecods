@@ -22,7 +22,7 @@ const musica = read('assets/musica.js');
 assert.ok(musica.includes("host: 'https://www.youtube-nocookie.com'"), 'player sem nocookie');
 assert.ok(musica.includes('if (enabled && (consent || interacted)) load()'), 'música sempre com zero terceiro antes do toque (Gustavo 16/12 + pergunta 16)');
 const basico = read('assets/basico.js');
-assert.ok(basico.includes("createMusic({ enabled: on, consent: pref === 'on' })"), 'preferência guardada não chega antes do load');
+assert.ok(basico.includes("createMusic({ enabled: on, consent: prefMusica === 'on',"), 'preferência guardada não chega antes do load');
 const api = read('assets/api.js');
 assert.ok(api.includes('GNU AGPL-3.0') && api.includes('/blob/main/LICENSE'), 'arquivo-único sem aviso AGPL/fonte');
 const local = read('assets/local-ia.js');

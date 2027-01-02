@@ -9,8 +9,10 @@ for (const link of ['Fonte AGPL', 'Licença', 'Validar', 'Termos', 'Suporte', 'S
   assert.ok(footer.includes('>' + link + '<'), link + ' visível no rodapé');
 assert.ok(basico.includes("foot.id = 'relatar-problema'"), 'um botão de ticket no rodapé');
 assert.ok(!basico.includes('relatar-problema-erro'), 'sem segundo botão');
-assert.ok(footer.includes('id="musica"') && footer.includes('>🎵</button>'), 'música discreta');
-assert.ok(!footer.includes('🎵música'), 'sem texto chamativo');
-assert.ok(basico.includes("musicBtn.textContent = on ? '🎵' : '🎵✕'"), 'estado discreto');
+// 02/01/2027 Gustavo: musica principal negativa — botao visivel
+// com nome e estado, nao so emoji discreto perdido no rodape.
+assert.ok(footer.includes('id="musica"') && footer.includes('>🎵 Música</button>'), 'música visível com nome');
+assert.ok(footer.includes('aria-pressed='), 'estado da música declarado');
+assert.ok(basico.includes("musicBtn.textContent = on ? '🎵 Música' : '🎵✕ Música'"), 'estado visível');
 assert.ok(basico.includes('aria-label'), 'música acessível');
 console.log('rodape-1198 ok');

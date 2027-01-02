@@ -25,7 +25,9 @@ assert.match(musica, /watchdog = null/,
 // ficar resolvida com music=null para sempre — clique novo tenta de novo.
 assert.match(basico, /catch \{[^}]*backgroundPromise = null/,
   'falha no import limpa backgroundPromise para o próximo toque tentar de novo');
-assert.match(basico, /catch \{[^}]*clearInterval\(coverTimer\)/,
+// 02/01/2027: capas separadas da musica; falha da capa limpa o
+// timer dela sem derrubar o player.
+assert.match(basico, /\.catch\(\(\) => \{ clearInterval\(coverTimer\)/,
   'falha depois da capa limpa o timer de capa');
 
 console.log('atividades-musica-232 ok (mock, sem rede, economia NÃO MEDIDA)');
