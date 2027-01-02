@@ -6,7 +6,7 @@ const versao = readFileSync(new URL('../versao.txt', import.meta.url), 'utf8').t
 
 test('forja: cápsula gerada na versão local atual, sem contradições', () => {
   assert.match(f, new RegExp(`SWARM TRADUTOR v${versao.replaceAll('.', '\\.')} local preparada.*CAPSULA FORJADA`));
-  assert.match(f, /publicada v1\.2\.173 1f82d73, CI #415 conclusão NÃO LIDA, Pages #2037 verde no mesmo commit/);
+  assert.match(f, /publicada v1\.2\.174 1b01eab, CI #417 e Pages #2039 conclusão NÃO LIDA/);
   for (const termo of ['buildIdentity', 'ticket #197', 'buildTicket', 'classificacao de tickets', 'retro-tickets', 'espinha V6/QC'])
     assert.ok(f.includes(termo), `capsula sem ${termo}`);
   assert.doesNotMatch(f, /Qwen0\.6 residente|Qwen residente revisa|pool 8-12/);
@@ -21,9 +21,9 @@ test('forja: cápsula gerada na versão local atual, sem contradições', () => 
 test('forja: quadro e cards na fila atual do Tradutor', () => {
   assert.doesNotMatch(f, /conferir o rodapé v1\.2\.166/);
   assert.match(f, /Retomar as 55 páginas/);
-  assert.match(f, /Atualizado na v1\.2\.174/);
-  assert.match(f, /Card Tradutor:<\/strong> v1\.2\.174 local preparada/);
-  assert.match(f, /21\. publicação mesmo commit CI Pages link direto versão aparelho:<\/strong> v1\.2\.173 publicada 1f82d73, CI #415 conclusão NÃO LIDA, Pages #2037 verde no mesmo commit/);
+  assert.match(f, /Atualizado na v1\.2\.175/);
+  assert.match(f, /Card Tradutor:<\/strong> v1\.2\.175 local preparada/);
+  assert.match(f, /21\. publicação mesmo commit CI Pages link direto versão aparelho:<\/strong> v1.2.174 publicada 1b01eab, CI #417 e Pages #2039 conclusão NÃO LIDA/);
 });
 
 test('forja: botão de música da banda ligado de verdade, sem fingir', () => {
