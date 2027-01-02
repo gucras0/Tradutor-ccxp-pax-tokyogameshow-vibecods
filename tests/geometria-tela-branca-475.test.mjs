@@ -49,5 +49,5 @@ ok(reg && reg.data[((40 - reg.y) * reg.width + (20 - reg.x)) * 4] < 90,
 // 7 fiacao: QC final e cobertura usam as funcoes novas
 const src = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
 ok((src.match(/mangaCoverRectsSemPintura\(/g) || []).length >= 3, 'cobertura sem pintura ligada');
-ok(src.includes('mangaResiduoFinalNosBaloes(finalPx.data'), 'qc final ligado');
+ok(src.includes('mangaResiduoFinalNosBaloesAsync(finalPx.data'), 'qc final ligado');
 console.log(`geometria-tela-branca-475: ${n}/${n} ok`);

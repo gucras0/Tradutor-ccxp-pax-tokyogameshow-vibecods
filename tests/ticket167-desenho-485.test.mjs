@@ -17,7 +17,7 @@ test('167 identidade do desenho muda com traducao e nao reaproveita errado', () 
   const id2 = mangaDrawnPageIdentity(page,
     [{ ...bubbles[0], translation: 'B' }], opts);
   assert.notEqual(id1.hash, id2.hash);
-  const hit = { schema: 2, qc: { residuoJapones: 0, redeBalaoReleitura: 'ligada', japonesAvaliado: true, gate: 'PASS' }, identity: id1, width: 800, height: 1200,
+  const hit = { schema: 2, qc: { qcExecutado:true,untranslated:0,qcFinalResiduo:0,detectorPosRemocao:0,foraMascaraAlterados:0,coberturaMascara:true, residuoJapones: 0, redeBalaoReleitura: 'ligada', japonesAvaliado: true, gate: 'PASS' }, identity: id1, width: 800, height: 1200,
     data: new Uint8Array([1, 2, 3]), bubbles: [{ redraw: 'paint' }],
     reportPage: ['## Página 4'], statsDelta: {} };
   assert.equal(mangaDrawnCheckpointValido(hit, id1, 1), true);

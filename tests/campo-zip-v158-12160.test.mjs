@@ -6,10 +6,10 @@ import { mascaraTracoInterno, contadorUnicoPaginas, esquecidasUnicas, gateNotaBa
 
 const page={name:'p001.jpg',blob:{size:123}};
 const bubbles=[{text:'JP',translation:'PT',type:'fala',bbox:{x0:10,y0:10,x1:90,y1:90}}];
-const id=mangaDrawnPageIdentity(page,bubbles,{appVersion:'1.2.163'});
+const id=mangaDrawnPageIdentity(page,bubbles,{appVersion:'1.2.164'});
 assert.equal(id.pipelineVersion,DESENHO_PIPELINE_VERSAO);
 const hit={schema:2,identity:id,data:new Uint8Array([1]),width:100,height:100,
-  bubbles:[{}],reportPage:[],qc:{residuoJapones:0,redeBalaoReleitura:'ligada',japonesAvaliado:true,gate:'PASS'}};
+  bubbles:[{}],reportPage:[],qc:{qcExecutado:true,untranslated:0,qcFinalResiduo:0,detectorPosRemocao:0,foraMascaraAlterados:0,coberturaMascara:true,residuoJapones:0,redeBalaoReleitura:'ligada',japonesAvaliado:true,gate:'PASS'}};
 assert.equal(mangaDrawnCheckpointValido(hit,id,1),true);
 assert.equal(mangaDrawnCheckpointValido({...hit,schema:1},id,1),false,'guardado v158 invalida');
 assert.equal(mangaDrawnCheckpointValido({...hit,qc:{residuoJapones:3}},id,1),false,'japones vivo nao reaproveita');
