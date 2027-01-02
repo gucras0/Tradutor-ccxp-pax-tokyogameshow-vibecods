@@ -806,6 +806,51 @@ export function sanitizarEvidenceRecord(rec = {}) {
   return limpo;
 }
 
+// Campo 02/01/2027 09:55: evidence.json do CBZ saiu vazio
+// (records [], total 0) porque registro so nascia nas janelas
+// upscale/reducao-seis; Retomar reaproveitando guardado nao roda
+// janela e o desenho/QC final nao criava registro. Saida real
+// sempre gera registro por pagina: hash/bytes medidos do arquivo
+// empacotado, regioes contadas, residuo/sem-traducao medidos;
+// commit/modelo sha/QC zero ausentes seguem BLOCKED nomeado,
+// nunca forjados. Pagina ja registrada na janela nao duplica.
+export function evidencePaginasSaida(paginas = [], opts = {}) {
+  const jaTem = new Set((opts.existentes || [])
+    .map(r => inteiro(r?.page?.number)).filter(n => n != null));
+  const registros = [];
+  for (const p of paginas || []) {
+    const numero = inteiro(p?.number);
+    if (numero == null || jaTem.has(numero)) continue;
+    jaTem.add(numero);
+    const regioes = Array.isArray(p.regions) ? p.regions : [];
+    const residuo = inteiro(p.residuoJapones) ?? 0;
+    const semTraducao = inteiro(p.semTraducao) ?? 0;
+    const base = criarEvidenceRecord({
+      version: opts.version || null, runId: opts.runId || null,
+      device: opts.device || null,
+      model: { id: opts.modelId || null },
+      backend: { executed: opts.backend || null },
+      page: { id: 'pagina-' + numero, number: numero,
+        hash: sha256Valido(p.hash) ? p.hash : null },
+      regions: regioes,
+      checkpoint: { after: 'pagina-' + numero, state: 'confirmado' },
+      denominator: { total: regioes.length,
+        processadas: regioes.length,
+        sucessos: Math.max(0, regioes.length - semTraducao),
+        needsReview: semTraducao } });
+    registros.push(fecharEvidenceRecord(base, {
+      ok: residuo === 0 && semTraducao === 0,
+      needsReview: residuo > 0 || semTraducao > 0,
+      output: { bytes: inteiro(p.bytes),
+        hash: sha256Valido(p.hash) ? p.hash : null,
+        width: inteiro(p.width), height: inteiro(p.height) },
+      qc: { regioesAvaliadas: regioes.length,
+        residuoJapones: residuo,
+        metodo: 'saida-empacotada+residuo-contado' } }));
+  }
+  return registros;
+}
+
 // Funcao pura: mesma entrada, mesmo evidence.json (sem relogio,
 // salvo exportedAt explicito). Entrada pronta p/ createZip.
 export function exportarEvidenceJson(registros = [], opts = {}) {

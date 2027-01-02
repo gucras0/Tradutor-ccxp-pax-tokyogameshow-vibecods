@@ -7,7 +7,7 @@
 // permanente: se pausar a qualquer hora, retoma (mudo antes do
 // clique, com som depois). PWA instalado: som direto. Spotify é só
 // link nos créditos — segundo player quebrava o autoplay.
-import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.2.171';
+import { randomFloatSync, primeRandomOrg } from './aleatorio-random-org.js?v=1.2.172';
 export const SPOTIFY_PLAYLIST_URL = 'https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C';
 export const PLAYLISTS = [
   'OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo', // Carnaval 2027 stingray first responders
@@ -154,19 +154,19 @@ export function ligarBotaoMusicaPagina({ doc = document, win = window, criarMusi
   if (on) { try { garantir(); } catch { erroInicial = true; } }
   paint(erroInicial);
   const alternar = async () => {
-    if (on && music && music.loaded === false) { // ligada mas esperando toque: este toque liga
-      try { music.setEnabled(true, true);
-        try { win.localStorage?.setItem('tradutor-musica', 'on'); } catch {}
-        paint(false);
-      } catch { paint(true); }
-      return;
-    }
-    on = !on;
+    // O pointerdown ja carrega o player (onInteract), entao toggle
+    // cego desligava a musica no mesmo toque que devia ligar
+    // (Gustavo, 02/01/2027). Sem 'on' guardado, este toque confirma
+    // ligada e guarda; so desliga quem ja tinha 'on' e estava
+    // carregada.
+    const alvo = on && (pref !== 'on' || !music?.loaded) ? true : !on;
+    const anterior = on; on = alvo;
     try {
       garantir().setEnabled(on, true);
-      try { win.localStorage?.setItem('tradutor-musica', on ? 'on' : 'off'); } catch {}
+      pref = on ? 'on' : 'off';
+      try { win.localStorage?.setItem('tradutor-musica', pref); } catch {}
       paint(false);
-    } catch { on = !on; paint(true); }
+    } catch { on = anterior; paint(true); }
   };
   btn.addEventListener?.('click', alternar);
   return { alternar, get music() { return music; }, get on() { return on; } };
