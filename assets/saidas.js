@@ -2,6 +2,7 @@
 // Entrega passa pelo Export Gate e pode dizer Pronto. Utilidade,
 // diagnóstico, dado do usuário e original ajustado à mão baixam
 // com nome honesto, sem selo de Pronto e sem fingir entrega.
+import { exportarEvidenceJson } from './evidence-record.js?v=1.2.166';
 export const DOWNLOAD_CLASSES={
  entrega:{gate:true,pronto:true,prefixo:''},
  utilidade:{gate:false,pronto:false,prefixo:'utilidade-'},
@@ -17,6 +18,7 @@ const KIND_CLASS={
  resumo:'utilidade',anotacoes:'utilidade',
  'relatorio-visual':'diagnostico',previa:'diagnostico','so-diagramado':'diagnostico',
  minuta:'diagnostico',conformidade:'diagnostico',relatorio:'diagnostico',
+ evidence:'diagnostico','evidence-json':'diagnostico',
  'bundle-projeto':'dado-usuario',biblioteca:'dado-usuario','meus-dados':'dado-usuario',
  memoria:'dado-usuario',xliff:'dado-usuario',tmx:'dado-usuario',tbx:'dado-usuario',
  pack:'dado-usuario','cofre-obsidian':'dado-usuario','copia-progresso':'dado-usuario'};
@@ -69,4 +71,16 @@ export function gateScreen({stage='',detail='',pct=0,ready=false}={}){
   barra:Math.min(100,Math.max(0,pct)),prontoVisual:true};
  return{etapa:clean(stage)||'Parcial — entrega barrada',detalhe:clean(detail),
   barra:Math.min(99,Math.max(0,pct)),prontoVisual:false};
+}
+// Evidence no ZIP (v1.2.166): evidence.json sanitizado e
+// diagnostico, nunca entrega Pronto. Entrada pronta p/ createZip
+// ({name,data}); gate/proofStatus viajam nomeados, sem promover
+// saida, apagar guardado ou fechar ticket.
+export function evidenceParaZip(registros=[]){
+ const entrada=exportarEvidenceJson(registros);
+ return{name:entrada.name,data:entrada.data,mime:entrada.mime,
+  classe:classifyDownload('evidence'),pronto:false,
+  gate:entrada.gate,total:entrada.total,
+  proofStatus:entrada.proofStatus,ticketFechado:false,
+  evidenciaPreservada:true,saidaPromovida:false,limparDados:false};
 }

@@ -1,4 +1,4 @@
-import { stripSecrets } from './sanitizar.js?v=1.2.165';
+import { stripSecrets } from './sanitizar.js?v=1.2.166';
 export const termLang = lang =>
   String(lang || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
 // #176 espera no ticket: 1 linha/15s.
@@ -444,6 +444,51 @@ export function weightedBar({ extractFrac = 0, translateFrac = null, qaFrac = 0,
   if (done) return 100;
   const frac=v=>Number.isFinite(+v)?Math.min(1,Math.max(0,+v)):0;
   return Math.min(99, Math.floor(frac(extractFrac) * 5 + frac(translateFrac) * 87 + frac(qaFrac) * 4));
+}
+// Percentual manga por fase (campo 23:02-23:09): leitura/upscale/
+// visao/OCR/traducao dividem a faixa inicial por pagina; desenho,
+// QC grade e empacotar tem faixas proprias que ANDAM pagina a
+// pagina. Antes toda fase era pagina/total*95: visao p.55 ja dava
+// ~91 e desenho p.3..55 + QC + empacotar ficavam presos em 91.
+// Respiro nao inventa numero: null = mantem o ultimo percentual.
+export function progressoMangaFase(phase = '', page = 0, total = 0, detail = '') {
+  const t = Math.max(1, Math.trunc(Number(total) || 1));
+  const pg = Math.min(t, Math.max(0, Math.trunc(Number(page) || 0)));
+  const frac = Math.max(0, pg - 1) / t; // inicio da pagina atual
+  const fase = /QC grade/i.test(String(detail)) ? 'qc-grade' : String(phase || '');
+  const faixa = (ini, fim) => Math.floor(ini + (fim - ini) * frac);
+  if (fase === 'respiro-termico') return null;
+  if (fase === 'detectando') return pg ? faixa(0, 3) : 2;
+  if (['upscale-chegada', 'visao', 'ocr'].includes(fase)) return faixa(3, 60);
+  if (['modelo-local', 'traduzindo'].includes(fase)) return faixa(60, 70);
+  if (fase === 'revisando') return faixa(70, 73);
+  if (fase === 'desenhando') return faixa(73, 90);
+  if (fase === 'qc-grade') return faixa(90, 96);
+  if (fase === 'empacotando') return 97;
+  return faixa(3, 60);
+}
+// Contadores por fase (externa percentual/QC): a barra geral e
+// estimativa ponderada; estes contadores sao a verdade semantica.
+// Guardado conta como lida E reutilizada (subconjunto), reparo/
+// segunda chance fica separado e nao vira progresso novo, e
+// nenhuma fase sozinha declara pagina pronta (gate decide).
+export function contadoresFasesManga(o = {}) {
+  const total = Math.max(0, Math.trunc(Number(o.total) || 0));
+  const clamp = v => Math.min(total,
+    Math.max(0, Math.trunc(Number(v) || 0)));
+  const lidas = clamp(o.lidas);
+  const c = { total, lidas,
+    reutilizadas: Math.min(lidas, clamp(o.reutilizadas)),
+    traduzidas: clamp(o.traduzidas), desenhadas: clamp(o.desenhadas),
+    qc: clamp(o.qc), empacotadas: clamp(o.empacotadas),
+    reparo: Math.max(0, Math.trunc(Number(o.reparo) || 0)),
+    prontas: 0 };
+  c.texto = `lidas ${c.lidas}/${total} · reutilizadas ` +
+    `${c.reutilizadas}/${total} · traduzidas ${c.traduzidas}/${total} · ` +
+    `desenhadas ${c.desenhadas}/${total} · QC ${c.qc}/${total} · ` +
+    `empacotadas ${c.empacotadas}/${total}` +
+    (c.reparo ? ` · reparo ${c.reparo}` : '');
+  return Object.freeze(c);
 }
 export function createTracker({ now = () => Date.now() } = {}) {
   const jobs = new Map();

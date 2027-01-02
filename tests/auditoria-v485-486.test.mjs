@@ -87,10 +87,14 @@ test('IDB fake: kill entre put e tx.oncomplete nao confirma; Retomar 1-3, contin
   for (const p of [1, 2, 3])
     await mangaGravarCheckpointDesenho(cache, p, { schema: 1 });
   let resolveu = false;
-  mangaGravarCheckpointDesenho(cache, 4, { schema: 1 })
-    .then(() => { resolveu = true; });
+  // Prazo curto e rejeicao aguardada: promessa flutuante rejeitando
+  // 15s depois virava unhandledRejection (CI exit 1 com fail 0).
+  const pendente = mangaGravarCheckpointDesenho(cache, 4, { schema: 1 },
+    { timeoutMs: 50 }).then(() => { resolveu = true; });
   await new Promise(r => setTimeout(r, 10));
   assert.equal(resolveu, false); // put sem tx nao confirma
+  await assert.rejects(pendente, /prazo-esgotado: gravar checkpoint pagina 4/);
+  assert.equal(resolveu, false);
   assert.equal(await cache.get(4), null);
   matarNaPagina = 0; // reabriu: Retomar reaproveita 1-3, refaz 4
   for (const p of [1, 2, 3]) assert.ok(await cache.get(p));

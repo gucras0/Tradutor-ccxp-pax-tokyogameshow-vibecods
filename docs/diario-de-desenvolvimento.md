@@ -6536,3 +6536,21 @@ possível dentro de fn; agora ela aparece medida em vez de invisível.
 Teste pool-observabilidade-12165 vermelho→verde. Causa definitiva
 do travamento NÃO PROVADA, campo Moto G15 frio NÃO PROVADO, nenhum
 ticket fechado, aviso oficial nenhum, não limpar dados.
+
+## 2027-01-01 — v1.2.166 lote P0 de prova
+
+Campo v1.2.165 (55 páginas) expôs: tileFailures fora de escopo
+apagando página lida pelo PP-OCR, visão falhando sistemicamente
+sem disjuntor, upscale projetando acima do teto e contando
+sucesso pulado, OCR fragmentado, Parar desfeito pelo Retomar.
+Correções locais vermelho→verde: tileFailures içado e catch que
+não zera página lida; disjuntor da visão com assinatura
+sanitizada; upscale honesto dentro do teto de saída, parcial
+nunca conta sucesso; OCR fragmentado vira needs_review e
+denominador zero é NÃO MEDIDO; Parar×Retomar com token de
+geração; Evidence adversarial contra forja, consumida no
+pipeline, evidence.json sanitizado no ZIP e replay executável
+A→B. README com matriz de verdade código/teste/publicado/campo
+e rollback v1.2.165. Campo Moto G15 frio NÃO PROVADO, página
+limpa NÃO PROVADA, nenhum ticket fechado, aviso oficial nenhum,
+não limpar dados.

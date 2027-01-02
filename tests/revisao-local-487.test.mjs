@@ -80,7 +80,7 @@ test('checkpoint salva status/nota/caixa e kill nao confirma sem tx', async () =
     notaRevisao: 'ok', caixaAjustada: { bbox: { x0: 1, y0: 2, x1: 3, y1: 4 },
       origem: 'revisao-local' } }] };
   let resolveu = false;
-  mangaGravarCheckpointDesenho(cache, 4, valor).then(() => { resolveu = true; });
+  mangaGravarCheckpointDesenho(cache, 4, valor).then(() => { resolveu = true; }, () => {}); // prazo nomeado rejeita depois; kill nao confirma
   await new Promise(r => setTimeout(r, 10));
   assert.equal(resolveu, false);
   assert.equal(await cache.get(4), null);

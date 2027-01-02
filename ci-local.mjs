@@ -76,7 +76,10 @@ await stepAsync('suíte inteira', async () => {
     // CI #116 remota: 4 importadores pesados de manga.js falharam
     // no pool (local verde); seriais, sem competir por CPU/memoria.
     'parcial21-433.test.mjs','parcial26-436.test.mjs',
-    'ping-local-183.test.mjs','qwen-contexto-1235.test.mjs']);
+    'ping-local-183.test.mjs','qwen-contexto-1235.test.mjs',
+    // CI publico v1.2.165 #397: pagina3 cancelou no pool; teste de
+    // prazo/relógio nao compete por CPU (serial, como os acima).
+    'pagina3-600-seis-12158.test.mjs']);
   const rodar = async f => {
     try {
       await execFileP(process.execPath, ['tests/' + f],
